@@ -395,8 +395,11 @@ do seven of the twenty-five graphs of the policy there, against two on 841260 (p
    candidate labeled as a merge takes the capsule's count from 191 to 83. Of the 191 sites, 107
    have such a candidate within 20 um, 49 have a candidate labeled 0 and 35 have no candidate.
    The labels and the capsule's count come from two versions of the merge search; which
-   part of the rules differs was not traced. A policy that follows these labels perfectly
-   stops at 83. Details: "The reach".
+   part of the rules differs was not traced. How far the two versions' own site lists are
+   apart is counted in [`candidate/`](../candidate/README.md), section 5 (2026-11-28, eight
+   brains): on 841260 the older version reports 179 sites and the capsule 191, with 127 in
+   common, and a candidate labeled as a merge is at 100 of the 127 and at 7 of the capsule's
+   other 64. A policy that follows these labels perfectly stops at 83. Details: "The reach".
 2. **About 5% of the pairs that the split truth names are joins the capsule counts as
    merges.** In 214 of 3,955 joins one of the two fragments labels less than 50 um of the
    neuron. Joining every named pair takes the merges from 83 to 174; without those 214 they
@@ -605,7 +608,9 @@ So the cache's merge labels (`length_v2`, a port of the merge walk of the metric
 more than 10 um from the ground truth that the fragment labels, in a component anchored by a
 tip more than 100 um away) name about 120 common sites; 70 of the capsule's 191 are not in
 the labels and 45 of the labels' 167 are not the capsule's. Which part of the two rules
-differs was not traced. A policy trained and measured on these labels is aimed at the first
+differs was not traced; the site lists of the two metric versions themselves are set side by
+side in [`candidate/`](../candidate/README.md), section 5 (406 common sites on eight brains out
+of the older version's 620 and the capsule's 755). A policy trained and measured on these labels is aimed at the first
 group only; relabeling by the capsule's rule would put a candidate within 20 um of 156 of the
 191 sites. (A policy's cuts do remove some sites of the second group all the same: see the
 section on a policy's cuts.)

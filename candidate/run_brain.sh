@@ -4,7 +4,8 @@
 #     bash candidate/run_brain.sh 802449 > candidate/results/802449.log 2>&1
 #
 # Steps 1 and 3 run in panda, steps 2 and 4 in the capsule's environment (never mix the two).
-# Step 5, the comparison of all brains, is run once afterwards: candidate/compare_with_capsule.py.
+# Steps 5 and 6, the comparisons of all brains, are run once afterwards:
+# candidate/compare_with_capsule.py, then candidate/compare_with_reference.py.
 set -euo pipefail
 
 BRAIN=$1

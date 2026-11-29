@@ -6,12 +6,14 @@ The sites that a policy ranks are not chosen by the policy. Fixed geometric rule
 from the fragment graph (`candidate_rules.py`, parameters in
 `proofreader_evolve/candidate_pools.json`), and evolution only orders that fixed pool. Before an
 agent is given a part in the choice of sites, this folder measures the stage as it is
-(the user's question, 2026-11-26), with three numbers per brain:
+(the user's question, 2026-11-26), with four things per brain:
 
 1. how many candidates the rules produce;
 2. how many of them the labels call an error (label 1), and how many ground truth can judge at all;
 3. how the candidates labeled 1 relate to the errors that the CodeOcean capsule counts
-   ([`evaluation/`](../evaluation/README.md)), the metric that judges an edited graph.
+   ([`evaluation/`](../evaluation/README.md)), the metric that judges an edited graph;
+4. how much of the distance found in 3 is the distance between the capsule and the reference
+   metric, the older version of its package that the labels follow (added 2026-11-28).
 
 Nothing here feeds an evolution run, and no cache, pool table or file of the capsule is changed.
 
@@ -24,23 +26,28 @@ the rules would have to respect those roles.
 
 **Independent of other results.** Everything is computed again inside this folder: the
 candidates are enumerated from the caches, the capsule is run on graphs written here, and every
-later step reads only `candidate/results/`. Nothing is read from
+later step reads only `candidate/results/` (step 6 also the cache once more). Nothing is read from
 `proofreader_evolve/feature_tables/` or `evaluation/results/`, so a rebuilt pool table or a
 deleted evaluation result does not change what is recorded here. What the numbers do depend on
 is written into each brain's `candidates.json`: the cache file (size, date, SHA-256), the
 declared rules, the SHA-256 of `candidate_rules.py` and the commit. The code imports the
 graph export, the piece-level truth and the capsule runner from `evaluation/` and the rule loader
-from `proofreader_evolve/harness/candidate_pools.py`; it copies none of them.
+from `proofreader_evolve/harness/candidate_pools.py`; it copies none of them. One input is not
+computed here: step 6 reads the reference metric's output (its merge sites and its table of
+neurons) from `metrics_out/`, and writes which run it read (folder, size, date, SHA-256 of the
+site list) into `reference_comparison.json`.
 
 | Path | Content | In Git |
 |---|---|---|
 | `enumerate_candidates.py` | step 1: the declared rules on a brain's cache; the candidates with their labels and the counts | yes |
 | `build_capsule_inputs.py` | step 3: the cache graph as SWCs for the capsule, unedited and with the split candidates labeled 1 joined | yes |
 | `compare_with_capsule.py` | step 5: the capsule's merge sites against the merge candidates, the capsule's counts before and after the joins, and the tables of all brains | yes |
+| `compare_with_reference.py` | step 6: the reference metric (the older version of the capsule's package, which the labels follow) beside the candidates and the capsule: its merge sites against the merge candidates and the capsule's merge sites, and its split count before and after the joins against the capsule's | yes |
 | `run_brain.sh` | steps 1 to 4 for one brain, each in its environment | yes |
 | `README.md` | this file, with the results | yes |
-| `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`); `merge_sites_vs_candidates.csv`, `merge_labeled_1_vs_capsule.csv`, `comparison.json` | no (`results/` is ignored) |
-| `results/summary.csv`, `results/summary.md` | one row per brain with every number; the tables below | no |
+| `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`); `merge_sites_vs_candidates.csv`, `merge_labeled_1_vs_capsule.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json` | no (`results/` is ignored) |
+| `results/summary.csv`, `results/summary.md` | one row per brain with every number; the tables of sections 1 to 4 below | no |
+| `results/reference_summary.csv`, `results/reference_summary.md` | the same for step 6; the tables of section 5 | no |
 | `results/<brain>.log`, `results/<brain>.enumerate.log` | the console log of a brain; for the six brains measured on 2026-11-26, the log of step 1 run a second time that day, which added the neuron names to the tables (the candidates came out identical) | no |
 
 ## Procedure
@@ -53,6 +60,8 @@ for b in 754610 754612 754613 802449 789202 794491 794493 841260; do
     bash candidate/run_brain.sh $b > candidate/results/$b.log 2>&1 &
 done; wait
 python candidate/compare_with_capsule.py
+# the reference metric's merge sites and split count beside both (panda; loads the eight caches side by side, 2 minutes)
+python candidate/compare_with_reference.py
 ```
 
 1. **Candidates** (`enumerate_candidates.py`, panda). `candidate_rules.build_universe` under the
@@ -73,6 +82,16 @@ python candidate/compare_with_capsule.py
 4. **The capsule** (`evaluation/run_capsule_original.py`, unmodified capsule code) on the three
    graphs.
 5. **Comparison** (`compare_with_capsule.py`, panda), for all brains at once.
+6. **The reference metric** (`compare_with_reference.py`, panda), for all brains at once. The
+   labels follow the repository's reference metric, the older `segmentation_skeleton_metrics` of
+   panda (`notebooks/evaluate_skeleton_metrics.py`, run on every fragment SWC;
+   `metrics_out/<brain>/<segmentation>/`). The capsule is a later version of that package with
+   another merge search and another split count. Merge: the step sets the reference sites against
+   the candidates by the rule of step 5, and against the capsule's sites one to one by position
+   within 20 um. Split: it computes the reference metric's count from the labels the cache stores,
+   in all and between the segments the cache holds, before and after the joins of step 3, beside
+   the capsule's count on the same graphs. It refuses a reference run that is not of the cache's
+   segmentation.
 
 ## Definitions
 
@@ -100,7 +119,7 @@ python candidate/compare_with_capsule.py
   the graph. `named_on_pieces` says whether ground truth puts those two pieces next to each
   other (`join_split_candidates.piece_truth`, the reading `labels`).
 
-## Results (2026-11-26; 789202 and 841260 again on 2026-11-27)
+## Results (2026-11-26; 789202 and 841260 again on 2026-11-27; section 5 on 2026-11-28)
 
 Run on n08 at commit `b7f66e5` (plus this folder and the `--segments-only` option of the
 capsule runner, not committed then), with the rules `junction+tip_to_shaft|nms=20|gap=20|k=2|r=150`
@@ -110,7 +129,9 @@ the user moved both from the segmentation `..._segment_09_it2` to `..._segment_0
 already had ([docs/dataset_artifact_dependencies.md](../docs/dataset_artifact_dependencies.md)),
 and every step of this folder was run again for the two brains (their earlier outputs were deleted;
 their earlier rows are at the end of this section).
-The tables are those of `results/summary.md`; every number is in `results/summary.csv`.
+The tables are those of `results/summary.md`; every number is in `results/summary.csv`. Section 5
+was measured on 2026-11-28 at commit `807c59b` (plus `compare_with_reference.py`) on the same
+caches and candidates; its tables are those of `results/reference_summary.md`.
 
 ### 1. How many candidates, how many labeled 1
 
@@ -273,6 +294,169 @@ fewer on 841260's. The eight-brain shares in the bullets above move by at most f
 split candidates labeled 1 among the judgeable ones from 42% to 46%, the splits removed with the
 50 um condition from 56% to 60%).
 
+### 5. The reference metric: how much of the gap is the metric's version
+
+Section 3 says that fewer than half of the capsule's merge sites have a candidate labeled 1, and
+section 4 that the candidates labeled 1 account for two thirds of its splits. The labels do not
+follow the capsule. They follow the repository's reference metric, the older version of the
+capsule's package (`metrics_out/<brain>/<segmentation>/`, computed in panda on every fragment SWC;
+the runs of 789202 and 841260 are those of 2026-11-27, of their present segmentation). In short:
+on the merge side the two versions report different merges, and that is most of the gap; on the
+split side they count nearly the same number on the same graph, and the gap is what the cache and
+the candidates do not hold.
+
+#### Merge sites
+
+The comparison of section 3 against the reference metric's own sites:
+
+| Brain | Reference merge sites | a candidate labeled 1 there | labeled 0 | not judgeable | no candidate | of those, the cache lacks the segment | a recorded cache site there | Candidates labeled 1 | at a reference site |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 754610 | 26 | 17 | 3 | 0 | 6 | 0 | 22 | 21 | 17 |
+| 754612 | 23 | 18 | 3 | 0 | 2 | 0 | 20 | 22 | 19 |
+| 754613 | 9 | 8 | 0 | 0 | 1 | 0 | 9 | 9 | 8 |
+| 802449 | 157 | 117 | 12 | 0 | 28 | 5 | 133 | 128 | 117 |
+| 789202 | 27 | 12 | 3 | 0 | 12 | 6 | 16 | 14 | 12 |
+| 794491 | 148 | 127 | 10 | 0 | 11 | 1 | 136 | 142 | 127 |
+| 794493 | 51 | 39 | 2 | 0 | 10 | 1 | 48 | 41 | 39 |
+| 841260 | 179 | 133 | 11 | 0 | 35 | 9 | 151 | 145 | 134 |
+| all | 620 | 471 | 44 | 0 | 105 | 22 | 535 | 522 | 473 |
+
+* **Against the metric the labels follow, 76% of the merge sites have a candidate labeled 1**
+  (471 of 620; 48% of the capsule's), from 44% on 789202 to 89% on 754613. 44 sites (7%) have only
+  a candidate labeled 0 and 105 (17%) none; 22 of the 105 are on segments the cache does not hold
+  (the reference metric reads every fragment, the cache keeps those of at least 100 um).
+* **91% of the candidates labeled 1 are at a reference site** (473 of 522; 70% at a capsule site).
+* The two sides describe the same data: the reference's neurons are the cache's on all eight
+  brains (both read `voxel/`), and the 598 sites on a segment the cache holds lie at most 4.6 um
+  from that segment's nearest cache node (median about 2 um).
+
+The two site lists, matched one to one by position within 20 um:
+
+| Brain | Reference sites | Capsule sites | in both | only the capsule | of those, on a segment without a reference site | only the reference | of those, on a segment without a capsule site |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 754610 | 26 | 54 | 21 | 33 | 31 | 5 | 5 |
+| 754612 | 23 | 29 | 15 | 14 | 14 | 8 | 6 |
+| 754613 | 9 | 17 | 6 | 11 | 11 | 3 | 1 |
+| 802449 | 157 | 162 | 95 | 67 | 62 | 62 | 53 |
+| 789202 | 27 | 27 | 10 | 17 | 17 | 17 | 17 |
+| 794491 | 148 | 179 | 109 | 70 | 61 | 39 | 22 |
+| 794493 | 51 | 96 | 23 | 73 | 67 | 28 | 22 |
+| 841260 | 179 | 191 | 127 | 64 | 59 | 52 | 51 |
+| all | 620 | 755 | 406 | 349 | 322 | 214 | 177 |
+
+* **The capsule counts more merge sites, and the two lists name different places.** It has 22%
+  more (755 against 620), more on seven brains and the same number on 789202, up to twice as many
+  (54 against 26 on 754610, 96 against 51 on 794493). Only 406 sites are in both lists: 54% of the
+  capsule's and 65% of the reference's. 349 are the capsule's alone and 214 the reference's alone.
+  Equal totals do not mean equal lists: 789202 has 27 and 27 with 10 in common, 802449 157 and 162
+  with 95.
+* **It is not a matter of position.** With 100 um instead of 20 um, 410 sites are in both lists,
+  and all 406 pairs are on one segment.
+* **The lists differ by segment.** 322 of the capsule's 349 own sites are on a segment where the
+  reference has no site at all, and 177 of the reference's 214 own sites on a segment where the
+  capsule has none (22 of them on segments the cache lacks, which the capsule cannot see here).
+* **The different inputs explain little of it.** The reference ran on every fragment SWC and the
+  capsule here on the cache graph, but the capsule's own lists on the two inputs are nearly the
+  same (841260: 203 and 191 sites with 190 in common; 794495: 86 and 82 with 80,
+  [evaluation/README.md](../evaluation/README.md)), and with both metrics on the raw SWCs of
+  794495 the picture is the same (86 against 70; 57 in both, 29 only the capsule, 13 only the
+  reference).
+
+The candidate at the sites of each group (for the sites in both lists, the class of the capsule's
+site):
+
+| Brain | In both | a candidate labeled 1 there | Only the capsule | labeled 1 | labeled 0 | no candidate | Only the reference | labeled 1 | labeled 0 | no candidate |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 754610 | 21 | 16 | 33 | 0 | 16 | 17 | 5 | 1 | 2 | 2 |
+| 754612 | 15 | 13 | 14 | 1 | 7 | 6 | 8 | 5 | 2 | 1 |
+| 754613 | 6 | 6 | 11 | 0 | 7 | 4 | 3 | 2 | 0 | 1 |
+| 802449 | 95 | 81 | 67 | 5 | 24 | 38 | 62 | 36 | 9 | 17 |
+| 789202 | 10 | 8 | 17 | 0 | 5 | 12 | 17 | 4 | 2 | 11 |
+| 794491 | 109 | 96 | 70 | 10 | 33 | 27 | 39 | 31 | 4 | 4 |
+| 794493 | 23 | 19 | 73 | 1 | 47 | 25 | 28 | 20 | 2 | 6 |
+| 841260 | 127 | 100 | 64 | 7 | 39 | 18 | 52 | 32 | 1 | 19 |
+| all | 406 | 339 | 349 | 24 | 178 | 147 | 214 | 131 | 22 | 61 |
+
+* **Most of the gap of section 3 is the distance between the two versions of the metric.** Where
+  both metrics report a merge, a candidate labeled 1 is there at 83% of the sites (339 of 406).
+  At the sites only the capsule reports it is there at 7% (24 of 349), and a candidate of the
+  present rule (labeled 1 or 0) at 58%. Of the 392 capsule sites without a candidate labeled 1,
+  325 (83%) are sites the reference metric does not report, so the labels cannot have them.
+* **In the other direction** 131 of the reference's 214 own sites have a candidate labeled 1:
+  places the labels call a merge, rightly by their metric, that the capsule does not count
+  (section 3 found 158 candidates labeled 1 without a capsule site).
+* **What is left to the rule and to the cache:** against the reference's 620 sites, 44 with only a
+  candidate labeled 0, 83 without a candidate on a segment the cache holds, and 22 on segments
+  the cache lacks.
+
+The two merge searches, as read from the two versions of the package on 2026-11-26. The older
+one (`MergeCountMetric`, commit `d76557d`): a fragment tip more than 50 um from the neuron is
+walked back to a node within 6 um of it; the site is kept if that label holds a run of at least 50
+ground-truth nodes; repeats within 30 um are dropped. The capsule's (`478aede`): the fragment's
+nodes more than 10 um from the neuron; a connected group of them with a tip more than 100 um away;
+at least 50 um of the fragment along the neuron; repeats within 40 um on a fragment. Which of
+these conditions makes the 349 and the 214 was not traced.
+
+#### Split count
+
+Neither metric gives the position of a split, so the two can be compared by count only. The
+reference metric counts, per neuron, the segments that label its ground truth minus one. That
+count is computed here from the labels the cache stores, over every segment and over the segments
+the cache holds a fragment of; a candidate can only name the latter.
+
+| Brain | Reference splits on the raw SWCs | the same count from the cache's labels | Segments that label ground truth | held by the cache | Reference count between held segments | Capsule splits on the cache graph |
+|---|---:|---:|---:|---:|---:|---:|
+| 754610 | 16,199 | 15,064 | 15,074 | 3,122 | 3,112 | 3,091 |
+| 754612 | 10,885 | 10,485 | 10,495 | 2,458 | 2,448 | 2,754 |
+| 754613 | 9,031 | 8,564 | 8,571 | 1,877 | 1,870 | 1,955 |
+| 802449 | 51,044 | 48,652 | 48,690 | 19,557 | 19,519 | 18,678 |
+| 789202 | 30,571 | 29,383 | 29,395 | 10,630 | 10,618 | 10,075 |
+| 794491 | 11,368 | 10,367 | 10,376 | 2,952 | 2,943 | 3,848 |
+| 794493 | 12,420 | 11,619 | 11,629 | 2,843 | 2,833 | 4,008 |
+| 841260 | 17,890 | 17,059 | 17,072 | 6,778 | 6,765 | 6,406 |
+| all | 159,408 | 151,193 | 151,302 | 50,217 | 50,108 | 50,815 |
+
+* **Two thirds of the reference metric's splits are out of the candidates' reach.** The reference
+  run counts 159,408 splits on the raw SWCs, and the cache's labels give 151,193 by the same
+  definition (95%; 91% to 96% by brain). Only 50,108 of them (33%; 21% on 754610 to 40% on 802449)
+  are between two segments the cache holds. The rest involve a segment whose fragment is shorter
+  than 100 um, which the cache drops and no candidate can name.
+* **On the same graph the two versions count nearly the same number of splits.** Between held
+  segments the reference definition gives 49,989 on the 108 neurons both sides have, the capsule
+  50,815 on the cache graph (2% more). By brain the capsule has 4% to 5% fewer on 802449, 789202
+  and 841260, about the same on 754610, and more on the others (12% on 754612 and 754613, 31% on
+  794491, 41% on 794493).
+  By neuron the two counts go together (correlation 0.96 over the 108 neurons, 0.90 to 0.99 within
+  a brain); the capsule's is the higher one on 43 neurons and the lower one on 62.
+
+With the candidates labeled 1 joined (the graphs of section 4; for the reference count the two
+segments of a join become one), on the neurons both sides have:
+
+| Brain | Joins made | Reference count between held segments | after the joins | Capsule splits | after the joins | Joins made, 50 um | reference count after | capsule splits after |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 754610 | 1,690 | 3,112 | 1,421 | 3,091 | 1,045 | 1,588 | 1,523 | 1,204 |
+| 754612 | 1,227 | 2,448 | 1,221 | 2,754 | 947 | 1,189 | 1,259 | 1,056 |
+| 754613 | 1,030 | 1,751 | 789 | 1,955 | 556 | 995 | 819 | 657 |
+| 802449 | 10,720 | 19,519 | 8,724 | 18,678 | 6,959 | 10,402 | 9,049 | 7,765 |
+| 789202 | 5,462 | 10,618 | 5,154 | 10,075 | 4,379 | 5,420 | 5,196 | 4,462 |
+| 794491 | 1,797 | 2,943 | 1,102 | 3,848 | 1,090 | 1,581 | 1,329 | 1,542 |
+| 794493 | 1,717 | 2,833 | 1,116 | 4,008 | 1,030 | 1,574 | 1,259 | 1,380 |
+| 841260 | 3,958 | 6,765 | 2,803 | 6,406 | 2,323 | 3,775 | 2,987 | 2,514 |
+| all | 27,601 | 49,989 | 22,330 | 50,815 | 18,329 | 26,524 | 23,421 | 20,580 |
+
+* 754613: the capsule's ground truth has 6 of the cache's 7 neurons; the count between held
+  segments is 1,870 on all of them and 1,751 on those the capsule has.
+* **The candidates labeled 1 account for somewhat more than half of the splits by either count.**
+  The 27,601 joins remove 55% of the reference count between held segments (49,989 to 22,330; 50%
+  on 754612 to 63% on 794491) and 64% of the capsule's (50,815 to 18,329). With the 50 um
+  condition: 53% and 60%. A join removes one split of the reference count (27,659 for 27,601
+  joins) and 1.18 of the capsule's; why the capsule's falls faster was not traced.
+* **Against the reference metric's whole count the candidates account for 18%** (27,731 of the
+  151,193 from the cache's labels, all neurons), because of the two thirds the cache does not
+  hold.
+* The split side has no counterpart to the two different site lists: the totals agree within 2%
+  on the same graph. Whether the two versions count the same splits cannot be told from counts.
+
 ### What this says about the candidate stage
 
 * The pools are large against what can be judged: 4.9 million candidates on eight brains,
@@ -284,8 +468,18 @@ split candidates labeled 1 among the judgeable ones from 42% to 46%, the splits 
   labeled 1 at 48%. A policy that ranked the labels perfectly would point at fewer than half of
   the merges the capsule counts on these brains, and 30% of what the labels call a merge the
   capsule does not count.
+* Most of that is not the candidate stage. The labels follow the older version of the metric, and
+  the two versions report different merges (section 5): 406 sites in common out of 620 and 755.
+  Against the older version's own sites a candidate labeled 1 is at 76%, and 325 of the 392
+  capsule sites without one are sites the older version does not report. Policies are trained and
+  scored on labels of one definition of a merge while `evaluation/` judges their edits by another.
 * On the split side the candidates labeled 1 cover about two thirds of the capsule's splits on
   the cache graph, and joining them is not safe as long as merges are in the graph.
+* On the split side the metric's version matters little: on the cache graph the older version
+  counts as many splits as the capsule within 2%, and the candidates labeled 1 account for 55%
+  of its count there. What limits the split side is the scope: two thirds of the older version's
+  splits on the raw SWCs involve a fragment under 100 um, which the cache does not hold and no
+  candidate can name (section 5).
 * Nothing here says how an agent would do. These are the reference numbers for the fixed rules.
 
 ### Limits
@@ -301,9 +495,20 @@ split candidates labeled 1 among the judgeable ones from 42% to 46%, the splits 
 * **The cache graph is the scope.** The candidates and the capsule's counts are those of
   fragments of at least 100 um. On the raw SWCs the capsule counts far more splits (16,551
   against 6,406 on 841260, `evaluation/README.md`); no candidate reaches the rest.
-* **Two definitions of a merge.** The labels come from the cache's merge sites (`length_v2`),
-  the capsule has its own rule. Which part of the two rules differs was not traced, here or in
-  `evaluation/`.
+* **Two definitions of a merge.** The labels come from the cache's merge sites (`length_v2`,
+  the older metric's walk on the cache graph), the capsule has its own rule. Section 5 counts the
+  difference between the two metrics. Which condition of the two searches makes it was not
+  traced, here or in `evaluation/`, and no site of either list was looked at in the image, so
+  neither list is shown to be the right one.
+* **The reference metric is read, not run.** Section 5 takes its merge sites from `metrics_out/`
+  (computed on every fragment SWC, not on the cache graph) and records which file it read. A
+  reference run made again changes those numbers only if its output changes; the old package's
+  merge total was the same in three runs on 794495.
+* **The reference split count is computed from the cache's labels, not taken from the reference
+  run.** It is that metric's definition (segments that label a neuron, minus one) on the labels
+  the cache stores, and comes to 95% of the run's own total on the raw SWCs. The run gives no
+  count restricted to the segments the cache holds, which is the figure the candidates and the
+  capsule's count on the cache graph can be set against.
 * **Joins on the unedited graph.** The joins measure what the candidates labeled 1 cover. They
   are not the edit procedure of `evaluation/`, where merges are cut first.
 * **Counts, not sites.** No site was looked at in the image. The classes say where a candidate

@@ -162,7 +162,13 @@ Follow-up of 2026-11-28, on the user's decisions:
   the superseded 794495 line of `configs/segmentation_datasets.rtf` was removed, so a missing JSON
   entry fails instead of falling back to the raw segmentation; `docs/fragment_segmentation_match.md`
   says at its top which receipt is each brain's present one. Earlier names and figures that remain
-  are dated records.
+  are dated records;
+* `candidate/` got a sixth step (`compare_with_reference.py`, [candidate/README.md](../candidate/README.md),
+  section 5): the reference metric of `metrics_out/` beside the candidates and the capsule, merge
+  sites and split count. It is the folder's only reader of `metrics_out/`. After a brain's cache
+  changes, its `candidate/results/` are made again in this order: `run_brain.sh <brain>`,
+  `compare_with_capsule.py`, then, once the brain's reference metrics have been run for the new
+  segmentation, `compare_with_reference.py`, which refuses a reference run of another segmentation.
 
 Not redone: no evolution run has yet been made on the new validation pools, and the two default
 frozen detectors are still those fitted on 794495 in 2026-10, on the segmentation it had then
