@@ -167,7 +167,9 @@ Follow-up of 2026-11-28, on the user's decisions:
   section 5): the reference metric of `metrics_out/` beside the candidates and the capsule, merge
   sites and split count. It is the folder's only reader of `metrics_out/`. After a brain's cache
   changes, its `candidate/results/` are made again in this order: `run_brain.sh <brain>`,
-  `compare_with_capsule.py`, then, once the brain's reference metrics have been run for the new
+  `compare_with_capsule.py`, `plot_precision_recall.py` (the folder's figure,
+  `candidate/figures/precision_recall.png`, is in Git while the results are not, so it is drawn
+  again from the new summary), then, once the brain's reference metrics have been run for the new
   segmentation, `compare_with_reference.py`, which refuses a reference run of another segmentation.
   Since 2026-11-28 the capsule is that folder's standard for an error (the user's decision; the
   labels and the pools are not affected), and `compare_with_capsule.py` also writes each brain's

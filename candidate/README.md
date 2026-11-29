@@ -55,8 +55,10 @@ site list) into `reference_comparison.json`.
 | `build_capsule_inputs.py` | step 3: the cache graph as SWCs for the capsule, unedited and with the split candidates labeled 1 joined | yes |
 | `compare_with_capsule.py` | step 5: the candidates by the capsule (its merge sites and its splits with and without a candidate, the candidates at one and their labels), the capsule's counts before and after the joins, and the tables of all brains | yes |
 | `compare_with_reference.py` | step 6: the reference metric (the older version of the capsule's package, which the labels follow) beside the candidates and the capsule: its merge sites against the merge candidates and the capsule's merge sites, and its split count before and after the joins against the capsule's | yes |
+| `plot_precision_recall.py` | the figure: recall and precision of the candidates by the capsule, per brain and per kind, from `results/summary.csv`; it states that the candidates come from heuristic rules and gives each rule in a sentence, written from the parameters in the brains' `candidates.json` | yes |
 | `run_brain.sh` | steps 1 to 4 for one brain, each in its environment | yes |
 | `README.md` | this file, with the results | yes |
+| `figures/precision_recall.png` | the figure of `plot_precision_recall.py`, shown at the head of the results | yes |
 | `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`; `unedited/capsule/split_places.csv`, the places of the capsule's splits); `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `split_places_vs_candidates.csv`, `split_candidates_at_capsule_splits.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json` | no (`results/` is ignored) |
 | `results/summary.csv`, `results/summary.md` | one row per brain with every number; the tables of sections 1 to 4 below | no |
 | `results/reference_summary.csv`, `results/reference_summary.md` | the same for step 6; the tables of section 5 | no |
@@ -74,6 +76,8 @@ done; wait
 python candidate/compare_with_capsule.py
 # the reference metric's merge sites and split count beside both (panda; loads the eight caches side by side, 2 minutes)
 python candidate/compare_with_reference.py
+# the figure of recall and precision by the capsule, from the summary of step 5 (panda, seconds)
+python candidate/plot_precision_recall.py
 ```
 
 1. **Candidates** (`enumerate_candidates.py`, panda). `candidate_rules.build_universe` under the
@@ -111,6 +115,10 @@ python candidate/compare_with_reference.py
    the capsule's count on the same graphs. It refuses a reference run that is not of the cache's
    segmentation.
 
+**The figure** (`plot_precision_recall.py`, panda, seconds) is drawn from the summary of step 5 and
+from the rules that step 1 recorded. `figures/precision_recall.png` is in Git while `results/` is
+not, so it is drawn again whenever step 5 has been run again.
+
 ## Definitions
 
 * **Candidate.** Merge: a node of the fragment graph, either a branching node (degree 3 or
@@ -142,6 +150,12 @@ python candidate/compare_with_reference.py
   fragments the candidate's nearest occurrence lies. The split takes the first class that applies
   among those candidates: labeled 1; labeled 0; one that ground truth cannot judge; none. A
   candidate is at a capsule split when it pairs the sides of at least one.
+* **Recall and precision by the capsule** (the figure). Recall: of the errors the capsule counts,
+  the share that has a candidate (merge sites reached; splits reached). Precision: of the
+  candidates the capsule could judge, the share at one of its errors. For merge those are the
+  candidates on the segments the capsule evaluated, for split the candidates between two such
+  segments. Both describe the candidate rules alone: no policy ranks or chooses among the
+  candidates, and the labels play no part.
 * **Splits the joins remove.** The second measure on the split side: the change of the capsule's
   count when the candidates labeled 1 are joined, together with the merges the joins make.
 * **Named on pieces.** A label belongs to a pair of segments, a join to two connected pieces of
@@ -172,6 +186,26 @@ and the total of 162 merges are the same, while four merge sites are now counted
 neuron (N031-802449-JT instead of N032-802449-PP) and one of the four lies 10 um from where it
 was, on the same segment: the capsule's merge count per neuron is not reproducible between runs
 ([evaluation/README.md](../evaluation/README.md)). No number of the tables below changed with it.
+
+### In one figure: recall and precision by the capsule
+
+![Recall and precision of the candidates by the capsule, per brain and per kind](figures/precision_recall.png)
+
+Drawn on 2026-11-28 by `plot_precision_recall.py` from `results/summary.csv`; the counts are those
+of the first tables of sections 3 and 4. The candidates are chosen by a heuristic: one fixed
+geometric rule per kind, read off the fragment graph alone, with no image, no ground truth and no
+learned model or policy. The band above each kind's bars gives its rule in a sentence and by its
+name in `proofreader_evolve/candidate_pools.json`; the sentence is written from the parameters that
+each brain's `candidates.json` records, and the script stops if the brains do not share one rule.
+
+| | Recall, all brains | by brain | Precision, all brains | by brain |
+|---|---|---|---|---|
+| Merge | 74.6% (563 of 755 capsule merge sites) | 51.9% to 81.7% | 1.3% (568 of 43,354 candidates) | 0.4% to 3.0% |
+| Split | 82.1% (41,697 of 50,815 capsule splits) | 75.1% to 92.8% | 58.9% (36,400 of 61,830 candidates) | 52.2% to 73.6% |
+
+The two kinds differ in precision, not in recall: the rules put a candidate at three of four
+capsule merges and at four of five capsule splits, while one merge candidate in 76 is at a capsule
+merge and more than one split candidate in two is at a capsule split.
 
 ### 1. How many candidates, how many labeled 1
 
