@@ -1,4 +1,4 @@
-# The candidate stage as it is: how many candidates, how many labeled 1, and what the capsule counts
+# The candidate stage as it is: how many candidates, and how they stand against what the capsule counts
 
 *Part of the [exa-spim-agent](../README.md) documentation.*
 
@@ -10,10 +10,21 @@ agent is given a part in the choice of sites, this folder measures the stage as 
 
 1. how many candidates the rules produce;
 2. how many of them the labels call an error (label 1), and how many ground truth can judge at all;
-3. how the candidates labeled 1 relate to the errors that the CodeOcean capsule counts
-   ([`evaluation/`](../evaluation/README.md)), the metric that judges an edited graph;
-4. how much of the distance found in 3 is the distance between the capsule and the reference
-   metric, the older version of its package that the labels follow (added 2026-11-28).
+3. how the candidates stand against the errors that the CodeOcean capsule counts
+   ([`evaluation/`](../evaluation/README.md)), the metric that judges an edited graph: how many of
+   its merge sites have a candidate, which candidates are at one, what the labels say there, and
+   how many of its splits the split candidates account for;
+4. how much of the distance between the labels and the capsule is the distance between the
+   capsule and the reference metric, the older version of its package that the labels follow
+   (added 2026-11-28).
+
+**The capsule is the standard here (the user, 2026-11-28: "we will use the capsule in the
+candidate/ related calculation").** The two versions of the metric do not report the same merges
+(section 5). In the calculations of this folder an error is what the capsule counts: a merge is a
+merge site it reports on the cache graph, and the splits are its count. The labels of the
+evolution runs follow the older version; every table keeps them, as what the policies are trained
+and scored on, and no longer as the truth the candidates are measured against. Only this folder's
+reading changes with that: the caches, their labels, the pools and the runs are as they were.
 
 Nothing here feeds an evolution run, and no cache, pool table or file of the capsule is changed.
 
@@ -41,11 +52,11 @@ site list) into `reference_comparison.json`.
 |---|---|---|
 | `enumerate_candidates.py` | step 1: the declared rules on a brain's cache; the candidates with their labels and the counts | yes |
 | `build_capsule_inputs.py` | step 3: the cache graph as SWCs for the capsule, unedited and with the split candidates labeled 1 joined | yes |
-| `compare_with_capsule.py` | step 5: the capsule's merge sites against the merge candidates, the capsule's counts before and after the joins, and the tables of all brains | yes |
+| `compare_with_capsule.py` | step 5: the merge candidates by the capsule (its merge sites with and without a candidate, the candidates at a site and their labels), the capsule's counts before and after the joins, and the tables of all brains | yes |
 | `compare_with_reference.py` | step 6: the reference metric (the older version of the capsule's package, which the labels follow) beside the candidates and the capsule: its merge sites against the merge candidates and the capsule's merge sites, and its split count before and after the joins against the capsule's | yes |
 | `run_brain.sh` | steps 1 to 4 for one brain, each in its environment | yes |
 | `README.md` | this file, with the results | yes |
-| `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`); `merge_sites_vs_candidates.csv`, `merge_labeled_1_vs_capsule.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json` | no (`results/` is ignored) |
+| `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`); `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json` | no (`results/` is ignored) |
 | `results/summary.csv`, `results/summary.md` | one row per brain with every number; the tables of sections 1 to 4 below | no |
 | `results/reference_summary.csv`, `results/reference_summary.md` | the same for step 6; the tables of section 5 | no |
 | `results/<brain>.log`, `results/<brain>.enumerate.log` | the console log of a brain; for the six brains measured on 2026-11-26, the log of step 1 run a second time that day, which added the neuron names to the tables (the candidates came out identical) | no |
@@ -81,7 +92,9 @@ python candidate/compare_with_reference.py
    first, and a join between two pieces that earlier joins already connect is skipped.
 4. **The capsule** (`evaluation/run_capsule_original.py`, unmodified capsule code) on the three
    graphs.
-5. **Comparison** (`compare_with_capsule.py`, panda), for all brains at once.
+5. **The candidates by the capsule** (`compare_with_capsule.py`, panda, half a minute), for all
+   brains at once: which of the capsule's merge sites have a candidate, which candidates are at a
+   site and what label they carry, and the capsule's counts before and after the joins.
 6. **The reference metric** (`compare_with_reference.py`, panda), for all brains at once. The
    labels follow the repository's reference metric, the older `segmentation_skeleton_metrics` of
    panda (`notebooks/evaluate_skeleton_metrics.py`, run on every fragment SWC;
@@ -107,19 +120,24 @@ python candidate/compare_with_reference.py
   ground-truth node and the candidate is within 150 um of one. Split: both segments label a
   ground-truth node.
 * **A capsule merge site and a candidate at the same place.** The candidate is a node of the
-  site's segment within 20 um (Euclidean) of the site. Each capsule site falls in the first
-  class that applies: a candidate labeled 1 is there; one labeled 0; one that ground truth
-  cannot judge; none.
+  site's segment within 20 um (Euclidean) of the site.
+* **A merge by the capsule** (the folder's standard). A merge candidate at a capsule merge site of
+  the unedited cache graph. A site is reached when it has such a candidate. The capsule reads only
+  the fragments of the segments it finds under ground truth (step 2); a candidate on any other
+  segment is outside what it can say.
+* **The labels at a capsule site.** Each capsule site falls in the first class that applies: a
+  candidate labeled 1 is there; one labeled 0; one that ground truth cannot judge; none.
 * **Splits the candidates account for.** The capsule counts splits per neuron and gives no
   positions (a split is a place where the neuron's ground truth passes from one fragment to
-  another, directly or over an unlabeled stretch that reaches no tip). The measure is therefore
-  the change of its count when the candidates labeled 1 are joined, together with the merges
-  the joins make.
+  another, directly or over an unlabeled stretch that reaches no tip). So no single split
+  candidate can be called right or wrong by the capsule. The measure is the change of its count
+  when the candidates labeled 1 are joined, together with the merges the joins make; the label
+  only chooses which candidates are joined.
 * **Named on pieces.** A label belongs to a pair of segments, a join to two connected pieces of
   the graph. `named_on_pieces` says whether ground truth puts those two pieces next to each
   other (`join_split_candidates.piece_truth`, the reading `labels`).
 
-## Results (2026-11-26; 789202 and 841260 again on 2026-11-27; section 5 on 2026-11-28)
+## Results (2026-11-26; 789202 and 841260 again on 2026-11-27; section 5 and the first table of section 3 on 2026-11-28)
 
 Run on n08 at commit `b7f66e5` (plus this folder and the `--segments-only` option of the
 capsule runner, not committed then), with the rules `junction+tip_to_shaft|nms=20|gap=20|k=2|r=150`
@@ -131,7 +149,10 @@ and every step of this folder was run again for the two brains (their earlier ou
 their earlier rows are at the end of this section).
 The tables are those of `results/summary.md`; every number is in `results/summary.csv`. Section 5
 was measured on 2026-11-28 at commit `807c59b` (plus `compare_with_reference.py`) on the same
-caches and candidates; its tables are those of `results/reference_summary.md`.
+caches and candidates; its tables are those of `results/reference_summary.md`. The first table of
+section 3 (the candidates by the capsule) was added the same day at commit `d262370` (plus the
+change of `compare_with_capsule.py`), from the same candidates and capsule runs; step 5 run again
+left every earlier number as it was.
 
 ### 1. How many candidates, how many labeled 1
 
@@ -182,10 +203,45 @@ many have a candidate.
 * 88% of the pairs have a candidate (28,192 of 31,963). Four brains are at 97% or more; 789202 is
   at 92%, 841260 at 91%, 754612 at 90% and 802449 at 80%.
 
-### 3. Merge candidates and the capsule's merge sites
+### 3. Merge candidates by the capsule
 
-The capsule's merge sites on the unedited cache graph, by the candidate of the site's segment
-that lies within 20 um, and the candidates labeled 1 by whether a capsule site is there.
+By the folder's standard a merge candidate is a merge when it lies at a merge site that the
+capsule reports on the unedited cache graph (a node of the site's segment within 20 um). The
+capsule's sites by whether the rule put a candidate there, and the candidates at a site with the
+label they carry:
+
+| Brain | Capsule merge sites | with a candidate | without | a candidate of the segment within 150 um | Merge candidates | on a segment the capsule evaluated | at a capsule site | of those, labeled 1 | labeled 0 | not judgeable |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 754610 | 54 | 33 | 21 | 51 | 191,083 | 3,445 | 33 | 16 | 17 | 0 |
+| 754612 | 29 | 22 | 7 | 27 | 70,950 | 2,373 | 23 | 15 | 8 | 0 |
+| 754613 | 17 | 13 | 4 | 15 | 78,253 | 1,521 | 14 | 6 | 8 | 0 |
+| 802449 | 162 | 113 | 49 | 126 | 79,621 | 11,599 | 113 | 86 | 27 | 0 |
+| 789202 | 27 | 14 | 13 | 19 | 8,679 | 3,482 | 14 | 8 | 6 | 0 |
+| 794491 | 179 | 145 | 34 | 166 | 542,686 | 9,419 | 147 | 106 | 41 | 0 |
+| 794493 | 96 | 67 | 29 | 86 | 198,751 | 6,257 | 67 | 20 | 47 | 0 |
+| 841260 | 191 | 156 | 35 | 169 | 130,601 | 5,258 | 157 | 107 | 50 | 0 |
+| all | 755 | 563 | 192 | 659 | 1,300,624 | 43,354 | 568 | 364 | 204 | 0 |
+
+* **The present rule puts a candidate at three quarters of the capsule's merge sites**: 563 of
+  755 (75%), from 52% on 789202 to 82% on 841260. Against the cache's own recorded sites the same
+  rule reaches 88% (section 2).
+* **The 192 sites it does not reach.** 59 have a candidate of their segment within 50 um and 96
+  within 150 um, so 659 sites (87%) have one within 150 um. The other 96 have none within 150 um:
+  at 27 the segment's nearest candidate is farther away, and 69 (9% of all sites) are on a segment
+  that has no candidate at all.
+* **568 candidates are merges by the capsule**, one per site reached and two at five sites (the
+  rule keeps one candidate per 20 um of a segment; no candidate is at two sites): 432 branching
+  nodes and 136 shaft nodes next to another segment's tip. They are 1.3% of the 43,354 candidates
+  on segments the capsule evaluated, one in 76 (0.4% on 789202 to 3.0% on 841260). The other 1.26
+  million candidates are on segments under no ground truth, which the capsule does not read.
+* **The labels call 64% of them a merge.** 364 of the 568 are labeled 1 and 204 are labeled 0;
+  ground truth can judge all of them. By brain 30% (794493) to 76% (802449). In the other
+  direction 158 of the 522 candidates labeled 1 are not at a capsule site. A policy that ranked
+  the labels perfectly would rank 204 merges of the capsule as non-errors and 158 places the
+  capsule does not count as errors.
+
+The same sites by the labels: the candidate of the site's segment that lies within 20 um, and the
+candidates labeled 1 by whether a capsule site is there.
 
 | Brain | Capsule merge sites | a candidate labeled 1 there | labeled 0 | not judgeable | no candidate | a recorded cache site there | Candidates labeled 1 | at a capsule site |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -203,7 +259,8 @@ that lies within 20 um, and the candidates labeled 1 by whether a capsule site i
   from 21% on 794493 to 59% on 794491.
 * **The rule reaches more of them than the labels do.** At another 200 sites (26%) a candidate
   of the segment is there and its label is 0. At 192 sites (25%) the segment has no candidate
-  within 20 um. So 563 of the 755 sites (75%) have a candidate of the present rule.
+  within 20 um. (The 204 candidates labeled 0 of the first table are 202 at these 200 sites and 2
+  at sites that also have a candidate labeled 1.)
 * **The two site lists differ.** 407 capsule sites have a merge site of the cache within 20 um;
   348 do not, and those are sites the labels cannot have. Of the 392 sites without a candidate
   labeled 1, 45 have a recorded cache site (40 of them in the class without any candidate: the
@@ -220,7 +277,9 @@ that lies within 20 um, and the candidates labeled 1 by whether a capsule site i
 ### 4. Split candidates and the capsule's split count
 
 The capsule's counts on the unedited cache graph, after every split candidate labeled 1 is
-joined, and after only those with 50 um on both pieces are joined.
+joined, and after only those with 50 um on both pieces are joined. The capsule gives no position
+of a split, so this change of its count is the folder's measure on the split side; the labels
+only choose the candidates that are joined.
 
 | Brain | Capsule splits | Candidates labeled 1 | Joins made | splits after | merge sites added | Joins made, 50 um | splits after | merge sites added |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -297,7 +356,9 @@ split candidates labeled 1 among the judgeable ones from 42% to 46%, the splits 
 ### 5. The reference metric: how much of the gap is the metric's version
 
 Section 3 says that fewer than half of the capsule's merge sites have a candidate labeled 1, and
-section 4 that the candidates labeled 1 account for two thirds of its splits. The labels do not
+section 4 that the candidates labeled 1 account for two thirds of its splits. This section says
+where that distance comes from; the capsule stays the folder's standard, and the reference metric
+is not a second one. The labels do not
 follow the capsule. They follow the repository's reference metric, the older version of the
 capsule's package (`metrics_out/<brain>/<segmentation>/`, computed in panda on every fragment SWC;
 the runs of 789202 and 841260 are those of 2026-11-27, of their present segmentation). In short:
@@ -461,13 +522,16 @@ segments of a join become one), on the neurons both sides have:
 
 * The pools are large against what can be judged: 4.9 million candidates on eight brains,
   102,571 of them judgeable, 28,714 labeled 1.
-* Measured against the cache's own ground truth the rules reach about nine in ten of what is
-  recorded (88% of the merge sites at the label radius, 88% of the pairs).
-* Measured against the capsule, the merge side is limited by the labels before it is limited by
-  the rule: a candidate of the present rule is at 75% of the capsule's merge sites, a candidate
-  labeled 1 at 48%. A policy that ranked the labels perfectly would point at fewer than half of
-  the merges the capsule counts on these brains, and 30% of what the labels call a merge the
-  capsule does not count.
+* **By the capsule, the folder's standard, the merge rule reaches three quarters of the errors.**
+  A candidate is at 563 of the capsule's 755 merge sites (75%), and 568 of the 43,354 candidates
+  on the segments it evaluated are at one. Half of the 192 sites the rule misses have no
+  candidate of their segment within 150 um. This, and not the figure against the cache's own
+  record, is the reach a rule or an agent that chooses sites is to be compared with.
+* **On the merge side the labels are another truth.** They mark 364 of those 568 candidates and
+  158 that are at no capsule site. A candidate labeled 1 is at 48% of the capsule's merge sites:
+  a policy that ranked the labels perfectly would point at fewer than half of the merges the
+  capsule counts on these brains, and 30% of what the labels call a merge the capsule does not
+  count. The merge side is limited by the labels before it is limited by the rule.
 * Most of that is not the candidate stage. The labels follow the older version of the metric, and
   the two versions report different merges (section 5): 406 sites in common out of 620 and 755.
   Against the older version's own sites a candidate labeled 1 is at 76%, and 325 of the 392
@@ -475,6 +539,9 @@ segments of a join become one), on the neurons both sides have:
   scored on labels of one definition of a merge while `evaluation/` judges their edits by another.
 * On the split side the candidates labeled 1 cover about two thirds of the capsule's splits on
   the cache graph, and joining them is not safe as long as merges are in the graph.
+* Measured against the cache's own ground truth, which is what the labels see, the rules reach
+  about nine in ten of what is recorded (88% of the merge sites at the label radius, 88% of the
+  pairs).
 * On the split side the metric's version matters little: on the cache graph the older version
   counts as many splits as the capsule within 2%, and the candidates labeled 1 account for 55%
   of its count there. What limits the split side is the scope: two thirds of the older version's
@@ -495,11 +562,26 @@ segments of a join become one), on the neurons both sides have:
 * **The cache graph is the scope.** The candidates and the capsule's counts are those of
   fragments of at least 100 um. On the raw SWCs the capsule counts far more splits (16,551
   against 6,406 on 841260, `evaluation/README.md`); no candidate reaches the rest.
-* **Two definitions of a merge.** The labels come from the cache's merge sites (`length_v2`,
-  the older metric's walk on the cache graph), the capsule has its own rule. Section 5 counts the
-  difference between the two metrics. Which condition of the two searches makes it was not
-  traced, here or in `evaluation/`, and no site of either list was looked at in the image, so
+* **Two definitions of a merge; the folder takes the capsule's.** The labels come from the
+  cache's merge sites (`length_v2`, the older metric's walk on the cache graph), the capsule has
+  its own rule, and since 2026-11-28 the capsule's is the standard here by the user's decision.
+  Section 5 counts the difference between the two metrics. Which condition of the two searches
+  makes it was not traced, here or in `evaluation/`, and no site of either list was looked at in
+  the image: the capsule is taken because it is the metric that judges an edited graph, and
   neither list is shown to be the right one.
+* **A merge by the capsule is a position on an evaluated segment.** A candidate counts when it
+  is within 20 um (Euclidean) of a capsule site on the site's segment; the labels use 20 um along
+  the fragment's cable. A candidate that is not at a site is not thereby shown to be no merge:
+  the capsule reports a site where a fragment leaves a traced neuron and reads only segments under
+  ground truth. Of the 43,354 candidates on evaluated segments 2,572 are outside what the labels'
+  ground truth can judge (farther than 150 um from a ground-truth node, or on a segment only the
+  capsule's list has).
+* **No verdict of the capsule on a single split candidate.** It gives no split positions. The
+  split side is measured by the joins, and which candidates are joined is still decided by the
+  labels (ground truth puts the two segments next to each other).
+* **The standard holds inside this folder.** The caches, the pool tables and the evolution runs
+  keep the labels of `length_v2`; changing what a policy is trained and scored on would be another
+  decision and another rebuild.
 * **The reference metric is read, not run.** Section 5 takes its merge sites from `metrics_out/`
   (computed on every fragment SWC, not on the cache graph) and records which file it read. A
   reference run made again changes those numbers only if its output changes; the old package's

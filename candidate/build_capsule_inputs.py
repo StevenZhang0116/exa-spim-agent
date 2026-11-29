@@ -1,8 +1,8 @@
 """Write a brain's cache graph for the capsule: unedited, and with the split candidates labeled 1 joined.
 
 The capsule (``evaluation/run_capsule_original.py``) counts merges and splits of a set of
-fragment SWCs against ground truth. To ask how the candidates labeled 1 relate to what it counts,
-it needs the graph the candidates live on, the fragment graph of the labeled cache:
+fragment SWCs against ground truth. To judge the candidates by what it counts, it needs the graph
+the candidates live on, the fragment graph of the labeled cache:
 
 * ``unedited/fragments.zip``: the cache's fragments of the segments under ground truth. Its merge
   sites are compared with the merge candidates by position (``compare_with_capsule.py``).

@@ -169,6 +169,9 @@ Follow-up of 2026-11-28, on the user's decisions:
   changes, its `candidate/results/` are made again in this order: `run_brain.sh <brain>`,
   `compare_with_capsule.py`, then, once the brain's reference metrics have been run for the new
   segmentation, `compare_with_reference.py`, which refuses a reference run of another segmentation.
+  Since 2026-11-28 the capsule is that folder's standard for an error (the user's decision; the
+  labels and the pools are not affected), and `compare_with_capsule.py` also writes each brain's
+  `merge_candidates_at_capsule_sites.csv`; the order above is unchanged.
 
 Not redone: no evolution run has yet been made on the new validation pools, and the two default
 frozen detectors are still those fitted on 794495 in 2026-10, on the segmentation it had then

@@ -612,7 +612,8 @@ differs was not traced; the site lists of the two metric versions themselves are
 side in [`candidate/`](../candidate/README.md), section 5 (406 common sites on eight brains out
 of the older version's 620 and the capsule's 755). A policy trained and measured on these labels is aimed at the first
 group only; relabeling by the capsule's rule would put a candidate within 20 um of 156 of the
-191 sites. (A policy's cuts do remove some sites of the second group all the same: see the
+191 sites (`candidate/` takes the capsule's sites as its standard since 2026-11-28 and counts
+this on eight brains in its section 3: 563 of 755 sites). (A policy's cuts do remove some sites of the second group all the same: see the
 section on a policy's cuts.)
 
 Limits: one brain here (the cut of every labeled merge with the Arborist rule was repeated on

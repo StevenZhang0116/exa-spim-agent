@@ -1,16 +1,22 @@
-"""Relate the candidates labeled 1 to what the capsule counts, and write the tables of all brains.
+"""Judge the candidates by what the capsule counts, and write the tables of all brains.
 
 Reads what the other steps left in ``candidate/results/<brain>/``; nothing is enumerated or
 evaluated here.
 
+The capsule is this folder's standard (the user, 2026-11-28): a merge is a merge site the capsule
+reports, the splits are the capsule's count. The labels of the evolution runs, which follow an
+older version of the metric, are set beside it.
+
 Merge candidates, by position. The capsule lists the merge sites of the unedited cache graph
 with their segment. A site and a candidate are at the same place when the candidate is a node of
-the site's segment within 20 um (Euclidean). Each site falls in one class, the first that
-applies: a candidate labeled 1 is there; a candidate labeled 0; a candidate ground truth cannot
-judge; no candidate. In the other direction each candidate labeled 1 has a capsule site of its
-segment within 20 um or not. The merge sites the cache records (the source of the labels) are set
-against the capsule's in the same way, which tells a difference between the two site lists from a
-site the candidate rule does not reach.
+the site's segment within 20 um (Euclidean). By the capsule a candidate is a merge when it is at
+a site; those candidates are counted and listed, with the label each of them carries, and the
+sites are counted by whether the rule put a candidate there. Against the labels, each site falls
+in one class, the first that applies: a candidate labeled 1 is there; a candidate labeled 0; a
+candidate ground truth cannot judge; no candidate. In the other direction each candidate labeled
+1 has a capsule site of its segment within 20 um or not. The merge sites the cache records (the
+source of the labels) are set against the capsule's in the same way, which tells a difference
+between the two site lists from a site the candidate rule does not reach.
 
 Split candidates, by effect. The capsule gives a split count per neuron and no positions, so the
 measure is what the count does when the candidates labeled 1 are joined
@@ -22,6 +28,7 @@ Ground truth. The cache and the capsule read the tracings from two folders of th
 neuron the capsule does not have is counted, because the capsule cannot see it.
 
 Written: per brain ``merge_sites_vs_candidates.csv`` (one row per capsule site),
+``merge_candidates_at_capsule_sites.csv`` (one row per candidate at a capsule site),
 ``merge_labeled_1_vs_capsule.csv`` (one row per candidate labeled 1) and ``comparison.json``;
 for all brains ``candidate/results/summary.csv`` and ``summary.md``. A brain without capsule
 results keeps its candidate counts in both.
@@ -48,6 +55,7 @@ from plot_merge_policy_cuts import totals  # noqa: E402
 
 BRAINS = ("754610", "754612", "754613", "802449", "789202", "794491", "794493", "841260")
 RADIUS_UM = 20.0
+WIDER_UM = (50, 150)                # how far a site without a candidate is from the segment's nearest one
 POSITION = ["x_um", "y_um", "z_um"]
 SITE_CLASSES = ("labeled 1", "labeled 0", "not judgeable", "none")
 
@@ -87,7 +95,7 @@ def merge_overlap(sites, candidates, cache_sites):
         "merge_id": sites.get("Merge_ID"), "gt_neuron": sites.get("GroundTruth_ID"), "segment_id": site_segment,
         "x_um": site_xyz[:, 0], "y_um": site_xyz[:, 1], "z_um": site_xyz[:, 2], "candidate_there": found,
         "nearest_labeled_1_um": distance["labeled 1"], "nearest_labeled_0_um": distance["labeled 0"],
-        "nearest_cache_site_um": to_cache_site})
+        "nearest_candidate_um": np.minimum.reduce(list(distance.values())), "nearest_cache_site_um": to_cache_site})
 
     positives = candidates[candidates["label"] == 1].copy()
     positives["nearest_capsule_site_um"] = nearest_on_segment(
@@ -95,12 +103,37 @@ def merge_overlap(sites, candidates, cache_sites):
     cache_to_site = nearest_on_segment(cache_xyz, cache_segment, site_xyz, site_segment)
     counts = {"capsule_sites": len(site_xyz),
               **{f"sites_{name.replace(' ', '_')}": int((found == name).sum()) for name in SITE_CLASSES},
+              **{f"sites_with_a_candidate_within_{reach}_um": int((site_table["nearest_candidate_um"] <= reach).sum())
+                 for reach in WIDER_UM},
+              "sites_on_a_segment_without_candidates": int(np.isinf(site_table["nearest_candidate_um"]).sum()),
               "sites_with_a_cache_site": int((to_cache_site <= RADIUS_UM).sum()),
               "labeled_1": len(positives),
               "labeled_1_at_a_capsule_site": int((positives["nearest_capsule_site_um"] <= RADIUS_UM).sum()),
               "labeled_1_within_100_um_of_a_site": int((positives["nearest_capsule_site_um"] <= 100).sum()),
               "cache_sites": len(cache_sites), "cache_sites_at_a_capsule_site": int((cache_to_site <= RADIUS_UM).sum())}
     return site_table, positives, counts
+
+
+def at_capsule_sites(sites, candidates, evaluated):
+    """The merge candidates by the capsule: those at one of its merge sites (a node of the site's
+    segment within 20 um), with the label each carries, and how many lie on a segment the capsule
+    evaluated at all; returns the candidates at a site and the counts."""
+    site_xyz = site_positions(sites)
+    site_segment = sites["Segment_ID"].to_numpy(dtype=np.int64) if len(sites) else np.zeros(0, dtype=np.int64)
+    there = candidates[candidates["segment_id"].isin(np.unique(site_segment))].copy()
+    there["nearest_capsule_site_um"] = nearest_on_segment(
+        there[POSITION].to_numpy(dtype=float), there["segment_id"].to_numpy(dtype=np.int64), site_xyz, site_segment)
+    there = there[there["nearest_capsule_site_um"] <= RADIUS_UM]
+    label = there["label"].to_numpy(dtype=float)
+    on_evaluated = candidates["segment_id"].astype(str).isin(evaluated)
+    counts = {"candidates_on_evaluated_segments": int(on_evaluated.sum()),
+              "judgeable_on_evaluated_segments": int((on_evaluated & candidates["label"].notna()).sum()),
+              "candidates_at_a_capsule_site": len(there),
+              "at_a_capsule_site_labeled_1": int((label == 1).sum()), "at_a_capsule_site_labeled_0": int((label == 0).sum()),
+              "at_a_capsule_site_not_judgeable": int(np.isnan(label).sum()),
+              "at_a_capsule_site_by_family": {str(family): int(count)
+                                              for family, count in there["candidate_family"].value_counts().items()}}
+    return there, counts
 
 
 def split_effect(directory, base_results, base_sites):
@@ -139,9 +172,13 @@ def compare(brain, results):
     lacking = in_cache - in_capsule
 
     cache_sites = pd.read_csv(results / "gt_merge_sites.csv")
-    site_table, positives, merge = merge_overlap(sites, pd.read_csv(results / "merge_candidates.csv.gz"), cache_sites)
+    candidates = pd.read_csv(results / "merge_candidates.csv.gz")
+    site_table, positives, merge = merge_overlap(sites, candidates, cache_sites)
+    at_sites, by_capsule = at_capsule_sites(sites, candidates, listed)
+    merge.update({"sites_with_a_candidate": merge["capsule_sites"] - merge["sites_none"], **by_capsule})
     merge["cache_sites_found_on_a_neuron_the_capsule_lacks"] = int(cache_sites["gt_neuron"].isin(lacking).sum())
     site_table.to_csv(results / "merge_sites_vs_candidates.csv", index=False)
+    at_sites.to_csv(results / "merge_candidates_at_capsule_sites.csv", index=False)
     positives.to_csv(results / "merge_labeled_1_vs_capsule.csv", index=False)
 
     named = pd.read_csv(results / "split_candidates.csv.gz", usecols=["label", "named_by"], dtype={"named_by": str})
@@ -175,7 +212,9 @@ def flat(comparison):
         row.update({f"{kind}_{key}": value for key, value in comparison["candidates"][kind].items()})
     row.update({f"reach_{key}": value for key, value in comparison["reach"].items()})
     row.update({f"unedited_{key}": value for key, value in comparison.get("unedited", {}).items()})
-    row.update({f"merge_{key}": value for key, value in comparison.get("merge", {}).items()})
+    row.update({f"merge_{key}": value for key, value in comparison.get("merge", {}).items() if not isinstance(value, dict)})
+    row.update({f"merge_at_a_capsule_site_{family}": count
+                for family, count in comparison.get("merge", {}).get("at_a_capsule_site_by_family", {}).items()})
     row.update({f"split_{key}": value for key, value in comparison.get("split", {}).items() if not isinstance(value, dict)})
     for name in ("joined", "joined_s50"):
         row.update({f"{name}_{key}": value for key, value in comparison.get("split", {}).get(name, {}).items()})
@@ -198,6 +237,11 @@ def markdown(table):
               ("split_candidates", 0), ("split_judgeable", 0), ("split_label_1", 0)]
     reach = [("brain", 0), ("reach_merge_sites", 0), ("reach_merge_sites_with_a_candidate", 0),
              ("reach_merge_sites_with_a_candidate_150_um", 0), ("reach_split_pairs", 0), ("reach_split_pairs_with_a_candidate", 0)]
+    truth = [("brain", 0), ("merge_capsule_sites", 0), ("merge_sites_with_a_candidate", 0), ("merge_sites_none", 0),
+             ("merge_sites_with_a_candidate_within_150_um", 0),
+             ("merge_candidates", 0), ("merge_candidates_on_evaluated_segments", 0), ("merge_candidates_at_a_capsule_site", 0),
+             ("merge_at_a_capsule_site_labeled_1", 0), ("merge_at_a_capsule_site_labeled_0", 0),
+             ("merge_at_a_capsule_site_not_judgeable", 0)]
     merge = [("brain", 0), ("merge_capsule_sites", 0), ("merge_sites_labeled_1", 0), ("merge_sites_labeled_0", 0),
              ("merge_sites_not_judgeable", 0), ("merge_sites_none", 0), ("merge_sites_with_a_cache_site", 0),
              ("merge_labeled_1", 0), ("merge_labeled_1_at_a_capsule_site", 0)]
@@ -228,7 +272,12 @@ def markdown(table):
         "| Brain | Recorded merge sites | a candidate within 20 um of cable | within 150 um "
         "| Pairs of cache segments ground truth puts next to each other | with a candidate |",
         "|---|---:|---:|---:|---:|---:|", *rows(table, reach), "",
-        f"Merge: the capsule's sites on the unedited graph against the candidates ({RADIUS_UM:g} um, same segment)", "",
+        f"Merge: the candidates by the capsule (a merge is a candidate at a capsule site: {RADIUS_UM:g} um, same segment)", "",
+        "| Brain | Capsule merge sites | with a candidate | without | a candidate of the segment within 150 um "
+        "| Merge candidates | on a segment the capsule evaluated | at a capsule site | of those, labeled 1 | labeled 0 "
+        "| not judgeable |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|", *rows(judged, truth), "",
+        f"Merge: the capsule's sites on the unedited graph against the labels of the candidates ({RADIUS_UM:g} um, same segment)", "",
         "| Brain | Capsule merge sites | a candidate labeled 1 there | labeled 0 | not judgeable | no candidate "
         "| a recorded cache site there | Candidates labeled 1 | at a capsule site |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|", *rows(judged, merge), "",

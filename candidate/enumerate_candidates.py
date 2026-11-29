@@ -3,10 +3,12 @@
 First step of the question "how good is the present candidate stage". For one brain the merge and
 the split candidates are enumerated again from the cache with the rule in force
 (``proofreader_evolve/candidate_pools.json``, applied by ``candidate_rules.py``), and each
-candidate gets its evaluator label: 1 (an error by ground truth), 0 (ground truth can judge the
-place and finds no error) or empty (ground truth cannot judge it). The rule and the labels are the
-ones the evolution runs use; nothing is read from ``proofreader_evolve/feature_tables/`` or from
-an earlier result, so the tables written here do not change when those are rebuilt.
+candidate gets its evaluator label: 1 (an error by the labels), 0 (ground truth can judge the
+place and the labels find no error) or empty (ground truth cannot judge it). The rule and the
+labels are the ones the evolution runs use; nothing is read from
+``proofreader_evolve/feature_tables/`` or from an earlier result, so the tables written here do
+not change when those are rebuilt. The label is what a policy is trained and scored on. It is not
+this folder's standard for an error, which is what the capsule counts (``compare_with_capsule.py``).
 
 Written to ``candidate/results/<brain>/`` (``results/`` is ignored by Git):
 

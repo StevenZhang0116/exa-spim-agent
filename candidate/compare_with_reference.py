@@ -3,9 +3,10 @@
 The labels of the candidates follow the repository's reference metric, the older
 ``segmentation_skeleton_metrics`` of panda (``notebooks/evaluate_skeleton_metrics.py``, on every
 fragment SWC of the segmentation; outputs in ``metrics_out/<brain>/<segmentation>/``). The capsule
-is a later version of that package with another merge search and another split count. This step
-tells how much of the distance between the candidates labeled 1 and what the capsule counts
-(``compare_with_capsule.py``) is the distance between the two versions.
+is a later version of that package with another merge search and another split count. The capsule
+is the folder's standard (``compare_with_capsule.py``); this step tells how much of the distance
+between the candidates labeled 1 and what the capsule counts is the distance between the two
+versions.
 
 Merge, by position:
 
