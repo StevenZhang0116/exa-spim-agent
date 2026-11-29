@@ -14,8 +14,10 @@ For every canonical split pair the script measures
 
 1. the **cache gap**: is the pair among the cache's split pairs (and how far is the nearest cache
    event with that pair);
-2. the **candidate gap**: is the pair a row of the proofreader_evolve split table
-   (``tip_to_any_node|r=50|k=2``, the frozen candidate rule);
+2. the **candidate gap**: is the pair a row of the brain's proofreader_evolve split table, the
+   pool of the rule declared in ``proofreader_evolve/candidate_pools.json``
+   (``tip_to_any_node|r=80|k=2`` since 2026-10-15). The table's policy, row count and pool digest
+   are stored with the result (``split_pool``);
 
 and classifies the pairs missing from the cache: one segment absent from the fragments graph
 (below the 100 um minimum cable length), a sliver segment touched by at most ``--sliver-nodes``
@@ -23,8 +25,13 @@ raw GT nodes (about that many um of GT, invisible to 4 um resampling), or other.
 cross-check the candidate coverage of the cache's own pairs is reported too (the split sweep's
 measure).
 
+A stored result describes one pool. ``--plot`` therefore refuses a result that was not measured
+against the brain's present split table (``check_present_pool``), and names the brains to measure
+again: until 2026-11-28 the results of eight brains were still those of 2026-10-14, measured
+against the ``r=50`` pool that the tables had before the rule changed.
+
 Read-only. Needs GCS credentials for the segmentation and a compute node (the cache plus the
-labeled GT graphs); labeling the GT of one brain takes about half an hour.
+labeled GT graphs); one brain takes 4 to 15 minutes, most of it labeling the GT.
 
     python -u notebooks/split_canonical_gap.py --measure --brains 794495
     python -u notebooks/split_canonical_gap.py --plot
@@ -112,7 +119,10 @@ def canonical_events(brain, anisotropy):
     """Label the raw GT tracings with the segmentation as the canonical metrics do."""
     from dataset_config import get_segmentation_path
     from segmentation_skeleton_metrics.data_handling.graph_loading import DataLoader
+    from segmentation_skeleton_metrics.utils import img_util
     from segmentation_skeleton_metrics.utils.img_util import TensorStoreImage
+    import gzip_info_fallback  # scripts/, beside dataset_config
+    gzip_info_fallback.install(img_util)  # a folder whose info object lacks Content-Encoding; others are read as before
     os.environ.setdefault("GOOGLE_APPLICATION_CREDENTIALS", str(CONFIG_DIR / "allen-nd-goog-f5d46dbfa2cd.json"))
     segmentation_path = get_segmentation_path(brain, rtf_path=str(CONFIG_DIR / "segmentation_datasets.rtf"))
     gt_path = f"gs://allen-nd-goog/ground_truth_tracings/{brain}/voxel"
@@ -143,16 +153,49 @@ def cache_events(payload):
     return events, int(len(xyz))
 
 
-def pool_pairs(tables_dir: Path, brain: str):
-    for directory in sorted(tables_dir.glob(f"{brain}/*")):
-        if directory.suffix == ".availability" or not (directory / "candidates.pkl").is_file():
+def present_split_pool(tables_dir: Path, brain: str) -> dict:
+    """Table directory, policy, row count and pool digest of the brain's present split table, read
+    from its ``meta.json`` (no candidates are loaded)."""
+    for directory in sorted(Path(tables_dir).glob(f"{brain}/*")):
+        meta_path = directory / "meta.json"
+        if directory.suffix == ".availability" or not meta_path.is_file():
             continue
-        candidates = pickle.load(open(directory / "candidates.pkl", "rb"))
-        if candidates and "segment_id_a" in candidates[0]:
-            pairs = {(min(int(c["segment_id_a"]), int(c["segment_id_b"])), max(int(c["segment_id_a"]), int(c["segment_id_b"])))
-                     for c in candidates}
-            return pairs, len(candidates), str(directory)
-    raise FileNotFoundError(f"no split table with candidates.pkl under {tables_dir / brain}")
+        meta = json.loads(meta_path.read_text())
+        if str(meta.get("candidate_policy", "")).startswith("tip_to_"):   # a merge policy starts with "junction"
+            return {"table": str(directory), "candidate_policy": meta["candidate_policy"],
+                    "rows": int(meta["rows"]), "pool_sha256": meta["pool_sha256"]}
+    raise FileNotFoundError(f"no split table with meta.json under {Path(tables_dir) / brain}")
+
+
+def check_present_pool(result: dict, tables_dir: Path) -> dict:
+    """Raise unless ``result`` was measured against the brain's present split table; returns that pool.
+
+    The ``in_pool`` flags of a stored result describe the table of the day it was measured. When
+    the tables are prepared again with another rule or from another cache, the result has to be
+    measured again; a result written before the pool was recorded counts as measured on an
+    earlier table.
+    """
+    brain = str(result["brain"])
+    present = present_split_pool(tables_dir, brain)
+    recorded = result.get("split_pool") or {}
+    if recorded.get("pool_sha256") != present["pool_sha256"]:
+        raise ValueError(
+            f"{brain}: measured against {recorded.get('candidate_policy', 'an earlier split table')} "
+            f"({int(result['summary']['pool_candidates']):,} candidates); the present table holds "
+            f"{present['candidate_policy']} ({present['rows']:,} candidates). Measure again: "
+            f"python -u notebooks/split_canonical_gap.py --measure --brains {brain}")
+    return present
+
+
+def pool_pairs(tables_dir: Path, brain: str):
+    """The unordered segment pairs of the brain's present split table, and that table's pool record."""
+    pool = present_split_pool(tables_dir, brain)
+    candidates = pickle.load(open(Path(pool["table"]) / "candidates.pkl", "rb"))
+    if len(candidates) != pool["rows"] or "segment_id_a" not in candidates[0]:
+        raise ValueError(f"{pool['table']}: candidates.pkl does not hold the {pool['rows']:,} split rows of its meta.json")
+    pairs = {(min(int(c["segment_id_a"]), int(c["segment_id_b"])), max(int(c["segment_id_a"]), int(c["segment_id_b"])))
+             for c in candidates}
+    return pairs, pool
 
 
 # ----------------------------------------------------------------------------- per brain
@@ -191,7 +234,9 @@ def measure_brain(brain: str, args) -> dict:
     print(f"[{brain}] cache: {len(c_events)} split events on {c_nodes} GT nodes", flush=True)
     k_events, label_nodes, k_nodes, provenance = canonical_events(brain, anisotropy)
     print(f"[{brain}] canonical: {len(k_events)} split events on {k_nodes} GT nodes ({provenance['neurons']} neurons)", flush=True)
-    pairs_pool, n_candidates, table_dir = pool_pairs(args.tables_dir, brain)
+    pairs_pool, pool = pool_pairs(args.tables_dir, brain)
+    n_candidates, table_dir = pool["rows"], pool["table"]
+    print(f"[{brain}] split pool: {pool['candidate_policy']}, {n_candidates:,} candidates ({table_dir})", flush=True)
 
     def by_pair(events):
         out = defaultdict(list)
@@ -246,7 +291,8 @@ def measure_brain(brain: str, args) -> dict:
           f"in pool {s['candidate_reach_cache_pairs']:.3f} (sweep check) | missing from cache {len(missing)}: absent segment "
           f"{s['missing_segment_absent_from_fragments']}, sliver {s['missing_sliver']}, other {s['missing_other']} "
           f"(of which in pool {s['missing_other_in_pool']}) | {time.monotonic() - started:.0f}s", flush=True)
-    return {"brain": brain, "mcl": args.mcl, "cache": str(cache_path), "split_table": table_dir, "provenance": provenance,
+    return {"brain": brain, "mcl": args.mcl, "cache": str(cache_path), "split_table": table_dir,
+            "split_pool": {key: pool[key] for key in ("candidate_policy", "rows", "pool_sha256")}, "provenance": provenance,
             "sliver_nodes": args.sliver_nodes, "canonical_gt_nodes": k_nodes, "cache_gt_nodes": c_nodes,
             "summary": summary, "pairs": rows, "seconds": time.monotonic() - started}
 
@@ -259,7 +305,7 @@ SERIES = [("cache_and_pool", "in cache labels and in the candidate pool", "#2a78
 INK, INK2, GRID, SURFACE = "#0b0b0b", "#52514e", "#e8e7e3", "#fcfcfb"
 
 
-def plot(results, fig_path: Path):
+def plot(results, fig_path: Path, policy: str):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -305,7 +351,7 @@ def plot(results, fig_path: Path):
     ax2.invert_yaxis(); ax2.set_xlim(0, 1); ax2.set_xticks([0, 0.5, 1.0]); ax2.set_xticklabels(["0", "50%", "100%"])
     ax2.set_title("Why pairs are missing from the cache labels (all pairs)", fontsize=9.5, color=INK, loc="left")
     ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.9 / (len(brains) + 1.5)), ncol=1, frameon=False, fontsize=8, labelcolor=INK)
-    fig.suptitle("Canonical split pairs: in the cache labels? a candidate in the split pool (tip_to_any_node, r 50 um, k 2)?", fontsize=11, color=INK, y=0.995)
+    fig.suptitle(f"Canonical split pairs: in the cache labels? a candidate in the split pool ({policy})?", fontsize=11, color=INK, y=0.995)
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(fig_path, bbox_inches="tight", facecolor=SURFACE)
     print(f"figure -> {fig_path}")
@@ -347,8 +393,16 @@ def main(argv=None):
                 results[brain] = json.loads(path.read_text())
         if not results:
             p.error(f"no measurements under {args.out_dir}")
+        policies, stale = set(), []
+        for brain, result in results.items():
+            try:
+                policies.add(check_present_pool(result, args.tables_dir)["candidate_policy"])
+            except ValueError as error:
+                stale.append(str(error))
+        if stale:
+            raise SystemExit("These results do not describe the present split pool:\n  " + "\n  ".join(stale))
         write_summary(results, args.out_dir)
-        plot(results, args.out_dir / "split_canonical_gap.svg")
+        plot(results, args.out_dir / "split_canonical_gap.svg", ", ".join(sorted(policies)))
 
 
 if __name__ == "__main__":

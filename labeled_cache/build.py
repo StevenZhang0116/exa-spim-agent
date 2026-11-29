@@ -149,6 +149,12 @@ def _base_dataset(request, build, log):
 
 
 def _label(request, dataset, log):
+    from agentic_neuron_proofreader.utils import img_util
+    import gzip_info_fallback  # scripts/, on sys.path since io.dataset_sources
+
+    # A segmentation folder whose info object is stored without Content-Encoding (789202's folders written
+    # 2026-11-08/09) is opened with the object decoded on our side; every other folder is read as before.
+    gzip_info_fallback.install(img_util)
     thresholds = thresholds_for(request.policy, dataset.gt_graph, request.length_um)
     walk = walk_for(request.policy)
     log(f"labeling GT from the segmentation with thresholds {thresholds.as_record()}, merge walk {walk}")
@@ -156,9 +162,13 @@ def _label(request, dataset, log):
                                        thresholds=thresholds, walk=walk)
     io.atomic_cache_write(request.labeled_path, dataset.save)
     log(f"saved {request.labeled_path}")
-    return {"action": "labeled", "thresholds": thresholds.as_record(),
-            "merge_labels": int(len(dataset.gt_graph.merge_labels)),
-            "merge_sites": int(len(dataset.gt_graph.merge_sites))}
+    result = {"action": "labeled", "thresholds": thresholds.as_record(),
+              "merge_labels": int(len(dataset.gt_graph.merge_labels)),
+              "merge_sites": int(len(dataset.gt_graph.merge_sites))}
+    decoded = gzip_info_fallback.decoded(img_util)
+    if decoded:
+        result["info_objects_decoded_here"] = decoded
+    return result
 
 
 def apply_policy(request, log=print) -> dict:

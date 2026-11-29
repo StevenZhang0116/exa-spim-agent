@@ -87,7 +87,11 @@ def main():
         assert np.allclose(t.get("translation", {"translation": [0] * 5})["translation"][-3:][::-1],
                            want["translation_xyz_um"]), ds
     print(f"[{kind}] manifest level geometry matches .zattrs", flush=True)
-    source = ImageSource(manifest['image']['uri'], graph_to_world=manifest['image'].get('graph_to_world'))
+    graph_to_world = manifest['image'].get('graph_to_world')
+    if isinstance(graph_to_world, str):  # the manifest states the identity in words
+        assert graph_to_world.startswith('identity'), graph_to_world
+        graph_to_world = None
+    source = ImageSource(manifest['image']['uri'], graph_to_world=graph_to_world)
     for tier, level in (('level0', 0), ('level1', 1)):
         array = ns['open_level'](manifest, level)
         bad, checked, t0 = 0, 0, time.time()
@@ -95,9 +99,11 @@ def main():
             ctx = ns['make_context'](frag, comp, int(row), array, manifest, level)
             expected, _ = source.read(frag.node_xyz[anchors(row)], level=level,
                                      radius_um={0:16., 1:30.}[level], channel=0, timepoint=0)
+            # The specification pads a single (merge) anchor to two rows with NaN; the live reader does not.
+            ours, live = np.asarray(ctx['anchors_zyx'], dtype=float), np.asarray(expected['anchors_zyx'], dtype=float)
             same = (ctx['image_available'] and np.array_equal(ctx['image_zyx'], expected['image_zyx'])
                     and np.array_equal(ctx['valid_zyx'], expected['valid_zyx'])
-                    and np.allclose(ctx['anchors_zyx'], expected['anchors_zyx'], equal_nan=True))
+                    and np.allclose(ours[:len(live)], live, equal_nan=True) and np.isnan(ours[len(live):]).all())
             bad += not same
             checked += 1
         print(f'[{kind}] image_patch {tier} vs live evolution: {bad}/{checked} mismatched '

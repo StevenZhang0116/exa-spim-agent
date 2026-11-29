@@ -49,9 +49,9 @@ Caveats baked into the outputs:
 GT-blindness does not apply here: this is an answer-key characterization probe
 (the same footing as verify_add_cache_merge_info.py), not a detector.
 
-Usage (panda env, from the project root; needs >20 GB RAM per mcl10 cache):
+Usage (panda env, from the project root; needs >20 GB RAM per cache):
     python notebooks/merge_topology_diagnosis.py --mcl 100
-    python notebooks/merge_topology_diagnosis.py --mcl 10 --brains 794495
+    python notebooks/merge_topology_diagnosis.py --mcl 100 --brains 794495
     python notebooks/merge_topology_diagnosis.py --mcl 100 --max-geodesic-um 50
     python notebooks/merge_topology_diagnosis.py --mcl 100 --plot-only
 

@@ -36,8 +36,9 @@ and still writes a floor-based ``recommended_policy.json`` for reference.
 Known structural ceilings (measured by the census + follow-up, restated per
 brain in RESULTS.md — a junction-anchored rule can NEVER cover these):
 
-* bridge sites with no junction at any useful scale (~9% of sites pooled; tip-to-shaft
-  candidates reach part of them),
+* bridge sites with no junction at any useful scale (on the caches of 2026-11-27, 181 of the
+  1,191 sites have no junction within 150 um of cable, 15%; the census has the present count;
+  tip-to-shaft candidates reach part of them),
 * merge labels with no recorded site (invisible to site-anchored evaluation),
 * merge labels with no fragment skeleton at all.
 

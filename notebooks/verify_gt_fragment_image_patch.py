@@ -13,7 +13,7 @@ image-only model feature.
 Example (run on a compute node in the ``panda`` environment):
 
     python notebooks/verify_gt_fragment_image_patch.py \
-        cache/dataset_cache_794495_mcl10_add.pkl \
+        cache/dataset_cache_794495_mcl100_add.pkl \
         --output-prefix notebooks/split_image_patch_128
 
 To inspect a chosen physical location instead:

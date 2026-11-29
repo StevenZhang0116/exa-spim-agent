@@ -5,7 +5,9 @@
 > were replaced by the denoised Google segmentations and 841260 was added; the current twelve-brain figures
 > are in `notebooks/merge_candidate_pool_sweep_outputs_with_oldscope/mcl100_96e1b6bbfbf36f5c/RESULTS.md`,
 > `notebooks/merge_shaft_reach/summary.csv`, `notebooks/merge_canonical_gap/summary.csv` and
-> `notebooks/merge_site_gt_tip/` (reruns of 2026-11-06). The generator behind section 6 was deleted on
+> `notebooks/merge_site_gt_tip/` (rerun 2026-11-12 for the `length_v2` merge labels, and 2026-11-27 for
+> 794495, 789202 and 841260, whose segmentations were replaced that day: 794495 is no longer on the raw
+> segmentation this note describes). The generator behind section 6 was deleted on
 > 2026-10-17; `notebooks/merge_label_shadow/*.json` are its 2026-10-07 outputs and are kept as the record.
 
 Date: 2026-10-07. All numbers below were produced on n238 (panda env) from the
@@ -562,6 +564,19 @@ adds are positive at least as often as those of the 10 to 20 um gap step (0.24%)
 mid-shaft sites of 747807 and 750318 first.
 
 ## 7. The split side (2026-10-14): no label problem, a small candidate gap at omitted stretches
+
+> **Note added 2026-11-28.** The pool columns of this section are those of the rule of that day,
+> `tip_to_any_node|r=50|k=2`. The rule became `r=80` on 2026-10-15, as the reading at the end of the
+> section proposes, but the stored results of eight brains were not measured again until 2026-11-28
+> (nothing compared a stored result with the table it was measured against; both readers of these
+> results check it now). Present figures, twelve brains against their `r=80` tables
+> (`notebooks/split_canonical_gap/summary.csv`): 44,284 of 253,736 canonical pairs have both segments
+> in the fragments graph; 97.9% of those are in the cache labels and 91.4% in the pool (direct pairs
+> 99.5%, flank pairs 86.5%). On the eight brains that still have the segmentation measured here, the
+> wider radius raised the flank pairs in the pool from 69.3% to 77.5% on 754612, from 86.0% to 91.9%
+> on 747807, from 87.6% to 93.6% on 754613, and to 97% or more on the other five. The four brains
+> with a denoised segmentation have 79% to 91% of their flank pairs in the pool and, since 69% to 82%
+> of their present pairs are flank pairs, 82% to 93% of all present pairs (802449 lowest).
 
 Same question for splits, measured by `notebooks/split_canonical_gap.py` (outputs in
 `notebooks/split_canonical_gap/`, figure `split_canonical_gap.svg`). The canonical metrics export

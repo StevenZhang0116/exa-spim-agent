@@ -118,7 +118,10 @@ def harden_fragment_reader(workers, retries):
 def check_precomputed(path):
     """Read the precomputed `info` explicitly. The metrics package's
     is_precomputed() swallows every exception, so an auth failure would surface
-    as a misleading "Invalid image path"."""
+    as a misleading "Invalid image path". An `info` stored as gzip bytes without
+    `Content-Encoding` (789202's folders written 2026-11-08/09) passes: the reader
+    opens such a folder through scripts/gzip_info_fallback.py."""
+    import gzip
     import json
     import tensorstore as ts
     bucket, prefix = path[len("gs://"):].split("/", 1)
@@ -126,7 +129,7 @@ def check_precomputed(path):
     raw = store.read(b"info").result()  # auth/permission errors raise here
     if raw.state == "missing" or not raw.value:
         raise FileNotFoundError(f"No precomputed info at {path}info")
-    info = json.loads(raw.value)
+    info = json.loads(gzip.decompress(raw.value) if raw.value[:2] == b"\x1f\x8b" else raw.value)
     if info.get("type") not in ("image", "segmentation") or "scales" not in info:
         raise ValueError(f"{path}info is not a neuroglancer precomputed volume")
 
@@ -179,9 +182,12 @@ def run_evaluation(gt_path, segmentation, output_dir, fragments_path, args):
 
 
 def evaluate_brain(brain, args):
+    from segmentation_skeleton_metrics.utils import img_util
     from segmentation_skeleton_metrics.utils.img_util import TensorStoreImage
     from dataset_config import get_fragments_path, get_segmentation_id, get_segmentation_path
+    import gzip_info_fallback  # scripts/
 
+    gzip_info_fallback.install(img_util)  # a folder whose info object lacks Content-Encoding; others are read as before
     rtf = str(CONFIG_DIR / "segmentation_datasets.rtf")
     segmentation_id = get_segmentation_id(brain, rtf_path=rtf)
     gt_path = f"gs://allen-nd-goog/ground_truth_tracings/{brain}/voxel"

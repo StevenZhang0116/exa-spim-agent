@@ -55,7 +55,7 @@ Run every available ``*_add.pkl`` dataset sequentially::
 
     python notebooks/split_candidate_pool_sweep.py --mcl 100
 
-The five current mcl100 caches are large (roughly 0.6--4.1 GB each). Run the full
+The twelve current mcl100 caches are large (0.4 to 6.2 GB each on disk). Run the full
 sweep on a compute node with ample RAM. Per-brain CSVs let an interrupted sweep
 resume without repeating completed brains.
 """

@@ -31,7 +31,7 @@ Run [`notebooks/load_skeletons.py`](../notebooks/load_skeletons.py), selecting t
 brain and minimum cable length with command-line arguments, for example:
 
 ```bash
-python notebooks/load_skeletons.py --brain-id 802449 --min-cable-length 10
+python notebooks/load_skeletons.py --brain-id 802449 --min-cable-length 100
 ```
 
 It reads the GT and UNet-fragment SWCs, constructs two `SkeletonGraph` objects,
@@ -109,6 +109,16 @@ seconds, GCS credentials):
 python -m labeled_cache.source_check --brains 751473 --record
 ```
 
+It samples interior fragment nodes, converts them to voxels the way the builder does,
+reads the segmentation at those voxels and reports how many carry the fragment's own id.
+Matched sources give close to 100% (exact or within one voxel; the present sources of the twelve
+brains gave 97.9-100%, the older-microscope brains at the low end because more of their resampled
+nodes sit one voxel off the centre line); an unrelated segmentation gives close to 0%, and the exit
+code is 1 below `--min-agreement` (95%). It refuses an entry whose fragments prefix reaches more
+than one folder (below). `--record` appends the table to
+[`docs/fragment_segmentation_match.md`](fragment_segmentation_match.md), which says at its top
+which section holds each brain's present receipt.
+
 On 2026-11-05 the sources of 789202 and 802449 were replaced by the denoised Google
 segmentations and 841260 was added, all as explicit entries in `configs/segmentation_paths.json`;
 their receipts are the 2026-11-05 section of `docs/fragment_segmentation_match.md`. Their caches
@@ -121,14 +131,45 @@ nodes 36.9 M -> 12.2 M and 4.49 M -> 2.81 M. 841260: 13 GT neurons, split 2.6%, 
 3.4%, 136 merge sites. Merge positives therefore shrink on both replaced brains, and earlier merge
 baselines on them are not comparable.
 
-It samples interior fragment nodes, converts them to voxels the way the builder does,
-reads the segmentation at those voxels and reports how many carry the fragment's own id.
-Matched sources give close to 100% (exact or within one voxel; the eleven current brains gave
-97.9-100%, the older-microscope brains at the low end because more of their resampled nodes
-sit one voxel off the centre line); an unrelated segmentation gives close to 0%, and the exit
-code is 1 below `--min-agreement` (95%). `--record` appends the table to
-[`docs/fragment_segmentation_match.md`](fragment_segmentation_match.md), where the eleven
-current brains were recorded on 2026-10-29.
+From 2026-11-26 to 2026-11-27 the entry of 789202 named
+`denoised.unet_tri_denoised_2370000_move_09_segment_09_it2`: the folder of 2026-11-05
+(`denoised_v2...`) was removed from the bucket and that one, written 2026-11-09, is the same
+segmentation under a new name. The cache was not rebuilt for it. The check against the cache and
+the one defective object of that folder (an `info` without `Content-Encoding`) are described in
+[dataset_artifact_dependencies.md](dataset_artifact_dependencies.md); the receipt is the
+2026-11-26 section of `docs/fragment_segmentation_match.md`.
+
+On 2026-11-27 the user put the four brains that have a denoised Google segmentation on one model,
+`unet_tri_denoised_2370000_move_09_segment_09`: 794495 moved there from its raw segmentation, 789202
+and 841260 from `..._segment_09_it2`; 802449 already used it. The three caches were rebuilt that day
+on n08 (`--rebuild-base`; 62, 41 and 64 min; logs `notebooks/log/labeled_cache_<brain>_segment09_20261127.log`),
+with the receipts of that date in `docs/fragment_segmentation_match.md`. The GT graphs are unchanged
+(22, 12 and 13 neurons). What the change does, old source to new:
+
+| | 794495 (raw to `segment_09`) | 789202 (`_it2` to `segment_09`) | 841260 (`_it2` to `segment_09`) |
+|---|---|---|---|
+| Fragment nodes in the cache | 20.9 M to 9.1 M | 2.81 M to 2.06 M | 28.0 M to 20.7 M |
+| Merge sites of the cache | 210 to 78 | 19 to 18 | 152 to 167 |
+| Reference metrics: merges | 198 to 70 | 29 to 27 | 172 to 179 |
+| Reference metrics: splits | 12,687 to 22,879 | 49,444 to 30,571 | 26,371 to 17,890 |
+| % merged edges | 29.5 to 11.3 | 0.33 to 0.32 | 3.87 to 3.99 |
+| % omitted edges | 1.9 to 6.5 | 9.0 to 14.2 | 6.0 to 8.7 |
+| % split edges | 0.34 to 0.58 | 1.69 to 0.87 | 1.37 to 0.92 |
+| Edge accuracy | 68.3 to 81.6 | 89.0 to 84.6 | 88.7 to 86.4 |
+| Merge candidates, labeled 1 | 192,177 / 173 to 56,735 / 64 | 16,691 / 15 to 8,679 / 14 | 174,038 / 131 to 130,601 / 145 |
+| Split candidates, labeled 1 | 689,677 / 2,497 to 302,077 / 5,138 | 47,039 / 5,260 to 29,743 / 5,504 | 884,923 / 3,322 to 571,197 / 4,051 |
+
+The edge figures are the averages of the reference run's overview file. For 794495 the change is
+the one 802449 and 789202 went through on 2026-11-05: far fewer merges, more omissions and splits.
+For the two validation brains `segment_09` has a third fewer splits than `_it2` and more omitted
+edges; merges hardly move. Everything measured on these three brains before 2026-11-27 belongs to
+the replaced sources. Two things found on the way are described in
+[dataset_artifact_dependencies.md](dataset_artifact_dependencies.md): 794495's folder holds two
+fragment folders and its entry names `swcs_unfiltered`, and 789202's folder has the `info` defect of
+its predecessor, which the builder's label stage now reads through `scripts/gzip_info_fallback.py`.
+The rebuilt caches agree with the reference metrics as the earlier ones did
+(`notebooks/verify_add_cache_metrics.py`, `notebooks/split_canonical_gap.py`): of the canonical
+pairs whose segments are both in the fragments graph the caches hold 98.5%, 99.4% and 97.2%.
 
 ## A4. Verify the labeled cache
 

@@ -16,7 +16,10 @@ Requirements:
     (also requires the agentic_neuron_proofreader package installed locally)
 
 Notes:
-    - Loads the cached BrainDataset from cache/dataset_cache_794495_mcl1000.pkl
+    - Run from scripts/. Loads the base cache cache/dataset_cache_<brain>_mcl100.pkl
+      (built by `python -m labeled_cache`) and shows the brain's configured segmentation
+      (configs/segmentation_paths.json, then configs/segmentation_datasets.rtf), the one
+      the cache's fragments come from
     - Requires GCS credentials (configs/allen-nd-goog-f5d46dbfa2cd.json) for reading images
     - Close the window to exit
 """
@@ -33,12 +36,14 @@ os.environ["AWS_EC2_METADATA_DISABLED"] = "true"
 from agentic_neuron_proofreader.data_modules.datasets import BrainDataset
 from agentic_neuron_proofreader.utils import img_util, util
 
+from dataset_config import get_segmentation_path
+
 
 def load_dataset(brain_id="794495"):
-    cache_path = f"../cache/dataset_cache_{brain_id}_mcl1000.pkl"
+    cache_path = f"../cache/dataset_cache_{brain_id}_mcl100.pkl"
     if not os.path.exists(cache_path):
         print(f"Cache not found: {cache_path}")
-        print("Run load_skeletons.py first to generate the cache.")
+        print(f"Build it first: python -m labeled_cache --brains {brain_id} --mcl 100")
         sys.exit(1)
     dataset = BrainDataset.load_from_cache(cache_path)
     return dataset
@@ -268,11 +273,9 @@ def main():
     print("Loading dataset from cache...")
     dataset = load_dataset(args.brain_id)
 
-    segmentation_id = "raw.unet_449_splits_and_merges_900000"
-    segmentation_path = (
-        f"gs://allen-nd-goog/from_google/{args.brain_id}"
-        f"/whole_brain/{segmentation_id}/"
-    )
+    # The segmentation the cache's fragments come from, not a fixed id.
+    segmentation_path = get_segmentation_path(args.brain_id)
+    print(f"Segmentation: {segmentation_path}")
     segmentation = img_util.TensorStoreImage(segmentation_path)
 
     # Sample a center voxel

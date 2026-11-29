@@ -5,8 +5,10 @@ Background (``notebooks/merge_canonical_gap.py``, ``proofreader_evolve/TODO.md``
 merge candidate is positive when it lies within 20 um of fragment cable of a merge site stored
 in the dataset cache (``gt_merge_sites``). Those sites are recomputed on the cache; they are not
 the sites reported by segmentation-skeleton-metrics (``metrics_out/<brain>/*/merge_sites.csv``,
-"canonical" here). Of 1,299 canonical sites on twelve brains, 81% have a cache site within
-50 um and 83% a candidate within 20 um of cable, so some candidates sit at a canonical merge
+"canonical" here). When this study was made (2026-11-11, labels of ``length_v1``), 81% of the
+1,299 canonical sites on twelve brains had a cache site within 50 um and 83% a candidate within
+20 um of cable (89% and 83% of 1,176 on the caches of 2026-11-27, ``length_v2``), so some
+candidates sit at a canonical merge
 and carry the label 0 or no label. This script finds them, on TRAIN brains only, and measures
 what would change if the canonical sites were a label source as well.
 

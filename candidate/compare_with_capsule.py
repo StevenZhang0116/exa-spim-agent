@@ -1,0 +1,270 @@
+"""Relate the candidates labeled 1 to what the capsule counts, and write the tables of all brains.
+
+Reads what the other steps left in ``candidate/results/<brain>/``; nothing is enumerated or
+evaluated here.
+
+Merge candidates, by position. The capsule lists the merge sites of the unedited cache graph
+with their segment. A site and a candidate are at the same place when the candidate is a node of
+the site's segment within 20 um (Euclidean). Each site falls in one class, the first that
+applies: a candidate labeled 1 is there; a candidate labeled 0; a candidate ground truth cannot
+judge; no candidate. In the other direction each candidate labeled 1 has a capsule site of its
+segment within 20 um or not. The merge sites the cache records (the source of the labels) are set
+against the capsule's in the same way, which tells a difference between the two site lists from a
+site the candidate rule does not reach.
+
+Split candidates, by effect. The capsule gives a split count per neuron and no positions, so the
+measure is what the count does when the candidates labeled 1 are joined
+(``build_capsule_inputs.py``): the splits that disappear, the merges that appear, and the merge
+sites that were not there before (matched one to one within 20 um).
+
+Ground truth. The cache and the capsule read the tracings from two folders of the bucket
+(``voxel/`` and ``world/``). The neurons of the two are compared by name; what belongs to a
+neuron the capsule does not have is counted, because the capsule cannot see it.
+
+Written: per brain ``merge_sites_vs_candidates.csv`` (one row per capsule site),
+``merge_labeled_1_vs_capsule.csv`` (one row per candidate labeled 1) and ``comparison.json``;
+for all brains ``candidate/results/summary.csv`` and ``summary.md``. A brain without capsule
+results keeps its candidate counts in both.
+
+Run on a compute node in panda, from the repository root:
+
+    python candidate/compare_with_capsule.py
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.spatial.distance import cdist
+
+REPO = Path(__file__).resolve().parents[1]
+RESULTS = Path(__file__).resolve().parent / "results"
+sys.path.insert(0, str(REPO / "evaluation"))
+from compare_capsule_runs import load, match_sites, site_positions  # noqa: E402
+from export_cache_fragments import read_segments  # noqa: E402
+from plot_merge_policy_cuts import totals  # noqa: E402
+
+BRAINS = ("754610", "754612", "754613", "802449", "789202", "794491", "794493", "841260")
+RADIUS_UM = 20.0
+POSITION = ["x_um", "y_um", "z_um"]
+SITE_CLASSES = ("labeled 1", "labeled 0", "not judgeable", "none")
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--brains", nargs="+", default=list(BRAINS))
+    parser.add_argument("--results", type=Path, default=RESULTS)
+    return parser.parse_args()
+
+
+def nearest_on_segment(xyz, segments, other_xyz, other_segments):
+    """Per point, the distance to the nearest of the other points on the same segment (inf: none)."""
+    nearest = np.full(len(xyz), np.inf)
+    for segment in np.intersect1d(segments, other_segments):
+        mine, theirs = segments == segment, other_segments == segment
+        nearest[mine] = cdist(xyz[mine], other_xyz[theirs]).min(axis=1)
+    return nearest
+
+
+def merge_overlap(sites, candidates, cache_sites):
+    """The capsule's merge sites against the merge candidates, and the candidates labeled 1 against
+    the sites; returns the two tables and the counts."""
+    site_xyz = site_positions(sites)
+    site_segment = sites["Segment_ID"].to_numpy(dtype=np.int64) if len(sites) else np.zeros(0, dtype=np.int64)
+    there = candidates[candidates["segment_id"].isin(np.unique(site_segment))]
+    xyz, segment = there[POSITION].to_numpy(dtype=float), there["segment_id"].to_numpy(dtype=np.int64)
+    label = there["label"].to_numpy(dtype=float)
+    groups = {"labeled 1": label == 1, "labeled 0": label == 0, "not judgeable": np.isnan(label)}
+    distance = {name: nearest_on_segment(site_xyz, site_segment, xyz[mask], segment[mask]) for name, mask in groups.items()}
+    found = np.full(len(site_xyz), "none", dtype=object)
+    for name in ("not judgeable", "labeled 0", "labeled 1"):            # the later one wins: 1 before 0 before none
+        found[distance[name] <= RADIUS_UM] = name
+    cache_xyz, cache_segment = cache_sites[POSITION].to_numpy(dtype=float), cache_sites["segment_id"].to_numpy(dtype=np.int64)
+    to_cache_site = nearest_on_segment(site_xyz, site_segment, cache_xyz, cache_segment)
+    site_table = pd.DataFrame({
+        "merge_id": sites.get("Merge_ID"), "gt_neuron": sites.get("GroundTruth_ID"), "segment_id": site_segment,
+        "x_um": site_xyz[:, 0], "y_um": site_xyz[:, 1], "z_um": site_xyz[:, 2], "candidate_there": found,
+        "nearest_labeled_1_um": distance["labeled 1"], "nearest_labeled_0_um": distance["labeled 0"],
+        "nearest_cache_site_um": to_cache_site})
+
+    positives = candidates[candidates["label"] == 1].copy()
+    positives["nearest_capsule_site_um"] = nearest_on_segment(
+        positives[POSITION].to_numpy(dtype=float), positives["segment_id"].to_numpy(dtype=np.int64), site_xyz, site_segment)
+    cache_to_site = nearest_on_segment(cache_xyz, cache_segment, site_xyz, site_segment)
+    counts = {"capsule_sites": len(site_xyz),
+              **{f"sites_{name.replace(' ', '_')}": int((found == name).sum()) for name in SITE_CLASSES},
+              "sites_with_a_cache_site": int((to_cache_site <= RADIUS_UM).sum()),
+              "labeled_1": len(positives),
+              "labeled_1_at_a_capsule_site": int((positives["nearest_capsule_site_um"] <= RADIUS_UM).sum()),
+              "labeled_1_within_100_um_of_a_site": int((positives["nearest_capsule_site_um"] <= 100).sum()),
+              "cache_sites": len(cache_sites), "cache_sites_at_a_capsule_site": int((cache_to_site <= RADIUS_UM).sum())}
+    return site_table, positives, counts
+
+
+def split_effect(directory, base_results, base_sites):
+    """What the capsule counts after the joins of one folder, against the unedited graph."""
+    record = json.loads((directory / "fragments.json").read_text())
+    results, sites = load(directory / "capsule")
+    if sorted(results.index) != sorted(base_results.index):
+        sys.exit(f"{directory}: not the ground-truth neurons of the unedited run")
+    after = site_positions(sites)
+    shared = len(match_sites(base_sites, after, RADIUS_UM))
+    return {"chosen": record["joins"]["chosen"], "joins_made": record["joins"]["made"],
+            "skipped_as_loops": record["joins"]["skipped_as_loops"],
+            "joins_named_on_pieces": record["joins"]["named_on_pieces"], **totals(results),
+            "merge_sites_added": len(after) - shared, "merge_sites_gone": len(base_sites) - shared}
+
+
+def candidate_counts(record):
+    return {kind: {key: record[kind][key] for key in ("candidates", "judgeable", "label_1")} for kind in ("merge", "split")}
+
+
+def rule_reach(record):
+    """What the rules reach of the cache's own ground truth (``candidate_rules.merge_audit`` / ``split_audit``):
+    recorded merge sites with a candidate within the label radius and the claim radius of fragment
+    cable, and pairs of cache segments that ground truth puts next to each other with a candidate."""
+    merge, split = record["merge"]["rule_audit"], record["split"]["rule_audit"]
+    return {"merge_sites": merge["n_sites"], "merge_sites_with_a_candidate": merge["n_sites_covered_at_label_radius"],
+            "merge_sites_with_a_candidate_150_um": merge["n_sites_covered_at_claim_radius"],
+            "split_pairs": split["n_reachable_truth_pairs"], "split_pairs_with_a_candidate": split["n_candidate_truth_pairs"]}
+
+
+def compare(brain, results):
+    record = json.loads((results / "candidates.json").read_text())
+    base_results, sites = load(results / "unedited/capsule")
+    listed, again = (read_segments(results / name / "segments_under_gt.txt") for name in ("capsule_segments", "unedited/capsule"))
+    in_cache, in_capsule = set(record["graph"]["gt_neuron_names"]), set(map(str, base_results.index))
+    lacking = in_cache - in_capsule
+
+    cache_sites = pd.read_csv(results / "gt_merge_sites.csv")
+    site_table, positives, merge = merge_overlap(sites, pd.read_csv(results / "merge_candidates.csv.gz"), cache_sites)
+    merge["cache_sites_found_on_a_neuron_the_capsule_lacks"] = int(cache_sites["gt_neuron"].isin(lacking).sum())
+    site_table.to_csv(results / "merge_sites_vs_candidates.csv", index=False)
+    positives.to_csv(results / "merge_labeled_1_vs_capsule.csv", index=False)
+
+    named = pd.read_csv(results / "split_candidates.csv.gz", usecols=["label", "named_by"], dtype={"named_by": str})
+    named = named.loc[named["label"] == 1, "named_by"].fillna("")
+    base_sites = site_positions(sites)
+    joined = json.loads((results / "joined/fragments.json").read_text())["candidates"]
+    comparison = {
+        "brain": brain, "radius_um": RADIUS_UM,
+        "gt_neurons": {"cache": len(in_cache), "capsule": len(in_capsule), "only_in_cache": sorted(lacking),
+                       "only_in_capsule": sorted(in_capsule - in_cache)},
+        "segments_under_gt": len(listed), "segments_list_same_in_both_runs": listed == again,
+        "candidates": candidate_counts(record), "reach": rule_reach(record),
+        "unedited": totals(base_results), "merge": merge,
+        "split": {"labeled_1": joined["labeled_1"], "named_on_pieces": joined["named_on_pieces"],
+                  "supported": joined["supported"], "min_support_um": joined["min_support_um"],
+                  "labeled_1_named_only_by_neurons_the_capsule_lacks":
+                      int(sum(set(names.split(";")) <= lacking for names in named)),
+                  "joined": split_effect(results / "joined", base_results, base_sites),
+                  "joined_s50": split_effect(results / "joined_s50", base_results, base_sites)}}
+    (results / "comparison.json").write_text(json.dumps(comparison, indent=2))
+    return comparison
+
+
+def flat(comparison):
+    """One row of summary.csv."""
+    row = {"brain": comparison["brain"], "gt_neurons_cache": comparison["gt_neurons"]["cache"],
+           "gt_neurons_capsule": comparison["gt_neurons"].get("capsule"),
+           "gt_neurons_only_in_cache": ";".join(comparison["gt_neurons"].get("only_in_cache", [])),
+           "gt_neurons_only_in_capsule": ";".join(comparison["gt_neurons"].get("only_in_capsule", []))}
+    for kind in ("merge", "split"):
+        row.update({f"{kind}_{key}": value for key, value in comparison["candidates"][kind].items()})
+    row.update({f"reach_{key}": value for key, value in comparison["reach"].items()})
+    row.update({f"unedited_{key}": value for key, value in comparison.get("unedited", {}).items()})
+    row.update({f"merge_{key}": value for key, value in comparison.get("merge", {}).items()})
+    row.update({f"split_{key}": value for key, value in comparison.get("split", {}).items() if not isinstance(value, dict)})
+    for name in ("joined", "joined_s50"):
+        row.update({f"{name}_{key}": value for key, value in comparison.get("split", {}).get(name, {}).items()})
+    return row
+
+
+def markdown(table):
+    """The tables of the README, from summary.csv's rows."""
+    def cell(value, decimals):
+        return "" if pd.isna(value) else f"{value:,.{decimals}f}"
+
+    def rows(frame, columns, total=True):
+        lines = ["| " + " | ".join(str(frame.loc[index, name]) if name == "brain" else cell(frame.loc[index, name], decimals)
+                                   for name, decimals in columns) + " |" for index in frame.index]
+        if total:
+            lines.append("| all | " + " | ".join(cell(frame[name].sum(), decimals) for name, decimals in columns[1:]) + " |")
+        return lines
+
+    counts = [("brain", 0), ("gt_neurons_cache", 0), ("merge_candidates", 0), ("merge_judgeable", 0), ("merge_label_1", 0),
+              ("split_candidates", 0), ("split_judgeable", 0), ("split_label_1", 0)]
+    reach = [("brain", 0), ("reach_merge_sites", 0), ("reach_merge_sites_with_a_candidate", 0),
+             ("reach_merge_sites_with_a_candidate_150_um", 0), ("reach_split_pairs", 0), ("reach_split_pairs_with_a_candidate", 0)]
+    merge = [("brain", 0), ("merge_capsule_sites", 0), ("merge_sites_labeled_1", 0), ("merge_sites_labeled_0", 0),
+             ("merge_sites_not_judgeable", 0), ("merge_sites_none", 0), ("merge_sites_with_a_cache_site", 0),
+             ("merge_labeled_1", 0), ("merge_labeled_1_at_a_capsule_site", 0)]
+    split = [("brain", 0), ("unedited_splits", 0), ("split_labeled_1", 0),
+             ("joined_joins_made", 0), ("joined_splits", 0), ("joined_merge_sites_added", 0),
+             ("joined_s50_joins_made", 0), ("joined_s50_splits", 0), ("joined_s50_merge_sites_added", 0)]
+    edges = [("brain", 0), ("unedited_merges", 0), ("joined_merges", 0), ("joined_s50_merges", 0),
+             ("unedited_merged_edges_pct", 2), ("joined_merged_edges_pct", 2), ("joined_s50_merged_edges_pct", 2),
+             ("unedited_edge_accuracy", 2), ("joined_edge_accuracy", 2), ("joined_s50_edge_accuracy", 2),
+             ("unedited_erl_um", 0), ("joined_erl_um", 0), ("joined_s50_erl_um", 0)]
+    judged = table[table["merge_capsule_sites"].notna()] if "merge_capsule_sites" in table else table.iloc[:0]
+    notes = [f"* {row.brain}: the cache's ground truth has {row.gt_neurons_only_in_cache.replace(';', ', ')}, the "
+             f"capsule's has not ({row.gt_neurons_capsule:.0f} of {row.gt_neurons_cache} neurons); "
+             f"{row.split_labeled_1_named_only_by_neurons_the_capsule_lacks:.0f} of the {row.split_label_1:,} split "
+             f"candidates labeled 1 are named by such a neuron alone, and "
+             f"{row.merge_cache_sites_found_on_a_neuron_the_capsule_lacks:.0f} of the {row.merge_cache_sites:.0f} recorded "
+             "merge sites were found on one."
+             for row in judged.itertuples() if row.gt_neurons_only_in_cache]
+    notes += [f"* {row.brain}: the capsule's ground truth has {row.gt_neurons_only_in_capsule.replace(';', ', ')}, the cache's has not."
+              for row in judged.itertuples() if row.gt_neurons_only_in_capsule]
+    notes += [f"* {row.brain}: no capsule results; candidate counts only." for row in table.itertuples()
+              if row.brain not in set(judged["brain"])]
+    return "\n".join([
+        "Candidates of the declared rules", "",
+        "| Brain | GT neurons | Merge candidates | judgeable | labeled 1 | Split candidates | judgeable | labeled 1 |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|", *rows(table, counts), "",
+        "What the rules reach of the cache's own ground truth", "",
+        "| Brain | Recorded merge sites | a candidate within 20 um of cable | within 150 um "
+        "| Pairs of cache segments ground truth puts next to each other | with a candidate |",
+        "|---|---:|---:|---:|---:|---:|", *rows(table, reach), "",
+        f"Merge: the capsule's sites on the unedited graph against the candidates ({RADIUS_UM:g} um, same segment)", "",
+        "| Brain | Capsule merge sites | a candidate labeled 1 there | labeled 0 | not judgeable | no candidate "
+        "| a recorded cache site there | Candidates labeled 1 | at a capsule site |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|", *rows(judged, merge), "",
+        "Split: the capsule's split count before and after the candidates labeled 1 are joined", "",
+        "| Brain | Capsule splits | Candidates labeled 1 | Joins made | splits after | merge sites added "
+        "| Joins made, 50 um | splits after | merge sites added |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|", *rows(judged, split), "",
+        "Split: the capsule's other figures (unedited, joined, joined with 50 um); edge figures are means over neurons", "",
+        "| Brain | Merges | joined | 50 um | % merged edges | joined | 50 um | Edge accuracy | joined | 50 um "
+        "| ERL, um | joined | 50 um |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|", *rows(judged, edges, total=False), "",
+        *notes, ""])
+
+
+def main():
+    options = parse_args()
+    done = []
+    for brain in options.brains:
+        results = options.results / brain
+        if (results / "joined_s50/capsule/original/original_results.csv").exists():
+            done.append(flat(compare(brain, results)))
+        elif (results / "candidates.json").exists():
+            record = json.loads((results / "candidates.json").read_text())
+            done.append(flat({"brain": brain, "gt_neurons": {"cache": record["graph"]["gt_neurons"]},
+                              "candidates": candidate_counts(record), "reach": rule_reach(record)}))
+            print(f"{brain}: no capsule results, candidate counts only")
+        else:
+            print(f"{brain}: nothing yet, left out")
+    if not done:
+        sys.exit("no brain has results")
+    table = pd.DataFrame(done)
+    table.to_csv(options.results / "summary.csv", index=False)
+    text = markdown(table)
+    (options.results / "summary.md").write_text(text)
+    print(text)
+
+
+if __name__ == "__main__":
+    main()

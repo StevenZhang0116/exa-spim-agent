@@ -16,6 +16,12 @@ Compute node, one brain at a time (the 794491 table is 4.3 GB):
     python notebooks/split_rank_curves.py --brains 789202 794493 794491 794495 802449
 
 Writes ``notebooks/split_rank_curves/summary.csv`` (gitignored).
+
+The stored summary is that run of 2026-10-26 and is kept as the record behind the decision. It
+describes the detector-native tables of that day (794495 on its raw segmentation, 789202 and
+802449 on the segmentations they had until 2026-11-05), which were deleted on 2026-11-07: the
+script cannot be run again until a ``frozen`` / ``no-score`` run prepares such tables, and the
+raw pools in ``proofreader_evolve/feature_tables/`` carry no ``detector_score``.
 """
 
 import argparse

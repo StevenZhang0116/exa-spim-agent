@@ -23,8 +23,13 @@ companion. Revised 2026-10-21 after the audit of the 2026-10-20 run: the scoring
 gains the paired bootstrap and a tie-breaking null, the raw baseline is told apart
 from the refit control, class contrasts are reported at matched gap and non-tip
 partners are addressed, the image firewall is a printed check, and the faults that
-recurred in that run are named (Feature definition, Evaluation, Firewall). Earlier
-texts are archived.
+recurred in that run are named (Feature definition, Evaluation, Firewall).
+Revised 2026-11-28: the automated segmentation of this brain was replaced on 2026-11-27 by
+that of another model (far fewer merges, more splits), so the fragment graph, the candidates
+and the labels are new: 302,077 candidates with 5,138 positives where there were 689,677
+with 2,497. Every count and baseline figure below is recomputed from the companion of
+2026-11-27 (`agentic/canonical_stats.py card`); what is said about the 2026-10-20 run
+describes the segmentation the brain had then. Earlier texts are archived.
 
 ---
 
@@ -67,11 +72,11 @@ they are errors. The companion `label` column is:
 | `0` | GT can judge the candidate and it is not an error: both segments carry a GT label |
 | `NaN` | GT cannot judge it: no traced neuron on one of the segments. **Unknown, not "no error."** |
 
-For this brain: 689,677 candidates; label 1: 2,497; label 0: 3,579; NaN: 683,601.
+For this brain: 302,077 candidates; label 1: 5,138; label 0: 5,909; NaN: 291,030.
 
 Precision and AP use labeled rows only (label 1 or 0); the one check that looks at
 unlabeled rows is described under Evaluation. Never treat NaN as 0: a NaN
-row away from traced neurons says nothing about errors. About 41% of the labeled rows
+row away from traced neurons says nothing about errors. About 47% of the labeled rows
 are positive, so the bar is how cleanly the top of the ranking separates true splits.
 
 ### Raw image
@@ -283,7 +288,7 @@ detector from your code and your description:
 - **the formula** with its constants (radii, thresholds, image level and patch
   size).
 
-**Cost.** It must be computable for every row of a brain (689,677 rows here) within
+**Cost.** It must be computable for every row of a brain (302,077 rows here) within
 hours: share preprocessing across rows (one pass over segments, a KD-tree built
 once, one image read per candidate) and never scan the whole graph per row. Report
 the wall time.
@@ -297,9 +302,10 @@ measured something other than its name in the 2026-10-20 run:
   `frag.node_component_id` is a connected-component index and is **not** a segment
   id: compared with the companion's `segment_id_a` / `segment_id_b` it matches
   nothing, silently;
-- never allocate an array indexed by raw segment ids (they reach 4.6e10): remap
-  with `np.unique(ids, return_inverse=True)`. Two scripts asked for 340 GiB this way
-  and could not be re-run anywhere;
+- never allocate an array indexed by raw segment ids (they reach 1.1e9 here, and
+  reached 4.6e10 in the segmentation of the 2026-10-20 run): remap with
+  `np.unique(ids, return_inverse=True)`. Two scripts of that run asked for 340 GiB
+  this way and could not be re-run anywhere;
 - a quantity whose name says "normalized" or "ratio" must not be the gap under
   another name: print its Spearman correlation with `gap_um`.
 
@@ -435,20 +441,20 @@ Report for each feature and for the model:
   to it, and a variant does not become the headline because it scored best;
 - when your score or the baseline ties many labeled rows, the tie-breaking null
   (`tie_break_null`): the share of random tie-breaks of the baseline that reach the
-  model's AP. Gap ties few rows (1,356 of the 6,076 labeled rows share a gap value,
-  and random tie-breaks move its AP by less than 0.001), so this matters for scores
-  built on integer-valued or categorical features.
+  model's AP. Gap ties change little (4,351 of the 11,047 labeled rows share a gap
+  value, and random tie-breaks move its AP by less than 0.001), so this matters for
+  scores built on integer-valued or categorical features.
 
 All of these are computed on the whole labeled set. A number computed on a subset
 of rows (one fold, one anchor side, one gap range) must carry the subset's row and
 positive counts next to it and is not evidence on its own.
 
-**Labeled versus unlabeled rows.** Only 6,076 of 689,677 rows are labeled (0.9%),
+**Labeled versus unlabeled rows.** Only 11,047 of 302,077 rows are labeled (3.7%),
 and they are not a random sample: they lie on traced neurons. The ranking that is
 finally used covers all rows, and nothing above shows what a feature does to the
 unlabeled ones. For each feature, also report:
 - `labeled_share_at_fraction` at 1%, 5% and 20% of all rows, next to the overall
-  labeled share (0.9%): a feature that fills the top of the full ranking with
+  labeled share (3.7%): a feature that fills the top of the full ranking with
   unlabeled rows, or only with labeled ones, behaves differently off the traced
   neurons;
 - how its distribution differs between labeled and unlabeled rows (for example the
@@ -458,18 +464,19 @@ Flag every feature whose labeled and unlabeled distributions differ strongly; it
 measure "how traced-neuron-like" a candidate is rather than whether it is an error.
 
 **Baselines (compute them yourself from the data; the figures below are what the
-companion of 2026-10-15 gives with the scoring code above, and must be recomputed
+companion of 2026-11-27 gives with the scoring code above, and must be recomputed
 when the companion changes):**
 - **Random ranking**: its precision equals the share of label 1 among labeled rows,
-  0.411 here (2,497 of 6,076).
+  0.465 here (5,138 of 11,047).
 - **Gap distance**: the ranking by `gap_um` itself, smaller gap first. It is strong:
-  out-of-fold AP 0.825 (folds 0.827 / 0.844 / 0.808); precision 56/61 at 1%,
-  131/152 at 2.5%, 272/304 at 5%, 543/607 at 10%, 817/912 at 15%, 1,079/1,216 at
-  20%. Its top 1% of all rows holds 3.1% labeled rows against 0.9% overall (median
-  gap 19.0 um on labeled rows, 33.7 um on unlabeled ones). The baseline is this ranking;
+  out-of-fold AP 0.885 (folds 0.883 / 0.883 / 0.888); precision 109/111 at 1%,
+  272/277 at 2.5%, 542/552 at 5%, 1,077/1,105 at 10%, 1,594/1,657 at 15%, 2,081/2,209
+  at 20%. Its top 1% of all rows holds 8.6% labeled rows against 3.7% overall (median
+  gap 21.7 um on labeled rows, 36.4 um on unlabeled ones). The baseline is this ranking;
   a model fitted to gap alone (a logistic fit, a binned or tree model) can score
   lower out of fold, and an increment measured against such a model is not an
-  increment over gap. In the 2026-10-20 run a pooled three-fold logistic fit of gap
+  increment over gap. In the 2026-10-20 run (raw ranking 0.825 on the companion of that
+  time) a pooled three-fold logistic fit of gap
   alone scored 0.8185 and six records measured their increment against such a fit.
   Report a fitted gap model only as the **refit control**, labeled so, next to the raw
   ranking: the headline increment and its interval are against the raw ranking, and
@@ -488,13 +495,13 @@ report the feature's Spearman correlation with `gap_um` on labeled rows: above 0
 in absolute value it mostly restates gap, and the record should say so.
 
 **Report class contrasts at matched gap.** Nearly every geometric or image quantity
-of a pair correlates with its gap (true splits have a median gap of 4.4 um here,
-non-splits 38 um): report each class contrast within gap tertiles next to the
+of a pair correlates with its gap (true splits have a median gap of 8.5 um here,
+non-splits 44 um): report each class contrast within gap tertiles next to the
 pooled one. A contrast that vanishes at matched gap is gap, however large it looks
 pooled; in the 2026-10-20 run most "brighter gap line" contrasts vanished at matched
 gap, and the two that survived shrank to about a third of their pooled size.
 
-**Non-tip partners.** 61% of labeled rows (74.5% of all rows) pair a tip with a shaft
+**Non-tip partners.** 51% of labeled rows (67% of all rows) pair a tip with a shaft
 or branch node of the other segment, and that node has no terminal direction: a
 feature that uses the partner's direction or tangent must say what it does there
 (restrict itself to rows whose partner is a tip and leave NaN elsewhere, or use a
@@ -544,7 +551,7 @@ What to measure is yours to find; print `VARIANTS COMPARED <n>`.
   a "contrast" or "intensity" whose code never touched the image is substituted
   data.
 - **Implausible results are bugs until proven otherwise.** On this labeled set
-  the gap baseline reaches AP 0.83 and honest additions gain a few hundredths. An
+  the gap baseline reaches AP 0.88 and honest additions gain a few hundredths. An
   out-of-fold AP above 0.95, a bootstrap gain above 0.1 or perfect precision at
   every fraction has so far come only from leaked or substituted inputs; re-check
   the input path and the firewall before reporting such a number.
@@ -642,7 +649,7 @@ Node ids are contiguous integers `0..N-1`, the same ids as in the companion.
 
 ### 3.2 `rerank_companion_794495_split.npz`
 
-689,677 rows, one per unordered segment pair. Load with
+302,077 rows, one per unordered segment pair. Load with
 `comp = dict(np.load(path, allow_pickle=False))`. The `dict(...)` matters: indexing
 an open `np.load` file decompresses the whole column on every access, so row-by-row
 reads become extremely slow. Row `i` of every candidate column describes
@@ -663,7 +670,7 @@ candidate `i`.
 | `occ_row` | int64 | for every occurrence: the candidate row it belongs to |
 | `occ_node_id_a`, `occ_node_id_b`, `occ_gap_um`, `occ_anchor_side`, `occ_partner_rank`, `occ_node_role_a`, `occ_node_role_b` | as above | the same fields for every occurrence |
 
-The occurrence arrays are longer than the candidate arrays (1,099,059 entries): one
+The occurrence arrays are longer than the candidate arrays (507,891 entries): one
 per anchor/partner realisation, sorted by `occ_row`, the first per pair being the
 representative one.
 

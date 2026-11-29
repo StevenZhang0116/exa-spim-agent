@@ -12,7 +12,7 @@ records are not counts of independent biological merge events.
 
 Examples (from the repository root, on a compute node):
     python notebooks/verify_add_cache_metrics.py --mcl 100
-    python notebooks/verify_add_cache_metrics.py --mcl 10 --brain 794495 794493
+    python notebooks/verify_add_cache_metrics.py --mcl 100 --brain 794495 794493
 """
 
 import argparse

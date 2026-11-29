@@ -24,7 +24,10 @@ Layouts. The legacy template is
 ``<segmentation_id>/swcs``) need explicit ``segmentation_paths.json`` entries. On 2026-11-05 the
 sources of 789202 and 802449 were replaced by their denoised segmentations and 841260 was added
 as a new brain (explicit entries, and the superseded 789202/802449 lines were removed from the RTF
-on 2026-11-07; 820994 was not added: its shared folder was absent and it has no GT tracings). Replacing a source is a graph reload for that brain: caches, tables, companions
+on 2026-11-07; 820994 was not added: its shared folder was absent and it has no GT tracings). On
+2026-11-27 794495, 789202 and 841260 moved to ``unet_tri_denoised_2370000_move_09_segment_09``
+(explicit entries; the superseded 794495 line was removed from the RTF on 2026-11-28), so the RTF
+now supplies only 794491 and 794493 among the brains in use. Replacing a source is a graph reload for that brain: caches, tables, companions
 and alignment receipts are rebuilt (``docs/dataset_artifact_dependencies.md``).
 """
 

@@ -5,8 +5,9 @@ development training, selection, tuning and evolution promotion, and used only f
 post-analysis of a finished run's final policy
 ([record](../proofreader_evolve/evaluation/README.md)). The 794495 rebuild
 measurements below are historical evidence, not instructions to rebuild or reuse
-that brain. Its raw pool tables were rebuilt once, on 2026-11-14, for the
-post-analysis; its artifacts are rebuilt only at the user's request. Use the explicit
+that brain. Its raw pool tables were rebuilt on 2026-11-14 for the post-analysis, and its
+cache and everything derived from it on 2026-11-27, when the user replaced its segmentation
+source (below); its artifacts are rebuilt only at the user's request. Use the explicit
 [current split](stage3_evolution.md#32-prepare-tables-and-launch-a-run) for new runs.
 
 Segmentation source update (2026-11-05): the Google "denoised" segmentations replace the
@@ -26,6 +27,147 @@ preflight); the old 789202/802449 lines were removed from `configs/segmentation_
 2026-11-07 because `configs/segmentation_paths.json` takes precedence. The cache file name carries no
 segmentation id, so the old and new sources of one brain cannot coexist in `cache/`.
 
+Folder of 789202 renamed on the bucket (found 2026-11-26): the folder adopted on 2026-11-05,
+`whole_brain_denoised/denoised_v2.unet_tri_denoised_2370000_move_09_segment_09_it2`, holds no object
+any more and cannot be restored (the bucket keeps deleted objects for seven days and has no
+versioning; our last read was 2026-11-06). `whole_brain_denoised/denoised.unet_tri_denoised_2370000_move_09_segment_09_it2`,
+written 2026-11-09 (dense volume 13.6 GB, 10,000 SWC archives 1.5 GB), is the same segmentation
+under a new name, and since 2026-11-26 the entry of `configs/segmentation_paths.json` points at it
+(the user's go-ahead). This is not a graph reload: the cache of 2026-11-06, its pool tables and
+labels are untouched, and the cache payload still names the old folder as its source. What the
+identity rests on, checked that day against the cache (outputs in
+`notebooks/log/segmentation_source_789202_20261126.log`, not in Git):
+
+* the dense volume carries the fragment's own segment id at 1,500 of 1,500 interior nodes of 1,500
+  sampled cache fragments (1,270 at the node's voxel, 230 within one voxel);
+* it carries the stored label at 2,945 of 3,000 sampled labeled GT nodes (55 read background, none
+  another id) and background at 1,000 of 1,000 unlabeled ones;
+* 18 of 18 SWCs longer than 150 um from 8 of its archives are segments of the cache and lie on the
+  cache's fragments (95th percentile of the distance 2.4 um);
+* `labeled_cache.source_check` gives the counts of the 2026-11-05 receipt, node for node (31
+  fragments, 124 nodes, 103 exact, 20 within one voxel, 1 background);
+* the other folder written at that time (`denoised.unet_tri_denoised_2370000_move_09_segment_09`)
+  and the source used before 2026-11-05 give no match on any of these.
+
+It is a sample, not a comparison of every byte; the old folder no longer exists. One object of the
+new folder is defective: `info` is stored as gzip bytes without `Content-Encoding`, so TensorStore
+readers take the folder for an invalid path. The repository's credential can read the bucket and
+cannot change the object. `scripts/gzip_info_fallback.py` decodes the object on our side for the
+readers that have it installed: `evaluation/run_capsule_original.py` and
+`labeled_cache.source_check` since 2026-11-26, and since 2026-11-27 the label stage of
+`python -m labeled_cache`, `notebooks/evaluate_skeleton_metrics.py` and
+`notebooks/split_canonical_gap.py`. It does nothing for a folder whose `info` reads as JSON, so it
+can be deleted with its five calls once the objects are repaired (set `Content-Encoding: gzip` and
+`Content-Type: application/json` on them). This folder was the brain's source for one day; see the
+next paragraph.
+
+Segmentation source update (2026-11-27, user decisions): the four brains with a denoised Google
+segmentation now use one model, `unet_tri_denoised_2370000_move_09_segment_09`. 794495 moved from
+its raw segmentation (`whole_brain/raw.unet_449_792_202_splits_and_merges_831600`, its RTF entry,
+removed from `configs/segmentation_datasets.rtf` on 2026-11-28 as the superseded lines of 789202 and
+802449 were on 2026-11-07) to
+`whole_brain_denoised/denoised.unet_tri_denoised_2370000_move_09_segment_09`; 789202 and 841260 moved
+from `..._segment_09_it2` to the folder of the same name without `_it2`; 802449 already used
+`denoised_v2.unet_tri_denoised_2370000_move_09_segment_09`. That the four folders hold one model
+rests on their names (802449's carries the prefix `denoised_v2`, the other three `denoised`);
+nothing on the bucket says more. The bucket holds no segmentation of this kind for the other eight
+brains (794491, 794493 and the six older-microscope brains have FFN folders only). All three are
+explicit entries of `configs/segmentation_paths.json`, and all three are graph reloads (section 3).
+Outputs of the checks made before the switch are in
+`notebooks/log/segmentation_source_794495_20261127.log` (not in Git). Two things were found:
+
+* **A fragments entry is listed by prefix.** The folder of 794495 holds `swcs/` (156,326 SWCs, a
+  pre-filtered subset of about 100 um and more) and `swcs_unfiltered/` (3,021,040 SWCs, every
+  fragment). An entry ending in `.../swcs` made the builder and the reference metrics read both
+  (11,000 archives where the folder has 10,000): every long fragment was loaded twice, and the
+  builder spent 82 minutes renaming the repeated names (`SkeletonGraph.check_swc_ids`) before the
+  build was stopped. `labeled_cache.source_check` had listed `<entry>/` and passed (99.6%); it now
+  refuses an entry whose prefix reaches more than one folder. The entry names `swcs_unfiltered`
+  (chosen during the rebuild, confirmed by the user on 2026-11-28):
+  every file of `swcs/` is byte-identical to its copy there (size and CRC of all 156,326), the
+  `swcs/` folders of 802449, 789202 and 841260 also hold every fragment, and the builder applies its
+  own 100 um rule. `swcs_unfiltered/` has 3,626 fragments of 100 to 139 um that `swcs/` lacks. The
+  entries of the other eleven brains reach one folder each. A "Read SWCs" total that is not the
+  folder's archive count is the symptom.
+* **789202's `segment_09` folder has the `info` defect of its predecessor** (written 2026-11-08),
+  which is why the builder's label stage, the reference metrics and the split canonical gap got
+  the decoding call above. The cache of 2026-11-27 was built with that call installed by a
+  one-off wrapper around the builder's entry point, because the builder's file was in use by
+  another build at that hour; the call was added to `labeled_cache/build.py` the same evening.
+
+Rebuilt on 2026-11-27 on n08, in the order of section 3: receipts of the source check
+(`docs/fragment_segmentation_match.md`), the three caches (62, 41 and 64 min), raw pool tables and
+sidecars, the 794495 companions (`--pool-only`; the tables' pools match them), alignment receipts
+from six overlays per brain (`figs/candidate_image_alignment_20261127`), the reference metrics
+(`metrics_out/<brain>/denoised.unet_tri_denoised_2370000_move_09_segment_09/`; the runs of the
+replaced sources were deleted) and the eleven-brain raw preflight with the run's roles
+(`proofreader_evolve/log/preflight_segment09_20261127.log`, passed). What the new sources do to the
+error profile of the three brains is in [labeled_caches.md](labeled_caches.md).
+
+Measured again on the new caches the same day, because no check invalidates these and they would
+otherwise describe graphs that no longer exist:
+
+* the site-dependent notebooks (verification against the reference metrics, both canonical gaps,
+  label counts, fragment and GT length, site counts, census, shaft reach, GT tips, blind sites and
+  both pool sweeps; `notebooks/log/notebook_reruns_segment09_20261127_*.log`), and from them the
+  evidence blocks of `proofreader_evolve/candidate_pools.json`, whose rule fields are untouched;
+* `candidate/results/` of 789202 and 841260 ([candidate/README.md](../candidate/README.md));
+* the final policy of run `precision_20261115_234249_byxx989h` on the changed validation pools,
+  loaded with zero generations (`proofreader_evolve/runs/precision_20261127_174232_ptucfcr7`,
+  [stage3_evolution.md](stage3_evolution.md)), and the same policy on 794495
+  ([post-analysis record](../proofreader_evolve/evaluation/README.md));
+* the edit experiments on 841260 and 794495
+  ([evaluation/README.md](../evaluation/README.md), `evaluation/results/*_20261127/`).
+
+Follow-up of 2026-11-28, on the user's decisions:
+
+* the feature specifications in `markdowns/` were brought to the 794495 companions of 2026-11-27:
+  every count and baseline figure recomputed with `agentic/canonical_stats.py` (merge 56,735
+  candidates, 6,852 labeled, 64 positives, degree baseline 0.020; split 302,077, 11,047, 5,138, gap
+  baseline 0.885), rules and code unchanged, and `scripts/check_rerank_spec_code.py` passed for both
+  kinds on the new files (`notebooks/log/feature_spec_figures_794495_20261128.log`,
+  `notebooks/log/feature_spec_check_794495_{merge,split}_20261128.log`, not in Git).
+  `markdowns/labeled_dataset_cache.md` now gives the cache-against-reference
+  omit difference of the twelve present caches (+1.3 to +3.7 points);
+* everything made on the replaced segmentations and still on disk was deleted: the
+  `evaluation/results/` folders of 2026-11-18 to 23 (their figures are in the dated notes of
+  evaluation/README.md and in its Git history), the 794495 figures in `figs/` (`error_context_*`,
+  `gt_merge_sites/`, `positive_merge_sites/`) and the alignment overlays of the three brains older than
+  `figs/candidate_image_alignment_20261127`;
+* the merge rule keeps `gap=20` (`proofreader_evolve/candidate_pools.json`);
+* every stored output of `notebooks/` was compared with the present caches and candidate tables
+  (cache size and time, pool digest, row and label counts, site counts, segmentation path). The
+  outputs of 2026-11-27 are those of the three rebuilt caches, and the older outputs of the other
+  nine brains describe their present caches and pools, with one exception: the split canonical gap
+  of eight brains dated from 2026-10-14 and the `r=50` pool. It was measured again for all twelve
+  brains and its two readers now refuse a result of another pool (section 4);
+  `notebooks/errors_per_neuron/` was drawn again from it. Also that day:
+  `verify_add_cache_merge_info.py` on the three rebuilt caches (passes: site frame and placement,
+  2.6 to 3.2 um median to the reference site of the same segment;
+  `notebooks/log/verify_add_cache_merge_info_segment09_20261128.log`),
+  `notebooks/split_fragment_length_findings.md` brought to the present outputs, script headers that
+  quoted earlier counts or the retired `mcl10` caches corrected, and the merge sweep computed again
+  for the twelve brains because its header changed (the same figures in every configuration). The
+  audit's table, with nothing stale at the end, is `notebooks/log/notebooks_provenance_audit_20261128.log`.
+  Not rerun, because they are records of finished runs or of decisions on the pools of their day:
+  `acceptance_rule_replay/`, `promotion_rule_replay/`, `feedback_use_audit/`, `k_rule_check/`,
+  `evaluable_precision_test/`, `merge_label_shadow/` and `split_rank_curves/` (which needs
+  detector-native tables); `merge_junction_study/` opens the six TRAIN brains only and
+  `raw_vs_denoised_image/` reads images only;
+* the tracked files were searched for what the change left behind (the names of the replaced
+  segmentations, counts of the earlier caches, deleted folders, dated default paths). What was
+  found and corrected: `scripts/visualize_napari.py` and `scripts/train_and_run_neuron_proofreader.py`
+  named a fixed 794495 segmentation (`raw.unet_449_splits_and_merges_900000`, not the brain's source
+  even before the change) and now take the brain's configured one from `scripts/dataset_config.py`;
+  the superseded 794495 line of `configs/segmentation_datasets.rtf` was removed, so a missing JSON
+  entry fails instead of falling back to the raw segmentation; `docs/fragment_segmentation_match.md`
+  says at its top which receipt is each brain's present one. Earlier names and figures that remain
+  are dated records.
+
+Not redone: no evolution run has yet been made on the new validation pools, and the two default
+frozen detectors are still those fitted on 794495 in 2026-10, on the segmentation it had then
+([stage2_detector_build.md](stage2_detector_build.md), section 2.4); raw runs do not use them.
+
 Written 2026-10-14 after the 794495 rebuild. Every derived artifact of a brain descends from
 its labeled dataset cache `cache/dataset_cache_<brain>_mcl<N>_add.pkl`. This page lists those
 artifacts, what each one is bound to (the check that fails when the cache changes), the order
@@ -37,7 +179,7 @@ being comparable. Times are what the 794495 rebuild of 2026-10-13 took on n268 (
 | Input | Where it is defined | Used by |
 |---|---|---|
 | GT tracings (one SWC per neuron, `voxel/` copy) | `gs://allen-nd-goog/ground_truth_tracings/<brain>/voxel` (`labeled_cache/io.py`, `GT_PATH_TEMPLATE`) | `gt_graph` and every GT-derived label in the cache |
-| Predicted segmentation (`label_mask`) and fragment SWCs | `configs/segmentation_paths.json` (new layout, takes precedence) or `configs/segmentation_datasets.rtf` + legacy template, resolved by `scripts/dataset_config.py` | `fragments_graph`; `label_gt_from_segmentation`. The two must be one segmentation run: `python -m labeled_cache.source_check --brains <b>` reads sampled fragment node voxels back from the segmentation and reports the id agreement (`docs/fragment_segmentation_match.md`; all eleven brains 97.9-100% on 2026-10-29) |
+| Predicted segmentation (`label_mask`) and fragment SWCs | `configs/segmentation_paths.json` (new layout, takes precedence) or `configs/segmentation_datasets.rtf` + legacy template, resolved by `scripts/dataset_config.py` | `fragments_graph`; `label_gt_from_segmentation`. The two must be one segmentation run: `python -m labeled_cache.source_check --brains <b>` reads sampled fragment node voxels back from the segmentation and reports the id agreement (`docs/fragment_segmentation_match.md`, which says at its top which receipt is each brain's present one; the present sources of the twelve brains gave 97.9-100%) |
 | Fused image prefix | `configs/exaspim_image_prefixes.json` | `img_path` in the cache (written by the base stage; `python -m labeled_cache --brains <b> --refresh-image-path` rewrites it in both pkl files after a volume moves). Image reads use the URI reviewed in `configs/image_alignment.json` first: on-demand descriptors and companions through `image_context`, the plotting scripts through `scripts/dataset_config.get_reviewed_img_path` / `get_cache_img_path` |
 | Benchmark candidate pools | `proofreader_evolve/candidate_pools.json` (schema 2: split `tip_to_any_node|r=80|k=2` since 2026-10-15; merge `junction+tip_to_shaft|nms=20|gap=20|k=2|r=150` since 2026-10-16), applied by `candidate_rules.py` at the repository root (also copied beside every detector built since 2026-10-16) | the candidate rows of every native table and companion of that kind. The rule and the module's SHA-256 are in the table provenance, so editing either gives new table directories: items 2 and 3 below are redone for that kind on every brain. `pool_sha256` hashes the rows only; when the rows change (the usual case for an edited entry), items 4, 6 and 7 are redone too, while a module edit that keeps the rows keeps them valid (check with a pool-only companion export, as on 2026-10-17 for split). The cache itself is untouched |
 
@@ -150,6 +292,19 @@ older than the cache makes `plot_merge_blind_sites.py` stop with "the census pre
   merged with old ones. `notebooks/errors_per_neuron/` (`plot_errors_per_neuron.py`, 2026-11-07)
   reads only item 8 and the two canonical-gap outputs and checks their segmentation ids, so it is
   rerun after `evaluate_skeleton_metrics.py` or either `*_canonical_gap.py --measure` (seconds).
+  `notebooks/split_canonical_gap/` depends on the brain's split **table** as well as on its cache:
+  the `in_pool` flag of every canonical pair is read from the table of the day. Since 2026-11-28
+  each result stores that pool (`split_pool`: policy, rows, digest), and both
+  `split_canonical_gap.py --plot` and `plot_errors_per_neuron.py` refuse a result whose pool is
+  not the brain's present split table. Nothing checked this before: until that day the results of
+  eight brains (the six older-microscope ones, 794491, 794493) were those of 2026-10-14, measured
+  against the `r=50` pool the tables held before the split rule changed on 2026-10-15, and the
+  figure's title still named that pool. All twelve were measured again on 2026-11-28
+  (`notebooks/log/split_canonical_gap_r80_20261128_*.log`); measure again whenever the split
+  tables are prepared with another rule or from another cache. The merge sweep binds a brain's
+  checkpoint to the script's own source as well as to the cache, so an edit of
+  `merge_candidate_pool_sweep.py`, its header included, recomputes all twelve brains; the split
+  sweep binds its checkpoints to the cache only.
 - **Documents quoting numbers**: `proofreader_evolve/TODO.md` (pool counts in its data section),
   `notebooks/merge_label_shadow_findings.md`, the feature specifications (item 5).
 

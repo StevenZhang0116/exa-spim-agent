@@ -21,9 +21,14 @@ baseline figure is recomputed from the new companion, results are also reported 
 family, and the labeled-share check compares with the degree baseline (Evaluation).
 Revised 2026-11-12: the cache's merge sites were relabeled on 2026-11-11 with the metric's
 walk (labeled_cache policy `length_v2`; one GT neuron at a time, site moved to a branching
-node), which raises the positives of this brain from 146 to 173 on the same candidates and
-the same labeled rows; the counts and the degree baseline below are recomputed from the
-companion of 2026-11-12 (`agentic/canonical_stats.py card`).
+node), which raised the positives of this brain from 146 to 173 on the same candidates and
+the same labeled rows.
+Revised 2026-11-28: the automated segmentation of this brain was replaced on 2026-11-27 by
+that of another model (far fewer merges, more splits), so the fragment graph, the candidates
+and the labels are new: 56,735 candidates with 64 positives where there were 192,177 with
+173. Every count and baseline figure below is recomputed from the companion of 2026-11-27
+(`agentic/canonical_stats.py card`); what is said about the 2026-10-19 run and about
+companions of earlier dates describes the segmentation the brain had then.
 Revised 2026-10-21 after the audit of the 2026-10-19 run: the scoring code gains the
 paired bootstrap and the tie-breaking null that integer degree needs, the raw baseline
 is told apart from the refit control, models must be able to represent degree 4,
@@ -69,12 +74,12 @@ neurites fused side by side form an unbranched shaft.
 
 | Family | Rows | Label 1 | Label 0 | NaN |
 |---|---|---|---|---|
-| `junction` | 58,120 | 166 | 6,844 | 51,110 |
-| `tip_to_shaft` | 134,057 | 7 | 2,728 | 131,322 |
-| all | 192,177 | 173 | 9,572 | 182,432 |
+| `junction` | 15,688 | 62 | 4,536 | 11,090 |
+| `tip_to_shaft` | 41,047 | 2 | 2,252 | 38,793 |
+| all | 56,735 | 64 | 6,788 | 49,883 |
 
-Tip-to-shaft rows are 70% of all rows but 28% of the labeled rows, and hold 7 of the
-173 positives in this brain. Every feature still needs a value for them, or NaN where
+Tip-to-shaft rows are 72% of all rows but 33% of the labeled rows, and hold 2 of the
+64 positives in this brain. Every feature still needs a value for them, or NaN where
 it is undefined (for example a quantity that needs three branches). A feature that
 only tells the two families apart repeats the degree baseline (Evaluation).
 
@@ -92,13 +97,13 @@ they are errors. The companion `label` column is:
 | `0` | GT can judge the candidate and it is not an error: the segment carries a GT label and the candidate is within 150 um of a GT node |
 | `NaN` | GT cannot judge it: no traced neuron nearby. **Unknown, not "no error."** |
 
-For this brain: 192,177 candidates; label 1: 173; label 0: 9,572; NaN: 182,432
+For this brain: 56,735 candidates; label 1: 64; label 0: 6,788; NaN: 49,883
 (per family above).
 
 Precision and AP use labeled rows only (label 1 or 0); the one check that looks at
 unlabeled rows is described under Evaluation. Never treat NaN as 0: a NaN
-row next to no traced neuron says nothing about errors. Positives are rare (1.5% of
-labeled rows: 2.0% of the labeled junctions, 0.18% of the labeled tip-to-shaft rows),
+row next to no traced neuron says nothing about errors. Positives are rare (0.9% of
+labeled rows: 1.3% of the labeled junctions, 0.09% of the labeled tip-to-shaft rows),
 so the top of the ranking matters most.
 
 Merge labels are conservative: some real merges are not flagged. A labeled-0
@@ -310,7 +315,7 @@ detector from your code and your description:
 - **the formula** with its constants (radii, thresholds, image level and patch
   size).
 
-**Cost.** It must be computable for every row of a brain (192,177 rows here) within
+**Cost.** It must be computable for every row of a brain (56,735 rows here) within
 hours: share preprocessing across rows (one pass over segments, a KD-tree built
 once, one image read per candidate) and never scan the whole graph per row. Report
 the wall time.
@@ -327,8 +332,9 @@ measured something other than its name in the 2026-10-19 run:
   Five records of that run measured a constant, or a quantity other than the one
   they named, because their segment lookup matched nothing or fell through to a
   fallback;
-- never allocate an array indexed by raw segment ids (they reach 4.6e10): remap
-  with `np.unique(ids, return_inverse=True)`;
+- never allocate an array indexed by raw segment ids (they reach 1.0e9 here, and
+  reached 4.6e10 in the segmentation of the 2026-10-19 run): remap with
+  `np.unique(ids, return_inverse=True)`;
 - a quantity that is defined only at a branch point is NaN at a tip-to-shaft row;
   do not fill it with a value that only tells the families apart.
 
@@ -461,7 +467,7 @@ Report for each feature and for the model:
   `paired_bootstrap_delta_ap` above, which resamples labeled rows with replacement
   within each fold, 1,000 draws, the same draws for both scores; report its `delta`,
   `ci95` and `p_one_sided`;
-- the tie-breaking null (`tie_break_null`), always: degree ties 9,742 of the 9,745
+- the tie-breaking null (`tie_break_null`), always: degree ties every one of the 6,852
   labeled rows, so a score that only reorders those ties gains AP without carrying
   information. Report the share of random tie-breaks of degree that reach the
   model's AP; a gain counts only when that share is at most 0.05;
@@ -471,20 +477,20 @@ Report for each feature and for the model:
 
 All of these are computed on the whole labeled set. A number computed on a subset
 of rows (one fold, one family, one degree value, one region) must carry the subset's
-row and positive counts next to it and is not evidence on its own: the 20 labeled
-degree-4 rows hold 5 positives, so any score gives them an AP far above the 0.018
-random rate of the whole set, and the tip-to-shaft family has 7 positives among
-2,735 labeled rows, too few to judge a feature on that family alone in this brain.
+row and positive counts next to it and is not evidence on its own: the 9 labeled
+degree-4 rows hold 2 positives, so any score gives them an AP far above the 0.009
+random rate of the whole set, and the tip-to-shaft family has 2 positives among
+2,254 labeled rows, too few to judge a feature on that family alone in this brain.
 
-**Labeled versus unlabeled rows.** Only 9,745 of 192,177 rows are labeled (5.1%):
-12.1% of the junction rows and 2.0% of the tip-to-shaft rows. They are not a random
+**Labeled versus unlabeled rows.** Only 6,852 of 56,735 rows are labeled (12.1%):
+29.3% of the junction rows and 5.5% of the tip-to-shaft rows. They are not a random
 sample: they lie on or near traced neurons. The ranking that is finally used covers
 all rows, and nothing above shows what a feature does to the unlabeled ones. For each
 feature, also report:
 - `labeled_share_at_fraction` at 1%, 5% and 20% of all rows, next to the degree
   baseline's at the same fractions (below), and within each family next to that
-  family's overall share. Junctions are labeled six times as often as tip-to-shaft
-  rows, so any score that ranks junctions first already fills its top with about 12%
+  family's overall share. Junctions are labeled five times as often as tip-to-shaft
+  rows, so any score that ranks junctions first already fills its top with about 29%
   labeled rows; a feature that fills the top of the full ranking with unlabeled rows,
   or only with labeled ones, behaves differently off the traced neurons;
 - how its distribution differs between labeled and unlabeled rows (for example the
@@ -494,33 +500,35 @@ Flag every feature whose labeled and unlabeled distributions differ strongly; it
 measure "how traced-neuron-like" a candidate is rather than whether it is an error.
 
 **Baselines (compute them yourself from the data; the figures below are what the
-companion of 2026-11-12 gives with the scoring code above, and must be recomputed
+companion of 2026-11-27 gives with the scoring code above, and must be recomputed
 when the companion changes):**
 - **Random ranking**: its precision equals the share of label 1 among labeled rows,
-  0.018 here (173 of 9,745).
+  0.009 here (64 of 6,852).
 - **Degree** (higher ranked first). Every tip-to-shaft row has degree 2 and every
-  junction degree >= 3 (58,047 of degree 3, 72 of degree 4, one of degree 5), so
+  junction degree >= 3 (15,665 of degree 3 and 23 of degree 4), so
   degree ranks all junctions before all tip-to-shaft rows and the few junctions of
-  degree >= 4 first; both orders are enriched in merges. Out-of-fold AP 0.030 (folds
-  0.024 / 0.028 / 0.049); precision 7/97 at 1%, 12/244 at 2.5%, 15/487 at 5%, 23/974
-  at 10%, 47/1,461 at 15%, 58/1,950 at 20%. Its top 1%, 5% and 20% of all rows hold
-  18.1%, 12.3% and 10.2% labeled rows against 5.1% overall. Degree takes only three
+  degree 4 first; both orders are enriched in merges. Out-of-fold AP 0.020 (folds
+  0.010 / 0.025 / 0.036); precision 2/69 at 1%, 2/172 at 2.5%, 3/343 at 5%, 5/685
+  at 10%, 8/1,028 at 15%, 9/1,370 at 20%. Its top 1%, 5% and 20% of all rows hold
+  19.8%, 34.0% and 30.0% labeled rows against 12.1% overall. Degree takes only three
   values among the labeled rows (2, 3, 4), so every labeled row is tied; the
-  tie-aware `average_precision` above gives 0.030, and 0.030 is the figure to beat.
-  Random tie-breaks of degree alone average AP 0.037 on this companion (95% range
-  0.029 to 0.048; on the 802449 companion of 2026-11-12, denoised segmentation,
-  0.0172, 0.0146 to 0.0205, around a degree baseline AP of 0.0169), so a model whose AP
+  tie-aware `average_precision` above gives 0.020, and 0.020 is the figure to beat.
+  Random tie-breaks of degree alone average AP 0.028 on this companion (95% range
+  0.019 to 0.043; on the 802449 companion of 2026-11-12, 0.0172, 0.0146 to 0.0205,
+  around a degree baseline AP of 0.0169), so a model whose AP
   lies inside that range has only reordered degree's ties: report `tie_break_null`
-  for every model. On the 2026-10-17 companion pooled per-fold logistic fits of degree
+  for every model. On the 2026-10-17 companion (the earlier segmentation, where the
+  raw degree ranking gave 0.0278) pooled per-fold logistic fits of degree
   alone scored 0.0258 to 0.0286 (a fitted tree 0.0185), and eleven records of the 2026-10-19
   run measured
   their increment against such a fit: report it only as the **refit control**,
   labeled so; the headline increment and its interval are against the raw ranking.
 - **Segment cable length** (total edge length of the candidate's segment, direction
-  chosen on the fitting rows) is **not** a usable baseline: AP 0.017, 4/97 at 1%,
-  30/1,950 at 20% on the 2026-10-17 companion (not recomputed for the 2026-11-12 labels). Labeled candidates sit on long segments (median 6,973 um against
-  346 um for all candidates), so 54% of its top 1% of all rows are labeled rows, against
-  18% for degree and 5.1% overall: it measures how traced-neuron-like a candidate is,
+  chosen on the fitting rows: longer first in every fold) is **not** a usable baseline:
+  AP 0.012, 0/69 at 1%, 13/1,370 at 20%. Labeled candidates sit on long segments
+  (median 2,051 um against 281 um for all candidates), so every row of its top 1% of
+  all rows is a labeled row and 77% of its top 5%, against 20% and 34% for degree and
+  12.1% overall: it measures how traced-neuron-like a candidate is,
   not whether it is a merge. Keep it as the worked example of the availability proxy
   the Firewall excludes.
 
@@ -531,12 +539,12 @@ increment in AP over degree lies above zero, alone or in the two-column model
 (degree plus the feature), and the labeled share at the top of its full ranking
 stays near the degree baseline's (and, within each family, near that family's
 share): a feature whose top 1% of all rows is mostly labeled rows is doing what cable
-length does and is a negative result. With 173 positives, precision at 1% is 97
-ranked rows and a few hits, and one fold can carry 40% of the positives: judge mainly
+length does and is a negative result. With 64 positives, precision at 1% is 69
+ranked rows and a few hits, and one fold carries 47% of the positives: judge mainly
 by the AP and its interval, and report per-fold values.
 
-**Models must be able to represent degree.** Degree 4 has 11 to 16 labeled rows per
-fitting fold (72 degree-4 rows in the brain, 20 of them labeled). A tree or boosted
+**Models must be able to represent degree.** Degree 4 has 5 to 7 labeled rows per
+fitting fold (23 degree-4 rows in the brain, 9 of them labeled). A tree or boosted
 model with a minimum leaf or child count of 20 or more cannot isolate them and
 scores below the degree ranking whatever else it is given: in the 2026-10-19 run
 seventeen such models reported no gain or a loss; a logistic model on the same
@@ -546,10 +554,10 @@ model (degree as a column or one-hot), or keep the leaf minimum at or below 5, a
 report the same model fitted on degree alone as the refit control.
 
 **Report class contrasts within family and within junctions.** Every tip-to-shaft
-row has degree 2, every junction degree 3 or 4, and 166 of the 173 positives are
+row has degree 2, every junction degree 3 or 4, and 62 of the 64 positives are
 junctions, so a pooled contrast between classes restates the family mix unless it
 also holds within junctions (and within degree 3): report the within-junction AUC
-or medians next to the pooled ones. The tip-to-shaft family holds 7 positives here:
+or medians next to the pooled ones. The tip-to-shaft family holds 2 positives here:
 report its figures with a permutation p-value and draw no conclusion from that
 family on this brain.
 
@@ -595,8 +603,8 @@ What to measure is yours to find; print `VARIANTS COMPARED <n>`.
   code reads: a quantity computed from graph geometry is not an image feature, and
   a "contrast" or "intensity" whose code never touched the image is substituted
   data.
-- **Implausible results are bugs until proven otherwise.** With 173 positives
-  among 9,745 labeled rows, honest features move the average precision by
+- **Implausible results are bugs until proven otherwise.** With 64 positives
+  among 6,852 labeled rows, honest features move the average precision by
   hundredths. An out-of-fold AP above 0.9, a gain above 0.3 or perfect precision
   at every fraction has so far come only from leaked or substituted inputs;
   re-check the input path and the firewall before reporting such a number.
@@ -696,7 +704,7 @@ Node ids are contiguous integers `0..N-1`, the same ids as in the companion.
 
 ### 3.2 `rerank_companion_794495_merge.npz`
 
-192,177 rows, one per candidate. Load with
+56,735 rows, one per candidate. Load with
 `comp = dict(np.load(path, allow_pickle=False))`. The `dict(...)` matters: indexing
 an open `np.load` file decompresses the whole column on every access, so row-by-row
 reads become extremely slow. Row `i` of every column describes candidate `i`.

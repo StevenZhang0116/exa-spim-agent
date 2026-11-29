@@ -23,13 +23,19 @@ The first two score no model of this repository. The third applies the stored sc
 finished run to 841260, a development-validation brain of that run, and to 794495; it is
 not a validation of the policy. Nothing here feeds an evolution run.
 
+On 2026-11-27 the user replaced the segmentation of 794495 and of 841260 by
+`unet_tri_denoised_2370000_move_09_segment_09`
+([docs/dataset_artifact_dependencies.md](../docs/dataset_artifact_dependencies.md)). The second and
+the third piece were run again on the rebuilt caches that day, with the same policy scored again on
+the new candidate pools, and the figures in this file are those of the new segmentation.
+
 It is a different thing from [`proofreader_evolve/evaluation/`](../proofreader_evolve/evaluation/README.md),
 which records how the final policy of a finished evolution run scores on 794495.
 
 | Path | Content | In Git |
 |---|---|---|
 | `compare_794495_sources.py` | the source comparison script | yes |
-| `run_capsule_original.py` | runs the capsule's `main.py` on our inputs, "original" step; `--fragments` evaluates another fragment set | yes |
+| `run_capsule_original.py` | runs the capsule's `main.py` on our inputs, "original" step; `--fragments` evaluates another fragment set; `--segments-only` (2026-11-26, for [`candidate/`](../candidate/README.md)) stops after writing the list of segments under ground truth, without reading a fragment | yes |
 | `export_cache_fragments.py` | writes fragments of a labeled cache as SWCs the capsule reads | yes |
 | `cut_merge_sites.py` | cuts the cache's fragment graph at merge candidates (`--sites oracle`, or `--sites policy --scores --top` for a run's stored scores; rules `remove`, `detach`) and writes it for the capsule | yes |
 | `join_split_candidates.py` | after those cuts (`--merge-sites oracle` or `policy`), joins split candidates: the pairs ground truth names, enumerated again on the cut graph (`--joins oracle`; `--truth labels` or `graph`, `--min-support-um`), or the pool rows a run's stored scores rank highest (`--joins policy --scores --top`, a simplified split stage) | yes |
@@ -41,14 +47,19 @@ which records how the final policy of a finished evolution run scores on 794495.
 | `policy_edit_overview.png` | diagram of how a policy is used here: its stored scores rank the candidates, the top C merge candidates are cut, the top J split candidates are joined, the capsule judges the edited graph (2026-11-23; no results in it) | yes |
 | `README.md` | this file, with the results | yes |
 | `results/794495_source_comparison_20261104/` | `comparison.json`, `report.md`, `patch_01..03.png` of the audit | no (`results/` is ignored) |
-| `results/794495_capsule_original_20261118/` | the capsule's outputs, `run_info.json`, `run.log`, the per-neuron comparison | no |
-| `results/841260_baseline_alignment_20261118/` | `raw_swcs/` and `cache_graph/` (two capsule outputs), `cache_fragments.zip`, `comparison.txt` | no |
-| `results/841260_merge_oracle_20261118/` | `remove0/`, `remove12/`, `detach/`: the cut graph (`fragments.zip`, `.json`, `fragments_cuts.csv`), the capsule's output (`capsule/`), `comparison.txt` | no |
-| `results/841260_split_oracle_20261118/` | ten variants (eight `<cut>_<truth>[_s50]`, `remove12_graph_across`, `none_graph`), each with the joined graph (`fragments.zip`, `.json`, `fragments_joins.csv`, `fragments_connections.txt`), `capsule/`, `comparison_with_cut.txt`, `comparison_with_unedited.txt` | no |
-| `results/841260_merge_policy_20261121/` | `top33/` ... `top1310/`: the graph cut at a policy's highest-ranked candidates (`fragments.zip`, `.json`, `fragments_cuts.csv` with rank, score and label), `capsule/`, `comparison.txt` | no |
-| `results/841260_split_policy_20261121/` | twenty-five graphs `cut<C>_join<J>/` (C = 0, 131, 262, 524, 1310 merge candidates cut first, 262 and 524 added on 2026-11-23; J = 500 ... 5000 split candidates taken): `fragments.zip`, `.json`, `fragments_joins.csv` with rank, score and label, `fragments_connections.txt`, `capsule/`, `comparison_with_unedited.txt`, `comparison_with_cut.txt` | no |
-| `results/794495_baseline_alignment_20261121/`, `794495_merge_oracle_20261121/`, `794495_split_oracle_20261122/` (`remove12_labels`, `remove12_labels_s50`), `794495_merge_policy_20261121/`, `794495_split_policy_20261121/` | the exploratory look on 794495, in the layout of the 841260 directories (logs beside each graph as `fragments.build.log`, `fragments.capsule.log`) | no |
-| `results/794495_join_examples_20261123/` | `join_context_kept_794495_level0.png`, `join_context_dropped_794495_level0.png` (four joins each of the two oracle runs of `794495_split_oracle_20261122/`, in the layout of the error-context figures), `examples.csv`, `joins.csv` (every join with both pieces' supports and cable), `summary.json` | no |
+| `results/841260_baseline_alignment_20261127/` | `raw_swcs/` and `cache_graph/` (two capsule outputs), `cache_fragments.zip`, `comparison.txt` | no |
+| `results/841260_merge_oracle_20261127/` | `remove0/`, `remove12/`, `detach/`: the cut graph (`fragments.zip`, `.json`, `fragments_cuts.csv`), the capsule's output (`capsule/`), `comparison.txt` | no |
+| `results/841260_split_oracle_20261127/` | ten variants (eight `<cut>_<truth>[_s50]`, `remove12_graph_across`, `none_graph`), each with the joined graph (`fragments.zip`, `.json`, `fragments_joins.csv`, `fragments_connections.txt`), `capsule/`, `comparison_with_cut.txt`, `comparison_with_unedited.txt` | no |
+| `results/841260_merge_policy_20261127/` | `top<T>/`, six depths: the graph cut at a policy's highest-ranked candidates (`fragments.zip`, `.json`, `fragments_cuts.csv` with rank, score and label), `capsule/`, `comparison.txt`; `depths.txt` | no |
+| `results/841260_split_policy_20261127/` | twenty-five graphs `cut<C>_join<J>/` (five cut depths, C = 0 for none, by five join depths): `fragments.zip`, `.json`, `fragments_joins.csv` with rank, score and label, `fragments_connections.txt`, `capsule/`, `comparison_with_unedited.txt`, `comparison_with_cut.txt` | no |
+| `results/794495_baseline_alignment_20261127/`, `794495_merge_oracle_20261127/` (`remove12`), `794495_split_oracle_20261127/` (`remove12_labels`, `remove12_labels_s50`), `794495_merge_policy_20261127/`, `794495_split_policy_20261127/` | the same on 794495, in the layout of the 841260 directories; the baseline folder also holds `comparison_with_reference_20261127.txt`, the capsule's figures of the raw SWCs beside the reference metrics | no |
+| `results/794495_join_examples_20261127/` | `join_context_kept_794495_level0.png`, `join_context_dropped_794495_level0.png` (four joins each of the two oracle runs of `794495_split_oracle_20261127/`, in the layout of the error-context figures), `examples.csv`, `joins.csv` (every join with both pieces' supports and cable), `summary.json`, `dropped_join_check_20261127.log` (distances of the four dropped examples to the tracings) | no |
+| (deleted 2026-11-28) `results/*_20261118/`, `*_2026112[1-3]/` | the same experiments on the segmentations the two brains had until 2026-11-27 (841260 `segment_09_it2`, 794495 its raw segmentation), 53 GB, deleted at the user's word; the dated notes in the sections below quote their figures, the earlier text of this file is in its Git history, and they cannot be made again, the caches they were cut from are gone | no |
+
+Every graph of the `20261127` folders has its logs beside it (`fragments.build.log`,
+`fragments.capsule.log`). The result sections below were written again on 2026-11-27 for the
+segmentation `unet_tri_denoised_2370000_move_09_segment_09`, which both brains have used since that
+day; where a statement comes from the earlier segmentations it says so.
 
 ## Where 794495 stands
 
@@ -60,6 +71,10 @@ which records how the final policy of a finished evolution run scores on 794495.
 - It is not an untouched brain. It was used in feature discovery and detector fitting,
   and as a TRAIN brain of evolution runs in 2026-10.
 - A formal independent validation protocol has not been designed.
+- Its segmentation changed on 2026-11-27 (user decision): from
+  `raw.unet_449_792_202_splits_and_merges_831600` to
+  `denoised.unet_tri_denoised_2370000_move_09_segment_09`. Cache, pool tables and post-analysis were
+  made again that day; everything measured on the brain before belongs to the raw segmentation.
 
 The two tools that read 794495 (the audit and the capsule metrics of the next two
 sections) do not touch this: the audit compares data sources, and the capsule metrics
@@ -68,9 +83,10 @@ label table, a feature table, a score or a model of this repository. The edit ex
 further down run on 841260, a development-validation brain, and do read its candidate
 pools and evaluator labels, and since 2026-11-21 a finished run's stored scores. By the plan
 794495 comes into them only as the last step, once. On 2026-11-21 the user asked for the same
-edits on 794495 as an exploratory look, with the depths tried on the brain itself; that is
+edits on 794495 as an exploratory look, with the depths tried on the brain itself (made again
+on 2026-11-27 on the brain's new segmentation); that is
 recorded in the last section, reads the brain's cache, pool tables and stored post-analysis
-scores without changing them, and is not the plan's last step. The pictures of 2026-11-23 in
+scores without changing them, and is not the plan's last step. The pictures in
 that section also read the brain's image volume and its segmentation, read only.
 
 ## Source audit: repository vs capsule
@@ -204,6 +220,13 @@ script's docstring):
 4. Fragment SWCs are parsed only for the segment IDs that label a ground-truth node. By
    the code this cannot change a result; it was not checked against an unrestricted run.
 
+One more adaptation applies to a single brain. The folder of 789202's segmentation (since
+2026-11-09) stores its `info` object as gzip bytes without `Content-Encoding`, and the capsule's
+reader takes it for an invalid path. `run_capsule_original.py` therefore decodes that object on
+our side (`scripts/gzip_info_fallback.py`, 2026-11-26) and names the folder in `run_info.json`;
+every other folder is read as the capsule reads it. Background:
+[docs/dataset_artifact_dependencies.md](../docs/dataset_artifact_dependencies.md).
+
 Run it on a compute node in the capsule's environment `arborist_eval` (never in
 `panda`), from the repository root:
 
@@ -217,7 +240,56 @@ Run every ground-truth neuron together. A test with N001 alone counted 8 merges 
 with all 22 neurons loaded the same neuron has 5. Counts of one neuron depend on which
 other neurons are present.
 
-### Result of 2026-11-18
+### Result of 2026-11-27 (segmentation `segment_09`, the brain's source since that day)
+
+n08, 14 minutes. The 7,094,284 ground-truth nodes fall in 22,424 segments, and every one of them
+has a fragment SWC: the fragments are read from the folder's `swcs_unfiltered/`, which holds every
+fragment (the raw segmentation's `swcs/` held only fragments of about 100 um and more, so that
+3,980 of its 12,941 segments under ground truth had one). The run is
+`results/794495_baseline_alignment_20261127/raw_swcs/`.
+
+Beside it, the repository's reference metrics of the same segmentation
+(`metrics_out/794495/denoised.unet_tri_denoised_2370000_move_09_segment_09/`, 2026-11-27, older
+metric version, same script):
+
+| | capsule version (`478aede`) | reference (`d76557d`) |
+|---|---:|---:|
+| Merges, total | 86 | 70 |
+| Splits, total | 25,069 | 22,879 |
+| Truncations, total | 402 | not reported |
+| % merged edges | 11.14 | 11.32 |
+| % omit edges | 7.38 | 6.51 |
+| % split edges | 0.60 | 0.58 |
+| Edge accuracy | 80.88 | 81.59 |
+
+The edge figures are each version's overview averages; the unweighted means over the 22 neurons
+are 10.74, 7.91, 0.61 and 80.73 for the capsule's `original_results.csv` and 10.94, 7.04, 0.59 and
+81.43 for the reference.
+
+* **Against the raw segmentation** (the result below): two fifths of the merged edges (27.7% to
+  11.1%) and of the merges (210 to 86), more than five times the splits (4,656 to 25,069) and more
+  omitted edges (2.9% to 7.4%), by the capsule's figures.
+* **Merge sites.** Matched one to one within 20 um, 57 sites are in both, 29 only in the capsule
+  version and 13 only in the reference; a matched pair is the same place (median distance 1.1
+  um), and 100 um adds two pairs. Per neuron the merge counts correlate at 0.86 and are equal for
+  6 of 22 neurons.
+* **Splits.** The two counts are now close (25,069 against 22,879). On the raw segmentation the
+  capsule version counted a third of the reference's. The likely reason is the fragment folder and
+  not the metric: the capsule keeps a ground-truth node's label only when a skeleton of the node's
+  segment is nearby, two thirds of the segments under ground truth had no skeleton in the raw
+  segmentation's pre-filtered folder, and here every one has. This was not traced node by node.
+* **Edges.** For 21 of the 22 neurons the shares of merged and omitted edges agree within two
+  points; omitted edges are 0.9 points higher in the capsule version on average. The largest
+  difference in merged edges is 2.7 points (N006, 1.3% against 4.0%). N004, N019 and N017, which
+  differed strongly on the raw segmentation, do not differ here (0.0% against 1.9%, 0.6% against
+  1.2%, 30.6% against 30.6%).
+* The reference package's per-neuron merge counts are not reproducible from run to run either:
+  three runs on these inputs gave the same total of 70 and three different averages over neurons
+  (3.42, 3.38, 3.42).
+
+The per-neuron table is `results/794495_baseline_alignment_20261127/comparison_with_reference_20261127.txt`.
+
+### Result of 2026-11-18 (the raw segmentation, the brain's source until 2026-11-27)
 
 n243, 19 minutes (4 of them labeling 7,094,284 ground-truth nodes, about 6 downloading
 the 10,000 fragment archives). The ground-truth nodes fall in 12,941 segments, of which
@@ -273,7 +345,8 @@ finding about the segmentation.
 **Lengths.** Run length and ERL are not compared. The reference loaded voxel coordinates
 without scaling, so its lengths are not in um (N001: 354,311 against 294,442).
 
-The per-neuron table is `results/794495_capsule_original_20261118/comparison_with_reference_20261014.txt`.
+The per-neuron table of this comparison was `results/794495_capsule_original_20261118/comparison_with_reference_20261014.txt`;
+the folder was deleted on 2026-11-28 with the other results of the replaced segmentations.
 
 ## Edits judged by the capsule: status and open problems
 
@@ -293,74 +366,80 @@ the sections that follow.
 is chosen, and the split stage of the plan is not built.** What exists is the way to evaluate
 an edited graph, two upper bounds on 841260 in which ground truth chooses the edits, the
 merge cuts of one finished run's policy on 841260 at six depths, and that policy's joins after
-none, 130, 260, 522 and 1,305 of those cuts, from scores measured on the unedited graph; and the same
+none, 144, 288, 578 and 1,445 of those cuts, from scores measured on the unedited graph; and the same
 on 794495 (both upper bounds, the policy's cuts and joins), as an exploratory look with the
-depths tried on that brain.
+depths tried on that brain. All of it was first made on 2026-11-18 to 2026-11-23, on the
+segmentations the two brains had then, and made again on 2026-11-27 on
+`unet_tri_denoised_2370000_move_09_segment_09`, with the same policy scored again on the new
+candidate pools. The sections below hold the results of 2026-11-27.
 
 | Step | What | State |
 |---|---|---|
 | 1 | The cache's fragment graph through the capsule, against the raw SWCs | done: [the cache's fragment graph](#the-caches-fragment-graph-as-the-capsule-sees-it) |
 | 2a | Upper bound: cut at every merge candidate labeled as a merge | done: [merge cuts](#merge-cuts-at-the-candidates-that-ground-truth-labels-as-merges) |
 | 2b | Upper bound: on the cut graph, join the split candidates that ground truth names | done: [joins](#joins-at-the-split-candidates-that-ground-truth-puts-next-to-each-other) |
-| 3 | Merge cuts chosen by a policy's scores, at several depths | done for one policy, 2026-11-21: [a policy's cuts](#merge-cuts-at-the-candidates-a-policy-ranks-highest) |
-| 4 | Joins chosen by a policy's scores, on the cut graph | simplified form done, 2026-11-21 (an upper estimate from stored scores): [a policy's joins](#joins-at-the-candidates-a-policy-ranks-highest-after-its-merge-cuts-simplified-step-4); scoring on the cut graph is not built |
-| 5 | 794495 once, with the frozen choices | not done. An exploratory look with the depths tried on 794495 itself was made on 2026-11-21 at the user's request: [the same edits on 794495](#the-same-edits-on-794495-an-exploratory-look-2026-11-21); it is not this step |
+| 3 | Merge cuts chosen by a policy's scores, at several depths | done for one policy (2026-11-21, again 2026-11-27): [a policy's cuts](#merge-cuts-at-the-candidates-a-policy-ranks-highest) |
+| 4 | Joins chosen by a policy's scores, on the cut graph | simplified form done (2026-11-21, again 2026-11-27; an upper estimate from stored scores): [a policy's joins](#joins-at-the-candidates-a-policy-ranks-highest-after-its-merge-cuts-simplified-step-4); scoring on the cut graph is not built |
+| 5 | 794495 once, with the frozen choices | not done. An exploratory look with the depths tried on 794495 itself was made on 2026-11-21 at the user's request and again on 2026-11-27 on the brain's new segmentation: [the same edits on 794495](#the-same-edits-on-794495-an-exploratory-look); it is not this step |
 
 ### Open problems
 
-All six come from one brain, 841260; the figures are those of the sections below. The
-exploratory look on 794495 shows the same mechanisms on a brain whose damage is merges; its
-upper bound repeats problems 2 and 3 (merges 85 to 139 when every named pair is joined; with
-the 50 um condition merged edges 5.4% to 18.0%) and still ends better than the unedited graph
-on every figure.
+All six come from one brain, 841260; the figures are those of the sections below (segmentation
+`segment_09`, 2026-11-27; the same six were found on `segment_09_it2` a week earlier, with
+other numbers). The same edits on 794495 show the same mechanisms; its upper bound repeats
+problems 2 and 3 (merges 28 to 60 when every named pair is joined; with the 50 um condition
+merged edges 0.3% to 5.7%) and still ends better than the unedited graph on every figure, as
+do seven of the twenty-five graphs of the policy there, against two on 841260 (problem 6).
 
-1. **The merge labels cover about half of the capsule's merges.** Cutting every candidate
-   labeled as a merge takes the capsule's count from 189 to 91. Of the 189 sites, 97 have
-   such a candidate within 20 um, 60 have a candidate labeled 0 and 32 have no candidate.
+1. **The merge labels cover a little more than half of the capsule's merges.** Cutting every
+   candidate labeled as a merge takes the capsule's count from 191 to 83. Of the 191 sites, 107
+   have such a candidate within 20 um, 49 have a candidate labeled 0 and 35 have no candidate.
    The labels and the capsule's count come from two versions of the merge search; which
    part of the rules differs was not traced. A policy that follows these labels perfectly
-   stops at 91. Details: "The reach".
-2. **About 7% of the pairs that the split truth names are joins the capsule counts as
-   merges.** In 225 of 3,262 joins one of the two fragments labels less than 50 um of the
-   neuron. Joining every named pair takes the merges from 91 to 173; without those 225 they
-   end at 83. The split truth has no minimum length, while the capsule's merge count takes
+   stops at 83. Details: "The reach".
+2. **About 5% of the pairs that the split truth names are joins the capsule counts as
+   merges.** In 214 of 3,955 joins one of the two fragments labels less than 50 um of the
+   neuron. Joining every named pair takes the merges from 83 to 174; without those 214 they
+   end at 71. The split truth has no minimum length, while the capsule's merge count takes
    a fragment as part of a neuron only after 50 um. Whether such a fragment is a crossing
    fiber or a side branch that the ground truth does not trace was not looked at in the
-   image of 841260. On 794495, where 136 of 2,434 joins are of this kind, four were drawn
-   and measured on 2026-11-23 ("What the 50 um condition drops, in pictures"): two
-   crossings, one of them with another traced neuron, one that the picture does not decide
-   and one true continuation that carries a long fibre off the tracing. Four joins are an
+   image of 841260. On 794495, where 91 of 4,968 joins are of this kind, four were drawn
+   ("What the 50 um condition drops, in pictures"): two joins to a fragment of another
+   traced neuron, one piece that runs along the stronger one's bright band 9 um away in z,
+   and one true continuation that carries cable off the tracing. Four joins are an
    illustration, not a count.
 3. **Joins enlarge the merges that are left.** The capsule counts every ground-truth edge
    of a fragment that has a merge as merged, and joined fragments count as one fragment.
-   With the 3,037 joins of the 50 um condition the merge count does not rise (91 to 83),
-   yet merged edges rise from 1.20% to 4.72% and edge accuracy returns to the unedited
-   level (80.64 against 80.77), while ERL rises fourfold. This follows from problem 1: the
-   more merges the cuts miss, the more a join spoils.
+   With the 3,741 joins of the 50 um condition the merge count falls (83 to 71), yet merged
+   edges rise from 1.03% to 7.49% and edge accuracy falls below the unedited level (78.80
+   against 81.16), while ERL rises fivefold. This follows from problem 1: the more merges
+   the cuts miss, the more a join spoils.
 4. **A policy's cuts remove merges at a rising price in splits** (step 3, the final merge
    policy of run `precision_20261115_234249_byxx989h`). Every cut adds about two splits,
-   right or wrong. Its 130 highest-ranked cuts take the merges from 189 to 136 and add 249
-   splits; 1,305 cuts reach 62 merges, below the upper bound of problem 1, and add 2,699
-   splits (38%). A merge removed costs 4 to 5.5 splits up to 130 cuts and 20 to 50 beyond.
-   The policy also removes merges that the labels do not have (35 of the capsule's sites
-   at 1,305 cuts), which bears on problem 1.
+   right or wrong. Its 144 highest-ranked cuts take the merges from 191 to 136 and add 296
+   splits; 1,445 cuts reach 56 merges, below the upper bound of problem 1, and add 3,052
+   splits (48%). A merge removed costs 4 to 7 splits up to 144 cuts and 15 to 50 beyond.
+   The policy also removes merges that the labels do not have (28 of the capsule's sites
+   at 1,445 cuts), which bears on problem 1.
 5. **The capsule's figures disagree on how deep to cut and how much to join.** Edge accuracy
-   rises with every cut depth, to 83.41 at 1,305 cuts (unedited 80.77), because a wrong cut
+   rises with every cut depth, to 83.86 at 1,445 cuts (unedited 81.16), because a wrong cut
    costs almost no edges, and it never rises with a join, because split edges are 0.4% of
-   the edges. ERL and the split count do the opposite: they improve with every join and get
-   worse with deep cuts (ERL 880 at 1,305 cuts, unedited 1,087). None of them can choose a
-   depth alone.
+   the edges. ERL and the split count do the opposite: the split count improves with every
+   join, ERL with the joins until the merges take over (at the deepest join depth it falls
+   in four of the five blocks, where 43% to 57% of the edges are merged), and both get worse
+   with deep cuts (ERL 922 at 1,445 cuts, unedited 1,162). None of them can choose a depth
+   alone.
 6. **The split stage of the plan cannot be run from what a run stores.** Stored scores cover
-   the candidates between two segments under ground truth (9,273 on 841260) and not those
-   between a segment under ground truth and one outside it (21,341), whose joins are what
+   the candidates between two segments under ground truth (8,889 on 841260) and not those
+   between a segment under ground truth and one outside it (17,999), whose joins are what
    the capsule would count as merges; they were measured on the unedited graph; and
    candidates never pair two pieces of one cut fragment. The simplified step 4 is therefore
    an upper estimate. Even so its joins raise the merged edges from the first few hundred
-   on, by an amount that depends on how many merges the cuts left (about 2,000 joins: 3.47%
-   to 8.87% without cuts, 0.74% to 2.19% after 1,305 cuts), and only three of the twenty-five
+   on, by an amount that depends on how many merges the cuts left (about 2,400 joins: 3.52%
+   to 11.12% without cuts, 0.73% to 2.63% after 1,445 cuts), and only two of the twenty-five
    graphs tried are better than the unedited one on all five figures, each with few joins
-   (about 500 after 130 or 260 cuts, about 1,000 after 522) and one join depth away from
-   losing two of the five.
+   (about 600 after 288 cuts, about 1,200 after 578) and one join depth away from losing
+   one or two of the five.
 
 ### Not decided
 
@@ -370,8 +449,8 @@ on every figure.
   together, ERL for reference.
 * **How deep the merge stage cuts and how much the split stage joins.** It follows from the
   judge. On 841260 the joins are cheap only after deep cuts.
-* **How the split stage treats a cut.** Most of a policy's cuts are not at a merge (78 of
-  130, 1,178 of 1,305). The splits they add can only be undone by joining two pieces of one
+* **How the split stage treats a cut.** Most of a policy's cuts are not at a merge (88 of
+  144, 1,310 of 1,445). The splits they add can only be undone by joining two pieces of one
   cut fragment, which the split stage does not do unless `--across-cuts` is given; with the
   upper bound's cuts that option brought merges back.
 * **Whether to build the split stage on the cut graph.** It needs the scorer to run on an
@@ -405,31 +484,32 @@ python -u evaluation/run_capsule_original.py --brain 841260 \
 python evaluation/compare_capsule_runs.py raw=<exp>/raw_swcs cache=<exp>/cache_graph --out <exp>/comparison.txt
 ```
 
-### Result on 841260 (2026-11-18)
+### Result on 841260 (2026-11-27, segmentation `segment_09`)
 
-841260 is a development-validation brain of the evolution runs, chosen because its
-segmentation method is the closest to 794495's (both UNet). 13 ground-truth neurons,
-3,447,287 nodes, labeled by 28,792 segments. Of these, 24,073 have a raw SWC and 7,124 are in
-the cache; the other 21,668 are shorter than the cache's 100 um or have no skeleton.
+841260 is a development-validation brain of the evolution runs, chosen on 2026-11-18 because
+its segmentation method was the closest to 794495's (both UNet; since 2026-11-27 both are the
+same model). 13 ground-truth neurons, 3,447,287 nodes, labeled by 17,649 segments. Of these,
+15,340 have a raw SWC and 6,786 are in the cache; the other 10,863 are shorter than the cache's
+100 um or have no skeleton.
 
 | | raw SWCs | cache graph |
 |---|---:|---:|
-| Merges, total | 202 | 189 |
-| Splits, total | 43,439 | 7,185 |
-| Truncations, total | 190 | 544 |
-| % merged edges, unweighted mean over neurons | 3.18 | 3.47 |
-| % omit edges | 8.27 | 15.36 |
-| % split edges | 1.56 | 0.40 |
-| Edge accuracy | 86.99 | 80.77 |
-| ERL, um, mean over neurons | 828 | 1,087 |
+| Merges, total | 203 | 191 |
+| Splits, total | 16,551 | 6,406 |
+| Truncations, total | 405 | 541 |
+| % merged edges, unweighted mean over neurons | 3.26 | 3.52 |
+| % omit edges | 10.59 | 14.95 |
+| % split edges | 0.84 | 0.37 |
+| Edge accuracy | 85.31 | 81.16 |
+| ERL, um, mean over neurons | 943 | 1,162 |
 
-**Merges carry over.** Of the 202 merge sites on the raw SWCs, 187 are found again on the
-cache graph within 20 um; 15 are lost and 2 are new. The share of merged edges moves by 0.3
-points on average and by at most 1.5 for one neuron. A merge edit on the cache graph can be
+**Merges carry over.** Of the 203 merge sites on the raw SWCs, 190 are found again on the
+cache graph within 20 um; 13 are lost and 1 is new. The share of merged edges moves by 0.3
+points on average and by at most 1.4 for one neuron. A merge edit on the cache graph can be
 judged with these metrics, against the cache-graph column as its starting point.
 
-**Splits do not.** The cache graph shows a sixth of the splits. A ground-truth node whose
-segment is too short for the cache has no fragment there, so it counts as omitted (plus 7.1
+**Splits do not.** The cache graph shows two fifths of the splits. A ground-truth node whose
+segment is too short for the cache has no fragment there, so it counts as omitted (plus 4.4
 points) instead of sitting between two splits. A split edit on the cache graph can only
 join fragments of at least 100 um; on this brain that leaves most of the fragmentation out
 of reach, whatever the policy does. A cache with a lower minimum cable length would be
@@ -438,10 +518,11 @@ are limited to the fragments of the cache, what is shorter is left out, and ever
 stated for that scope, against the cache-graph column. The 15% of omitted edges cannot
 change under any edit.
 
-The two brains differ in kind. On 794495 the damage is merges (27.7% of edges merged, 0.1%
-split, capsule overview figures); on 841260 it is fragmentation (43,439 splits, under 4%
-merged). How many merges to cut and how many splits to join cannot be set on one of them
-and carried to the other.
+The two brains differ less than they did before the source change. On 794495 a tenth of the
+edges is merged (10.7% on the raw SWCs, 86 merges), on 841260 3.3% (203 merges), and both are
+fragmented (25,069 and 16,551 splits on the raw SWCs). On 794495's raw segmentation 27.7% of the
+edges were merged and 0.1% split. How many merges to cut and how many splits to join still
+cannot be set on one of them and carried to the other.
 
 ## Merge cuts at the candidates that ground truth labels as merges
 
@@ -475,58 +556,58 @@ numbers the segment has not used; the capsule assigns a ground-truth node to the
 piece of the node's segment. The script refuses a pool that was not built from the present
 cache file, and a candidate whose node does not have the row's position, degree and segment.
 
-### Result on 841260 (2026-11-18)
+### Result on 841260 (2026-11-27, segmentation `segment_09`)
 
-The merge pool of 841260 has 174,038 candidates, 131 of them labeled as merges (123
-junctions, 8 shaft nodes next to another segment's tip), all on segments under ground truth.
-All 131 were cut.
+The merge pool of 841260 has 130,601 candidates, 145 of them labeled as merges (135
+junctions, 10 shaft nodes next to another segment's tip), all on segments under ground truth.
+All 145 were cut.
 
 | | unedited | `remove`, 0 um | `remove`, 12 um | `detach` |
 |---|---:|---:|---:|---:|
-| Merges, total | 189 | 112 | 91 | 126 |
-| Splits, total | 7,185 | 7,328 | 7,383 | 7,241 |
-| % merged edges, unweighted mean over neurons | 3.47 | 1.46 | 1.20 | 1.80 |
-| % omit edges | 15.36 | 15.36 | 15.36 | 15.36 |
-| % split edges | 0.40 | 0.40 | 0.40 | 0.40 |
-| Edge accuracy | 80.77 | 82.78 | 83.04 | 82.44 |
-| ERL, um, mean over neurons | 1,087 | 1,159 | 1,161 | 1,172 |
-| Merge sites gone / new (20 um) | | 77 / 0 | 98 / 0 | 65 / 2 |
-| Splits added per merge removed | | 1.9 | 2.0 | 0.9 |
-| Of the 97 sites with a cut within 20 um, gone | | 75 | 96 | 64 |
+| Merges, total | 191 | 107 | 83 | 122 |
+| Splits, total | 6,406 | 6,578 | 6,634 | 6,468 |
+| % merged edges, unweighted mean over neurons | 3.52 | 1.26 | 1.03 | 1.56 |
+| % omit edges | 14.95 | 14.95 | 14.95 | 14.95 |
+| % split edges | 0.37 | 0.37 | 0.38 | 0.37 |
+| Edge accuracy | 81.16 | 83.42 | 83.64 | 83.12 |
+| ERL, um, mean over neurons | 1,162 | 1,234 | 1,236 | 1,254 |
+| Merge sites gone / new (20 um) | | 84 / 0 | 108 / 0 | 71 / 2 |
+| Splits added per merge removed | | 2.0 | 2.1 | 0.9 |
+| Of the 107 sites with a cut within 20 um, gone | | 82 | 106 | 70 |
 
-**The cut rule.** Where a cut is made, the Arborist rule removes the merge almost always (96
-of 97); deleting only the site's node leaves 22 of them, and detaching one arm leaves 33:
+**The cut rule.** Where a cut is made, the Arborist rule removes the merge almost always (106
+of 107); deleting only the site's node leaves 25 of them, and detaching one arm leaves 37:
 the arm that continues no other arm is the foreign one in about two cases of three. The
 price of `remove` is two new splits per merge removed, against one for `detach`; the omitted
-share does not move although 1,209 nodes are deleted. After the joins of the next section
+share does not move although 1,344 nodes are deleted. After the joins of the next section
 the Arborist rule stays ahead on everything but the split count.
 
-**The reach.** The cuts remove about half of the capsule's merges, and the cut rule is not
-what limits it. The 189 merge sites of the unedited graph, by what lies within 20 um:
+**The reach.** The cuts remove a little more than half of the capsule's merges, and the cut
+rule is not what limits it. The 191 merge sites of the unedited graph, by what lies within 20 um
+(the classes are those of [`candidate/`](../candidate/README.md), which counts them with the same
+rule):
 
 | | sites | still there after `remove`, 12 um |
 |---|---:|---:|
-| a candidate labeled as a merge | 97 | 1 |
-| a candidate of the same segment, labeled 0 (all judgeable) | 60 | 60 |
-| no candidate of the segment | 32 | 30 |
+| a candidate labeled as a merge | 107 | 1 |
+| a candidate of the same segment, labeled 0 (all judgeable) | 49 | 82 of the 84 sites of these two rows |
+| no candidate of the segment | 35 | (not counted apart) |
 
-* The 60 are places where a candidate exists and the cache's labels do not call it a merge:
-  36 at a junction of the fragment, 24 at a shaft node. One of them has a merge site of the
-  cache (`gt_merge_sites`) within 20 um. They are not at ground-truth tips (6 within 20 um
-  of one).
-* The 32 are all at a node of degree 2 of the fragment, where the candidate rule has nothing
-  (16 on segments without any merge candidate).
-* In the other direction, 34 of the 131 cuts have no merge site of the capsule within 20 um
-  (30 within 100 um), and of the cache's 152 merge sites 110 have one.
+* The 49 are places where a candidate exists and the cache's labels do not call it a merge,
+  the 35 places where the candidate rule has nothing. On the `_it2` graph (2026-11-18: 60 and
+  32 sites) the first group lay at junctions (36) and shaft nodes (24) and not at ground-truth
+  tips, and the second group at nodes of degree 2; that breakdown was not repeated.
+* In the other direction, 38 of the 145 cuts have no merge site of the capsule within 20 um
+  (34 within 100 um), and of the cache's 167 merge sites 122 have one.
 
 So the cache's merge labels (`length_v2`, a port of the merge walk of the metric version in
 `panda`) and the capsule's merge count (segmentation_skeleton_metrics 478aede: fragment nodes
 more than 10 um from the ground truth that the fragment labels, in a component anchored by a
-tip more than 100 um away) name about 110 common sites; 79 of the capsule's 189 are not in
-the labels and 42 of the labels' 152 are not the capsule's. Which part of the two rules
+tip more than 100 um away) name about 120 common sites; 70 of the capsule's 191 are not in
+the labels and 45 of the labels' 167 are not the capsule's. Which part of the two rules
 differs was not traced. A policy trained and measured on these labels is aimed at the first
-group only; relabeling by the capsule's rule would put a candidate within 20 um of 157 of the
-189 sites. (A policy's cuts do remove some sites of the second group all the same: see the
+group only; relabeling by the capsule's rule would put a candidate within 20 um of 156 of the
+191 sites. (A policy's cuts do remove some sites of the second group all the same: see the
 section on a policy's cuts.)
 
 Limits: one brain here (the cut of every labeled merge with the Arborist rule was repeated on
@@ -563,72 +644,72 @@ python -u evaluation/run_capsule_original.py --brain 841260 --fragments <exp>/<n
 `connections.txt`; its own label handler then gives a ground-truth node of either segment to
 the joined fragment.
 
-### Result on 841260 (2026-11-18)
+### Result on 841260 (2026-11-27, segmentation `segment_09`)
 
 After the Arborist cut (`remove`, 12 um). "50 um" is `--min-support-um 50`, explained below.
 
 | | unedited | cut | `labels` | `labels`, 50 um | `graph` | `graph`, 50 um |
 |---|---:|---:|---:|---:|---:|---:|
-| Joins made | | | 3,262 | 3,037 | 5,580 | 5,219 |
-| Merges, total | 189 | 91 | 173 | 83 | 183 | 67 |
-| Merge sites not there before the joins (20 um) | | | 98 | 7 | 131 | 14 |
-| Splits, total | 7,185 | 7,383 | 3,492 | 3,933 | 1,526 | 2,086 |
-| % merged edges, unweighted mean over neurons | 3.47 | 1.20 | 11.37 | 4.72 | 36.74 | 21.42 |
-| % omit edges | 15.36 | 15.36 | 14.34 | 14.40 | 11.11 | 11.34 |
-| Edge accuracy | 80.77 | 83.04 | 74.07 | 80.64 | 52.06 | 67.12 |
-| ERL, um, mean over neurons | 1,087 | 1,161 | 4,231 | 4,754 | 9,182 | 14,382 |
+| Joins made | | | 3,955 | 3,741 | 5,337 | 5,065 |
+| Merges, total | 191 | 83 | 174 | 71 | 178 | 61 |
+| Merge sites not there before the joins (20 um) | | | 111 | 6 | 130 | 11 |
+| Splits, total | 6,406 | 6,634 | 2,554 | 2,785 | 1,444 | 1,723 |
+| % merged edges, unweighted mean over neurons | 3.52 | 1.03 | 15.65 | 7.49 | 35.64 | 18.80 |
+| % omit edges | 14.95 | 14.95 | 13.44 | 13.52 | 10.79 | 11.01 |
+| Edge accuracy | 81.16 | 83.64 | 70.73 | 78.80 | 53.47 | 70.08 |
+| ERL, um, mean over neurons | 1,162 | 1,236 | 5,281 | 6,076 | 10,155 | 15,394 |
 
 After the `detach` cut:
 
 | | cut | `labels` | `labels`, 50 um | `graph` | `graph`, 50 um |
 |---|---:|---:|---:|---:|---:|
-| Joins made | | 3,262 | 3,045 | 5,579 | 5,230 |
-| Merges, total | 126 | 212 | 117 | 221 | 98 |
-| Splits, total | 7,241 | 3,355 | 3,787 | 1,387 | 1,934 |
-| % merged edges | 1.80 | 13.87 | 7.86 | 40.85 | 28.80 |
-| Edge accuracy | 82.44 | 71.57 | 77.51 | 47.96 | 59.76 |
-| ERL, um | 1,172 | 3,807 | 4,294 | 7,784 | 12,050 |
+| Joins made | | 3,956 | 3,755 | 5,337 | 5,082 |
+| Merges, total | 122 | 215 | 106 | 217 | 95 |
+| Splits, total | 6,468 | 2,391 | 2,608 | 1,276 | 1,539 |
+| % merged edges | 1.56 | 18.53 | 10.68 | 39.57 | 26.88 |
+| Edge accuracy | 83.12 | 67.86 | 75.63 | 49.57 | 62.03 |
+| ERL, um | 1,254 | 5,279 | 6,022 | 9,784 | 14,014 |
 
-Two more runs, both `graph` without the 50 um condition: joins on the uncut graph give 260
-merges, 1,317 splits, 46.42% merged edges; joins after the Arborist cut with `--across-cuts`
-give 202 merges (183 without it), 1,381 splits, 42.16% merged edges, 129 of the 5,705 joins
+Two more runs, both `graph` without the 50 um condition: joins on the uncut graph give 263
+merges, 1,199 splits, 47.04% merged edges; joins after the Arborist cut with `--across-cuts`
+give 199 merges (178 without it), 1,266 splits, 42.07% merged edges, 146 of the 5,480 joins
 being between two pieces of one cut fragment.
 
-**A pair that ground truth names is not yet a safe join.** Joining every named pair halves
-the splits and nearly doubles the merges (91 to 173 under `labels`). Of the 98 merge sites
-that were not there before the joins, 94 have a join within 50 um. In those joins the weaker
-piece labels a median of 9 um of the neuron's ground truth and has a median of 438 um of
-cable elsewhere; in the other joins the figures are 175 um and 28 um. They are fragments that
-touch the neuron at a few ground-truth nodes and run on, and they are not at ground-truth
-tips (3 of the 98 sites within 20 um of one). The repository's split truth takes any pair of
-segments that meet along a neuron; the capsule's merge count takes a fragment as on the
-neuron only after 50 um (`MergeCountMetric.min_intersection_length`). With that condition on
-both pieces (`--min-support-um 50`) 225 of the 3,262 joins fall away, 7 new merge sites
-remain, and the merge count no longer rises (91 to 83).
+**A pair that ground truth names is not yet a safe join.** Joining every named pair takes
+away three fifths of the splits and more than doubles the merges (83 to 174 under `labels`),
+with 111 merge sites that were not there before the joins. The repository's split truth takes
+any pair of segments that meet along a neuron; the capsule's merge count takes a fragment as on
+the neuron only after 50 um (`MergeCountMetric.min_intersection_length`). With that condition on
+both pieces (`--min-support-um 50`) 214 of the 3,955 joins fall away, 6 new merge sites remain,
+and the merge count falls (83 to 71). On the `_it2` graph (2026-11-18) the joins that made new
+merge sites were looked at: 94 of the 98 new sites had a join within 50 um, and in those joins
+the weaker piece labeled a median of 9 um of the neuron's ground truth and had a median of 438
+um of cable elsewhere (175 um and 28 um in the other joins), fragments that touch the neuron at
+a few ground-truth nodes and run on. That measurement was not repeated on the present graph.
 
 **What the candidates reach.** With the condition, the splits of the cut graph fall from
-7,383 to 3,933 under the cache's labels (47%) and to 2,086 when two fragments around a missing
-short one also count (72%). Without the condition, 3,319 of the 3,666 `labels` pairs between
-existing pieces have a candidate, and 5,778 of the 8,835 `graph` pairs.
+6,634 to 2,785 under the cache's labels (58%) and to 1,723 when two fragments around a missing
+short one also count (74%). Without the condition, 4,048 of the 4,619 `labels` pairs between
+existing pieces have a candidate, and 5,525 of the 8,563 `graph` pairs.
 
 **Joins enlarge the merges that are left.** The share of merged edges rises although the
-merge count does not: 1.20% to 4.72% (`labels`, 50 um) and to 21.42% (`graph`, 50 um). The
-metric counts every ground-truth edge of a fragment that has a merge, so each of the 83 or 67
-merges that the cuts did not reach now spoils a longer fragment. Edge accuracy falls back to
-the unedited level (80.64) or below it (67.12) while ERL, which gives a merged fragment a run
-length of zero, still rises four- to twelvefold. A split stage therefore pays for every
+merge count does not: 1.03% to 7.49% (`labels`, 50 um) and to 18.80% (`graph`, 50 um). The
+metric counts every ground-truth edge of a fragment that has a merge, so each of the 71 or 61
+merges that the cuts did not reach now spoils a longer fragment. Edge accuracy falls below
+the unedited level (78.80 and 70.08 against 81.16) while ERL, which gives a merged fragment a
+run length of zero, still rises five- to thirteenfold. A split stage therefore pays for every
 merge the merge stage left, in proportion to how much it joins; ERL and the split count alone
 do not show this.
 
 **Cut rule and cuts.** After the joins the Arborist cut stays ahead of `detach` on merges,
-merged edges, edge accuracy and ERL, and behind by about 150 splits. Letting joins cross a
-cut brings merges back (202 against 183), which supports keeping them apart.
+merged edges, edge accuracy and ERL, and behind by about 170 splits. Letting joins cross a
+cut brings merges back (199 against 178), which supports keeping them apart.
 
 Limits: one brain; ground truth chose the cuts and the joins, so nothing here measures a
 policy; the fragments that label less than 50 um of a neuron were not looked at in the image,
 so whether they are crossing fibers or side branches missing from the ground truth is open;
 the rise of merged edges was not broken down by fragment; why some merge sites disappear
-after joins (15 under `labels`, 50 um) was not traced; the ten outputs take 4.7 GB.
+after joins (18 under `labels`, 50 um) was not traced.
 
 ## Merge cuts at the candidates a policy ranks highest
 
@@ -638,93 +719,105 @@ with the Arborist rule (`remove`, 12 um). The scores are read from a file of a f
 `validation_scores/` (the scores of one measured submission on the development-validation
 pools), so the policy is not run again. Such a file holds scores only for the rows that
 ground truth can judge: a candidate on a segment under ground truth, within 150 um of a
-ground-truth node. On 841260 these are 5,440 of the pool's 174,038 candidates. The ranking is
+ground-truth node. On 841260 these are 4,929 of the pool's 130,601 candidates. The ranking is
 over those rows and no candidate elsewhere is cut. The script refuses a file whose pool or
 labels are not those of the present tables. Labels take no part in the choice; each site's
 label goes into the cuts file, and `compare_capsule_runs.py --cuts` then reports the cuts
 labeled as merges and the cuts labeled 0 apart.
 
 ```bash
-python -u evaluation/cut_merge_sites.py --brain 841260 --sites policy --top 131 \
-    --scores proofreader_evolve/runs/<run>/validation_scores/gen<NNN>.npz \
+python -u evaluation/cut_merge_sites.py --brain 841260 --sites policy --top 145 \
+    --scores proofreader_evolve/runs/<run>/validation_scores/<file>.npz \
     --rule remove --radius-um 12 --segments <base>/raw_swcs/segments_under_gt.txt \
-    --out <exp>/top131/fragments.zip                                              # panda
+    --out <exp>/top145/fragments.zip                                              # panda
 ```
 
 The capsule run and the comparison are those of the oracle cuts above.
 
-### Result on 841260 (2026-11-21)
+### Result on 841260 (2026-11-27, segmentation `segment_09`)
 
-The final merge policy of run `precision_20261115_234249_byxx989h` (generation 3,
-`validation_scores/gen003.npz`). Its average precision is 0.152 over the five
-development-validation brains and 0.256 on 841260, which is one of the five. Six depths, from
-a quarter of the brain's 131 labeled merges to ten times; a few of the chosen candidates lie on segments
-outside the capsule's list and are not cut, hence 130 cuts for the top 131. Run on n01. The
-last column is the oracle of the earlier section (every labeled merge, no policy).
+The final merge policy of run `precision_20261115_234249_byxx989h`. The run's own stored scores
+(`validation_scores/gen003.npz`, used here on 2026-11-21) belong to the pools of `segment_09_it2`
+and the script refuses them now. The run's TRAIN brains did not change, so its final policy
+(`best_scorer.py`, the merge policy of generation 3 and the split policy of generation 9) was
+scored again on the new validation pools without evolving anything: run
+`precision_20261127_174232_ptucfcr7`, zero generations, whose `validation_scores/seed.npz` is the
+file used here (the seed of that run is the policy; its figures on TRAIN and on the three
+unchanged validation brains equal the original run's). The policy's merge average precision is
+0.170 over the five development-validation brains and 0.305 on 841260 (0.152 and 0.256 on the
+earlier pools). Six depths, from a quarter of the brain's 145 labeled merges to ten times; a few
+of the chosen candidates lie on segments outside the capsule's list and are not cut, hence 144
+cuts for the top 145. Run on n08. The last column is the oracle of the earlier section (every
+labeled merge, no policy).
 
-| | unedited | top 33 | top 66 | top 131 | top 262 | top 524 | top 1,310 | oracle |
+| | unedited | top 36 | top 73 | top 145 | top 290 | top 580 | top 1,450 | oracle |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Cuts made | | 33 | 66 | 130 | 260 | 522 | 1,305 | 131 |
-| of them labeled as merges | | 14 | 26 | 48 | 62 | 86 | 119 | 131 |
-| of them within 20 um of a merge site of the capsule | | 16 | 30 | 52 | 68 | 92 | 127 | 97 |
-| Merges, total | 189 | 173 | 159 | 136 | 122 | 94 | 62 | 91 |
-| Merge sites gone / new (20 um) | | 16 / 0 | 30 / 0 | 53 / 0 | 68 / 1 | 95 / 0 | 127 / 0 | 98 / 0 |
-| Splits, total | 7,185 | 7,249 | 7,308 | 7,434 | 7,719 | 8,267 | 9,884 | 7,383 |
-| % merged edges, unweighted mean over neurons | 3.47 | 3.19 | 3.04 | 2.73 | 2.16 | 1.76 | 0.74 | 1.20 |
-| % omit edges | 15.36 | 15.36 | 15.36 | 15.36 | 15.37 | 15.37 | 15.38 | 15.36 |
-| % split edges | 0.40 | 0.40 | 0.40 | 0.40 | 0.41 | 0.42 | 0.47 | 0.40 |
-| Edge accuracy | 80.77 | 81.05 | 81.20 | 81.50 | 82.07 | 82.45 | 83.41 | 83.04 |
-| ERL, um, mean over neurons | 1,087 | 1,088 | 1,087 | 1,079 | 1,105 | 1,052 | 880 | 1,161 |
-| Splits added per cut | | 1.9 | 1.9 | 1.9 | 2.1 | 2.1 | 2.1 | 1.5 |
-| Splits added per merge removed, since the depth before | | 4.0 | 4.2 | 5.5 | 20.4 | 19.6 | 50.5 | |
+| Cuts made | | 36 | 73 | 144 | 288 | 578 | 1,445 | 145 |
+| of them labeled as merges | | 18 | 35 | 56 | 79 | 103 | 136 | 145 |
+| of them within 20 um of a merge site of the capsule | | 19 | 36 | 56 | 75 | 95 | 135 | 107 |
+| Merges, total | 191 | 172 | 156 | 136 | 117 | 93 | 56 | 83 |
+| Merge sites gone / new (20 um) | | 19 / 0 | 36 / 1 | 56 / 1 | 74 / 0 | 98 / 0 | 135 / 0 | 108 / 0 |
+| Splits, total | 6,406 | 6,485 | 6,559 | 6,702 | 6,981 | 7,625 | 9,458 | 6,634 |
+| % merged edges, unweighted mean over neurons | 3.52 | 3.22 | 3.02 | 2.70 | 2.10 | 1.72 | 0.73 | 1.03 |
+| % omit edges | 14.95 | 14.95 | 14.95 | 14.95 | 14.95 | 14.95 | 14.96 | 14.95 |
+| % split edges | 0.37 | 0.37 | 0.37 | 0.38 | 0.38 | 0.40 | 0.45 | 0.38 |
+| Edge accuracy | 81.16 | 81.46 | 81.66 | 81.98 | 82.57 | 82.93 | 83.86 | 83.64 |
+| ERL, um, mean over neurons | 1,162 | 1,164 | 1,158 | 1,155 | 1,184 | 1,099 | 922 | 1,236 |
+| Splits added per cut | | 2.2 | 2.1 | 2.1 | 2.0 | 2.1 | 2.1 | 1.6 |
+| Splits added per merge removed, since the depth before | | 4.2 | 4.6 | 7.2 | 14.7 | 26.8 | 49.5 | |
 
 Figures (not in Git): `python evaluation/plot_merge_policy_cuts.py` (panda, compute node,
 seconds) reads the outputs above and writes `figure/`.
 `841260_merge_policy_metrics.png` shows merges, splits, merged edges, edge accuracy, ERL and
 the share of cuts at a merge site of the capsule against the number of cuts, with the unedited
 graph as a line and the oracle as a single point. `841260_merge_policy_sites.png` shows how
-many of the 189 merge sites each depth removes, apart by the label of the candidates cut
+many of the 191 merge sites each depth removes, apart by the label of the candidates cut
 nearby. `841260_merge_policy.csv` holds the plotted numbers.
 
 **A cut that hits a merge removes it.** Of the capsule's merge sites with a cut within 20 um,
-all are gone at the first five depths (16, 30, 52, 68, 91) and 124 of 126 at the last, as
-with the oracle's cuts (96 of 97).
+all are gone at the first three depths (19, 36, 56), and 73 of 75, 93 of 94 and 131 of 133 at
+the others, as with the oracle's cuts (106 of 107).
 
 **The policy removes merges that the labels do not have.** Merge sites of the capsule with
-only cuts labeled 0 nearby: 4, 8, 11, 18, 22 and 36 at the six depths, all gone but one at
-the last. They belong to the 60 sites of "The reach" where a candidate exists and the cache's
-labels do not call it a merge. Among the 130 highest-ranked cuts, 11 of the 82 labeled 0 are
-at such a site, while about one in ninety of all candidates labeled 0 is. So by the capsule's
-count the policy is somewhat better than its precision on the labels says (52 of 130 cuts at
-a site of the capsule, 48 labeled as merges), part of what an evolution run counts as its
-false positives are merges for the capsule, and at 1,305 cuts the merge count (62) is below
-what cutting every labeled merge reaches (91).
+only cuts labeled 0 nearby: 3, 6, 9, 13, 15 and 29 at the six depths, all gone but one at the
+fourth and one at the last. They belong to the 49 sites of "The reach" where a candidate exists
+and the cache's labels do not call it a merge. Among the 144 highest-ranked cuts, 9 of the 88
+labeled 0 are at such a site, while about one in a hundred of all candidates labeled 0 is. At
+that depth the capsule's count and the labels give the policy the same precision by different
+cuts (56 of 144 cuts are at a site of the capsule and 56 are labeled as merges; 9 sites have
+only cuts labeled 0 nearby, and 9 cuts labeled as merges have no site nearby). Part of what an
+evolution run counts as its false positives are merges for the capsule, and at 1,445 cuts the
+merge count (56) is below what cutting every labeled merge reaches (83).
 
-**A cut costs two splits, right or wrong.** 1.9 to 2.1 splits per cut at every depth (1.5 for
-the oracle's). Up to 130 cuts a merge removed costs 4 to 5.5 splits; beyond, about 20, and 50
-between 522 and 1,305 cuts.
+**A cut costs two splits, right or wrong.** 2.0 to 2.2 splits per cut at every depth (1.6 for
+the oracle's). Up to 73 cuts a merge removed costs 4 to 5 splits; 7 between 73 and 144 cuts,
+15 to 27 beyond, and 50 between 578 and 1,445 cuts.
 
 **The capsule's figures disagree on the depth.** Edge accuracy rises with every depth, to
-83.41 at 1,305 cuts, above the oracle's 83.04. A cut that removes a merge frees every
-ground-truth edge of the fragment, while a cut elsewhere costs almost no edges: over 1,305
-cuts the split edges go from 0.40% to 0.47% and the omitted edges from 15.36% to 15.38%. ERL
-moves the other way: within 2% of the unedited value up to 260 cuts (highest there, 1,105)
-and down to 880 at 1,305, 19% under the unedited graph; the split count is then 38% higher.
+83.86 at 1,445 cuts, above the oracle's 83.64. A cut that removes a merge frees every
+ground-truth edge of the fragment, while a cut elsewhere costs almost no edges: over 1,445
+cuts the split edges go from 0.37% to 0.45% and the omitted edges from 14.95% to 14.96%. ERL
+moves the other way: within 2% of the unedited value up to 288 cuts (highest there, 1,184)
+and down to 922 at 1,445, 21% under the unedited graph; the split count is then 48% higher.
 Edge accuracy alone asks for as many cuts as possible, as ERL alone asked for as many joins
 as possible in the section above. Neither can choose the depth.
 
-**What this leaves for the split stage.** 78 of the 130 cuts and 1,178 of the 1,305 are not
+**What this leaves for the split stage.** 88 of the 144 cuts and 1,310 of the 1,445 are not
 within 20 um of a merge site of the capsule. The splits they add can only be undone by joining
 two pieces of one cut fragment, which `join_split_candidates.py` does not do unless
 `--across-cuts` is given; with the oracle's cuts, all at labeled merges, that option brought
 merges back. How the split stage treats a cut is open for step 4.
 
-Limits: one policy, and one brain here (repeated on 794495 the same day, last section);
+**Against the earlier segmentation.** On `segment_09_it2` (2026-11-21, the run's own scores,
+depths 33 to 1,310) the same policy took the merges from 189 to 136 with 130 cuts and to 62
+with 1,305, at 1.9 to 2.1 splits per cut. The picture is the same on both segmentations.
+
+Limits: one policy, and one brain here (repeated on 794495, last section);
 841260 is a development-validation brain of that run, whose
-promotions were decided on these scores among others, so nothing here validates the policy;
-the ranking covers only the rows that ground truth can judge, while a threshold applied to a
-whole brain would also cut elsewhere, where the capsule sees nothing; the scores are the
-stored ones, the scorer was not run again; no depth is chosen; the six outputs take 2.6 GB.
+promotions were decided on its scores on the earlier pools among others, so nothing here
+validates the policy; the ranking covers only the rows that ground truth can judge, while a
+threshold applied to a whole brain would also cut elsewhere, where the capsule sees nothing;
+no depth is chosen.
 
 ## Joins at the candidates a policy ranks highest, after its merge cuts (simplified step 4)
 
@@ -732,9 +825,9 @@ Step 4 of the plan is a split stage that enumerates and scores its candidates on
 graph. What a finished run stores does not allow that:
 
 * A file of `validation_scores/` holds scores only for the rows that ground truth can judge.
-  Of the 884,923 split candidates of 841260, 9,273 pair two segments under ground truth and
-  21,341 pair a segment under ground truth with one outside it. The second group has no
-  scores (31 rows), and a join of such a pair is what the capsule would count as a merge.
+  Of the 571,197 split candidates of 841260, 8,889 pair two segments under ground truth and
+  17,999 pair a segment under ground truth with one outside it. The second group has no
+  scores (25 rows), and a join of such a pair is what the capsule would count as a merge.
 * The scores were measured on the unedited graph. The run's final split scorer reads 52
   columns, 44 of them descriptors (28 from geometry, 16 from the image) that were computed for
   the judgeable rows only. A candidate that a cut creates has none of them.
@@ -750,55 +843,57 @@ outside ground truth is ever proposed.
 
 ```bash
 python -u evaluation/join_split_candidates.py --brain 841260 \
-    --merge-rule remove --radius-um 12 --merge-sites policy --merge-top 1310 \
-    --merge-scores proofreader_evolve/runs/<run>/validation_scores/gen<merge>.npz \
-    --joins policy --top 2000 --scores proofreader_evolve/runs/<run>/validation_scores/gen<split>.npz \
-    --segments <base>/raw_swcs/segments_under_gt.txt --out <exp>/cut1310_join2000/fragments.zip   # panda
+    --merge-rule remove --radius-um 12 --merge-sites policy --merge-top 1450 \
+    --merge-scores proofreader_evolve/runs/<run>/validation_scores/<merge file>.npz \
+    --joins policy --top 2431 --scores proofreader_evolve/runs/<run>/validation_scores/<split file>.npz \
+    --segments <base>/raw_swcs/segments_under_gt.txt --out <exp>/cut1450_join2431/fragments.zip   # panda
 ```
 
 `--merge-rule none` joins on the unedited graph. The capsule run is that of the oracle joins
 (`--fragments`, `--connections`).
 
-### Result on 841260 (2026-11-21)
+### Result on 841260 (2026-11-27, segmentation `segment_09`)
 
-The final policy of run `precision_20261115_234249_byxx989h`: joins from generation 9
-(`gen009.npz`, 9,145 judgeable rows, 3,322 of them labeled as splits; split average precision
-0.8694 over the five development-validation brains), cuts from generation 3. Five cut depths
-by five join depths, n01; the depths of 260 and 522 cuts were added on 2026-11-23. A row with
-zero joins is the graph before the joins.
+The final policy of run `precision_20261115_234249_byxx989h`, scored again on the new pools as
+described in the section above (`precision_20261127_174232_ptucfcr7/validation_scores/seed.npz`,
+one file for both kinds: 8,792 judgeable split rows, 4,051 of them labeled as splits; split
+average precision 0.9081 over the five development-validation brains and 0.9148 on 841260). Five
+cut depths by five join depths, n08; the join depths are 0.15, 0.3, 0.6, 1 and 1.5 times the
+labeled splits, the cut depths none, 1, 2, 4 and 10 times the labeled merges. A row with zero
+joins is the graph before the joins.
 
 | Merge cuts first | Joins made | labeled as splits | Merges | Merge sites the joins add (20 um) | Splits | % merged edges | Edge accuracy | ERL, um |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| none | 0 | | 189 | | 7,185 | 3.47 | 80.77 | 1,087 |
-| | 500 | 464 | 190 | 3 | 6,577 | 4.00 | 80.31 | 1,285 |
-| | 997 | 921 | 192 | 7 | 5,931 | 5.52 | 78.88 | 1,389 |
-| | 1,996 | 1,742 | 203 | 32 | 4,692 | 8.87 | 75.75 | 1,750 |
-| | 3,306 | 2,561 | 249 | 85 | 3,318 | 18.32 | 66.89 | 3,075 |
-| | 4,835 | 3,039 | 293 | 149 | 2,007 | 40.29 | 46.65 | 3,589 |
-| 130 | 0 | | 136 | | 7,434 | 2.73 | 81.50 | 1,079 |
-| | 499 | 463 | 137 | 3 | 6,827 | 3.15 | 81.16 | 1,273 |
-| | 995 | 919 | 138 | 7 | 6,184 | 4.47 | 79.92 | 1,381 |
-| | 1,986 | 1,733 | 150 | 32 | 4,956 | 7.01 | 77.60 | 1,787 |
-| | 3,291 | 2,550 | 198 | 85 | 3,594 | 15.66 | 69.53 | 3,002 |
-| | 4,828 | 3,030 | 257 | 153 | 2,291 | 37.07 | 49.83 | 3,418 |
-| 260 | 0 | | 122 | | 7,719 | 2.16 | 82.07 | 1,105 |
-| | 497 | 461 | 122 | 2 | 7,115 | 2.49 | 81.81 | 1,301 |
-| | 990 | 914 | 124 | 6 | 6,480 | 3.68 | 80.69 | 1,413 |
-| | 1,976 | 1,725 | 136 | 30 | 5,261 | 5.90 | 78.70 | 1,856 |
-| | 3,276 | 2,540 | 186 | 83 | 3,913 | 13.51 | 71.66 | 2,630 |
-| | 4,825 | 3,024 | 248 | 155 | 2,611 | 33.31 | 53.49 | 3,050 |
-| 522 | 0 | | 94 | | 8,267 | 1.76 | 82.45 | 1,052 |
-| | 497 | 461 | 95 | 2 | 7,663 | 2.03 | 82.25 | 1,222 |
-| | 986 | 910 | 99 | 6 | 7,035 | 2.88 | 81.48 | 1,350 |
-| | 1,968 | 1,718 | 112 | 30 | 5,831 | 4.35 | 80.23 | 1,807 |
-| | 3,261 | 2,527 | 162 | 82 | 4,496 | 10.62 | 74.53 | 2,434 |
-| | 4,819 | 3,013 | 228 | 153 | 3,227 | 27.14 | 59.59 | 2,481 |
-| 1,305 | 0 | | 62 | | 9,884 | 0.74 | 83.41 | 880 |
-| | 488 | 452 | 64 | 2 | 9,295 | 0.86 | 83.37 | 987 |
-| | 967 | 892 | 68 | 6 | 8,682 | 0.93 | 83.37 | 1,095 |
-| | 1,934 | 1,687 | 85 | 29 | 7,502 | 2.19 | 82.33 | 1,358 |
-| | 3,219 | 2,487 | 132 | 78 | 6,199 | 5.31 | 79.76 | 1,664 |
-| | 4,782 | 2,974 | 203 | 153 | 4,968 | 12.59 | 73.99 | 2,365 |
+| none | 0 | | 191 | | 6,406 | 3.52 | 81.16 | 1,162 |
+| | 608 | 603 | 191 | 2 | 5,697 | 4.50 | 80.28 | 1,403 |
+| | 1,213 | 1,192 | 193 | 12 | 4,995 | 6.03 | 78.85 | 1,550 |
+| | 2,425 | 2,292 | 211 | 40 | 3,742 | 11.12 | 74.13 | 2,629 |
+| | 4,000 | 3,328 | 272 | 114 | 2,354 | 27.39 | 59.13 | 4,369 |
+| | 5,458 | 3,804 | 329 | 207 | 1,199 | 56.67 | 32.46 | 3,839 |
+| 144 | 0 | | 136 | | 6,702 | 2.70 | 81.98 | 1,155 |
+| | 606 | 601 | 136 | 2 | 5,997 | 3.53 | 81.23 | 1,392 |
+| | 1,209 | 1,188 | 139 | 12 | 5,299 | 4.61 | 80.26 | 1,559 |
+| | 2,412 | 2,279 | 156 | 38 | 4,064 | 8.73 | 76.50 | 2,638 |
+| | 3,986 | 3,313 | 223 | 114 | 2,676 | 23.85 | 62.66 | 4,227 |
+| | 5,489 | 3,793 | 296 | 212 | 1,519 | 53.80 | 35.24 | 3,645 |
+| 288 | 0 | | 117 | | 6,981 | 2.10 | 82.57 | 1,184 |
+| | 603 | 598 | 117 | 1 | 6,280 | 2.82 | 81.94 | 1,418 |
+| | 1,201 | 1,180 | 123 | 11 | 5,593 | 3.60 | 81.26 | 1,597 |
+| | 2,393 | 2,260 | 139 | 36 | 4,374 | 7.41 | 77.82 | 2,389 |
+| | 3,969 | 3,292 | 207 | 114 | 3,012 | 20.87 | 65.60 | 3,263 |
+| | 5,505 | 3,778 | 283 | 210 | 1,846 | 51.69 | 37.20 | 1,618 |
+| 578 | 0 | | 93 | | 7,625 | 1.72 | 82.93 | 1,099 |
+| | 601 | 596 | 93 | 1 | 6,927 | 2.33 | 82.41 | 1,301 |
+| | 1,196 | 1,175 | 99 | 11 | 6,250 | 2.77 | 82.07 | 1,495 |
+| | 2,383 | 2,251 | 116 | 35 | 5,041 | 5.50 | 79.70 | 2,264 |
+| | 3,963 | 3,286 | 187 | 113 | 3,700 | 16.10 | 70.31 | 3,189 |
+| | 5,537 | 3,778 | 286 | 223 | 2,595 | 43.26 | 45.23 | 1,964 |
+| 1,445 | 0 | | 56 | | 9,458 | 0.73 | 83.86 | 922 |
+| | 590 | 585 | 57 | 1 | 8,779 | 0.86 | 83.83 | 1,051 |
+| | 1,166 | 1,146 | 64 | 11 | 8,127 | 1.09 | 83.70 | 1,156 |
+| | 2,329 | 2,198 | 81 | 33 | 6,955 | 2.63 | 82.51 | 1,516 |
+| | 3,898 | 3,221 | 152 | 109 | 5,652 | 7.68 | 78.65 | 1,955 |
+| | 5,513 | 3,718 | 265 | 228 | 4,612 | 22.03 | 66.05 | 2,022 |
 
 Figures (not in Git): `python evaluation/plot_split_policy_joins.py` (panda, compute node)
 writes `figure/841260_split_policy_metrics.png`, the same figures against the number of joins
@@ -810,175 +905,197 @@ the unedited graph's and the policy's rows that are better on all five framed in
 bound's rows are never framed: ground truth chose their edits); and
 `figure/841260_split_policy.csv`.
 
-**The first thousand joins add few merges; later ones add many.** The joins add 2 or 3 merge
-sites at 500 joins, 6 or 7 at 1,000, about 30 at 2,000, about 80 at 3,300 and about 150 at
-4,800, the same after every cut depth. That is about one new site per ten joins that the labels call wrong (36,
-76, 254, 745 and 1,796 without cuts); which joins make them was not traced.
+**The first thousand joins add few merges; later ones add many.** The joins add 1 or 2 merge
+sites at about 600 joins, 11 or 12 at 1,200, 33 to 40 at 2,400, 109 to 114 at 4,000 and 207 to
+228 at 5,500, nearly the same after every cut depth. The joins that the labels call wrong number
+5, 21, 133, 672 and 1,654 at these depths without cuts. Ground truth's own 3,955 joins under
+`labels` add 111 sites (section above), about as many as the policy's 4,000 joins (114), of
+which 3,328 are labeled as splits; which joins make the sites was not traced.
 
-**Joins pay for the merges that are left, as the oracle's did.** Without cuts, 1,996 joins take
-the merged edges from 3.47% to 8.87% and the edge accuracy from 80.77 to 75.75, with 32 new
-merge sites. After 1,305 cuts about as many joins end at 2.19% and 82.33, and the depths
-between fall in order (7.01%, 5.90% and 4.35% after 130, 260 and 522 cuts). How much a join
+**Joins pay for the merges that are left, as the oracle's did.** Without cuts, 2,425 joins take
+the merged edges from 3.52% to 11.12% and the edge accuracy from 81.16 to 74.13, with 40 new
+merge sites. After 1,445 cuts about as many joins (2,329) end at 2.63% and 82.51, and the depths
+between fall in order (8.73%, 7.41% and 5.50% after 144, 288 and 578 cuts). How much a join
 costs depends on how many merges the cuts left, far more than on the join itself.
 
-**Edge accuracy never rises with a join.** At best it stays level (83.41 to 83.37 for the first
-967 joins after 1,305 cuts); everywhere else it falls. Split edges are 0.4% of the edges, so
-repairing splits can gain no more than that, while every enlarged merge costs a whole
-fragment. ERL and the split count improve with every join at every cut depth. Edge accuracy
-rewards cuts and cannot reward a join; ERL and the split count reward joins and barely notice
-a cut's cost. No single figure of the capsule can choose either depth.
+**Edge accuracy never rises with a join.** At best it stays nearly level (83.86 to 83.83 for the
+first 590 joins after 1,445 cuts, 83.70 after 1,166); everywhere else it falls. Split edges are
+0.4% of the edges, so repairing splits can gain no more than that, while every enlarged merge
+costs a whole fragment. The split count falls with every join at every cut depth. ERL rises with
+the joins up to about 4,000 and then falls in four of the five blocks (after 288 cuts from 3,263
+to 1,618), where the joins leave 43% to 57% of the edges merged; after 1,445 cuts, with 22%
+merged, it still rises. Edge accuracy rewards cuts and cannot reward a join; the split count
+rewards every join, and ERL rewards joins until the merges take over. No single figure of the
+capsule can choose either depth.
 
-**Cuts and joins together.** The unedited graph has 189 merges, 7,185 splits, 3.47% merged
-edges, edge accuracy 80.77 and ERL 1,087. Three of the twenty-five graphs are better on all
+**Cuts and joins together.** The unedited graph has 191 merges, 6,406 splits, 3.52% merged
+edges, edge accuracy 81.16 and ERL 1,162. Two of the twenty-five graphs are better on all
 five figures:
 
 | Cuts | Joins | Merges | Splits | % merged edges | Edge accuracy | ERL, um |
 |---:|---:|---:|---:|---:|---:|---:|
-| 130 | 499 | 137 | 6,827 | 3.15 | 81.16 | 1,273 |
-| 260 | 497 | 122 | 7,115 | 2.49 | 81.81 | 1,301 |
-| 522 | 986 | 99 | 7,035 | 2.88 | 81.48 | 1,350 |
+| 288 | 603 | 117 | 6,280 | 2.82 | 81.94 | 1,418 |
+| 578 | 1,196 | 99 | 6,250 | 2.77 | 82.07 | 1,495 |
 
 More cuts leave room for more joins before the merged edges pass the unedited graph's: about
-500 joins after 130 or 260 cuts, about 1,000 after 522. Each of the three is one join depth
-away from losing two figures: at 995 joins after 130 cuts the merged edges are at 4.47% and
-the edge accuracy at 79.92, at 990 after 260 cuts at 3.68% and 80.69, at 1,968 after 522 cuts
-at 4.35% and 80.23, all worse than unedited. The gains are in merges (down by a quarter to a
-half) and ERL (up by 17% to 24%); splits fall by 1% to 5%. After
-1,305 cuts the gains are larger and one figure is always lost. With 1,934 joins: 85 merges,
-2.19%, 82.33 and 1,358, better on four figures with 4% more splits (7,502). With 3,219 joins:
-132 merges, 6,199 splits and ERL 1,664, but 5.31% merged edges and edge accuracy 79.76, both
-worse than unedited; a join depth between these two was not run. Without cuts every join depth
-is worse than unedited on merges, merged edges and edge accuracy.
+600 joins after 288 cuts, about 1,200 after 578. After 144 cuts the first join depth already
+passes it by a hundredth of a point (606 joins: 3.53% against 3.52%, the other four figures
+better). Each of the two is one join depth away from losing a figure: at 1,201 joins after 288
+cuts the merged edges are at 3.60%, worse than unedited, with the edge accuracy still ahead
+(81.26); at 2,383 joins after 578 cuts the merged edges are at 5.50% and the edge accuracy at
+79.70, both worse. The gains are in merges (down by two fifths and by a half) and ERL (up by
+22% and 29%); splits fall by 2%. After 1,445 cuts no graph is better on all five. With 2,329
+joins: 81 merges, 2.63%, 82.51 and 1,516, better on four figures with 9% more splits (6,955);
+with fewer joins the splits are further above the unedited graph's and ERL is below it. With
+3,898 joins: 152 merges, 5,652 splits and ERL 1,955, but 7.68% merged edges and edge accuracy
+78.65, both worse than unedited; a join depth between these two was not run. Without cuts every
+join depth is worse than unedited on merged edges and edge accuracy, and none has fewer merges.
 
-**The cuts take few candidates away.** A cut removed a node of 21 of the 5,000 highest-ranked
-rows after 130 cuts, of 42 after 260, 58 after 522 and 109 after 1,305. Many joins touch a
-piece of a cut fragment (333 of 4,828, 631 of 4,825, 1,006 of 4,819 and 1,752 of 4,782).
+**The cuts take few candidates away.** A cut removed a node of 24 of the 6,077 highest-ranked
+rows after 144 cuts, of 53 after 288, 67 after 578 and 146 after 1,445. Many joins touch a
+piece of a cut fragment (429 of 5,489, 760 of 5,505, 1,272 of 5,537 and 2,129 of 5,513).
+
+**Against the result of 2026-11-21 (the brain's earlier segmentation).** The findings above are
+those of the earlier run with other figures, with two differences. Three graphs were then better
+on all five figures (130 cuts with 499 joins, 260 with 497, 522 with 986), now two. And ERL then
+rose with every join; the deepest join depth of that run (4,835 joins without cuts) left 40% of
+the edges merged, where this run's leaves 57%.
 
 Limits: an upper estimate, for the three reasons at the head of this section; above all the
-21,341 candidates that pair a fragment under ground truth with one outside it are never joined
+17,999 candidates that pair a fragment under ground truth with one outside it are never joined
 here, and a split stage on a whole brain would join some of them; one policy, and one brain
 here, a development-validation brain of that run (repeated on 794495 the same day, last
-section); no depth is chosen; why some merge sites disappear
-after joins (up to 45) was not traced, as with the oracle's joins; the twenty-five outputs
-take 11 GB.
+section); no depth is chosen, and the depths are multiples of the labeled positives fixed before
+the graphs were made; why some merge sites disappear after joins (up to 69) was not traced, as
+with the oracle's joins; the twenty-five outputs take 12 GB.
 
-## The same edits on 794495: an exploratory look (2026-11-21)
+## The same edits on 794495: an exploratory look
 
-At the user's request the procedure above was repeated on 794495: the cache graph through the
-capsule, the oracle merge cut, the oracle joins on the graph it leaves (added 2026-11-22), a
-policy's merge cuts at six depths, and its joins (simplified step 4) after four of them (two
-of the four added 2026-11-23). **This is not the single evaluation of step 5.** The depths were
-tried on 794495 itself, "with full knowledge" in the user's words, to see what the edits do on
-the brain; nothing was chosen beforehand, and a later evaluation with frozen choices would no
-longer be a first look. Nothing of 794495 was changed: its cache, pool tables and the
-post-analysis folder were only read.
+At the user's request the procedure above was repeated on 794495 on 2026-11-21 to 23: the cache
+graph through the capsule, the oracle merge cut, the oracle joins on the graph it leaves, a
+policy's merge cuts at six depths, and its joins (simplified step 4) after four of them. On
+2026-11-27 the user replaced the brain's segmentation (raw
+`unet_449_792_202_splits_and_merges_831600` by
+`denoised.unet_tri_denoised_2370000_move_09_segment_09`, the model of the other three brains
+with a denoised segmentation) and asked for the results to be made again on it. This section
+holds the results of 2026-11-27; the paragraph "Against the first look" near its end compares
+them with the earlier ones.
+
+**This is not the single evaluation of step 5.** The first look tried its depths on 794495
+itself, "with full knowledge" in the user's words, to see what the edits do on the brain. The
+second look uses the multiples of the labeled positives that the first one ended with, the same
+as on 841260 (cuts at 0.25, 0.5, 1, 2, 4 and 10 times the labeled merges; joins at 0.15, 0.3,
+0.6, 1 and 1.5 times the labeled splits, after none, 1, 2, 4 and 10 times the labeled merges in
+cuts), fixed before any graph was made. Nothing was chosen for an evaluation either time, and a
+later evaluation with frozen choices would no longer be a first look. The brain's cache, pool
+tables and alignment receipt were rebuilt for the new segmentation that day, with the user's
+go-ahead ([docs/dataset_artifact_dependencies.md](../docs/dataset_artifact_dependencies.md));
+the edits here only read them.
 
 The policy is the final one of run `precision_20261115_234249_byxx989h`. Its scores on 794495
-are those of the post-analysis of 2026-11-17 (`proofreader_evolve/evaluation/`, evaluation run
-`precision_20261117_113718_2y1gu39n`, `validation_scores/seed.npz`; the seed of that run is the
-final policy): merge average precision 0.1173 over 9,745 judgeable rows of 192,177 with 173
-labeled merges, split 0.8419 over 6,076 judgeable rows of 689,677 with 2,497 labeled splits.
+are those of the post-analysis of 2026-11-27 (`proofreader_evolve/evaluation/`, evaluation run
+`precision_20261127_204409_z5d4t1_n`, `validation_scores/seed.npz`; the seed of that run is the
+final policy): merge average precision 0.0838 over 6,852 judgeable rows of 56,735 with 64
+labeled merges, split 0.9154 over 11,047 judgeable rows of 302,077 with 5,138 labeled splits.
 The scripts refuse the file unless pool and labels are the present ones; they were. That folder
 keeps the artifacts of one evaluation at a time, so the file goes with the next post-analysis;
-its SHA-256 is in the `fragments.json` of every graph cut or joined with it. Depths are
-the same multiples of the labeled positives as on 841260. Run on n01, 36 runs of the capsule
-(24 on 2026-11-21, the two of the oracle joins on 2026-11-22, ten for the joins after 346 and
-692 cuts on 2026-11-23).
+its SHA-256 is in the `fragments.json` of every graph cut or joined with it. Run on n08, 36
+runs of the capsule.
 
-**Baseline.** 22 ground-truth neurons; 12,941 segments under ground truth, 3,910 of them in the
-cache. Unlike 841260, the cache graph gives the capsule nearly the picture of the raw SWCs, for
-splits as well as merges:
+**Baseline.** 22 ground-truth neurons; 22,424 segments under ground truth, 8,115 of them in the
+cache. As on 841260, the cache graph gives the capsule the merges of the raw SWCs and a third of
+their splits: fragments under 100 um are not in the cache, and what they covered counts as
+omitted instead of split.
 
 | | raw SWCs | cache graph |
 |---|---:|---:|
-| Merges, total | 210 | 202 |
-| Splits, total | 4,656 | 4,556 |
-| % merged edges, unweighted mean over neurons | 27.30 | 27.36 |
-| % omit edges | 3.23 | 3.35 |
-| % split edges | 0.12 | 0.12 |
-| Edge accuracy | 69.35 | 69.17 |
-| ERL, um, mean over neurons | 10,466 | 10,511 |
+| Merges, total | 86 | 82 |
+| Splits, total | 25,069 | 7,736 |
+| % merged edges, unweighted mean over neurons | 10.74 | 10.93 |
+| % omit edges | 7.91 | 11.04 |
+| % split edges | 0.61 | 0.23 |
+| Edge accuracy | 80.73 | 77.80 |
+| ERL, um, mean over neurons | 4,853 | 5,473 |
 
-193 merge sites are in both within 20 um, 17 only on the raw SWCs, 9 only on the cache graph.
+80 merge sites are in both within 20 um, 6 only on the raw SWCs, 2 only on the cache graph. The
+raw SWCs are those of the folder `swcs_unfiltered`, which the cache is built from.
 
 **Merge cuts** (`remove`, 12 um), against the cache graph:
 
-| | unedited | top 43 | top 87 | top 173 | top 346 | top 692 | top 1,730 | oracle |
+| | unedited | top 16 | top 32 | top 64 | top 128 | top 256 | top 640 | oracle |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Cuts made | | 43 | 87 | 173 | 346 | 692 | 1,730 | 173 |
-| of them labeled as merges | | 9 | 18 | 32 | 44 | 68 | 99 | 173 |
-| of them within 20 um of a merge site of the capsule | | 9 | 18 | 31 | 41 | 61 | 90 | 129 |
-| Merges, total | 202 | 201 | 192 | 183 | 173 | 154 | 125 | 85 |
-| Merge sites gone / new (20 um) | | 10 / 9 | 21 / 11 | 34 / 15 | 41 / 12 | 60 / 12 | 89 / 12 | 128 / 11 |
-| Splits, total | 4,556 | 4,804 | 5,010 | 5,344 | 5,983 | 6,995 | 9,677 | 4,979 |
-| % merged edges | 27.36 | 25.56 | 23.57 | 21.70 | 15.74 | 7.48 | 3.61 | 5.43 |
-| % omit edges | 3.35 | 3.36 | 3.37 | 3.38 | 3.39 | 3.39 | 3.40 | 3.36 |
-| Edge accuracy | 69.17 | 70.96 | 72.94 | 74.80 | 80.74 | 88.98 | 92.80 | 91.09 |
-| ERL, um | 10,511 | 7,228 | 7,114 | 5,843 | 6,417 | 7,737 | 4,063 | 18,240 |
-| Splits added per cut | | 5.8 | 5.2 | 4.6 | 4.1 | 3.5 | 3.0 | 2.4 |
+| Cuts made | | 16 | 32 | 64 | 128 | 256 | 639 | 64 |
+| of them labeled as merges | | 3 | 3 | 10 | 16 | 25 | 38 | 64 |
+| of them within 20 um of a merge site of the capsule | | 4 | 4 | 11 | 18 | 27 | 40 | 56 |
+| Merges, total | 82 | 79 | 79 | 72 | 66 | 56 | 46 | 28 |
+| Merge sites gone / new (20 um) | | 4 / 1 | 4 / 1 | 11 / 1 | 18 / 2 | 28 / 2 | 38 / 2 | 55 / 1 |
+| Splits, total | 7,736 | 7,790 | 7,860 | 7,992 | 8,262 | 8,719 | 9,805 | 7,899 |
+| % merged edges | 10.93 | 10.72 | 9.98 | 8.75 | 6.72 | 4.52 | 1.78 | 0.34 |
+| % omit edges | 11.04 | 11.04 | 11.04 | 11.04 | 11.04 | 11.04 | 11.05 | 11.04 |
+| Edge accuracy | 77.80 | 78.02 | 78.75 | 79.98 | 82.01 | 84.19 | 86.91 | 88.39 |
+| ERL, um | 5,473 | 5,477 | 5,548 | 5,527 | 4,837 | 4,435 | 3,590 | 8,524 |
+| Splits added per cut | | 3.4 | 3.9 | 4.0 | 4.1 | 3.8 | 3.2 | 2.5 |
 
-* Right cuts are worth a great deal on this brain. The oracle's 173 cuts take the merged edges
-  from 27.4% to 5.4%, the edge accuracy from 69.2 to 91.1 and the ERL from 10,511 to 18,240,
-  for 9% more splits. Labels and capsule agree better than on 841260: 127 of the capsule's
-  202 merge sites have a labeled cut within 20 um (97 of 189 there).
-* The policy reaches that edge accuracy only with ten times as many cuts, and pays in
-  fragmentation: at 1,730 cuts the merged edges are at 3.6% and the edge accuracy at 92.8,
-  with twice the splits (9,677) and an ERL of 4,063, 61% under the unedited graph. At the
-  oracle's number of cuts it has 183 merges, 21.7% merged edges and an ERL of 5,843. Of its
-  cuts, 21% are at a merge site of the capsule at the top and 5% at 1,730.
-* ERL falls with the first cuts (7,228 at 43 cuts, of which 9 are at a merge site). Fragments
-  are long here, so a cut in a clean fragment costs much run length; a cut adds three to six
-  splits, against two on 841260.
-* New merge sites appear after the cuts (9 to 15 at every depth, 11 with the oracle's), so the
-  merge count falls by less than the sites removed. Why was not traced.
+* Right cuts are worth a great deal on this brain. The oracle's 64 cuts take the merges from
+  82 to 28, the merged edges from 10.9% to 0.3%, the edge accuracy from 77.8 to 88.4 and the
+  ERL from 5,473 to 8,524, for 2% more splits. Labels and capsule agree better than on 841260:
+  57 of the capsule's 82 merge sites have a labeled cut within 20 um (107 of 191 there).
+* The policy does not reach that edge accuracy with ten times as many cuts, and pays in
+  fragmentation: at 639 cuts the merged edges are at 1.8% and the edge accuracy at 86.9, with
+  27% more splits (9,805) and an ERL of 3,590, 34% under the unedited graph. At the oracle's
+  number of cuts it has 72 merges, 8.8% merged edges and an ERL of 5,527. Of its cuts, 25% are
+  at a merge site of the capsule at 16 and 6% at 639.
+* ERL holds up to 64 cuts (5,477, 5,548, 5,527 against 5,473) and falls from 128 on. A cut
+  adds three to four splits, against two on 841260.
+* Few merge sites appear after the cuts (1 or 2 at every depth, 1 with the oracle's).
 * The policy finds few merges beyond the labels here: sites removed by cuts labeled 0 only are
-  0, 0, 2, 2, 2 and 8 at the six depths.
+  1, 1, 1, 2, 2 and 2 at the six depths.
 
-**Upper bound of both stages** (2026-11-22): the oracle's 173 cuts, then the joins that ground
-truth names among the split candidates of the cut graph (`--joins oracle --truth labels`, with
-and without `--min-support-um 50`, as on 841260):
+**Upper bound of both stages**: the oracle's 64 cuts, then the joins that ground truth names
+among the split candidates of the cut graph (`--joins oracle --truth labels`, with and without
+`--min-support-um 50`, as on 841260):
 
 | | unedited | cut | `labels`, 50 um | `labels` |
 |---|---:|---:|---:|---:|
-| Joins made | | | 2,299 | 2,434 |
-| Merges, total | 202 | 85 | 80 | 139 |
-| Merge sites not there before the joins (20 um) | | | 14 | 75 |
-| Splits, total | 4,556 | 4,979 | 2,153 | 1,977 |
-| % merged edges | 27.36 | 5.43 | 18.02 | 31.33 |
-| % omit edges | 3.35 | 3.36 | 2.87 | 2.84 |
-| Edge accuracy | 69.17 | 91.09 | 79.05 | 65.77 |
-| ERL, um | 10,511 | 18,240 | 40,836 | 25,519 |
+| Joins made | | | 4,878 | 4,968 |
+| Merges, total | 82 | 28 | 25 | 60 |
+| Merge sites not there before the joins (20 um) | | | 4 | 42 |
+| Splits, total | 7,736 | 7,899 | 2,821 | 2,712 |
+| % merged edges | 10.93 | 0.34 | 5.65 | 17.61 |
+| % omit edges | 11.04 | 11.04 | 9.75 | 9.72 |
+| Edge accuracy | 77.80 | 88.39 | 84.50 | 72.57 |
+| ERL, um | 5,473 | 8,524 | 31,372 | 21,088 |
 
 * With the 50 um condition the upper bound is better than the unedited graph on all five
-  figures: 80 merges against 202, less than half the splits, merged edges 18.0% against 27.4%,
-  edge accuracy 79.1 against 69.2 and an ERL 3.9 times as long. On 841260 the same graph is
+  figures: 25 merges against 82, about a third of the splits, merged edges 5.7% against 10.9%,
+  edge accuracy 84.5 against 77.8 and an ERL 5.7 times as long. On 841260 the same graph is
   better on three (merged edges and edge accuracy are worse there).
 * Against the cut graph the joins still cost what they cost on 841260. The merge count hardly
-  moves (85 to 80), yet merged edges rise from 5.4% to 18.0% and edge accuracy falls from 91.1
-  to 79.1, because the merges that the cuts did not reach now sit on longer fragments. Three
-  neurons carry about half of the rise (N009 16.0% to 72.8%, N004 1.5% to 53.1%, N010 11.8% to
-  46.8%).
-* Without the condition the joins bring merges back, as on 841260 (91 to 173 there): 85 to
-  139, 75 merge sites that were not there before, merged edges 31.3% and edge accuracy 65.8,
-  both worse than unedited. The two graphs differ by 135 joins.
-* What the candidates reach: with the condition the splits of the cut graph fall from 4,979 to
-  2,153 (57%). Of the pairs that ground truth names between existing pieces, 2,375 of 2,703
-  have a candidate with the condition and 2,515 of 3,018 without.
+  moves (28 to 25), yet merged edges rise from 0.3% to 5.7% and edge accuracy falls from 88.4
+  to 84.5, because the merges that the cuts did not reach now sit on longer fragments. Four of
+  the 22 neurons carry three quarters of the rise (N011 1.6% to 31.5%, N005 0.1% to 21.3%,
+  N009 0.9% to 21.1%, N006 0.03% to 17.8%).
+* Without the condition the joins bring merges back, as on 841260 (83 to 174 there): 28 to
+  60, 42 merge sites that were not there before, merged edges 17.6% and edge accuracy 72.6,
+  both worse than unedited. The two graphs differ by 90 joins.
+* What the candidates reach: with the condition the splits of the cut graph fall from 7,899 to
+  2,821 (64%). Of the pairs that ground truth names between existing pieces, 5,048 of 5,626
+  have a candidate with the condition and 5,140 of 5,800 without.
 
-**What the 50 um condition drops, in pictures** (2026-11-23). `plot_oracle_join_examples.py`
+**What the 50 um condition drops, in pictures.** `plot_oracle_join_examples.py`
 rebuilds the cut graph and measures, for every join made without the condition, how much of
-the naming neuron each of the two pieces labels (`results/794495_join_examples_20261123/`:
-`joins.csv`, `summary.json`). Of the 2,434 joins, 2,298 are also made with the condition and
-136 are not; one join of the run with the condition is skipped as a loop in the other run,
-hence the difference of 135.
+the naming neuron each of the two pieces labels (`results/794495_join_examples_20261127/`:
+`joins.csv`, `summary.json`). Of the 4,968 joins, 4,877 are also made with the condition and
+91 are not; one join of the run with the condition is skipped as a loop in the other run,
+hence the difference of 90.
 
-| | made in both runs (2,298) | only without the condition (136) |
+| | made in both runs (4,877) | only without the condition (91) |
 |---|---:|---:|
-| Weaker piece: um of the naming neuron it labels, median | 298 | 12 |
-| Weaker piece: cable, median, um | 300 | 264 |
-| Weaker piece: cable beyond what it labels, median, um | 0 | 247 |
-| Weaker piece labels more than one neuron | 38 | 42 |
-| Gap of the join, median, um | 4.2 | 5.0 |
+| Weaker piece: um of the naming neuron it labels, median | 207 | 8 |
+| Weaker piece: cable, median, um | 203 | 234 |
+| Weaker piece: cable beyond what it labels, median, um | 0 | 230 |
+| Weaker piece labels more than one neuron | 26 | 39 |
+| Gap of the join, median, um | 8.2 | 7.6 |
 
 `join_context_kept_794495_level0.png` and `join_context_dropped_794495_level0.png` draw four
 joins of each group in the layout of the error-context figures
@@ -992,98 +1109,132 @@ neurons appear in the box and say nothing about which neuron names the pair. Wit
 the joins are ordered by the weaker piece's support and taken at the quantiles 1/8, 3/8, 5/8,
 7/8, so they are not picked by eye (`examples.csv`). In the four kept columns both pieces lie
 on one neuron's ground truth on either side of the gap. In the four dropped ones the weaker
-piece labels 4, 8, 17 and 41 um of the naming neuron; the distances below are measured between
-the pieces' skeleton nodes and the tracings (2026-11-23, a one-off check; the stronger piece
-stays within 1 to 3 um of its tracing in all four):
+piece labels 4, 4, 12 and 33 um of the naming neuron; the distances below are measured between
+the pieces' skeleton nodes and the tracings (2026-11-27, a one-off check whose output is
+`dropped_join_check_20261127.log` in that folder; the stronger piece stays within 4 um of its
+tracing in all four, 1.1 to 1.4 um at the median):
 
-1. N004, 4 um. The weaker piece (190 um) is a fragment of another traced neuron, N005: it
-   labels 194 um of N005 and all of its nodes are within 3 um of N005's tracing. N004's
-   tracing crosses it, and one tracing node falls in its segment. The join would merge N004
-   with N005.
-2. N004, 8 um. The weaker piece (515 um) is a fibre that crosses N004 at one point: two tracing
-   nodes fall in its segment, 2 of its 118 nodes are within 5 um of any tracing, and 30 um from
-   the join it is 27 um from N004's tracing. It lies on no traced neuron.
-3. N019, 17 um. The weaker piece (106 um) continues the stronger one along one bright band in
-   the XY projection. For the first 20 um it is about 3 um or less from the tracing; further on the two
-   stay within 2 to 4 um in XY and separate in z, 5 um at 23 um from the join and 15 um from 63
-   um on, and the tracing nodes there fall on no piece. One fibre traced off its centre and two
-   fibres stacked in z are both possible; the picture does not decide.
-4. N015, 41 um. The tracing runs from the stronger piece onto the weaker one for 40 um and ends
-   there in a tip. The weaker piece is 1,116 um: the remaining 1,075 um leaves the tracing (18
-   um from it at 42 um from the join, 58 um at 200 um) and is on no traced neuron. The join
-   is a true continuation that carries a long fibre the tracing does not follow.
+1. N010, 4 um. The weaker piece (1,007 um) is a fragment of another traced neuron, N011: it
+   labels 997 um of N011 and all of its 232 nodes are within 3 um of N011's tracing. N010's
+   tracing crosses it, and one tracing node falls in its segment; 20 um along the piece from
+   the join it is 16 to 23 um from N010's tracing. The join would merge N010 with N011.
+2. N003, 4 um. The weaker piece (126 um) runs along the same bright band as the stronger one
+   in the XY projection, and one tracing node falls in its segment. It is 9 to 12 um from the
+   tracing for most of its length, 5 um in XY and 9 um in z at the median, and 2 to 7 um about
+   40 um from the join; 15 of its 29 nodes are further than 10 um from every tracing. Two
+   fibres stacked in z and one fibre segmented twice are both possible; the picture does not
+   decide.
+3. N009, 12 um. The weaker piece (2,615 um) is a fragment of another traced neuron, N007: it
+   labels 2,647 um of N007 and all of its 601 nodes are within 5 um of N007's tracing. The two
+   tracings run side by side at the join, where three tracing nodes of N009 fall in its
+   segment; 30 um along the piece from the join it is about 20 um from N009's tracing and
+   from 200 um on more than 30 um. The join would merge N009 with N007.
+4. N015, 33 um. The tracing runs from the stronger piece onto the weaker one, which stays
+   within 3 um of it for 30 um; a tip of the tracing lies 8 um from the piece, 44 um along it
+   from the join. The weaker piece is 259 um: the rest leaves the tracing (9 to 18 um from it
+   at 50 um from the join, 25 to 28 um at 150 um) and is on no traced neuron. The join is a
+   true continuation that carries a fibre the tracing does not follow.
 
-These are four joins of 136, an illustration and not a count.
+These are four joins of 91, an illustration and not a count.
 
-**Joins** (simplified step 4, the same upper estimate), after none, 173, 346, 692 and 1,730
-cuts (346 and 692 added on 2026-11-23):
+**Joins** (simplified step 4, the same upper estimate), after none, 64, 128, 256 and 639
+cuts. Of the brain's 302,077 split candidates, 11,058 pair two segments under ground truth and
+3,929 pair a segment under ground truth with one outside it; the stored scores cover the first
+group (11,044 rows) and three rows of the second.
 
 | Merge cuts first | Joins made | labeled as splits | Merges | Merge sites the joins add (20 um) | Splits | % merged edges | Edge accuracy | ERL, um |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| none | 0 | | 202 | | 4,556 | 27.36 | 69.17 | 10,511 |
-| | 375 | 352 | 201 | 1 | 4,083 | 29.58 | 66.98 | 11,706 |
-| | 749 | 689 | 205 | 7 | 3,561 | 33.81 | 62.81 | 13,979 |
-| | 1,495 | 1,314 | 207 | 19 | 2,612 | 45.69 | 51.06 | 10,596 |
-| | 2,468 | 1,941 | 221 | 60 | 1,461 | 59.39 | 37.69 | 8,885 |
-| | 3,370 | 2,255 | 223 | 87 | 551 | 79.78 | 18.20 | 16,011 |
-| 173 | 0 | | 183 | | 5,344 | 21.70 | 74.80 | 5,843 |
-| | 375 | 352 | 182 | 0 | 4,896 | 23.73 | 72.79 | 6,589 |
-| | 749 | 689 | 187 | 6 | 4,388 | 27.34 | 69.22 | 8,071 |
-| | 1,494 | 1,313 | 191 | 18 | 3,464 | 34.94 | 61.75 | 8,360 |
-| | 2,475 | 1,943 | 212 | 63 | 2,366 | 46.54 | 50.44 | 10,893 |
-| | 3,432 | 2,267 | 215 | 93 | 1,352 | 70.85 | 27.03 | 4,493 |
-| 346 | 0 | | 173 | | 5,983 | 15.74 | 80.74 | 6,417 |
-| | 373 | 350 | 172 | 2 | 5,538 | 17.50 | 79.00 | 7,206 |
-| | 743 | 683 | 178 | 6 | 5,040 | 21.04 | 75.50 | 7,588 |
-| | 1,483 | 1,302 | 182 | 19 | 4,130 | 26.76 | 69.90 | 8,322 |
-| | 2,465 | 1,929 | 205 | 64 | 3,052 | 37.88 | 59.06 | 10,815 |
-| | 3,454 | 2,255 | 213 | 95 | 2,056 | 61.88 | 35.89 | 5,004 |
-| 692 | 0 | | 154 | | 6,995 | 7.48 | 88.98 | 7,737 |
-| | 372 | 349 | 153 | 0 | 6,558 | 9.04 | 87.45 | 8,728 |
-| | 737 | 677 | 159 | 6 | 6,069 | 12.33 | 84.20 | 9,094 |
-| | 1,470 | 1,289 | 164 | 18 | 5,178 | 16.98 | 79.66 | 9,908 |
-| | 2,443 | 1,908 | 192 | 62 | 4,135 | 25.98 | 70.92 | 12,297 |
-| | 3,479 | 2,244 | 214 | 100 | 3,224 | 49.63 | 48.01 | 7,542 |
-| 1,730 | 0 | | 125 | | 9,677 | 3.61 | 92.80 | 4,063 |
-| | 370 | 347 | 126 | 2 | 9,239 | 4.03 | 92.41 | 4,575 |
-| | 733 | 673 | 132 | 7 | 8,763 | 5.16 | 91.32 | 5,181 |
-| | 1,455 | 1,274 | 138 | 20 | 7,895 | 5.98 | 90.62 | 5,806 |
-| | 2,423 | 1,886 | 176 | 67 | 6,895 | 10.12 | 86.73 | 7,320 |
-| | 3,505 | 2,231 | 205 | 109 | 6,055 | 20.79 | 76.71 | 9,015 |
+| none | 0 | | 82 | | 7,736 | 10.93 | 77.80 | 5,473 |
+| | 771 | 760 | 80 | 1 | 6,840 | 10.88 | 77.93 | 7,842 |
+| | 1,540 | 1,507 | 83 | 5 | 5,960 | 12.98 | 75.93 | 9,313 |
+| | 3,077 | 2,887 | 99 | 24 | 4,329 | 18.74 | 70.51 | 12,105 |
+| | 5,052 | 4,253 | 120 | 56 | 2,436 | 33.09 | 56.97 | 21,883 |
+| | 6,715 | 4,766 | 193 | 139 | 1,098 | 60.08 | 31.94 | 8,703 |
+| 64 | 0 | | 72 | | 7,992 | 8.75 | 79.98 | 5,527 |
+| | 770 | 759 | 71 | 1 | 7,104 | 10.11 | 78.69 | 7,208 |
+| | 1,538 | 1,505 | 74 | 5 | 6,229 | 11.96 | 76.95 | 8,648 |
+| | 3,075 | 2,884 | 90 | 24 | 4,617 | 17.08 | 72.16 | 11,188 |
+| | 5,056 | 4,251 | 115 | 59 | 2,707 | 30.88 | 59.15 | 20,624 |
+| | 6,759 | 4,774 | 192 | 148 | 1,345 | 55.00 | 36.95 | 20,492 |
+| 128 | 0 | | 66 | | 8,262 | 6.72 | 82.01 | 4,837 |
+| | 768 | 757 | 66 | 1 | 7,378 | 8.64 | 80.16 | 6,360 |
+| | 1,535 | 1,502 | 69 | 5 | 6,505 | 10.36 | 78.55 | 7,616 |
+| | 3,070 | 2,879 | 85 | 24 | 4,914 | 14.45 | 74.78 | 9,735 |
+| | 5,058 | 4,246 | 110 | 58 | 3,040 | 28.65 | 61.36 | 17,487 |
+| | 6,801 | 4,780 | 191 | 150 | 1,563 | 52.12 | 39.81 | 20,249 |
+| 256 | 0 | | 56 | | 8,719 | 4.52 | 84.19 | 4,435 |
+| | 766 | 755 | 56 | 1 | 7,839 | 5.95 | 82.83 | 5,969 |
+| | 1,528 | 1,495 | 60 | 6 | 6,982 | 7.27 | 81.61 | 6,924 |
+| | 3,057 | 2,867 | 76 | 25 | 5,398 | 10.43 | 78.78 | 8,998 |
+| | 5,049 | 4,238 | 104 | 60 | 3,552 | 23.21 | 66.77 | 14,921 |
+| | 6,853 | 4,780 | 191 | 159 | 2,042 | 48.18 | 43.64 | 18,515 |
+| 639 | 0 | | 46 | | 9,805 | 1.78 | 86.91 | 3,590 |
+| | 761 | 750 | 46 | 1 | 8,936 | 2.46 | 86.30 | 4,390 |
+| | 1,519 | 1,486 | 50 | 6 | 8,088 | 3.56 | 85.30 | 4,986 |
+| | 3,036 | 2,846 | 68 | 27 | 6,527 | 5.95 | 83.23 | 6,099 |
+| | 5,031 | 4,216 | 99 | 64 | 4,711 | 15.17 | 74.75 | 9,129 |
+| | 6,950 | 4,779 | 189 | 164 | 3,298 | 34.66 | 56.93 | 13,801 |
 
-* Without cuts every join depth makes the merged edges and the edge accuracy worse (375 joins:
-  27.4% to 29.6%; 3,370 joins: 79.8% merged edges, edge accuracy 18.2). The 202 merges that are
-  left already hold 27% of the edges, and each join enlarges them.
-* After 1,730 cuts the joins are affordable: 1,455 joins leave 6.0% merged edges and an edge
-  accuracy of 90.6 while the splits fall from 9,677 to 7,895 and the ERL rises from 4,063 to
-  5,806. But they do not buy back what the cuts cost within the depths tried: at 3,505 joins
-  the splits (6,055) and the ERL (9,015) are still worse than on the unedited graph (4,556 and
-  10,511), and the merged edges are back at 20.8%.
-* One of the policy's twenty-five graphs is better than the unedited one on all five figures:
-  692 cuts with 2,443 joins, with 192 merges against 202, 4,135 splits against 4,556, merged
-  edges 25.98% against 27.36%, edge accuracy 70.92 against 69.17 and an ERL of 12,297 against
-  10,511. The first fifteen graphs (none, 173 and 1,730 cuts) had none; the depth between was
-  missing. Its margins are small next to the upper bound's (80 merges, 18.0%, 79.1, ERL 40,836),
-  and its neighbours lose: at 1,470 joins the splits are still above the unedited count
-  (5,178) and the ERL below (9,908); at 3,479 joins the merges are 214, the merged edges 49.6%
-  and the ERL 7,542. Two graphs are better on four figures, both short on ERL: 346 cuts with
-  1,483 joins (8,322) and 173 cuts with 749 joins (8,071, the other margins a few hundredths).
-* The graph was found by trying depths on this brain. It shows that the policy's edits can end
-  better than the unedited graph on every figure here, not that depths chosen beforehand
-  would.
-* ERL is not monotone in the joins on this brain, unlike 841260. After 173, 346 and 692 cuts
-  it is highest at about 2,450 joins (10,893, 10,815, 12,297) and falls at the last depth
-  (4,493, 5,004, 7,542), where merged edges are at 50% to 71%.
-* The joins add merge sites as on 841260: 0 to 2, 6 or 7, about 20, about 60 and about 90 to
-  110 at the five depths.
+* Seven of the policy's twenty-five graphs are better than the unedited one on all five
+  figures (unedited: 82 merges, 7,736 splits, 10.93% merged edges, edge accuracy 77.80, ERL
+  5,473):
+
+  | Cuts | Joins | Merges | Splits | % merged edges | Edge accuracy | ERL, um |
+  |---:|---:|---:|---:|---:|---:|---:|
+  | none | 771 | 80 | 6,840 | 10.88 | 77.93 | 7,842 |
+  | 64 | 770 | 71 | 7,104 | 10.11 | 78.69 | 7,208 |
+  | 128 | 768 | 66 | 7,378 | 8.64 | 80.16 | 6,360 |
+  | 128 | 1,535 | 69 | 6,505 | 10.36 | 78.55 | 7,616 |
+  | 256 | 1,528 | 60 | 6,982 | 7.27 | 81.61 | 6,924 |
+  | 256 | 3,057 | 76 | 5,398 | 10.43 | 78.78 | 8,998 |
+  | 639 | 3,036 | 68 | 6,527 | 5.95 | 83.23 | 6,099 |
+
+  More cuts leave room for more joins, as on 841260: the first join depth after none or 64
+  cuts, the first two after 128, the second and third after 256, the third after 639. Before
+  that range the cuts' splits are not yet bought back (after 639 cuts, 1,519 joins leave 8,088
+  splits and an ERL of 4,986); after it the merges take over (after 639 cuts, 5,031 joins: 99
+  merges, 15.17% merged edges, edge accuracy 74.75).
+* The widest margins on merged edges and edge accuracy are after 639 cuts with 3,036 joins:
+  5.95% against 10.93% and 83.23 against 77.80, with 17% fewer merges, 16% fewer splits and an
+  ERL 11% longer. Its merged edges and edge accuracy are near the upper bound's (5.65%, 84.50);
+  its merges, splits and ERL are far from it (25, 2,821 and 31,372 there).
+* Without cuts the first 771 joins leave the merge figures where they were (merges 82 to 80,
+  merged edges 10.93% to 10.88%, edge accuracy 77.80 to 77.93) and every deeper join depth
+  makes them worse (1,540 joins: 12.98% and 75.93; 6,715 joins: 60.1% merged edges, edge
+  accuracy 31.9). On 841260 the first join depth already raised the merged edges (3.52% to
+  4.50%). Why the first joins cost less here was not traced.
+* The depths were fixed before the graphs were made, as multiples of the labeled positives.
+  The grid of multiples is the one the first look arrived at on this brain, the scores are an
+  upper estimate (no join reaches a fragment outside ground truth), and it is one policy on
+  one brain: the seven graphs show that the policy's edits can end better than the unedited
+  graph on every figure over a range of depths here, and they are not an evaluation.
+* ERL is not monotone in the joins. At the last join depth it falls without cuts (21,883 to
+  8,703, with 60% of the edges merged) and stops rising after 64 cuts (20,624 to 20,492); after
+  128, 256 and 639 cuts it still rises, with 52%, 48% and 35% merged.
+* The joins add merge sites as on 841260: 1, 5 or 6, 24 to 27, 56 to 64 and 139 to 164 at the
+  five depths. A cut removed a node of 13, 22, 39 and 74 of the 7,707 highest-ranked rows after
+  64, 128, 256 and 639 cuts.
 
 What the two brains have in common: a cut that hits a merge removes it, joins enlarge the
-merges that are left, edge accuracy rewards cuts and ERL rewards joins. What differs: on
-794495 the damage is merges, so the cuts move the edge figures by tens of points, and the
-price is paid in run length; the gap between the policy and the oracle there is the policy's
-precision on merges, not the cut rule. With ground truth choosing both stages the edited
-graph of 794495 is better than the unedited one on every figure by wide margins; the policy's
-is at one of the twenty-five depths tried, by narrow ones.
+merges that are left, edge accuracy rewards cuts and ERL rewards joins. What differs: 794495
+has fewer merges that hold more of the edges (82 with 10.9%, against 191 with 3.5% on 841260),
+so right cuts move the edge figures by ten points; its ERL is nearly five times as long, and a
+cut costs three to four splits instead of two. The policy's edits end better than the unedited
+graph on every figure in seven of the twenty-five graphs, against two on 841260. With
+ground truth choosing both stages the edited graph of 794495 is better than the unedited one on
+every figure by wide margins; the policy's best graph comes near that bound on merged edges and
+edge accuracy and stays far from it on merges, splits and ERL.
+
+**Against the first look (2026-11-21 to 23, the brain's raw segmentation).** The two looks are
+on different fragment graphs, with the same policy and the same ground truth, and their figures
+do not compare one to one. The cache graph then had 202 merges holding 27.4% of the edges, 4,556
+splits and an ERL of 10,511; now 82 merges with 10.9%, 7,736 splits and 5,473. The oracle's cuts
+ended at 5.4% merged edges then and at 0.3% now, and with its joins (50 um) at 18.0% and 5.7%,
+both times better than the unedited graph on all five figures. The policy's cuts cost ERL from
+the first depth then (10,511 to 7,228 at 43 cuts) and hold it up to 64 cuts now. Without cuts
+every join depth then made the merged edges worse; the first one does not now. One of the
+policy's twenty-five graphs was better than the unedited one on all five figures then, by narrow
+margins (692 cuts with 2,443 joins: merged edges 25.98% against 27.36%); seven are now.
 
 Figures (not in Git), drawn by the two plotting scripts with `--unedited`, `--policy` or
 `--cuts`, `--oracle`, `--joined`, and for the table `--oracle-cut`, `--oracle-joined`, pointed
@@ -1092,7 +1243,8 @@ at the results of 794495: `figure/794495_merge_policy_metrics.png`,
 (the upper bound in its first rows) and the two CSV files.
 
 Limits: those of the two sections above (stored scores, judgeable rows only, joins an upper
-estimate, no join to a fragment outside ground truth); one policy; depths tried on the brain
-they are reported for; 794495 was used in discovery and detector fitting and as a TRAIN brain
-of earlier runs; the upper bound's joins were run for `labels` only, not for `graph`, `detach`
-or `--across-cuts`; the outputs take about 33 GB.
+estimate, no join to a fragment outside ground truth); one policy; the grid of depths comes
+from the first look on this brain; 794495 was used in discovery and detector fitting and as a
+TRAIN brain of earlier runs; the upper bound's joins were run for `labels` only, not for
+`graph`, `detach` or `--across-cuts`; the outputs take about 33 GB
+(`results/794495_*_20261127/`).

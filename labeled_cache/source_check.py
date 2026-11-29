@@ -21,6 +21,16 @@ GCS credentials needed); no cache is loaded, so it runs on a login node.
 
 On 2026-11-05 the explicit entries of 789202 and 802449 (replaced by the denoised Google
 segmentations) and of the new brain 841260 were checked this way before their caches were rebuilt.
+
+A segmentation folder whose ``info`` object is stored as gzip bytes without ``Content-Encoding``
+(789202 since 2026-11-09) is opened with the object decoded on our side
+(``scripts/gzip_info_fallback.py``); the report and the recorded table say so.
+
+The check also refuses a fragments entry that a prefix listing takes beyond its folder. The readers
+of the builder and of the metrics list fragments by prefix, so ``.../swcs`` reaches a sibling
+``.../swcs_unfiltered/`` as well; on 794495 (2026-11-27) that loaded every long fragment twice, and
+this check, which lists ``<entry>/``, did not see it. The entry of that brain now names
+``swcs_unfiltered``.
 """
 
 from __future__ import annotations
@@ -122,9 +132,10 @@ def markdown_table(reports):
         if "error" in report:
             lines.append(f"| {brain} | {report.get('segmentation_id', '')} | | | | | | | | | error: {report['error']} |")
             continue
+        note = " (info object decoded here)" if report.get("info_decoded") else ""
         lines.append(f"| {brain} | `{report['segmentation_id']}` | {report['fragments']} | {report['nodes']} | "
                      f"{report['exact_match']} | {report['match_within_1vox']} | {report['background']} | "
-                     f"{report['other_id']} | {report['read_failed']} | {report['agreement_pct']}% | {report['verdict']} |")
+                     f"{report['other_id']} | {report['read_failed']} | {report['agreement_pct']}% | {report['verdict']}{note} |")
     return "\n".join(lines)
 
 
@@ -135,6 +146,29 @@ def segmentation_id_of(sources):
     if parts and parts[-1] == "label_mask":
         parts = parts[:-1]
     return parts[-1] if parts else ""
+
+
+def folders_under_prefix(last_component, folder_names):
+    """The names among ``folder_names`` that start with ``last_component``, sorted.
+
+    The builder's and the metrics packages' readers list a fragments folder by prefix, so an entry
+    ending in ``.../swcs`` also takes in ``.../swcs_unfiltered/``. More than one name means the entry
+    reads more than the folder it names.
+    """
+    return sorted(name for name in folder_names if name.startswith(last_component))
+
+
+def fragments_prefix_folders(fragments_path):
+    """Folders on the bucket that a prefix listing of ``fragments_path`` reaches (``gs://`` only)."""
+    from google.cloud import storage
+
+    bucket_name, prefix = fragments_path.replace("gs://", "", 1).split("/", 1)
+    if fragments_path.endswith("/"):
+        return [prefix.rstrip("/").rsplit("/", 1)[-1]]  # a trailing slash names one folder
+    parent, _, last = prefix.rpartition("/")
+    listing = storage.Client().list_blobs(bucket_name, prefix=f"{parent}/" if parent else "", delimiter="/")
+    list(listing)  # the folder names arrive with the pages
+    return folders_under_prefix(last, [name[len(parent) + 1 if parent else 0:].rstrip("/") for name in listing.prefixes])
 
 
 def read_fragments(fragments_path, n_zips, rng, anisotropy, max_fragments):
@@ -183,10 +217,19 @@ def check_brain(brain, fragments=60, nodes_per_fragment=4, zips=6, min_fragment_
     io.set_cloud_environment()
     started = time.monotonic()
     sources = io.dataset_sources(brain)
+    import gzip_info_fallback  # scripts/, on sys.path since io.dataset_sources
+
+    gzip_info_fallback.install(img_util)  # a folder whose info object lacks Content-Encoding
     report = {"segmentation_id": segmentation_id_of(sources), "segmentation_path": sources["segmentation_path"],
               "fragments_path": sources["fragments_path"]}
     rng = random.Random(f"{seed}:{brain}")
     try:
+        if sources["fragments_path"].startswith("gs://"):
+            reached = fragments_prefix_folders(sources["fragments_path"])
+            if len(reached) > 1:
+                raise ValueError(f"the fragments entry {sources['fragments_path']} is listed by prefix and reaches "
+                                 f"{len(reached)} folders ({', '.join(reached)}); name a folder that no other folder's "
+                                 "name starts with, or end the entry with a slash")
         parsed, layout = read_fragments(sources["fragments_path"], zips, rng, anisotropy, 3 * int(fragments))
         usable = [f for f in parsed if fragment_id(f.get("swc_name")) is not None and len(f["xyz"]) >= int(min_fragment_nodes)]
         chosen = usable[:int(fragments)]
@@ -204,6 +247,8 @@ def check_brain(brain, fragments=60, nodes_per_fragment=4, zips=6, min_fragment_
     counts = tally(samples, lambda voxel: next(futures).result())
     report.update({"fragments_layout": layout, "fragments": len(chosen),
                    "volume_shape_zyx": [int(s) for s in segmentation.img.shape[-3:]],
+                   "info_decoded": sources["segmentation_path"].rstrip("/") in {
+                       folder.rstrip("/") for folder in gzip_info_fallback.decoded(img_util)},
                    **counts, "seconds": round(time.monotonic() - started, 1)})
     report["verdict"] = verdict(report, min_agreement_pct, min_read_nodes)
     return report

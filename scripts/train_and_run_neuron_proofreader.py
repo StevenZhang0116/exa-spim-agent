@@ -22,7 +22,11 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader
 
-from dataset_config import load_segmentation_paths
+from dataset_config import (
+    LEGACY_SEGMENTATION_TEMPLATE,
+    get_fragments_path,
+    get_segmentation_path,
+)
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -32,7 +36,7 @@ if str(NEURON_PROOFREADER_SRC) not in sys.path:
 
 
 DEFAULT_BRAIN_ID = "794495"
-DEFAULT_SEGMENTATION_ID = "raw.unet_449_splits_and_merges_900000"
+CONFIG_RTF = str(REPO_ROOT / "exa-spim-agent" / "configs" / "segmentation_datasets.rtf")
 
 
 def parse_args() -> argparse.Namespace:
@@ -44,7 +48,15 @@ def parse_args() -> argparse.Namespace:
     )
 
     parser.add_argument("--brain-id", default=DEFAULT_BRAIN_ID)
-    parser.add_argument("--segmentation-id", default=DEFAULT_SEGMENTATION_ID)
+    parser.add_argument(
+        "--segmentation-id",
+        default=None,
+        help=(
+            "Segmentation id in the legacy bucket layout. Default: the brain's "
+            "configured source (configs/segmentation_paths.json, then "
+            "configs/segmentation_datasets.rtf), the one its dataset cache is built on."
+        ),
+    )
     parser.add_argument("--fragments-path", default=None)
     parser.add_argument("--gt-path", default=None)
     parser.add_argument("--img-path", default=None)
@@ -95,28 +107,23 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def default_fragments_path(brain_id: str, segmentation_id: str) -> str:
-    # Brains in configs/segmentation_paths.json use a different GCS layout.
-    explicit = load_segmentation_paths().get(str(brain_id))
-    if explicit is not None:
-        return explicit["fragments"].rstrip("/")
-    return (
-        f"gs://allen-nd-goog/from_google/{brain_id}/whole_brain/"
-        f"{segmentation_id}/swcs"
-    )
+def default_fragments_path(brain_id: str, segmentation_id: str | None) -> str:
+    """Fragment SWC folder: the brain's configured one, or that of an explicit legacy id."""
+    if segmentation_id is None:
+        return get_fragments_path(brain_id, rtf_path=CONFIG_RTF)
+    return default_segmentation_path(brain_id, segmentation_id) + "swcs"
 
 
 def default_gt_path(brain_id: str) -> str:
     return f"gs://allen-nd-goog/ground_truth_tracings/{brain_id}/voxel"
 
 
-def default_segmentation_path(brain_id: str, segmentation_id: str) -> str:
-    explicit = load_segmentation_paths().get(str(brain_id))
-    if explicit is not None:
-        return explicit["segmentation"].rstrip("/") + "/"
-    return (
-        f"gs://allen-nd-goog/from_google/{brain_id}/whole_brain/"
-        f"{segmentation_id}/"
+def default_segmentation_path(brain_id: str, segmentation_id: str | None) -> str:
+    """Dense segmentation: the brain's configured one, or that of an explicit legacy id."""
+    if segmentation_id is None:
+        return get_segmentation_path(brain_id, rtf_path=CONFIG_RTF)
+    return LEGACY_SEGMENTATION_TEMPLATE.format(
+        brain_id=brain_id, segmentation_id=segmentation_id
     )
 
 

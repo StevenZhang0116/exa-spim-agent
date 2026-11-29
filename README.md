@@ -101,6 +101,7 @@ resource options explicitly and run one evolution run per allocation
 | [proofreader_evolve/WORKFLOW_REVISION.md](proofreader_evolve/WORKFLOW_REVISION.md) | the maintained design record of Stage 3, with literature provenance |
 | [CodeOcean capsule 6960813](external/codeocean/capsule_6960813/README.md) | imported Arborist evaluation source, original attribution, data paths and known limitations; separate from the evolution workflow |
 | [evaluation/README.md](evaluation/README.md) | The CodeOcean capsule on our data: sampled comparison of GT/image sources of 794495, the capsule's skeleton metrics of its unproofread segmentation, and the first steps toward judging a policy's edits with those metrics (on 841260: upper bounds, and the merge cuts and joins of one finished run's policy; the same edits on 794495 as an exploratory look; status and open problems inside); not a validation of any policy |
+| [candidate/README.md](candidate/README.md) | The candidate stage as it is, measured on eight brains (2026-11-26): how many candidates the declared rules produce, how many are labeled 1, and how those relate to the merges and splits the CodeOcean capsule counts; recomputed from the caches, independent of the pool tables |
 | [proofreader_evolve/evaluation/README.md](proofreader_evolve/evaluation/README.md) | post-analysis: the final policy of a finished evolution run on 794495, latest result and history |
 
 Per-stage figures: [`agentic/discovery_workflow_diagram.png`](agentic/discovery_workflow_diagram.png),
@@ -133,6 +134,7 @@ exa-spim-agent/
 ├── docs/                       # the documents listed above, feature-scope contracts, literature notes
 ├── external/codeocean/         # attributed upstream source snapshots; see each capsule's README
 ├── evaluation/                # 794495 and the capsule: source audit, capsule metrics of the unproofread segmentation
+├── candidate/                  # the candidate rules measured: counts, labels, and the capsule's merges and splits
 ├── metrics_out/                # official reference metrics per brain
 ├── figs/                       # generated figures
 ├── .claude/agents/             # subagent definitions used by the drivers

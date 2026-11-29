@@ -1,10 +1,12 @@
 """Tests of the labeled-cache builder (``labeled_cache``): policies, stage planning, the
-in-place policy stage and the image-path refresh on synthetic caches. No brain is loaded and
+in-place policy stage and the image-path refresh on synthetic caches, the source check, and the
+stand-in that ``scripts/gzip_info_fallback`` gives a reader module. No brain is loaded and
 nothing is read from GCS or S3."""
 
 from __future__ import annotations
 
 import contextlib
+import gzip
 import io as stringio
 import pickle
 import random
@@ -12,15 +14,18 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import networkx as nx
 import numpy as np
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
+for entry in (PROJECT_ROOT, PROJECT_ROOT / "scripts"):
+    if str(entry) not in sys.path:
+        sys.path.insert(0, str(entry))
 
+import gzip_info_fallback  # noqa: E402
 from labeled_cache import __main__ as cli  # noqa: E402
 from labeled_cache import build, io, policy, source_check  # noqa: E402
 from labeled_cache.build import BuildRequest, ReproductionMismatch, apply_policy, plan  # noqa: E402
@@ -378,6 +383,93 @@ class SourceCheckTests(unittest.TestCase):
                     ["--brains", "1", "--fragments", "10", "--nodes-per-fragment", "4"]):
             with self.assertRaises(SystemExit), contextlib.redirect_stderr(stringio.StringIO()):
                 source_check.parse_args(bad)
+
+    def test_table_says_when_the_info_object_was_decoded_here(self):
+        report = {"segmentation_id": "seg-a", "fragments": 2, "nodes": 200, "exact_match": 190, "match_within_1vox": 8,
+                  "background": 2, "other_id": 0, "read_failed": 0, "agreement_pct": 99.0, "verdict": "matched",
+                  "info_decoded": True}
+        self.assertIn("| 99.0% | matched (info object decoded here) |", source_check.markdown_table({"1": report}))
+
+    def test_a_fragments_prefix_that_reaches_a_sibling_folder_is_named(self):
+        # 794495, 2026-11-27: the entry ended in .../swcs and the readers' prefix listing took in swcs_unfiltered/ too
+        names = ["748.0x748.0x1000.0", "mesh", "swcs", "swcs_unfiltered"]
+        self.assertEqual(source_check.folders_under_prefix("swcs", names), ["swcs", "swcs_unfiltered"])
+        self.assertEqual(source_check.folders_under_prefix("swcs_unfiltered", names), ["swcs_unfiltered"])
+        self.assertEqual(source_check.folders_under_prefix("swcs_4is_10kic", ["label_mask", "swcs_4is_10kic"]), ["swcs_4is_10kic"])
+
+
+class _Result:
+    def __init__(self, value):
+        self._value = value
+
+    def result(self):
+        return self._value
+
+
+class _FakeTensorstore:
+    """The calls a reader module makes: ``KvStore.open(spec).result().read(b"info").result().value``
+    and ``open(spec).result()``. ``info_by_path`` holds the stored bytes of each folder's ``info``."""
+
+    newaxis = "the real newaxis"
+
+    def __init__(self, info_by_path):
+        self.info_by_path, self.kvstores, self.arrays = info_by_path, [], []
+        self.KvStore = SimpleNamespace(open=self._open_kvstore, Spec="the real Spec")
+
+    def _open_kvstore(self, spec):
+        self.kvstores.append(spec)
+        if spec["driver"] == "kvstack":                       # the layer on top serves info
+            value = Path(spec["layers"][-1]["base"]["path"]).read_bytes()
+        else:
+            value = self.info_by_path.get(spec["path"], b"")
+        return _Result(SimpleNamespace(read=lambda key: _Result(SimpleNamespace(value=value))))
+
+    def open(self, spec):
+        self.arrays.append(spec)
+        return _Result(spec)
+
+
+class GzipInfoFallbackTests(unittest.TestCase):
+    """``scripts/gzip_info_fallback``: the stand-in for ``tensorstore`` in a reader module; no cloud."""
+
+    info = b'{"type": "segmentation", "scales": []}'
+
+    def reader_module(self):
+        fake = _FakeTensorstore({"broken/": gzip.compress(self.info), "fine/": self.info})
+        module = SimpleNamespace(ts=fake)
+        gzip_info_fallback.install(module)
+        gzip_info_fallback.install(module)                    # a second call leaves the first stand-in
+        self.assertIs(module.ts.tensorstore, fake)
+        return module, fake
+
+    def test_a_folder_with_gzip_bytes_is_opened_with_the_decoded_copy(self):
+        module, fake = self.reader_module()
+        broken = {"driver": "gcs", "bucket": "b", "path": "broken/"}
+        said = stringio.StringIO()
+        with contextlib.redirect_stdout(said):
+            read = module.ts.KvStore.open(broken).result().read(b"info").result().value
+        self.assertEqual(read, self.info)                     # what is_precomputed parses
+        self.assertIn("gs://b/broken/info holds gzip bytes without Content-Encoding", said.getvalue())
+        module.ts.open({"driver": "neuroglancer_precomputed", "kvstore": broken, "recheck_cached_data": "open"}).result()
+        opened = fake.arrays[-1]
+        self.assertEqual(opened["recheck_cached_data"], "open")
+        self.assertEqual(opened["kvstore"]["driver"], "kvstack")
+        self.assertEqual(opened["kvstore"]["layers"][0], {"base": broken})
+        self.assertEqual(opened["kvstore"]["layers"][1]["exact"], "info")
+        self.assertEqual(Path(opened["kvstore"]["layers"][1]["base"]["path"]).read_bytes(), self.info)
+        self.assertEqual(gzip_info_fallback.decoded(module), ["gs://b/broken/"])
+        self.assertEqual(sum(spec == broken for spec in fake.kvstores), 1)   # the object is fetched once per folder
+
+    def test_other_folders_are_opened_as_before(self):
+        module, fake = self.reader_module()
+        fine = {"driver": "gcs", "bucket": "b", "path": "fine/"}
+        image = {"driver": "s3", "bucket": "b", "path": "image.zarr/0"}
+        for kvstore in (fine, image, {"driver": "gcs", "bucket": "b", "path": "no_info_here/"}):
+            module.ts.open({"driver": "zarr", "kvstore": kvstore}).result()
+            self.assertEqual(fake.arrays[-1], {"driver": "zarr", "kvstore": kvstore})
+        self.assertNotIn(image, fake.kvstores)                # nothing is read for a store that is not GCS
+        self.assertEqual(gzip_info_fallback.decoded(module), [])
+        self.assertEqual((module.ts.newaxis, module.ts.KvStore.Spec), ("the real newaxis", "the real Spec"))
 
 
 if __name__ == "__main__":

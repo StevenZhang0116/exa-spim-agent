@@ -86,6 +86,24 @@ companions and alignment receipts of the three brains were rebuilt on 2026-11-06
 preflight passes with these roles; the next run sets a new seed baseline, and runs before the
 rebuild are not comparable on 802449 or 789202 (see [artifact dependencies](dataset_artifact_dependencies.md)).
 
+Segmentation sources (2026-11-27, user decisions): the four brains with a denoised Google
+segmentation now use one model, `unet_tri_denoised_2370000_move_09_segment_09`. 789202 and 841260
+(validation) moved to it from `..._segment_09_it2` and the post-analysis brain 794495 from its raw
+segmentation; 802449 (TRAIN) already used it, so no TRAIN brain changed. Caches, raw pool tables,
+alignment receipts and reference metrics of the three brains were rebuilt that day and the
+eleven-brain raw preflight passes with the roles above
+(`proofreader_evolve/log/preflight_segment09_20261127.log`). Countable merge positives are now 492
+on the validation side (789202 14, 794493 41, 794491 142, 751473 150, 841260 145) and 468 on TRAIN
+(754613 with 9 stays below the floor of 10); split positives are 18,197 and 17,723. Validation
+figures of runs before 2026-11-27 do not compare on 789202 and 841260. Because TRAIN is unchanged, a
+finished run's policy can be scored again without evolving anything: the final policy of
+`precision_20261115_234249_byxx989h` on the new validation pools (run
+`precision_20261127_174232_ptucfcr7`, zero generations, no language model; its TRAIN figures and
+those of the three unchanged validation brains equal the original run's) has a pooled merge
+average precision of 0.1696 (0.1520 on the earlier pools; 789202 0.0147, 841260 0.3053) and a split
+average precision of 0.9081 (0.8694; 789202 0.9213, 841260 0.9148), against raw heuristics 0.0427
+and 0.8767 on the same pools. The next run sets its own seed baseline.
+
 **794495 has no role inside an evolution run.** Do not use it for training (including
 auxiliary fitting), selection/OOF, tuning, ablations, or development validation and
 promotion. From 2026-11-04 it was reserved for an independent validation whose protocol
@@ -95,13 +113,17 @@ it, and the figures are recorded in
 [proofreader_evolve/evaluation/README.md](../proofreader_evolve/evaluation/README.md)
 (the command, the rules of that folder, the latest result and the history). Those figures
 are not fed back into a run. They are not a first look either: two policies have been
-scored on the brain so far. Its artifacts (cache, raw pool tables, descriptor bank) are
-rebuilt only at the user's request. The root [evaluation/](../evaluation/README.md) folder holds a
+scored on the brain so far, the second of them twice (2026-11-17, and 2026-11-27 after the
+brain's segmentation was replaced, when the user asked for its results to be made again; the
+figures before and after that day do not compare). Its artifacts (cache, raw pool tables,
+descriptor bank) are rebuilt only at the user's request, last on 2026-11-27 for the new
+segmentation. The root [evaluation/](../evaluation/README.md) folder holds a
 GT/image source comparison and the CodeOcean capsule's skeleton metrics of the unproofread
 segmentation of 794495, and edit experiments judged by those metrics on 841260. On 2026-11-21,
 at the user's request, the same edits were also made on 794495 with the stored scores of the
-latest post-analysis and with the depths tried on the brain itself: an exploratory look with
-full knowledge, not a validation, read-only for the brain's artifacts and fed back to no run.
+latest post-analysis and with the depths tried on the brain itself, and on 2026-11-27 they were
+made again on its new segmentation: an exploratory look with full knowledge, not a validation,
+and fed back to no run; the edits themselves only read the brain's artifacts.
 794495 was used in discovery and detector fitting,
 and as a TRAIN brain of evolution runs in 2026-10; that stays part of the provenance. This
 paragraph is the home of the statement; other documents give it in one sentence and link here.

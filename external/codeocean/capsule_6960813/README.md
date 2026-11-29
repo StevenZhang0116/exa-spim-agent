@@ -161,7 +161,8 @@ repository reads from GCS. [evaluation/run_capsule_original.py](../../../evaluat
 runs `main.py` unmodified on them and replaces the three inputs that come from a result
 directory; the fragment SWCs of the Google segmentation hold voxel indices and are
 converted to um for it. The differences from a run on an Arborist result, and the
-figures for 794495 (210 merges, 4,656 splits, 109 truncations over 22 neurons), are in
+figures for 794495 (86 merges, 25,069 splits and 402 truncations over 22 neurons on the
+segmentation the brain has since 2026-11-27; 210, 4,656 and 109 on its earlier one), are in
 [evaluation/README.md](../../../evaluation/README.md). The corrected steps and the two
 other tools still need an Arborist result or the capsule's data assets. With `--fragments`
 (and `--connections` for joined fragments) the same script evaluates another fragment set

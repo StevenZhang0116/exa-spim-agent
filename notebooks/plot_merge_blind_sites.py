@@ -3,10 +3,11 @@
 A blind site is a census bridge site (``merge_diagnosis/mcl100/followup/bridge_sites.csv``: no
 junction within 30 um of cable on its segment) whose nearest junction or tip-to-shaft candidate
 (family J+S20 of ``merge_shaft_candidate_reach.py``) is more than 20 um of cable away, or not
-within 150 um at all. Pooled over the twelve brains of the 2026-11-12 census (merge sites of the
-``length_v2`` labels: one GT neuron at a time, site moved to a branching node) these are 157 of
-the 269 bridge sites; the 2026-11-06 census on the ``length_v1`` sites had 142, the eleven
-2026-10 caches 199. The per-site distances come from the reach JSONs
+within 150 um at all. Pooled over the twelve brains of the 2026-11-27 census (merge sites of the
+``length_v2`` labels: one GT neuron at a time, site moved to a branching node; 794495, 789202 and
+841260 on the segmentation they have had since that day) these are 139 of the 248 bridge sites.
+The census of 2026-11-12 had 157 of 269, that of 2026-11-06 on the ``length_v1`` sites 142, the
+eleven 2026-10 caches 199. The per-site distances come from the reach JSONs
 (``notebooks/merge_shaft_reach/<brain>_mcl<N>.json``, ``site_distances_um``, written since
 2026-10-16); the blind count of every brain is checked against the JSON's ``bridge`` record.
 

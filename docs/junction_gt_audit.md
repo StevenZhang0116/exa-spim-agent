@@ -218,7 +218,9 @@ arms matching N007 for 50 um each and two matching N009 for 48 um each, with
 `merge_supported`. Before refreshing the cache, its CSV label was
 `is_merge_site=0` and the only recorded same-segment site was about 1847 um away.
 After the 794495/mcl100 refresh, it has a site at the junction itself and the
-existing candidate adapter assigns label 1 at distance 0 um.
+existing candidate adapter assigns label 1 at distance 0 um. (This check was made on
+the cache 794495 had until 2026-11-27, built from its raw segmentation; that node and
+that segment are not in the present cache.)
 
 A targeted 12-candidate diagnostic initially returned one supported connection (42020)
 and 11 unknowns, including five legacy site positives. This is a smoke check,

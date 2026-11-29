@@ -27,13 +27,20 @@ Two adaptations of the fragment SWCs:
 A failed archive download is retried and then stops the run; the package itself would drop the
 archive and go on.
 
+One adaptation of the segmentation, for a folder whose ``info`` object is stored as gzip bytes
+without ``Content-Encoding`` (789202 since 2026-11-09): the capsule's reader takes such a folder
+for an invalid path, so the object is decoded on our side (``scripts/gzip_info_fallback.py``). The
+console and ``run_info.json`` name the folder. Other folders are read as the capsule reads them.
+
 ``--fragments`` evaluates another set of fragment SWCs against the same ground truth and
 segmentation, for example the fragments of this repository's labeled cache written by
 ``export_cache_fragments.py``, or an edited graph (``cut_merge_sites.py``,
 ``join_split_candidates.py``). Such a file holds world um
 (``--fragment-units um``, the default with ``--fragments``) and is read by the capsule's loader
 as it is. ``<out>/segments_under_gt.txt`` lists the segment IDs that label a ground-truth node;
-the exporter takes it as its selection. When fragments of different segments were joined
+the exporter takes it as its selection. ``--segments-only`` stops after writing that list, for
+a brain whose raw SWCs were never evaluated (reading them takes much longer than the ground
+truth). When fragments of different segments were joined
 (``join_split_candidates.py``), ``--connections`` names the joined pairs, so that a
 ground-truth node of either segment is given to the joined fragment; the capsule's own label
 handler does this, as it does for the split-correction steps of a pipeline result.
@@ -66,6 +73,10 @@ PACKAGES = ("segmentation_skeleton_metrics", "neuron_proofreading_evaluation", "
             "neuron-proofreader", "aind-exaspim-dataset-utils")
 
 
+class SegmentsListed(Exception):
+    """Raised under --segments-only to leave the capsule's main() after the ground truth."""
+
+
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--brain", required=True)
@@ -80,6 +91,9 @@ def parse_args():
     parser.add_argument("--connections", type=Path, default=None,
                         help="With --fragments: the segment pairs that the fragments join, one 'a.k, b.k' per "
                              "line as in a pipeline step's connections.txt")
+    parser.add_argument("--segments-only", action="store_true",
+                        help="Stop once the ground truth is loaded and labeled: write <out>/segments_under_gt.txt "
+                             "and nothing else (the list an export needs before any fragment exists)")
     parser.add_argument("--gt-names", nargs="*", default=None,
                         help="Test only: read just these ground-truth SWC names (without .swc)")
     parser.add_argument("--zip-retries", type=int, default=4)
@@ -121,8 +135,11 @@ def main():
 
     import main as capsule                  # the capsule's file: its imports and its merge-site filter
     import numpy as np
+    import gzip_info_fallback               # scripts/: a segmentation whose info object lacks Content-Encoding
     from segmentation_skeleton_metrics.datamodules import graph_loading, swc_loading
-    from segmentation_skeleton_metrics.utils import util
+    from segmentation_skeleton_metrics.utils import img_util, util
+
+    gzip_info_fallback.install(img_util)    # does nothing for a folder whose info reads as JSON
 
     class OwnInputs:
         """What ResultsManager provides, for a result that has the original SWCs and nothing else."""
@@ -204,6 +221,8 @@ def main():
         print(f"\nGround truth: {counts['gt_neurons']} neurons, {counts['gt_nodes']} nodes, labeled by "
               f"{len(keep_segments)} segments ({time.time() - started:.0f} s); fragment SWCs are read for "
               "these segments only", flush=True)
+        if options.segments_only:
+            raise SegmentsListed
         return gt_graphs, labels
     capsule.load_groundtruth = load_groundtruth_and_note_segments
 
@@ -230,7 +249,12 @@ def main():
     print(f"GT:           {gt_path}\nFragments:    {fragments_path} ({units})\nSegmentation: {segmentation_path}\n"
           f"Output:       {options.out}", flush=True)
     started = time.time()
-    capsule.main()
+    try:
+        capsule.main()
+    except SegmentsListed:
+        print(f"\n--segments-only: {options.out}/segments_under_gt.txt written, no fragment read "
+              f"({time.time() - started:.0f} s)", flush=True)
+        return
     seconds = time.time() - started
 
     info = {
@@ -245,7 +269,9 @@ def main():
                             "ignored_merges.swc: none, no merge site ignored"],
         "adaptations": (["fragment SWC voxel indices converted to um before the capsule's loader"]
                         if units == "voxel" else [])
-                       + ["fragment SWCs parsed only for segment IDs that label a ground-truth node"],
+                       + ["fragment SWCs parsed only for segment IDs that label a ground-truth node"]
+                       + [f"info object of {folder} decoded here (stored as gzip bytes without Content-Encoding)"
+                          for folder in gzip_info_fallback.decoded(img_util)],
         "gt_names": options.gt_names, "counts": counts, "seconds": round(seconds),
     }
     if options.connections:

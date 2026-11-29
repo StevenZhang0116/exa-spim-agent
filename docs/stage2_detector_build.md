@@ -142,6 +142,15 @@ of that generation were deleted on 2026-10-17: they were trained on the labels b
 relabel and on the old candidate pools. A detector's fitting brain can never serve as a
 validation brain in Stage 3.
 
+Both detectors were fitted on the cache 794495 had until 2026-11-27, built from its raw
+segmentation (`raw.unet_449_792_202_splits_and_merges_831600`). That cache was replaced on
+2026-11-27 by one built from a denoised segmentation (`docs/labeled_caches.md`), so the nested
+OOF and raw-baseline columns above describe a graph that is no longer in `cache/` and cannot be
+measured again (on the present 794495 companions the raw baselines are degree 0.0199 and
+`gap_um` 0.8846). The fitted models are unchanged and can still score other brains' rows in a
+`frozen` / `no-score` run, which must first prepare its detector-native tables again (deleted
+2026-11-07); raw runs do not load a detector. No detector has been fitted on the present cache.
+
 ### Feature-importance short report (2026-10-22)
 
 `agentic/run_detector_importance_report.py <run dir>` writes `importance_evidence.json`

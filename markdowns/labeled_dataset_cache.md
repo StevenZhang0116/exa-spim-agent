@@ -67,8 +67,9 @@ systematic *topological* errors, both already identified in the `_add` cache:
 > which **structurally cannot count a single-traced-neuron merge**: rule (b)'s
 > untraced-excursion merges have `k = 1`, contributing 0. Canonical `# Merges`
 > is a **site** count — verified on 794495 as
-> `results.csv["# Merges"].sum() == len(merge_sites.csv) == 168`, while
-> `total_merges` undercounts. The number is not derivable from the node labels
+> `results.csv["# Merges"].sum() == len(merge_sites.csv)` (70 in the reference run of
+> 2026-11-27 on the brain's present segmentation; 168 in the run the check was first made
+> on), while `total_merges` undercounts. The number is not derivable from the node labels
 > alone (sites need the fragments graph), which is why the labels-only summary
 > cannot produce it. Take `# Merges` from the geometric-walk sites of
 `gt_merge_sites` instead (see the table above), and note
@@ -156,9 +157,15 @@ systematic *topological* errors, both already identified in the `_add` cache:
 
 - **Omit reads slightly high — but NOT because of fragment filtering.** Measured
   against canonical `results.csv`, `% Omit Edges` is higher cache-side on every
-  verified brain: mean `+0.44 / +0.52 / +0.61 / +1.27 / +1.56` pts (794495,
-  802449, 789202, 794491, 794493; per-neuron `|max|` up to 5.1), with per-neuron
-  correlation r ≥ 0.99. Treat the cache omit rate as a mild upper bound.
+  brain. On the twelve present caches (`notebooks/verify_stats/`, measured 2026-11-12
+  and, for 794495, 789202 and 841260, 2026-11-27) the mean difference is `+1.3` to
+  `+3.7` pts: 794491 +1.27, 751473 +1.50, 794493 +1.56, 754612 +1.68, 747807 and
+  754613 +2.27, 794495 +2.48, 750318 +3.03, 789202 and 802449 +3.20, 841260 +3.34,
+  754610 +3.71 (per-neuron `|max|` up to 6.3), with per-neuron correlation r ≥ 0.986.
+  The four brains with a denoised segmentation stand at +2.5 to +3.3; on the
+  segmentations they had first the difference was `+0.44 / +0.52 / +0.61` (794495,
+  802449, 789202), and why it is larger now was not examined. Treat the cache omit
+  rate as an upper bound.
   **The mechanism is not `min_cable_length`.** Node labels are read straight from
   the dense segmentation volume at each GT node's voxel — the fragments graph is
   never consulted — so dropping short fragments cannot turn a labeled node into
@@ -167,13 +174,16 @@ systematic *topological* errors, both already identified in the `_add` cache:
   would raise **canonical's** omit, not the cache's.) The likely sources are the
   spline resampling of `gt_graph` — nodes sit on a smoothed curve, so a voxel
   lookup can fall off the true center-line — plus small differences in patch
-  reading. The bias is consistent across brains sharing a `min_cable_length`
-  (read it from `payload["min_cable_length"]`, equal to the `mcl<N>` in the
-  filename — `100` µm for this batch), so it does not skew one brain vs another.
+  reading. The bias has the same sign on every brain but not the same size: the
+  twelve caches, all built at one `min_cable_length` (read it from
+  `payload["min_cable_length"]`, equal to the `mcl<N>` in the filename — `100` µm for
+  this batch), differ by up to 2.4 points, so compare omit rates between brains with
+  that margin in mind.
 - **`min_cable_length` *does* change `gt_merge_labels`.** The geometric walk runs
   on `fragments_graph`, which was filtered at `mcl`, so a segment whose skeleton
-  was dropped can never produce a merge site: on 794495 mcl100, 6,396 of the
-  9,623 segments that label GT have no fragment component at all. The node-count
+  was dropped can never produce a merge site: on 794495 mcl100 (cache of 2026-11-27),
+  13,166 of the 21,276 segments that label GT have no fragment component at all (6,396
+  of 9,623 on the segmentation the brain had before). The node-count
   branch is unaffected (it only needs `gt_node_canonical_label`). Expect
   `mcl10` and `mcl100` caches of the same brain to carry *different* merge-label
   sets, and compare only like-for-like `mcl`.
@@ -198,13 +208,17 @@ systematic *topological* errors, both already identified in the `_add` cache:
   segment carries a GT node label and the site lies within 150 µm of a GT node.
   `proofreader_evolve` stores exactly this as 1 / 0 / NaN labels
   (`proofreader_evolve/harness/label_availability.py`).
-- **Verified brains.** The omit and merge comparisons above were measured on the
-  five original brains (794495, 802449, 789202, 794491, 794493). Caches also exist
-  for six older-microscope brains (747807, 750318, 751473, 754610, 754612,
-  754613); their merge-label bias was measured (above), the omit comparison was
-  not repeated in this document. The denoised segmentations that replaced the
-  789202 and 802449 sources on 2026-11-05, and the new brain 841260 (caches rebuilt
-  2026-11-06), are outside these measurements.
+- **Verified brains.** The omit comparison above covers the twelve present caches.
+  The other comparisons with the canonical metrics in this section (the two
+  Edge Accuracy formulas, the merge percentages, the site recall of the 50-node
+  thresholds) were measured on the five original brains (794495, 802449, 789202,
+  794491, 794493) and, for the merge-label bias, on the six older-microscope brains
+  (747807, 750318, 751473, 754610, 754612, 754613), on the segmentations they had at
+  the time. Four caches have since been rebuilt on denoised segmentations: 802449
+  (2026-11-06), 789202 (2026-11-06 and again 2026-11-27), 794495 (2026-11-27) and the
+  new brain 841260 (2026-11-06, again 2026-11-27; `docs/labeled_caches.md`). A figure
+  in this document describes those four caches only where it carries a date of
+  2026-11-27 or says "present".
 
 ---
 
@@ -267,7 +281,8 @@ label source (user decision 2026-11-11): the labels are computed from the cache 
 (`notebooks/log/relabel_length_v2_*_20261111.log`); merge sites before and after: 747807 161 /
 171, 750318 171 / 172, 751473 160 / 173, 754610 24 / 27, 754612 23 / 23, 754613 9 / 10,
 789202 17 / 19, 794491 132 / 152, 794493 50 / 50, 794495 177 / 210, 802449 121 / 150,
-841260 136 / 152. Site counts quoted elsewhere in this file for the `length_v1` labels are
+841260 136 / 152. The caches of 794495, 789202 and 841260 were rebuilt on 2026-11-27 on
+another segmentation and hold 78, 18 and 167 sites. Site counts quoted elsewhere in this file for the `length_v1` labels are
 historical. Console
 output goes to `notebooks/log/labeled_cache_*.log`. The builder replaced
 `notebooks/generate_add_caches.py` and `scripts/relabel_cache.py` on 2026-10-15 (both

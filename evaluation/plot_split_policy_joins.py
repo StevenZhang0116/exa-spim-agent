@@ -61,14 +61,14 @@ def series_of(count):
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--unedited", type=Path, default=RESULTS / "841260_baseline_alignment_20261118/cache_graph")
-    parser.add_argument("--cuts", type=Path, default=RESULTS / "841260_merge_policy_20261121")
-    parser.add_argument("--joined", type=Path, default=RESULTS / "841260_split_policy_20261121")
-    parser.add_argument("--oracle-cut", type=Path, default=RESULTS / "841260_merge_oracle_20261118/remove12",
+    parser.add_argument("--unedited", type=Path, default=RESULTS / "841260_baseline_alignment_20261127/cache_graph")
+    parser.add_argument("--cuts", type=Path, default=RESULTS / "841260_merge_policy_20261127")
+    parser.add_argument("--joined", type=Path, default=RESULTS / "841260_split_policy_20261127")
+    parser.add_argument("--oracle-cut", type=Path, default=RESULTS / "841260_merge_oracle_20261127/remove12",
                         help="Upper bound: the graph after the merge cuts that ground truth chooses")
     parser.add_argument("--oracle-joined", type=Path, nargs="*",
-                        default=[RESULTS / "841260_split_oracle_20261118/remove12_labels_s50",
-                                 RESULTS / "841260_split_oracle_20261118/remove12_labels"],
+                        default=[RESULTS / "841260_split_oracle_20261127/remove12_labels_s50",
+                                 RESULTS / "841260_split_oracle_20261127/remove12_labels"],
                         help="Upper bound: graphs after those cuts and the joins that ground truth names")
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "figure")
     return parser.parse_args()

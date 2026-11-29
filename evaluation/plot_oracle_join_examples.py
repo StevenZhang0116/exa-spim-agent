@@ -60,17 +60,17 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--brain", default="794495")
     parser.add_argument("--mcl", type=int, default=100)
-    parser.add_argument("--every", type=Path, default=RESULTS / "794495_split_oracle_20261122/remove12_labels",
+    parser.add_argument("--every", type=Path, default=RESULTS / "794495_split_oracle_20261127/remove12_labels",
                         help="the run that joins every pair ground truth names")
-    parser.add_argument("--kept", type=Path, default=RESULTS / "794495_split_oracle_20261122/remove12_labels_s50",
+    parser.add_argument("--kept", type=Path, default=RESULTS / "794495_split_oracle_20261127/remove12_labels_s50",
                         help="the run with --min-support-um")
     parser.add_argument("--segments", type=Path,
-                        default=RESULTS / "794495_baseline_alignment_20261121/raw_swcs/segments_under_gt.txt")
+                        default=RESULTS / "794495_baseline_alignment_20261127/raw_swcs/segments_under_gt.txt")
     parser.add_argument("--per-group", type=int, default=4)
     parser.add_argument("--image-um", type=float, default=30.0, help="radius of the level-0 image patch")
     parser.add_argument("--neighbourhood-um", type=float, default=150.0, help="radius of the fragment neighbourhood")
     parser.add_argument("--no-segmentation", action="store_true", help="skip the segmentation row (no GCS read)")
-    parser.add_argument("--out", type=Path, default=RESULTS / "794495_join_examples_20261123")
+    parser.add_argument("--out", type=Path, default=RESULTS / "794495_join_examples_20261127")
     return parser.parse_args()
 
 

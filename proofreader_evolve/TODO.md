@@ -212,8 +212,11 @@ Concrete, each one met while switching seven brains to denoised images.
 - **Split candidate recall**: worst brain 0.80 (802449) since the 2026-11-05 segmentation
   change; the 0.90 floor of the 2026-10 sweep is no longer reachable with
   `tip_to_any_node|r=80|k=2`. Flank pairs across an omitted stretch were the known misses under r=50.
-- **Merge site recall at 150 um**: 789202 0.88 and 841260 0.89, below the 0.90 target; the
-  user kept `gap=20` on 2026-11-07. Open idea for the blind bridge sites: a path change-point
+- **Merge site recall at 150 um**: 789202 0.833 (15 of 18 sites) and 841260 0.898 on the
+  caches of 2026-11-27, below the 0.90 target (0.88 and 0.89 on their earlier segmentations);
+  the user kept `gap=20` on 2026-11-07. Since the source change of 2026-11-27 `gap=40` meets
+  the target on every brain (worst 794493 0.920, with 6.0 M candidates against 3.9 M), which
+  it did not before (789202 0.895); the user kept `gap=20` again on 2026-11-28. Open idea for the blind bridge sites: a path change-point
   family (direction, radius or edge-length jumps on unbranched paths), to be measured against
   the same marginal positive rate before adoption.
 - **Label definitions.** Whether the merge 20-150 um ring should be NaN rather than 0, and
@@ -230,7 +233,8 @@ Concrete, each one met while switching seven brains to denoised images.
   skeleton metrics of the unproofread segmentation, and the first steps toward judging a
   policy's edits with those metrics (on 841260: upper bounds, 2026-11-18, and the merge cuts
   and joins of one finished run's policy, 2026-11-21; the same edits on 794495 the same day,
-  an exploratory look at the user's request with the depths tried on the brain itself); none
+  an exploratory look at the user's request with the depths tried on the brain itself; all of
+  it made again on 2026-11-27 on the segmentation the two brains use since that day); none
   validates a policy. The open steps and problems of that work are listed in
   [its README](../evaluation/README.md#edits-judged-by-the-capsule-status-and-open-problems).
 - **Minor.** `notebooks/verify_add_cache_metrics.py` reports the canonical `SWC Run Length`

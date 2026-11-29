@@ -17,7 +17,7 @@ non-merges. An absent GT list is an error; an explicitly empty list is valid.
 
 Examples (on a compute node, from the repository root):
     python notebooks/log_merge_site_counts.py --mcl 100
-    python notebooks/log_merge_site_counts.py --mcl 10 --brains 794495 794493
+    python notebooks/log_merge_site_counts.py --mcl 100 --brains 794495 794493
 
 Caches are processed sequentially. A fresh run under notebooks/merge_site_counts/
 contains summary.csv, run.json and per_brain/<brain>.json. Errors are logged per

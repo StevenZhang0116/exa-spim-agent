@@ -14,7 +14,7 @@ and plots the result across brains, with the per-neuron values behind each bar:
 These are plain means over neurons, every neuron counting once. The "Average Results" block of
 ``results_overview.txt`` is different: segmentation_skeleton_metrics averages every column with
 the neuron's ``SWC Run Length`` as weight (``util.compute_weighted_avg``), so long neurons
-dominate it (789202 splits: 4,120 per neuron here, 4,344 weighted). The CSV carries both, the
+dominate it (789202 splits on 2026-11-27: 2,548 per neuron here, 2,753 weighted). The CSV carries both, the
 weighted means as ``*_length_weighted``, and the per-neuron ``% Split Edges`` / ``% Merged Edges``
 for reference. Brains are grouped by their current role in the evolution loop (TRAIN/selection,
 development validation, reserved; a brain passed with ``--brains`` but absent from ``ROLES`` is
@@ -29,7 +29,7 @@ outputs (no cache load):
   *in the split candidate pool* (``tip_to_any_node|r=80|k=2``), *both segments in the fragments
   graph but not in the pool*, or *a segment absent from the fragments graph* (below the minimum
   cable length, so no candidate can ever name it). A pair that touches several neurons counts
-  once per neuron (35 of 27,252 pairs on 841260).
+  once per neuron (16 of 18,801 pairs on 841260, 2026-11-27).
 - merge: every canonical merge site of ``metrics_out/<brain>/<id>/merge_sites.csv`` (one row per
   site, ``GroundTruth_ID`` is the neuron) is binned by the geodesic distance to the nearest
   declared merge candidate on its segment, stored row-aligned in
@@ -37,9 +37,11 @@ outputs (no cache load):
   (the positive-label radius), 20-150 um (the claim radius), or none within 150 um (including
   sites that snap to no fragment node).
 
-Both gap files are checked against the brain's current segmentation id and neuron count, and the
-per-neuron tallies are checked against the gap files' own pooled recalls before anything is
-written, so a stale gap output or a mis-joined neuron fails loudly. Omission has no candidate
+Both gap files are checked against the brain's current segmentation id and neuron count, the
+split gap file also against the brain's present split table (the pool digest it recorded must be
+the table's: until 2026-11-28 eight brains still carried gap files measured against the earlier
+``r=50`` pool), and the per-neuron tallies are checked against the gap files' own pooled recalls
+before anything is written, so a stale gap output or a mis-joined neuron fails loudly. Omission has no candidate
 kind, so it has no reach panel: its share of the error load is zero by construction.
 
 Run on a compute node (panda), seconds, read-only:
@@ -75,6 +77,7 @@ METRICS_DIR = ROOT / "metrics_out"
 OUT_DIR = ROOT / "notebooks" / "errors_per_neuron"
 GAP_DIRS = {"split": ROOT / "notebooks" / "split_canonical_gap",
             "merge": ROOT / "notebooks" / "merge_canonical_gap"}
+TABLES_DIR = ROOT / "proofreader_evolve" / "feature_tables"
 MERGE_POSITIVE_RADIUS_UM = 20.0   # merge_canonical_gap.POSITIVE_RADIUS_UM (detector positive label)
 MERGE_CLAIM_RADIUS_UM = 150.0     # merge_canonical_gap.CLAIM_RADIUS_UM (candidate claim radius)
 # Reach tiers per kind, darkest (reachable by the pool) to lightest (out of reach); one-hue ramp.
@@ -185,6 +188,21 @@ def _close(a: float, b: float, what: str) -> None:
         raise ValueError(f"{what}: per-neuron tally {a:.6f} disagrees with the gap file's summary {b:.6f}")
 
 
+def present_split_pool(brain: str, tables_dir: Path = TABLES_DIR) -> dict:
+    """Policy, row count and pool digest of the brain's present split table, from its ``meta.json``
+    (the reading of ``split_canonical_gap.present_split_pool``, repeated here to keep this script
+    free of the cache imports)."""
+    for directory in sorted(tables_dir.glob(f"{brain}/*")):
+        meta_path = directory / "meta.json"
+        if directory.suffix == ".availability" or not meta_path.is_file():
+            continue
+        meta = json.loads(meta_path.read_text())
+        if str(meta.get("candidate_policy", "")).startswith("tip_to_"):   # a merge policy starts with "junction"
+            return {"candidate_policy": meta["candidate_policy"], "rows": int(meta["rows"]),
+                    "pool_sha256": meta["pool_sha256"]}
+    raise FileNotFoundError(f"no split table with meta.json under {tables_dir / brain}")
+
+
 def load_reach(brain: str, metrics_dir: Path, neurons: list, segmentation_id: str, mcl: int,
                gap_dirs: dict = GAP_DIRS) -> tuple[pd.DataFrame, dict]:
     """Per-neuron reach tiers from the canonical-gap outputs of ``split_canonical_gap.py`` and
@@ -203,6 +221,12 @@ def load_reach(brain: str, metrics_dir: Path, neurons: list, segmentation_id: st
                          f"rerun split_canonical_gap.py --measure --brains {brain}")
     if int(split["provenance"]["neurons"]) != len(neurons):
         raise ValueError(f"{split_path}: {split['provenance']['neurons']} GT neurons, results.csv has {len(neurons)}")
+    present_pool, measured_pool = present_split_pool(brain), split.get("split_pool") or {}
+    if measured_pool.get("pool_sha256") != present_pool["pool_sha256"]:
+        raise ValueError(f"{split_path}: measured against {measured_pool.get('candidate_policy', 'an earlier split table')} "
+                         f"({int(split['summary']['pool_candidates']):,} candidates), the present table holds "
+                         f"{present_pool['candidate_policy']} ({present_pool['rows']:,}); "
+                         f"rerun split_canonical_gap.py --measure --brains {brain}")
     for pair in split["pairs"]:
         if pair["in_pool"]:
             tier = "split_in_pool"
@@ -221,9 +245,10 @@ def load_reach(brain: str, metrics_dir: Path, neurons: list, segmentation_id: st
                   "split_gap_json_mtime": datetime.fromtimestamp(split_path.stat().st_mtime).isoformat(timespec="minutes"),
                   "split_pairs_total": len(pairs),
                   "split_pairs_multi_neuron": sum(len(p["neurons"]) > 1 for p in pairs),
+                  "split_pool": present_pool["candidate_policy"],
+                  "split_pool_candidates": present_pool["rows"],
                   "split_candidate_recall_canonical_pairs": split["summary"]["candidate_recall_canonical_pairs"],
-                  # absent from the older (2026-10-14) summary form of 794495
-                  "split_present_candidate_recall": split["summary"].get("present_candidate_recall", float("nan"))})
+                  "split_present_candidate_recall": split["summary"]["present_candidate_recall"]})
 
     merge_path = gap_dirs["merge"] / f"{brain}_mcl{mcl}.json"
     merge = json.loads(merge_path.read_text())

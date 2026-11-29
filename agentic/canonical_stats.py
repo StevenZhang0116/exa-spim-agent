@@ -218,11 +218,12 @@ def tie_break_null(
     """Share of random tie-breaks of ``reference`` whose AP reaches ``model_ap``.
 
     Each draw adds uniform noise smaller than half the smallest step between distinct
-    reference values, so only tied rows are reordered. Degree ties 9,742 of the 9,745
-    labeled merge rows of 794495 and random tie-breaks average AP 0.035 (95% range
-    0.027 to 0.048) against the tie-aware 0.0278, so the specifications count a gain
-    only when this share is at most 0.05. Gap ties few split rows and the null stays
-    within 0.001 of the baseline there.
+    reference values, so only tied rows are reordered. Degree ties every labeled merge
+    row of 794495 (companion of 2026-11-27: 6,852 rows) and random tie-breaks average AP
+    0.028 (95% range 0.019 to 0.043) against the tie-aware 0.0199; on the companion of
+    2026-10-17, the brain's earlier segmentation, 0.035 (0.027 to 0.048) against 0.0278.
+    So the specifications count a gain only when this share is at most 0.05. Gap moves
+    little under tie-breaks and the null stays within 0.001 of the baseline there.
     """
     label = comp["label"]
     rows = np.flatnonzero(~np.isnan(label))
