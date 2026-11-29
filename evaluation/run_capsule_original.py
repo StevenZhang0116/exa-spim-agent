@@ -45,6 +45,17 @@ truth). When fragments of different segments were joined
 ground-truth node of either segment is given to the joined fragment; the capsule's own label
 handler does this, as it does for the split-correction steps of a pipeline result.
 
+``--split-places`` also writes where the capsule counts its splits. The capsule reports a split
+count per neuron and no positions, but it counts places: on the ground-truth graph labeled by
+fragment, every connected stretch of unlabeled nodes that holds no leaf of the neuron, and every
+edge between two different labels (``OmitLengthsMetric`` of segmentation_skeleton_metrics). With
+the option, that function runs as it is and the same two rules are then applied once more to the
+graphs it was given, this time keeping each place: ``<out>/split_places.csv`` has one row per
+split with its neuron, kind, position, the length of the unlabeled stretch and the fragments at
+its sides. The run stops unless the rows of every neuron number the splits the capsule counted
+for it. No file of the capsule or of its packages is changed, and its outputs are the same with
+and without the option.
+
 Run on a compute node in the capsule's environment (never in panda), from the repository root:
 
     conda activate /allen/programs/mindscope/workgroups/auto-model/zihan.zhang/exaspim-agent/conda_envs/arborist_eval
@@ -54,7 +65,8 @@ Run on a compute node in the capsule's environment (never in panda), from the re
 Outputs, in ``<out>/original/``: ``original_results.csv`` (one row per ground-truth neuron),
 ``original_results_overview.txt``, ``original_merge_sites.csv``,
 ``original_fragments_with_merges.zip``, ``original_fragments/`` and the omit-length files;
-``<out>/run_info.json`` records the inputs, the installed package commits and the counts.
+``<out>/run_info.json`` records the inputs, the installed package commits and the counts;
+with ``--split-places``, ``<out>/split_places.csv``.
 """
 import argparse
 import importlib.metadata
@@ -94,6 +106,9 @@ def parse_args():
     parser.add_argument("--segments-only", action="store_true",
                         help="Stop once the ground truth is loaded and labeled: write <out>/segments_under_gt.txt "
                              "and nothing else (the list an export needs before any fragment exists)")
+    parser.add_argument("--split-places", action="store_true",
+                        help="Also write <out>/split_places.csv: one row per split the capsule counts, with its "
+                             "position and the fragments at its sides")
     parser.add_argument("--gt-names", nargs="*", default=None,
                         help="Test only: read just these ground-truth SWC names (without .swc)")
     parser.add_argument("--zip-retries", type=int, default=4)
@@ -108,6 +123,30 @@ def installed_commits():
         source = json.loads(distribution.read_text("direct_url.json") or "{}")
         commits[name] = {"version": distribution.version, "commit": source.get("vcs_info", {}).get("commit_id")}
     return commits
+
+
+def split_places(name, graph):
+    """The places the capsule's OmitLengthsMetric counts as splits on one labeled ground-truth graph,
+    by its two rules, one row each: the centre in world um, the cable length of the unlabeled stretch
+    (0 for an edge between two labels) and the labels at the sides."""
+    import numpy as np
+    rows = []
+    unlabeled, leafs = set(np.where(graph.node_label == "0")[0]), set(graph.leafs())
+    for component in graph.connected_components(unlabeled):
+        if component & leafs:
+            continue                        # a truncation: the stretch reaches an end of the neuron
+        sides = {str(graph.node_label[j]) for i in component for j in graph.neighbors(i) if j not in component}
+        centre = np.mean([graph.node_xyz(i) for i in component], axis=0)
+        rows.append({"neuron": name, "kind": "stretch", "x_um": centre[0], "y_um": centre[1], "z_um": centre[2],
+                     "length_um": graph.cable_length(component), "nodes": len(component),
+                     "sides": ";".join(sorted(sides))})
+    for i, j in graph.edges():
+        label_i, label_j = graph.node_label[i], graph.node_label[j]
+        if label_i != "0" and label_j != "0" and label_i != label_j:
+            centre = (graph.node_xyz(i) + graph.node_xyz(j)) / 2
+            rows.append({"neuron": name, "kind": "edge", "x_um": centre[0], "y_um": centre[1], "z_um": centre[2],
+                         "length_um": 0.0, "nodes": 0, "sides": ";".join(sorted((str(label_i), str(label_j))))})
+    return rows
 
 
 def main():
@@ -237,6 +276,24 @@ def main():
         return graphs
     capsule.data_util.load_fragments = load_fragments_and_count
 
+    places = []
+    if options.split_places:
+        # The capsule's split count runs as it is; its two rules are then applied again to the same
+        # graphs to keep the places, and the two counts must agree for every neuron.
+        from segmentation_skeleton_metrics import skeleton_metrics as package_metrics
+        count_omits = package_metrics.OmitLengthsMetric.__call__
+
+        def count_omits_and_keep_places(self, gt_graphs):
+            table = count_omits(self, gt_graphs)
+            for name, graph in gt_graphs.items():
+                rows = split_places(name, graph)
+                if len(rows) != int(table.loc[name, "# Splits"]):
+                    raise RuntimeError(f"--split-places: {len(rows)} places for {name}, the capsule counts "
+                                       f"{int(table.loc[name, '# Splits'])} splits")
+                places.extend(rows)
+            return table
+        package_metrics.OmitLengthsMetric.__call__ = count_omits_and_keep_places
+
     # The globals main.py sets under __main__.
     options.out.mkdir(parents=True, exist_ok=True)
     capsule.args = argparse.Namespace(result_prefix=fragments_path, segmentation_path=segmentation_path, upload=0)
@@ -256,6 +313,12 @@ def main():
               f"({time.time() - started:.0f} s)", flush=True)
         return
     seconds = time.time() - started
+    if options.split_places:
+        import pandas as pd
+        columns = ["neuron", "kind", "x_um", "y_um", "z_um", "length_um", "nodes", "sides"]
+        pd.DataFrame(places, columns=columns).to_csv(options.out / "split_places.csv", index=False)
+        counts["split_places"] = len(places)
+        print(f"\n--split-places: {len(places)} splits in {options.out}/split_places.csv", flush=True)
 
     info = {
         "date": datetime.now().astimezone().isoformat(timespec="seconds"), "host": socket.gethostname(),

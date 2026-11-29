@@ -171,7 +171,11 @@ Follow-up of 2026-11-28, on the user's decisions:
   segmentation, `compare_with_reference.py`, which refuses a reference run of another segmentation.
   Since 2026-11-28 the capsule is that folder's standard for an error (the user's decision; the
   labels and the pools are not affected), and `compare_with_capsule.py` also writes each brain's
-  `merge_candidates_at_capsule_sites.csv`; the order above is unchanged.
+  `merge_candidates_at_capsule_sites.csv`; the order above is unchanged. The same day
+  `run_brain.sh` began to run the capsule on the unedited graph with `--split-places` (the places
+  of the capsule's splits, `unedited/capsule/split_places.csv`), from which `compare_with_capsule.py`
+  counts the splits a candidate reaches; a brain whose unedited run predates the option has that
+  table left out until the run is made again.
 
 Not redone: no evolution run has yet been made on the new validation pools, and the two default
 frozen detectors are still those fitted on 794495 in 2026-10, on the segmentation it had then

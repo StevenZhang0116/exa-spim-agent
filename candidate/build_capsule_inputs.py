@@ -8,8 +8,9 @@ the candidates live on, the fragment graph of the labeled cache:
   sites are compared with the merge candidates by position (``compare_with_capsule.py``).
 * ``joined/fragments.zip``: the same graph after every split candidate labeled 1 is joined by an
   edge between the two nodes of its closest occurrence, closest first; a join between two pieces
-  that earlier joins already connect is skipped. The capsule has no list of split sites, so the
-  splits that disappear after these joins are the measure.
+  that earlier joins already connect is skipped. The splits that disappear after these joins
+  measure what joining the candidates does (which of the capsule's splits a candidate reaches is
+  counted from the places ``run_capsule_original.py --split-places`` keeps).
 * ``joined_s50/fragments.zip``: only the candidates in which each of the two pieces labels at
   least 50 um of the neuron's ground truth, the length the capsule's merge count asks before it
   takes a fragment as on a neuron (``join_split_candidates.py --min-support-um``).

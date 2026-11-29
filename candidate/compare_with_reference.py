@@ -19,7 +19,7 @@ Merge, by position:
   by position within 20 um: the sites in both lists, those in one only, and for the latter whether
   the other list has any site on that segment.
 
-Split, by count (neither metric gives positions). The reference metric counts, per neuron, the
+Split, by count (the reference metric gives no positions). The reference metric counts, per neuron, the
 segments that label its ground truth minus one. That count is computed here from the labels the
 cache stores (``gt_node_canonical_label``), for every segment and for the segments the cache holds
 a fragment of, which are the only ones a candidate can name; then again with the segments of each

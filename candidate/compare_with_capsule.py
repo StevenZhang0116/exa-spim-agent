@@ -4,8 +4,8 @@ Reads what the other steps left in ``candidate/results/<brain>/``; nothing is en
 evaluated here.
 
 The capsule is this folder's standard (the user, 2026-11-28): a merge is a merge site the capsule
-reports, the splits are the capsule's count. The labels of the evolution runs, which follow an
-older version of the metric, are set beside it.
+reports, a split is one of the places its split count is made of. The labels of the evolution
+runs, which follow an older version of the metric, are set beside it.
 
 Merge candidates, by position. The capsule lists the merge sites of the unedited cache graph
 with their segment. A site and a candidate are at the same place when the candidate is a node of
@@ -18,10 +18,17 @@ candidate ground truth cannot judge; no candidate. In the other direction each c
 source of the labels) are set against the capsule's in the same way, which tells a difference
 between the two site lists from a site the candidate rule does not reach.
 
-Split candidates, by effect. The capsule gives a split count per neuron and no positions, so the
-measure is what the count does when the candidates labeled 1 are joined
-(``build_capsule_inputs.py``): the splits that disappear, the merges that appear, and the merge
-sites that were not there before (matched one to one within 20 um).
+Split candidates, by the segments at a split's sides. The capsule's files give a split count per
+neuron and no positions; ``run_capsule_original.py --split-places`` keeps the places its count is
+made of, each with the fragments at its sides. A split candidate is a pair of segments, so a
+split is reached when a candidate pairs two of the segments at its sides, and falls in the first
+class that applies: such a candidate labeled 1; labeled 0; one ground truth cannot judge; none. A
+place with one segment at all its sides cannot be paired by any candidate and is counted apart.
+In the other direction the candidates are counted that pair the sides of at least one split.
+
+Split candidates, by effect: what the capsule's count does when the candidates labeled 1 are
+joined (``build_capsule_inputs.py``): the splits that disappear, the merges that appear, and the
+merge sites that were not there before (matched one to one within 20 um).
 
 Ground truth. The cache and the capsule read the tracings from two folders of the bucket
 (``voxel/`` and ``world/``). The neurons of the two are compared by name; what belongs to a
@@ -29,7 +36,10 @@ neuron the capsule does not have is counted, because the capsule cannot see it.
 
 Written: per brain ``merge_sites_vs_candidates.csv`` (one row per capsule site),
 ``merge_candidates_at_capsule_sites.csv`` (one row per candidate at a capsule site),
-``merge_labeled_1_vs_capsule.csv`` (one row per candidate labeled 1) and ``comparison.json``;
+``merge_labeled_1_vs_capsule.csv`` (one row per candidate labeled 1),
+``split_places_vs_candidates.csv`` (one row per capsule split),
+``split_candidates_at_capsule_splits.csv`` (one row per candidate that pairs the sides of a
+split) and ``comparison.json``;
 for all brains ``candidate/results/summary.csv`` and ``summary.md``. A brain without capsule
 results keeps its candidate counts in both.
 
@@ -40,6 +50,7 @@ Run on a compute node in panda, from the repository root:
 import argparse
 import json
 import sys
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -50,7 +61,7 @@ REPO = Path(__file__).resolve().parents[1]
 RESULTS = Path(__file__).resolve().parent / "results"
 sys.path.insert(0, str(REPO / "evaluation"))
 from compare_capsule_runs import load, match_sites, site_positions  # noqa: E402
-from export_cache_fragments import read_segments  # noqa: E402
+from export_cache_fragments import read_segments, segment_of  # noqa: E402
 from plot_merge_policy_cuts import totals  # noqa: E402
 
 BRAINS = ("754610", "754612", "754613", "802449", "789202", "794491", "794493", "841260")
@@ -136,6 +147,52 @@ def at_capsule_sites(sites, candidates, evaluated):
     return there, counts
 
 
+def split_overlap(places, candidates, evaluated):
+    """The capsule's splits against the split candidates, by the segments at a split's sides.
+
+    A candidate is a pair of segments. A split is reached by the candidates that pair two of the
+    segments at its sides; it takes the class of the best of them (labeled 1 before labeled 0 before
+    not judgeable), ``none`` without one and ``one segment`` when all its sides are one segment.
+    Returns the splits with their class and candidate, the candidates that reach a split, and the counts."""
+    a, b = (candidates[name].to_numpy(dtype=np.int64) for name in ("segment_id_a", "segment_id_b"))
+    row_of = {pair: row for row, pair in enumerate(zip(np.minimum(a, b).tolist(), np.maximum(a, b).tolist()))}
+    label = candidates["label"].to_numpy(dtype=float)
+    rank = np.where(label == 1, 0, np.where(label == 0, 1, 2))          # the order of SITE_CLASSES
+    middle = sum(candidates[[f"{axis}_{side}_um" for axis in "xyz"]].to_numpy(dtype=float) for side in "ab") / 2
+    centre, candidate_id = places[POSITION].to_numpy(dtype=float), candidates["candidate_id"].to_numpy()
+
+    reached = np.zeros(len(candidates), dtype=np.int64)
+    found, segments_at, chosen, distance = [], [], [], []
+    for index, sides in enumerate(places["sides"].fillna("")):
+        segments = sorted({int(segment_of(side)) for side in sides.split(";") if side})
+        rows = [row_of[pair] for pair in combinations(segments, 2) if pair in row_of]
+        reached[rows] += 1
+        best = min(rows, key=lambda row: rank[row]) if rows else None
+        found.append("one segment" if len(segments) < 2 else "none" if best is None else SITE_CLASSES[rank[best]])
+        segments_at.append(len(segments))
+        chosen.append(-1 if best is None else int(candidate_id[best]))
+        distance.append(np.nan if best is None else float(np.linalg.norm(centre[index] - middle[best])))
+    place_table = places.assign(segments=segments_at, candidate_there=found, candidate_id=chosen, candidate_um=distance)
+    at_splits = candidates[reached > 0].assign(capsule_splits=reached[reached > 0])
+
+    found, kind = np.array(found, dtype=object), places["kind"].to_numpy()
+    with_one = np.isin(found, SITE_CLASSES[:3])
+    listed = candidates["segment_id_a"].astype(str).isin(evaluated) & candidates["segment_id_b"].astype(str).isin(evaluated)
+    hit = label[reached > 0]
+    counts = {"places": len(places),
+              **{f"places_{name}": int((kind == name).sum()) for name in ("stretch", "edge")},
+              **{f"places_{name.replace(' ', '_')}": int((found == name).sum()) for name in (*SITE_CLASSES, "one segment")},
+              "places_with_a_candidate": int(with_one.sum()),
+              **{f"places_{name}_with_a_candidate": int((with_one & (kind == name)).sum()) for name in ("stretch", "edge")},
+              "places_three_or_more_segments": int((np.array(segments_at) >= 3).sum()),
+              "median_candidate_um": float(np.nanmedian(distance)) if with_one.any() else None,
+              "candidates_between_evaluated_segments": int(listed.sum()),
+              "candidates_at_a_capsule_split": int((reached > 0).sum()),
+              "at_a_capsule_split_labeled_1": int((hit == 1).sum()), "at_a_capsule_split_labeled_0": int((hit == 0).sum()),
+              "at_a_capsule_split_not_judgeable": int(np.isnan(hit).sum())}
+    return place_table, at_splits, counts
+
+
 def split_effect(directory, base_results, base_sites):
     """What the capsule counts after the joins of one folder, against the unedited graph."""
     record = json.loads((directory / "fragments.json").read_text())
@@ -181,8 +238,21 @@ def compare(brain, results):
     at_sites.to_csv(results / "merge_candidates_at_capsule_sites.csv", index=False)
     positives.to_csv(results / "merge_labeled_1_vs_capsule.csv", index=False)
 
-    named = pd.read_csv(results / "split_candidates.csv.gz", usecols=["label", "named_by"], dtype={"named_by": str})
-    named = named.loc[named["label"] == 1, "named_by"].fillna("")
+    pairs = pd.read_csv(results / "split_candidates.csv.gz", dtype={"named_by": str})
+    named = pairs.loc[pairs["label"] == 1, "named_by"].fillna("")
+    by_capsule = {}
+    if (results / "unedited/capsule/split_places.csv").exists():
+        places = pd.read_csv(results / "unedited/capsule/split_places.csv", dtype={"neuron": str, "sides": str})
+        counted = base_results["# Splits"].astype(int)
+        counted.index = counted.index.map(str)
+        listed_per_neuron = places["neuron"].value_counts().reindex(counted.index, fill_value=0)
+        if len(places) != int(counted.sum()) or not (listed_per_neuron.to_numpy() == counted.to_numpy()).all():
+            sys.exit(f"{brain}: split_places.csv does not hold the splits of original_results.csv, neuron by neuron")
+        place_table, at_splits, by_capsule = split_overlap(places, pairs, listed)
+        place_table.to_csv(results / "split_places_vs_candidates.csv", index=False)
+        at_splits.to_csv(results / "split_candidates_at_capsule_splits.csv", index=False)
+    else:
+        print(f"{brain}: no split_places.csv (run_capsule_original.py --split-places), splits by the joins only")
     base_sites = site_positions(sites)
     joined = json.loads((results / "joined/fragments.json").read_text())["candidates"]
     comparison = {
@@ -192,7 +262,7 @@ def compare(brain, results):
         "segments_under_gt": len(listed), "segments_list_same_in_both_runs": listed == again,
         "candidates": candidate_counts(record), "reach": rule_reach(record),
         "unedited": totals(base_results), "merge": merge,
-        "split": {"labeled_1": joined["labeled_1"], "named_on_pieces": joined["named_on_pieces"],
+        "split": {**by_capsule, "labeled_1": joined["labeled_1"], "named_on_pieces": joined["named_on_pieces"],
                   "supported": joined["supported"], "min_support_um": joined["min_support_um"],
                   "labeled_1_named_only_by_neurons_the_capsule_lacks":
                       int(sum(set(names.split(";")) <= lacking for names in named)),
@@ -245,6 +315,11 @@ def markdown(table):
     merge = [("brain", 0), ("merge_capsule_sites", 0), ("merge_sites_labeled_1", 0), ("merge_sites_labeled_0", 0),
              ("merge_sites_not_judgeable", 0), ("merge_sites_none", 0), ("merge_sites_with_a_cache_site", 0),
              ("merge_labeled_1", 0), ("merge_labeled_1_at_a_capsule_site", 0)]
+    reached = [("brain", 0), ("split_places", 0), ("split_places_with_a_candidate", 0), ("split_places_labeled_1", 0),
+               ("split_places_labeled_0", 0), ("split_places_not_judgeable", 0), ("split_places_none", 0),
+               ("split_places_one_segment", 0), ("split_candidates", 0), ("split_candidates_between_evaluated_segments", 0),
+               ("split_candidates_at_a_capsule_split", 0), ("split_at_a_capsule_split_labeled_1", 0),
+               ("split_at_a_capsule_split_labeled_0", 0), ("split_at_a_capsule_split_not_judgeable", 0)]
     split = [("brain", 0), ("unedited_splits", 0), ("split_labeled_1", 0),
              ("joined_joins_made", 0), ("joined_splits", 0), ("joined_merge_sites_added", 0),
              ("joined_s50_joins_made", 0), ("joined_s50_splits", 0), ("joined_s50_merge_sites_added", 0)]
@@ -253,6 +328,7 @@ def markdown(table):
              ("unedited_edge_accuracy", 2), ("joined_edge_accuracy", 2), ("joined_s50_edge_accuracy", 2),
              ("unedited_erl_um", 0), ("joined_erl_um", 0), ("joined_s50_erl_um", 0)]
     judged = table[table["merge_capsule_sites"].notna()] if "merge_capsule_sites" in table else table.iloc[:0]
+    placed = judged[judged["split_places"].notna()] if "split_places" in judged else judged.iloc[:0]
     notes = [f"* {row.brain}: the cache's ground truth has {row.gt_neurons_only_in_cache.replace(';', ', ')}, the "
              f"capsule's has not ({row.gt_neurons_capsule:.0f} of {row.gt_neurons_cache} neurons); "
              f"{row.split_labeled_1_named_only_by_neurons_the_capsule_lacks:.0f} of the {row.split_label_1:,} split "
@@ -281,6 +357,11 @@ def markdown(table):
         "| Brain | Capsule merge sites | a candidate labeled 1 there | labeled 0 | not judgeable | no candidate "
         "| a recorded cache site there | Candidates labeled 1 | at a capsule site |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|", *rows(judged, merge), "",
+        "Split: the candidates by the capsule (a split is reached when a candidate pairs two of the segments at its sides)", "",
+        "| Brain | Capsule splits | with a candidate | of those, labeled 1 | labeled 0 | not judgeable | without "
+        "| one segment at the sides | Split candidates | between two segments the capsule evaluated | at a capsule split "
+        "| of those, labeled 1 | labeled 0 | not judgeable |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|", *rows(placed, reached), "",
         "Split: the capsule's split count before and after the candidates labeled 1 are joined", "",
         "| Brain | Capsule splits | Candidates labeled 1 | Joins made | splits after | merge sites added "
         "| Joins made, 50 um | splits after | merge sites added |",

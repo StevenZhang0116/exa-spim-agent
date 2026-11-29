@@ -29,8 +29,8 @@ step "2 segments under ground truth, as the capsule labels them"
 step "3 the cache graph for the capsule, unedited and with the split candidates labeled 1 joined"
 "$PANDA" -u candidate/build_capsule_inputs.py --brain "$BRAIN"
 
-step "4 the capsule on the unedited graph"
-"$CAPSULE" -s -u evaluation/run_capsule_original.py --brain "$BRAIN" --overwrite \
+step "4 the capsule on the unedited graph, keeping the places of its splits"
+"$CAPSULE" -s -u evaluation/run_capsule_original.py --brain "$BRAIN" --overwrite --split-places \
     --fragments "$OUT/unedited/fragments.zip" --out "$OUT/unedited/capsule"
 for name in joined joined_s50; do
     step "4 the capsule on $name"

@@ -35,7 +35,7 @@ which records how the final policy of a finished evolution run scores on 794495.
 | Path | Content | In Git |
 |---|---|---|
 | `compare_794495_sources.py` | the source comparison script | yes |
-| `run_capsule_original.py` | runs the capsule's `main.py` on our inputs, "original" step; `--fragments` evaluates another fragment set; `--segments-only` (2026-11-26, for [`candidate/`](../candidate/README.md)) stops after writing the list of segments under ground truth, without reading a fragment | yes |
+| `run_capsule_original.py` | runs the capsule's `main.py` on our inputs, "original" step; `--fragments` evaluates another fragment set; `--segments-only` (2026-11-26, for [`candidate/`](../candidate/README.md)) stops after writing the list of segments under ground truth, without reading a fragment; `--split-places` (2026-11-28, for `candidate/`) also writes `<out>/split_places.csv`, the places the capsule's split count is made of with the fragments at their sides (the capsule's files hold the count per neuron only; its results are the same with and without the option, and the run stops unless the places number its splits for every neuron) | yes |
 | `export_cache_fragments.py` | writes fragments of a labeled cache as SWCs the capsule reads | yes |
 | `cut_merge_sites.py` | cuts the cache's fragment graph at merge candidates (`--sites oracle`, or `--sites policy --scores --top` for a run's stored scores; rules `remove`, `detach`) and writes it for the capsule | yes |
 | `join_split_candidates.py` | after those cuts (`--merge-sites oracle` or `policy`), joins split candidates: the pairs ground truth names, enumerated again on the cut graph (`--joins oracle`; `--truth labels` or `graph`, `--min-support-um`), or the pool rows a run's stored scores rank highest (`--joins policy --scores --top`, a simplified split stage) | yes |
@@ -318,6 +318,10 @@ The run was repeated on 2026-11-21 with the same inputs (for the list of segment
 ground truth). Totals, the 210 merge sites and every edge figure are the same; the merge
 count of four of the 22 neurons is not (N003 14 and 13, N006 5 and 6, N008 1 and 3, N018 10 and
 8). The capsule's merge count per neuron is not reproducible from run to run; read the total.
+A site can move with it: two runs on the cache graph of 802449 (2026-11-26 and 2026-11-28,
+[`candidate/`](../candidate/README.md)) both count 162 merges, give four of the sites to
+different neurons, and place one of the four 10 um apart on the same segment. Split counts and
+edge figures were the same in every repeated run.
 
 **Merge sites.** The totals are close, the sites less so. Matched one to one within
 20 um (positions taken from the voxel columns; the reference file's `World` column has

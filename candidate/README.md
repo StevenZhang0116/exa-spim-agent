@@ -12,8 +12,8 @@ agent is given a part in the choice of sites, this folder measures the stage as 
 2. how many of them the labels call an error (label 1), and how many ground truth can judge at all;
 3. how the candidates stand against the errors that the CodeOcean capsule counts
    ([`evaluation/`](../evaluation/README.md)), the metric that judges an edited graph: how many of
-   its merge sites have a candidate, which candidates are at one, what the labels say there, and
-   how many of its splits the split candidates account for;
+   its merge sites and of its splits have a candidate, which candidates are at one, what the labels
+   say there, and what its split count does when the split candidates labeled 1 are joined;
 4. how much of the distance between the labels and the capsule is the distance between the
    capsule and the reference metric, the older version of its package that the labels follow
    (added 2026-11-28).
@@ -21,7 +21,8 @@ agent is given a part in the choice of sites, this folder measures the stage as 
 **The capsule is the standard here (the user, 2026-11-28: "we will use the capsule in the
 candidate/ related calculation").** The two versions of the metric do not report the same merges
 (section 5). In the calculations of this folder an error is what the capsule counts: a merge is a
-merge site it reports on the cache graph, and the splits are its count. The labels of the
+merge site it reports on the cache graph, and a split is one of the places its split count is
+made of. The labels of the
 evolution runs follow the older version; every table keeps them, as what the policies are trained
 and scored on, and no longer as the truth the candidates are measured against. Only this folder's
 reading changes with that: the caches, their labels, the pools and the runs are as they were.
@@ -52,14 +53,14 @@ site list) into `reference_comparison.json`.
 |---|---|---|
 | `enumerate_candidates.py` | step 1: the declared rules on a brain's cache; the candidates with their labels and the counts | yes |
 | `build_capsule_inputs.py` | step 3: the cache graph as SWCs for the capsule, unedited and with the split candidates labeled 1 joined | yes |
-| `compare_with_capsule.py` | step 5: the merge candidates by the capsule (its merge sites with and without a candidate, the candidates at a site and their labels), the capsule's counts before and after the joins, and the tables of all brains | yes |
+| `compare_with_capsule.py` | step 5: the candidates by the capsule (its merge sites and its splits with and without a candidate, the candidates at one and their labels), the capsule's counts before and after the joins, and the tables of all brains | yes |
 | `compare_with_reference.py` | step 6: the reference metric (the older version of the capsule's package, which the labels follow) beside the candidates and the capsule: its merge sites against the merge candidates and the capsule's merge sites, and its split count before and after the joins against the capsule's | yes |
 | `run_brain.sh` | steps 1 to 4 for one brain, each in its environment | yes |
 | `README.md` | this file, with the results | yes |
-| `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`); `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json` | no (`results/` is ignored) |
+| `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`; `unedited/capsule/split_places.csv`, the places of the capsule's splits); `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `split_places_vs_candidates.csv`, `split_candidates_at_capsule_splits.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json` | no (`results/` is ignored) |
 | `results/summary.csv`, `results/summary.md` | one row per brain with every number; the tables of sections 1 to 4 below | no |
 | `results/reference_summary.csv`, `results/reference_summary.md` | the same for step 6; the tables of section 5 | no |
-| `results/<brain>.log`, `results/<brain>.enumerate.log` | the console log of a brain; for the six brains measured on 2026-11-26, the log of step 1 run a second time that day, which added the neuron names to the tables (the candidates came out identical) | no |
+| `results/<brain>.log`, `results/<brain>.enumerate.log`, `results/<brain>.places.log` | the console log of a brain; for the six brains measured on 2026-11-26, the log of step 1 run a second time that day, which added the neuron names to the tables (the candidates came out identical); the log of the capsule on the unedited graph run again on 2026-11-28 with `--split-places` | no |
 
 ## Procedure
 
@@ -91,10 +92,14 @@ python candidate/compare_with_reference.py
    pieces label at least 50 um of the neuron's ground truth (`joined_s50`). Joins are made closest
    first, and a join between two pieces that earlier joins already connect is skipped.
 4. **The capsule** (`evaluation/run_capsule_original.py`, unmodified capsule code) on the three
-   graphs.
+   graphs. On the unedited graph the runner's option `--split-places` also keeps the places the
+   capsule's split count is made of (`unedited/capsule/split_places.csv`); the capsule's own files
+   hold the count per neuron only. The option changes no file and no result of the capsule, and
+   the run stops unless the kept places number the capsule's splits for every neuron.
 5. **The candidates by the capsule** (`compare_with_capsule.py`, panda, half a minute), for all
-   brains at once: which of the capsule's merge sites have a candidate, which candidates are at a
-   site and what label they carry, and the capsule's counts before and after the joins.
+   brains at once: which of the capsule's merge sites and of its splits have a candidate, which
+   candidates are at one and what label they carry, and the capsule's counts before and after the
+   joins.
 6. **The reference metric** (`compare_with_reference.py`, panda), for all brains at once. The
    labels follow the repository's reference metric, the older `segmentation_skeleton_metrics` of
    panda (`notebooks/evaluate_skeleton_metrics.py`, run on every fragment SWC;
@@ -127,17 +132,23 @@ python candidate/compare_with_reference.py
   segment is outside what it can say.
 * **The labels at a capsule site.** Each capsule site falls in the first class that applies: a
   candidate labeled 1 is there; one labeled 0; one that ground truth cannot judge; none.
-* **Splits the candidates account for.** The capsule counts splits per neuron and gives no
-  positions (a split is a place where the neuron's ground truth passes from one fragment to
-  another, directly or over an unlabeled stretch that reaches no tip). So no single split
-  candidate can be called right or wrong by the capsule. The measure is the change of its count
-  when the candidates labeled 1 are joined, together with the merges the joins make; the label
-  only chooses which candidates are joined.
+* **A split by the capsule** (the folder's standard). A place where the neuron's ground truth,
+  labeled by the fragments the capsule was given, passes from one fragment to another: an edge
+  between two different labels, or a connected stretch of unlabeled nodes that holds no tip of the
+  neuron. The capsule's split count is the number of these places; its files do not list them,
+  step 4 keeps them. The fragments next to a place are its sides.
+* **A split with a candidate.** A split candidate is a pair of segments, so a capsule split is
+  reached when a candidate pairs two of the segments at its sides, wherever along the two
+  fragments the candidate's nearest occurrence lies. The split takes the first class that applies
+  among those candidates: labeled 1; labeled 0; one that ground truth cannot judge; none. A
+  candidate is at a capsule split when it pairs the sides of at least one.
+* **Splits the joins remove.** The second measure on the split side: the change of the capsule's
+  count when the candidates labeled 1 are joined, together with the merges the joins make.
 * **Named on pieces.** A label belongs to a pair of segments, a join to two connected pieces of
   the graph. `named_on_pieces` says whether ground truth puts those two pieces next to each
   other (`join_split_candidates.piece_truth`, the reading `labels`).
 
-## Results (2026-11-26; 789202 and 841260 again on 2026-11-27; section 5 and the first table of section 3 on 2026-11-28)
+## Results (2026-11-26; 789202 and 841260 again on 2026-11-27; section 5 and the first tables of sections 3 and 4 on 2026-11-28)
 
 Run on n08 at commit `b7f66e5` (plus this folder and the `--segments-only` option of the
 capsule runner, not committed then), with the rules `junction+tip_to_shaft|nms=20|gap=20|k=2|r=150`
@@ -152,7 +163,15 @@ was measured on 2026-11-28 at commit `807c59b` (plus `compare_with_reference.py`
 caches and candidates; its tables are those of `results/reference_summary.md`. The first table of
 section 3 (the candidates by the capsule) was added the same day at commit `d262370` (plus the
 change of `compare_with_capsule.py`), from the same candidates and capsule runs; step 5 run again
-left every earlier number as it was.
+left every earlier number as it was. For the first table of section 4 (the capsule's splits with
+and without a candidate) the capsule was run once more on the unedited graph of all eight brains
+on 2026-11-28, at commit `ed8a7f0` plus the option `--split-places` of the runner, and those runs
+replaced the earlier ones in `results/<brain>/unedited/capsule/`. On seven brains every figure of
+the capsule and every merge site came out as before. On 802449 the split counts, the edge figures
+and the total of 162 merges are the same, while four merge sites are now counted for another
+neuron (N031-802449-JT instead of N032-802449-PP) and one of the four lies 10 um from where it
+was, on the same segment: the capsule's merge count per neuron is not reproducible between runs
+([evaluation/README.md](../evaluation/README.md)). No number of the tables below changed with it.
 
 ### 1. How many candidates, how many labeled 1
 
@@ -274,12 +293,60 @@ candidates labeled 1 by whether a capsule site is there.
 * On 841260 the unedited graph of this folder and the cache graph of `evaluation/README.md`
   (run separately on 2026-11-27) give the capsule the same totals: 191 merges and 6,406 splits.
 
-### 4. Split candidates and the capsule's split count
+### 4. Split candidates by the capsule
+
+By the folder's standard a split is a place the capsule counts on the unedited cache graph, and a
+candidate reaches it when it pairs two of the segments at its sides (Definitions). The capsule's
+splits by whether the rule made such a candidate and by its label, and the candidates that are at
+a split:
+
+| Brain | Capsule splits | with a candidate | of those, labeled 1 | labeled 0 | not judgeable | without | one segment at the sides | Split candidates | between two segments the capsule evaluated | at a capsule split | of those, labeled 1 | labeled 0 | not judgeable |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 754610 | 3,091 | 2,699 | 2,022 | 670 | 7 | 392 | 0 | 401,056 | 3,375 | 2,370 | 1,683 | 681 | 6 |
+| 754612 | 2,754 | 2,265 | 1,771 | 484 | 10 | 489 | 0 | 134,265 | 2,972 | 1,708 | 1,224 | 481 | 3 |
+| 754613 | 1,955 | 1,739 | 1,388 | 345 | 6 | 216 | 0 | 107,076 | 2,129 | 1,315 | 962 | 350 | 3 |
+| 802449 | 18,678 | 14,834 | 11,807 | 2,883 | 144 | 3,842 | 2 | 479,867 | 25,700 | 13,414 | 10,238 | 3,093 | 83 |
+| 789202 | 10,075 | 7,571 | 5,745 | 1,800 | 26 | 2,500 | 4 | 29,743 | 9,886 | 7,278 | 5,382 | 1,881 | 15 |
+| 794491 | 3,848 | 3,531 | 2,717 | 776 | 38 | 317 | 0 | 1,343,936 | 4,438 | 2,598 | 1,812 | 763 | 23 |
+| 794493 | 4,008 | 3,720 | 2,918 | 780 | 22 | 288 | 0 | 510,914 | 4,441 | 2,542 | 1,751 | 778 | 13 |
+| 841260 | 6,406 | 5,338 | 4,098 | 1,155 | 85 | 1,068 | 0 | 571,197 | 8,889 | 5,175 | 3,848 | 1,260 | 67 |
+| all | 50,815 | 41,697 | 32,466 | 8,893 | 338 | 9,112 | 6 | 3,578,054 | 61,830 | 36,400 | 26,900 | 9,287 | 213 |
+
+* **The present rule reaches 82% of the capsule's splits**: 41,697 of 50,815, from 75% on 789202
+  and 79% on 802449 to 93% on 794493. The kept places are the capsule's own: on every neuron of
+  the eight brains their number is the split count the capsule reports.
+* **What it misses are long unlabeled stretches.** Of the 50,815 splits 13,258 are edges between
+  two fragments and 37,557 are unlabeled stretches. A candidate pairs the sides of 99.3% of the
+  edges (13,168) and of 76% of the stretches (28,529): 99% of the stretches up to 50 um, 91% of
+  those of 50 to 100 um, 29% of those of 100 to 200 um and 12% of the longer ones. Of the 9,112
+  splits without a candidate 9,028 are stretches, 8,310 of them longer than 100 um (median
+  194 um); the rule looks 80 um from a fragment tip. Six splits have one segment at all their
+  sides and no pair of segments can name them.
+* **A candidate labeled 1 is at 64% of the capsule's splits** (32,466; 57% on 789202 to 73% on
+  794493). The joins below agree with that number: joining the candidates labeled 1 takes 32,486
+  off the capsule's count.
+* **At another 17.5% the candidate is labeled 0** (8,893, of which 8,721 are stretches, median
+  53 um against 15 um where the candidate is labeled 1). The two definitions explain it, though it
+  was not checked place by place: the label calls two segments neighbours when no other labeled
+  segment lies between them on the neuron, and it reads the labels of every segment, also of those
+  whose fragment is under 100 um and not in the cache graph (`candidate_rules.split_truth`); the
+  capsule was given the cache graph only, so the stretch of such a short fragment is unlabeled for
+  it and the two fragments around it are the sides of one split. For the labels such a candidate
+  is no error; by the capsule it joins the two sides of a split.
+* **36,400 candidates are at a capsule split**, 59% of the 61,830 between two segments the capsule
+  evaluated: 26,900 labeled 1, 9,287 labeled 0 and 213 that ground truth cannot judge. Of the
+  28,192 candidates labeled 1, 26,900 (95%) are at one and 1,292 are not. A candidate at a split
+  pairs the sides of 1.17 splits on average (1.22 for those labeled 1; 7% of them are at more than
+  one): two fragments can lie side by side along a neuron at more than one place. That is why a
+  join takes more than one split off the capsule's count (1.18 below).
+* **The candidate is where the split is.** The middle of the candidate's nearest occurrence lies a
+  median 3 um from the centre of the split it reaches, and within 50 um for 93% of them.
+* 1,116 splits have three or more segments at their sides (a branch inside an unlabeled stretch);
+  they count as reached when any two of them are paired (862 are).
 
 The capsule's counts on the unedited cache graph, after every split candidate labeled 1 is
-joined, and after only those with 50 um on both pieces are joined. The capsule gives no position
-of a split, so this change of its count is the folder's measure on the split side; the labels
-only choose the candidates that are joined.
+joined, and after only those with 50 um on both pieces are joined: the effect of using the
+candidates the labels name.
 
 | Brain | Capsule splits | Candidates labeled 1 | Joins made | splits after | merge sites added | Joins made, 50 um | splits after | merge sites added |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -310,8 +377,9 @@ Edge figures are unweighted means over the neurons of a brain.
   graph.** The 27,601 joins take the count from 50,815 to 18,329: 64% gone, 1.18 splits per
   join, from 57% on 789202 to 74% on 794493. With the 50 um condition 26,524 joins remove 60%
   (56% to 66%).
-* **About a third of the capsule's splits has no candidate labeled 1.** What kind of place
-  they are was not looked at here.
+* **About a third of the capsule's splits has no candidate labeled 1.** By the first table of
+  this section half of that third has a candidate labeled 0 (17.5% of all splits) and half has no
+  candidate (17.9%, nearly all unlabeled stretches longer than 100 um).
 * **Every candidate labeled 1 joins two pieces that ground truth puts next to each other**
   (`named_on_pieces` equals the number labeled 1 on all eight brains): in these caches a
   segment is one connected piece, so the label of a pair and the join of its two nodes say the
@@ -460,7 +528,8 @@ these conditions makes the 349 and the 214 was not traced.
 
 #### Split count
 
-Neither metric gives the position of a split, so the two can be compared by count only. The
+The reference metric gives no position of a split (the capsule's places are kept since
+2026-11-28, section 4), so the two can be compared by count only. The
 reference metric counts, per neuron, the segments that label its ground truth minus one. That
 count is computed here from the labels the cache stores, over every segment and over the segments
 the cache holds a fragment of; a candidate can only name the latter.
@@ -511,7 +580,9 @@ segments of a join become one), on the neurons both sides have:
   The 27,601 joins remove 55% of the reference count between held segments (49,989 to 22,330; 50%
   on 754612 to 63% on 794491) and 64% of the capsule's (50,815 to 18,329). With the 50 um
   condition: 53% and 60%. A join removes one split of the reference count (27,659 for 27,601
-  joins) and 1.18 of the capsule's; why the capsule's falls faster was not traced.
+  joins) and 1.18 of the capsule's. The reference counts a pair of segments once; the capsule
+  counts every place where the two lie side by side on the neuron, and a candidate labeled 1 is at
+  1.22 such places on average (section 4).
 * **Against the reference metric's whole count the candidates account for 18%** (27,731 of the
   151,193 from the cache's labels, all neurons), because of the two thirds the cache does not
   hold.
@@ -537,8 +608,14 @@ segments of a join become one), on the neurons both sides have:
   Against the older version's own sites a candidate labeled 1 is at 76%, and 325 of the 392
   capsule sites without one are sites the older version does not report. Policies are trained and
   scored on labels of one definition of a merge while `evaluation/` judges their edits by another.
-* On the split side the candidates labeled 1 cover about two thirds of the capsule's splits on
-  the cache graph, and joining them is not safe as long as merges are in the graph.
+* **By the capsule the split rule reaches 82% of the errors.** A candidate pairs the sides of
+  41,697 of the capsule's 50,815 splits on the cache graph. What it misses are unlabeled stretches
+  longer than about 100 um, beyond the 80 um the rule looks from a tip.
+* **On the split side the labels cover less than the rule reaches.** A candidate labeled 1 is at
+  64% of the capsule's splits, and at another 17.5% the candidate is labeled 0: the label reads the
+  short fragments the cache graph does not hold, the capsule on that graph does not. Joining the
+  candidates labeled 1 removes those 64%, and joining them is not safe as long as merges are in
+  the graph.
 * Measured against the cache's own ground truth, which is what the labels see, the rules reach
   about nine in ten of what is recorded (88% of the merge sites at the label radius, 88% of the
   pairs).
@@ -576,9 +653,18 @@ segments of a join become one), on the neurons both sides have:
   ground truth. Of the 43,354 candidates on evaluated segments 2,572 are outside what the labels'
   ground truth can judge (farther than 150 um from a ground-truth node, or on a segment only the
   capsule's list has).
-* **No verdict of the capsule on a single split candidate.** It gives no split positions. The
-  split side is measured by the joins, and which candidates are joined is still decided by the
-  labels (ground truth puts the two segments next to each other).
+* **A split with a candidate is a pair of segments, not a tested join.** A capsule split counts as
+  reached when a candidate pairs two of the segments at its sides. That the capsule's count falls
+  when the pair is joined was measured only for the candidates labeled 1 (the joins of section 4,
+  where the splits removed number the splits with such a candidate within 20 of 32,486). The
+  candidates labeled 0 at a capsule split were not joined: whether the capsule then counts one
+  split less, or a merge more, is not known. The reading of why they are labeled 0 follows from
+  the two definitions and was not checked place by place.
+* **The places are the capsule's, kept by our runner.** `--split-places` applies the two rules of
+  the capsule's split count a second time to the graphs that count was made on, and a run stops
+  when the two numbers differ for a neuron. It depends on that function of the package
+  (`OmitLengthsMetric` of segmentation_skeleton_metrics at `478aede`); with another version of the
+  package the check would fail and the rules would have to be read again.
 * **The standard holds inside this folder.** The caches, the pool tables and the evolution runs
   keep the labels of `length_v2`; changing what a policy is trained and scored on would be another
   decision and another rebuild.
@@ -597,4 +683,5 @@ segments of a join become one), on the neurons both sides have:
   is, not why the labels and the capsule disagree.
 * Four of the eight brains are development-validation brains of the evolution runs; see
   "Brains" above.
-* One run per brain. The outputs take about 11 GB (`du` of 2026-11-27).
+* One run per brain, except the capsule on the unedited graph, which was run twice (see the top
+  of Results). The outputs take about 11 GB (`du` of 2026-11-28).

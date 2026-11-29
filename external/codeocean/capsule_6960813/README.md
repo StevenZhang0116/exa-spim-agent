@@ -167,7 +167,11 @@ segmentation the brain has since 2026-11-27; 210, 4,656 and 109 on its earlier o
 other tools still need an Arborist result or the capsule's data assets. With `--fragments`
 (and `--connections` for joined fragments) the same script evaluates another fragment set
 against the same ground truth, which is how an edited fragment graph of a labeled cache is
-judged; procedure and results are in that README.
+judged; procedure and results are in that README. With `--split-places` (2026-11-28) the
+script also writes the places the split count is made of, which the capsule's files do not
+list: the package's split-count function runs unchanged and its two rules are applied a
+second time to the same graphs, from the script. No file of this snapshot or of the installed
+packages is changed, and the capsule's results are the same with and without the option.
 
 ## Data paths and relationship to this repository
 
