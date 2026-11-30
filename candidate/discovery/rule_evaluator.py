@@ -1,0 +1,398 @@
+"""Run a candidate rule on brains and score it by what the capsule counts.
+
+A candidate rule is one Python file that defines ``propose(graph)``. It reads the fragment graph of
+one brain and returns its candidates in order of priority, the most important first:
+
+* ``split``: an integer array ``(M, 2)`` of node indices; a row proposes the pair of segments its
+  two nodes lie on. The first row of a pair of segments counts, later rows of the same pair do not.
+* ``merge``: an integer array ``(M,)`` of node indices; a node proposes a merge at its position.
+
+``graph`` holds plain arrays: ``xyz`` (N x 3, um), ``segment`` (N, the segment id of a node, -1 for
+a node that takes no part), ``degree`` (N), ``edges`` (E x 2, node indices) and ``fragment`` (N,
+the fragment a node belongs to; a segment has one or more fragments).
+
+The evaluator keeps the first N candidates of a brain, N being the number the declared rule
+produces on that brain, so a rule is compared with the declared rule at the same number of
+candidates. By the capsule (the standard of ``candidate/``):
+
+* a split is reached when a kept candidate pairs two of the segments at its sides;
+* a merge site is reached when a kept candidate is a node of the site's segment within 20 um.
+
+Recall is the share of the capsule's errors that are reached, and the score of a rule is the mean
+recall of the brains. Precision is the share of the kept candidates the capsule could judge
+(merge: on segments it evaluated; split: between two such segments) that are at one of its errors.
+
+A rule never sees what it is scored against. Each brain is run in a process of its own that loads
+the graph, then closes itself in with the repository's sandbox (no other file readable, no
+network, no child process; ``proofreader_evolve/harness/model_sandbox.py``) and only then executes
+the rule's source. The truth tables are read by the calling process after the rules have finished.
+
+Used in three ways: ``run(propose, kind)`` at the end of a solution of the search engine (the
+four search brains, prints the score); the command line below (any brains); and as a library by
+the other scripts of this folder. Run on a compute node, from the repository root:
+
+    python candidate/discovery/rule_evaluator.py --kind split --rule candidate/discovery/rules/declared_split.py --brains search
+"""
+import argparse
+import ctypes
+import importlib.util
+import json
+import os
+import resource
+import shutil
+import signal
+import sys
+import time
+import traceback
+from itertools import combinations
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+RESULTS = HERE / "results"
+SANDBOX = REPO / "proofreader_evolve" / "harness" / "model_sandbox.py"
+
+KINDS = ("merge", "split")
+# The roles of the brains (the user, 2026-11-29): the search sees the first four, the next four
+# choose among its best rules, and the last one is the test, used once.
+SEARCH = ("754610", "754612", "754613", "802449")
+CHOICE = ("789202", "794491", "794493", "841260")
+TEST = ("794495",)
+GROUPS = {"search": SEARCH, "choice": CHOICE, "test": TEST}
+
+RADIUS_UM = 20.0            # a merge candidate and a capsule merge site at the same place
+ROWS_PER_KEPT = 20          # rows of a rule that are read: this many times the number that is kept
+TIMEOUT_S = 3600            # per brain
+SEARCH_TIMEOUT_S = 900      # per brain inside the search, where the brains are the four smaller ones
+MEMORY_GB = 48              # per brain
+LENGTH_BINS_UM = (0, 50, 100, 200, float("inf"))
+
+
+def brain_folder(brain, visible=None):
+    """Where a brain's arrays and truth tables are. The search brains are in the folder the search
+    engine may read; every other brain is outside it."""
+    if brain in SEARCH:
+        return Path(visible or os.environ.get("CANDIDATE_VISIBLE") or RESULTS / "visible") / brain
+    return RESULTS / "hidden" / brain
+
+
+def load_graph(folder):
+    arrays = {name: np.load(Path(folder) / "graph" / f"{name}.npy") for name in ("xyz", "segment", "degree", "edges", "fragment")}
+    return SimpleNamespace(xyz=arrays["xyz"].astype(np.float64), segment=arrays["segment"].astype(np.int64),
+                           degree=arrays["degree"].astype(np.int64), edges=arrays["edges"].astype(np.int64),
+                           fragment=arrays["fragment"].astype(np.int64))
+
+
+def load_truth(folder, kind):
+    """What a brain's candidates are scored against: the capsule's errors of the kind, the segments
+    the capsule evaluated, and the number of candidates that is kept."""
+    truth = Path(folder) / "truth"
+    meta = json.loads((truth / "meta.json").read_text())
+    evaluated = np.array(sorted(int(line) for line in (truth / "evaluated_segments.txt").read_text().split()), dtype=np.int64)
+    if kind == "merge":
+        errors = pd.read_csv(truth / "merge_sites.csv", dtype={"neuron": str})
+    else:
+        errors = pd.read_csv(truth / "split_places.csv", dtype={"neuron": str, "segments": str})
+    return SimpleNamespace(errors=errors, evaluated=evaluated, kept=int(meta["declared_candidates"][kind]), meta=meta)
+
+
+# ----------------------------------------------------------------------------- one brain, one process
+def _sandbox():
+    spec = importlib.util.spec_from_file_location("model_sandbox", SANDBOX)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _checked(found, kind, nodes, limit):
+    array = np.asarray(found)
+    if array.dtype.kind not in "iu":
+        raise TypeError(f"propose() must return an integer array of node indices, not {array.dtype}")
+    shape = (array.shape[0], 2) if kind == "split" else (array.shape[0],)
+    if array.ndim != len(shape) or array.shape != shape:
+        raise ValueError(f"propose() must return an array of shape {'(M, 2)' if kind == 'split' else '(M,)'}, not {array.shape}")
+    if array.size and (array.min() < 0 or array.max() >= nodes):
+        raise ValueError("propose() returned a node index outside the graph")
+    return array[:limit].astype(np.int64)
+
+
+def _child(source, folder, kind, out, limit, timeout_s, memory_gb, sandbox):
+    """In the forked process: load the graph, close the process in, run the rule, save its candidates."""
+    log = open(out / "log.txt", "w", buffering=1)
+    os.dup2(log.fileno(), 1)
+    os.dup2(log.fileno(), 2)
+    sys.stdout = sys.stderr = log
+    code = 1
+    try:
+        ctypes.CDLL(None).prctl(1, signal.SIGKILL)       # PR_SET_PDEATHSIG: do not outlive the evaluating process
+        signal.signal(signal.SIGINT, signal.SIG_DFL)
+        signal.alarm(int(timeout_s) + 30)                # and not the time limit, whatever happens to the parent
+        graph = load_graph(folder)
+        resource.setrlimit(resource.RLIMIT_AS, (int(memory_gb * 2 ** 30),) * 2)
+        sandbox.isolate([], [str(out)])
+        namespace = {"__name__": "candidate_rule"}
+        exec(compile(source, "rule.py", "exec"), namespace)
+        if not callable(namespace.get("propose")):
+            raise NameError("the rule defines no function propose(graph)")
+        started = time.time()
+        found = namespace["propose"](graph)
+        np.save(out / "candidates.npy", _checked(found, kind, len(graph.xyz), limit))
+        (out / "seconds.txt").write_text(f"{time.time() - started:.1f}")
+        code = 0
+    except BaseException:
+        (out / "error.txt").write_text(traceback.format_exc())
+    finally:
+        log.flush()
+        os._exit(code)
+
+
+def run_rule(source, kind, folders, work, timeout_s=TIMEOUT_S, memory_gb=MEMORY_GB):
+    """Run a rule's source on every brain of ``folders`` side by side, each in its own closed
+    process. Returns ``{brain: folder with candidates.npy, or with error.txt}``."""
+    sandbox = _sandbox()
+    limits = {brain: ROWS_PER_KEPT * int(json.loads((Path(folder) / "truth" / "meta.json").read_text())["declared_candidates"][kind])
+              for brain, folder in folders.items()}
+    running = {}
+    for brain, folder in folders.items():
+        out = Path(work) / brain
+        out.mkdir(parents=True, exist_ok=True)
+        for name in ("candidates.npy", "error.txt", "seconds.txt"):
+            (out / name).unlink(missing_ok=True)
+        sys.stdout.flush()
+        sys.stderr.flush()
+        pid = os.fork()
+        if pid == 0:
+            _child(source, folder, kind, out, limits[brain], timeout_s, memory_gb, sandbox)
+        running[pid] = (brain, out)
+    deadline, done = time.time() + timeout_s, {}
+    try:
+        while running:
+            for pid in list(running):
+                finished, status = os.waitpid(pid, os.WNOHANG)
+                if not finished:
+                    continue
+                brain, out = running.pop(pid)
+                if not (out / "candidates.npy").exists() and not (out / "error.txt").exists():
+                    reason = f"signal {os.WTERMSIG(status)}" if os.WIFSIGNALED(status) else f"exit code {os.WEXITSTATUS(status)}"
+                    (out / "error.txt").write_text(f"the rule's process ended with {reason} and left no result "
+                                                   f"(a memory limit of {memory_gb} GB applies)\n")
+                done[brain] = out
+            if running and time.time() > deadline:
+                for pid, (brain, out) in list(running.items()):
+                    os.kill(pid, signal.SIGKILL)
+                    os.waitpid(pid, 0)
+                    (out / "error.txt").write_text(f"TimeoutError: the rule did not finish on brain {brain} within {timeout_s} s\n")
+                    done[brain] = out
+                running = {}
+            elif running:
+                time.sleep(0.5)
+    finally:                                             # interrupted from outside: leave no rule running
+        for pid in running:
+            os.kill(pid, signal.SIGKILL)
+            os.waitpid(pid, 0)
+    return done
+
+
+# ----------------------------------------------------------------------------- scoring
+def kept_candidates(kind, raw, segment, kept):
+    """The candidates that count: in the rule's order, each node (merge) or pair of segments (split)
+    once, cut at ``kept``. Merge: node indices. Split: pairs ``(lower segment, higher segment)``."""
+    raw = np.asarray(raw, dtype=np.int64)
+    if kind == "merge":
+        nodes = raw[segment[raw] > 0]
+        _, first = np.unique(nodes, return_index=True)
+        return nodes[np.sort(first)][:kept]
+    a, b = segment[raw[:, 0]], segment[raw[:, 1]]
+    valid = (a > 0) & (b > 0) & (a != b)
+    pairs = np.stack([np.minimum(a, b)[valid], np.maximum(a, b)[valid]], axis=1)
+    _, first = np.unique(pairs, axis=0, return_index=True)
+    return pairs[np.sort(first)][:kept]
+
+
+def score_split(pairs, truth):
+    """``(counts, reached)``: a split is reached when a kept pair pairs two of the segments at its sides."""
+    kept = set(map(tuple, pairs.tolist()))
+    reached, used = np.zeros(len(truth.errors), dtype=bool), set()
+    for index, segments in enumerate(truth.errors["segments"].fillna("")):
+        for pair in combinations(sorted(int(segment) for segment in segments.split(";") if segment), 2):
+            if pair in kept:
+                reached[index] = True
+                used.add(pair)
+    between = np.isin(pairs[:, 0], truth.evaluated) & np.isin(pairs[:, 1], truth.evaluated) if len(pairs) else np.zeros(0, dtype=bool)
+    return {"errors": len(reached), "reached": int(reached.sum()), "kept": len(pairs),
+            "kept_evaluated": int(between.sum()), "at_error": len(used)}, reached
+
+
+def score_merge(nodes, truth, xyz, segment):
+    """``(counts, reached)``: a site is reached when a kept node of its segment lies within 20 um."""
+    from scipy.spatial.distance import cdist
+
+    site_xyz = truth.errors[["x_um", "y_um", "z_um"]].to_numpy(dtype=float)
+    site_segment = truth.errors["segment_id"].to_numpy(dtype=np.int64)
+    node_segment, node_xyz = segment[nodes], xyz[nodes].astype(float)
+    order = np.argsort(node_segment, kind="stable")
+    ordered = node_segment[order]
+    reached, at_site = np.zeros(len(site_segment), dtype=bool), np.zeros(len(nodes), dtype=bool)
+    for one in np.unique(site_segment):
+        low, high = np.searchsorted(ordered, [one, one + 1])
+        if low == high:
+            continue
+        theirs, mine = order[low:high], np.flatnonzero(site_segment == one)
+        distance = cdist(site_xyz[mine], node_xyz[theirs])
+        reached[mine] = distance.min(axis=1) <= RADIUS_UM
+        at_site[theirs] |= distance.min(axis=0) <= RADIUS_UM
+    return {"errors": len(reached), "reached": int(reached.sum()), "kept": len(nodes),
+            "kept_evaluated": int(np.isin(node_segment, truth.evaluated).sum()), "at_error": int(at_site.sum())}, reached
+
+
+def score(kind, raw, folder, truth=None, arrays=None):
+    """Score a brain's raw candidates. ``arrays`` may hold the brain's ``xyz`` and ``segment``."""
+    truth = truth or load_truth(folder, kind)
+    arrays = arrays or {}
+    segment = arrays["segment"] if "segment" in arrays else np.load(Path(folder) / "graph" / "segment.npy")
+    kept = kept_candidates(kind, raw, segment, truth.kept)
+    if kind == "split":
+        counts, reached = score_split(kept, truth)
+    else:
+        xyz = arrays["xyz"] if "xyz" in arrays else np.load(Path(folder) / "graph" / "xyz.npy")
+        counts, reached = score_merge(kept, truth, xyz, segment)
+    counts["recall"] = counts["reached"] / counts["errors"] if counts["errors"] else float("nan")
+    counts["precision"] = counts["at_error"] / counts["kept_evaluated"] if counts["kept_evaluated"] else float("nan")
+    counts["returned"] = int(len(raw))
+    return counts, reached, kept
+
+
+def first_reach(kind, raw, folder, truth=None, arrays=None):
+    """How many candidates of a rule's output must be kept before each error is reached.
+
+    ``(rank, size)``: ``rank[i]`` is the place, counted from 1, of the first candidate that reaches
+    error ``i`` (``inf`` when none of the output does), and ``size`` is the number of candidates the
+    output holds. Candidates are counted as ``kept_candidates`` counts them, without the cut, so the
+    errors with a rank of at most N are those ``score`` calls reached."""
+    truth = truth or load_truth(folder, kind)
+    arrays = arrays or {}
+    segment = arrays["segment"] if "segment" in arrays else np.load(Path(folder) / "graph" / "segment.npy")
+    kept = kept_candidates(kind, raw, segment, None)
+    rank = np.full(len(truth.errors), np.inf)
+    if not len(kept) or not len(rank):
+        return rank, len(kept)
+    if kind == "split":
+        sides = [(index, *pair) for index, names in enumerate(truth.errors["segments"].fillna(""))
+                 for pair in combinations(sorted(int(name) for name in names.split(";") if name), 2)]
+        if sides:
+            sides = pd.DataFrame(sides, columns=["error", "low", "high"])
+            places = pd.DataFrame({"low": kept[:, 0], "high": kept[:, 1], "rank": np.arange(1, len(kept) + 1)})
+            first = sides.merge(places, on=["low", "high"]).groupby("error")["rank"].min()
+            rank[first.index.to_numpy()] = first.to_numpy()
+        return rank, len(kept)
+    from scipy.spatial.distance import cdist
+
+    xyz = arrays["xyz"] if "xyz" in arrays else np.load(Path(folder) / "graph" / "xyz.npy")
+    site_xyz = truth.errors[["x_um", "y_um", "z_um"]].to_numpy(dtype=float)
+    site_segment = truth.errors["segment_id"].to_numpy(dtype=np.int64)
+    node_segment, node_xyz = segment[kept], xyz[kept].astype(float)
+    order = np.argsort(node_segment, kind="stable")
+    ordered = node_segment[order]
+    for one in np.unique(site_segment):
+        low, high = np.searchsorted(ordered, [one, one + 1])
+        if low == high:
+            continue
+        theirs, mine = order[low:high], np.flatnonzero(site_segment == one)
+        near = cdist(site_xyz[mine], node_xyz[theirs]) <= RADIUS_UM
+        rank[mine] = np.where(near, theirs[None, :] + 1.0, np.inf).min(axis=1)
+    return rank, len(kept)
+
+
+def missed_by_class(kind, truth, reached):
+    """The errors that stay without a candidate, counted by what they are (``{class: (missed, all)}``)."""
+    errors = truth.errors
+    if kind == "merge":
+        return {"merge sites": (int((~reached).sum()), len(errors))}
+    classes = {"edges between two fragments": (errors["kind"] == "edge").to_numpy()}
+    stretch, length = (errors["kind"] == "stretch").to_numpy(), errors["length_um"].to_numpy(dtype=float)
+    for low, high in zip(LENGTH_BINS_UM[:-1], LENGTH_BINS_UM[1:]):
+        name = f"unlabeled stretches {low:g}-{high:g} um" if np.isfinite(high) else f"unlabeled stretches over {low:g} um"
+        above = length >= low if low == 0 else length > low          # a stretch of one unlabeled node has length 0
+        classes[name] = stretch & above & (length <= high)
+    return {name: (int((mask & ~reached).sum()), int(mask.sum())) for name, mask in classes.items()}
+
+
+def evaluate(source, kind, brains, work, visible=None, timeout_s=TIMEOUT_S, memory_gb=MEMORY_GB):
+    """Run a rule's source on brains and score it. Returns ``{"score", "brains": {brain: counts or
+    {"error"}}, "missed": {class: [missed, all]}}``; the score is None when the rule failed on a brain."""
+    folders = {brain: brain_folder(brain, visible) for brain in brains}
+    done = run_rule(source, kind, folders, work, timeout_s, memory_gb)
+    report, missed = {}, {}
+    for brain, out in done.items():
+        if not (out / "candidates.npy").exists():
+            log = (out / "log.txt").read_text()[-600:] if (out / "log.txt").exists() else ""
+            report[brain] = {"error": (out / "error.txt").read_text()[-1500:], "log": log}
+            continue
+        truth = load_truth(folders[brain], kind)
+        counts, reached, _ = score(kind, np.load(out / "candidates.npy"), folders[brain], truth)
+        counts["seconds"] = float((out / "seconds.txt").read_text())
+        counts["declared_recall"] = truth.meta["declared_recall"][kind]
+        report[brain] = counts
+        for name, (lost, total) in missed_by_class(kind, truth, reached).items():
+            before = missed.get(name, (0, 0))
+            missed[name] = (before[0] + lost, before[1] + total)
+    failed = [brain for brain in brains if "error" in report[brain]]
+    mean = None if failed else float(np.mean([report[brain]["recall"] for brain in brains]))
+    return {"kind": kind, "score": mean, "brains": {brain: report[brain] for brain in brains}, "missed": missed}
+
+
+def report_text(result):
+    """The report of an evaluation in a few lines; the search engine reads the end of a solution's output."""
+    kind, lines = result["kind"], []
+    name = "capsule splits" if kind == "split" else "capsule merge sites"
+    for brain, row in result["brains"].items():
+        if "error" in row:
+            lines.append(f"brain {brain}: FAILED\n{row['error'].strip()}")
+            continue
+        lines.append(f"brain {brain}: {row['reached']:,} of {row['errors']:,} {name} reached, recall {row['recall']:.4f} "
+                     f"(declared rule {row['declared_recall']:.4f}); {row['kept']:,} candidates kept of {row['returned']:,} "
+                     f"returned; precision {row['precision']:.4f}; {row['seconds']:.0f} s")
+    if result["missed"]:
+        lines.append("still without a candidate, all brains: " + "; ".join(
+            f"{name} {lost:,} of {total:,}" for name, (lost, total) in result["missed"].items()))
+    return "\n".join(lines)
+
+
+def run(propose, kind="split"):
+    """The last call of a solution of the search engine: evaluate the file that defines ``propose``
+    on the search brains and print the score. The file is read again and run in closed processes,
+    so nothing the solution computed outside ``propose`` and its helpers reaches the rule."""
+    source = Path(propose.__code__.co_filename).read_text()
+    work = Path("working") / f"evaluation_{os.getpid()}"
+    result = evaluate(source, kind, SEARCH, work, timeout_s=SEARCH_TIMEOUT_S)
+    shutil.rmtree(work, ignore_errors=True)          # the candidates of every solution would fill the workspace
+    print(report_text(result), flush=True)
+    if result["score"] is None:
+        raise RuntimeError("the rule failed on at least one brain; see the report above")
+    print(f"SEARCH_SCORE: {result['score']:.6f}", flush=True)
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--kind", required=True, choices=KINDS)
+    parser.add_argument("--rule", required=True, type=Path)
+    parser.add_argument("--brains", nargs="+", default=["search"], help="search, choice, test, or brain ids")
+    parser.add_argument("--work", type=Path, default=None, help="default results/work/<rule name>")
+    parser.add_argument("--json", type=Path, default=None, help="write the result here")
+    options = parser.parse_args()
+    brains = [brain for name in options.brains for brain in GROUPS.get(name, (name,))]
+    work = options.work or RESULTS / "work" / f"{options.rule.stem}_{options.kind}"
+    result = evaluate(options.rule.read_text(), options.kind, brains, work)
+    print(report_text(result))
+    print("SCORE: " + ("failed" if result["score"] is None else f"{result['score']:.6f}"))
+    if options.json:
+        options.json.write_text(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

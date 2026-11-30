@@ -1,0 +1,113 @@
+# Task: a rule that proposes merge candidates on a neuron fragment graph
+
+## Read this first
+
+This is not a machine-learning competition with a training table and a test set. You write ONE
+function, `propose(graph)`, that reads the skeleton graph of the automatic segmentation of a brain
+and returns candidate nodes where a segment may wrongly join two neurons. There is no model to
+train, no hold-out split to make and no `submission.csv`. A fixed evaluator scores your function;
+your program only has to define `propose` and call the evaluator (see "The program you write").
+Wherever your other instructions speak of a validation metric, a hold-out set, cross-validation,
+test predictions or a submission file, this section and "The program you write" take their place.
+
+## Background
+
+An automatic segmentation of a whole mouse brain (light-sheet microscopy of sparsely labelled
+neurons, axons and dendrites) cuts each neuron into pieces and sometimes joins pieces of two
+neurons. Every piece is a *segment*. The skeleton of a segment is one or more *fragments*:
+connected, tree-shaped paths of nodes sampled about every 4 um. Only fragments of at least 100 um
+are in the graph. A *merge error* is a place where one segment covers two different neurons. A
+proofreading pipeline first lists *candidates*, places on a segment where it may have to be cut,
+and judges them later. You design the rule that lists the candidates.
+
+For a few neurons per brain a human tracing exists. A merge site is reported where the fragment
+of a segment that follows one traced neuron leaves it and runs along another neuron. A merge site
+is *reached* when one of your candidates is a node of the site's segment within 20 um of the site.
+
+## The graph
+
+`propose(graph)` receives an object with numpy arrays (N nodes, E edges):
+
+- `graph.xyz` (N, 3) float64: position in um;
+- `graph.segment` (N,) int64: the segment id of a node; a node with a value <= 0 takes no part;
+- `graph.fragment` (N,) int64: the fragment (connected piece) a node belongs to; a segment has one or more fragments;
+- `graph.degree` (N,) int64: 1 is the tip of a fragment, 2 a node along a path, 3 or more a branch point;
+- `graph.edges` (E, 2) int64: pairs of node indices; an edge joins two nodes of one fragment.
+
+Fragments of different segments are never joined by an edge. Most of the graph belongs to neurons
+without a tracing, and you cannot tell which. The four brains:
+
+<<BRAIN_TABLE>>
+
+## What propose returns
+
+An integer array of shape (M,) of node indices. A node proposes a merge at its position on its
+segment. The nodes are read in order, repeats are ignored, and ONLY THE FIRST N DISTINCT NODES ARE
+KEPT, where N is the number of candidates the present rule produces on that brain (table above).
+The order is therefore your ranking: put first the nodes you believe in most. Fewer than N nodes
+are allowed. At most 20 x N entries are read.
+
+## Score
+
+The recall of a brain is the number of its merge sites reached by the kept nodes, divided by the
+number of its merge sites. `SEARCH_SCORE` is the mean recall of the four brains; higher is better.
+The evaluator also prints the precision (of the kept nodes on traced segments, the share that is
+at a merge site); it is not part of the score.
+
+## The present rule and the lines to beat
+
+The present rule is a hand-made heuristic with two families of nodes: every branch point (degree 3
+or more), and every node along a path that lies within 20 um of the tip of a fragment of another
+segment; both thinned to one node per 20 um on a segment. Its `SEARCH_SCORE` is <<DECLARED_SCORE>>.
+
+<<REFERENCE_LINES>>
+
+What the present rule leaves without a candidate on the four brains: <<MISSED>>.
+
+## Limits
+
+- `propose` runs in a closed process. It sees only `graph`: it cannot read files, use the network
+  or start processes. It may use numpy, scipy and networkx and the standard library. Ignore any
+  list of packages in your other instructions: torch, scikit-learn, xgboost, lightgbm and the like
+  are NOT installed.
+- Per brain <<TIME_LIMIT>> minutes of wall time and 48 GB of memory; the four brains run side by
+  side. The present rule takes about one minute on the largest brain. Vectorise: a Python loop
+  over all nodes is too slow, and a loop over branch points or fragment tips (several hundred
+  thousand) is affordable only when each step is cheap.
+- The rule must be deterministic and must hold no constant fitted to one brain. In the end it is
+  judged on brains you never see.
+
+## The program you write
+
+One Python file. It defines `propose(graph)` with the helpers it needs and ends with exactly this:
+
+```python
+if __name__ == "__main__":
+    import rule_evaluator
+    rule_evaluator.run(propose, kind="merge")
+```
+
+`rule_evaluator.run` reads your file again, runs `propose` on the four brains in closed processes,
+prints a short report and, as its last line, `SEARCH_SCORE: <number>`. That number is the
+validation metric of the solution. Do not compute or print another metric, do not write a
+submission file, do not cross-validate. The module-level code of your file is executed inside the
+closed process as well, so nothing outside the `if __name__ == "__main__":` block may read a file.
+
+Optional analysis. `./input/<brain>/truth/merge_sites.csv` lists the merge sites of the four
+brains (columns `neuron`, `segment_id`, `x_um`, `y_um`, `z_um`), and `./input/<brain>/graph/` holds
+the arrays as `xyz.npy`, `segment.npy`, `fragment.npy`, `degree.npy`, `edges.npy`. Inside the
+`if __name__ == "__main__":` block and BEFORE the call of `rule_evaluator.run`, your program may
+load them and print a short analysis, at most 1,500 characters, that helps to design the next
+rule. `propose` itself can never read them.
+
+## When you review an execution
+
+The metric is the number after `SEARCH_SCORE:` and it is maximized (`lower_is_better` is false).
+A run without that line has failed. In your summary repeat the recall of each brain, the counts of
+the line "still without a candidate", and the main finding of any analysis the program printed.
+
+## A working example: the present rule
+
+```python
+<<EXAMPLE>>
+```

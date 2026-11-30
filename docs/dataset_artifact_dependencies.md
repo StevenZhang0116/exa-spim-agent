@@ -320,7 +320,19 @@ older than the cache makes `plot_merge_blind_sites.py` stop with "the census pre
   checkpoint to the script's own source as well as to the cache, so an edit of
   `merge_candidate_pool_sweep.py`, its header included, recomputes all twelve brains; the split
   sweep binds its checkpoints to the cache only.
-- **Documents quoting numbers**: `proofreader_evolve/TODO.md` (pool counts in its data section),
+- **The rule search of `candidate/discovery/`** (2026-11-29): the arrays and truth tables its
+  evaluator reads (`candidate/discovery/results/{visible,hidden}/<brain>/`) are made from the cache
+  and from the brain's `candidate/results/<brain>/` (794495: `results/test_source/794495/` of that
+  folder), and `truth/meta.json` records the cache (path, size, date, SHA-256); nothing checks it
+  later. After a brain's cache changes, and after its `candidate/results/` are made again:
+  `candidate/discovery/build_packs.py --brain <b>` (794495: `prepare_test_brain.sh 794495`), then
+  `reference_lines.py --kind <kind>` (the table and the lines' kept candidates,
+  `results/references/<kind>/`). The number of candidates the declared rule produces, at
+  which every rule is compared, changes with the cache, so a finished search's figures for that
+  brain (`results/runs/<run>/summary.json`) no longer compare
+  ([candidate/discovery/README.md](../candidate/discovery/README.md)).
+- **Documents quoting numbers**: `proofreader_evolve/TODO.md` (pool counts in its data section;
+  its section 9 quotes dated figures of `candidate/`),
   `notebooks/merge_label_shadow_findings.md`, the feature specifications (item 5).
 
 ## 5. Verification after a rebuild

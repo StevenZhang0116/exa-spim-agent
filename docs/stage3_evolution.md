@@ -124,6 +124,11 @@ at the user's request, the same edits were also made on 794495 with the stored s
 latest post-analysis and with the depths tried on the brain itself, and on 2026-11-27 they were
 made again on its new segmentation: an exploratory look with full knowledge, not a validation,
 and fed back to no run; the edits themselves only read the brain's artifacts.
+On 2026-11-29 the user made it the test brain of the candidate-rule search in
+[candidate/discovery/](../candidate/discovery/README.md), outside any evolution run: the rule a
+search chose on other brains is run on it once per search (first on that day, for the split
+trial). That folder made its own candidates and capsule run from the brain's cache and changed
+none of its artifacts.
 794495 was used in discovery and detector fitting,
 and as a TRAIN brain of evolution runs in 2026-10; that stays part of the provenance. This
 paragraph is the home of the statement; other documents give it in one sentence and link here.

@@ -102,6 +102,7 @@ resource options explicitly and run one evolution run per allocation
 | [CodeOcean capsule 6960813](external/codeocean/capsule_6960813/README.md) | imported Arborist evaluation source, original attribution, data paths and known limitations; separate from the evolution workflow |
 | [evaluation/README.md](evaluation/README.md) | The CodeOcean capsule on our data: sampled comparison of GT/image sources of 794495, the capsule's skeleton metrics of its unproofread segmentation, and the first steps toward judging a policy's edits with those metrics (on 841260: upper bounds, and the merge cuts and joins of one finished run's policy; the same edits on 794495 as an exploratory look; status and open problems inside); not a validation of any policy |
 | [candidate/README.md](candidate/README.md) | The candidate stage as it is, measured on eight brains (2026-11-26): how many candidates the declared rules produce, how many are labeled 1, and how they stand against the merges and splits the CodeOcean capsule counts, which is the folder's standard since 2026-11-28 (a candidate is at 75% of the capsule's merge sites and pairs the sides of 82% of its splits; recall and precision per brain in [one figure](candidate/figures/precision_recall.png)); beside it the merge sites and the split count of the reference metric, which the labels follow; recomputed from the caches, independent of the pool tables |
+| [candidate/discovery/README.md](candidate/discovery/README.md) | Candidate rules found by a search (2026-11-29): an off-the-shelf search engine (AIDE with Claude Opus 5.5) writes rules, an evaluator scores them by the capsule at the declared rule's number of candidates; four brains for the search, four that choose, 794495 as the test. One trial, for split: the rule found reaches 94.4% of the capsule's splits on the test brain against the declared rule's 84.6% ([figure](candidate/discovery/figures/split_trial01.png)), and the declared rule's recall with 46% of its candidates there, about 60% on the other brains ([figure](candidate/discovery/figures/split_trial01_budget.png)); merge not searched; no pool, label or evolution run changed |
 | [proofreader_evolve/evaluation/README.md](proofreader_evolve/evaluation/README.md) | post-analysis: the final policy of a finished evolution run on 794495, latest result and history |
 
 Per-stage figures: [`agentic/discovery_workflow_diagram.png`](agentic/discovery_workflow_diagram.png),
@@ -134,7 +135,8 @@ exa-spim-agent/
 ├── docs/                       # the documents listed above, feature-scope contracts, literature notes
 ├── external/codeocean/         # attributed upstream source snapshots; see each capsule's README
 ├── evaluation/                # 794495 and the capsule: source audit, capsule metrics of the unproofread segmentation
-├── candidate/                  # the candidate rules measured: counts, labels, and the capsule's merges and splits
+├── candidate/                  # the candidate rules measured: counts, labels, and the capsule's merges and splits;
+│                               #          discovery/: candidate rules found by a search, judged by the capsule
 ├── metrics_out/                # official reference metrics per brain
 ├── figs/                       # generated figures
 ├── .claude/agents/             # subagent definitions used by the drivers

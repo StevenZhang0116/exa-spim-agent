@@ -237,6 +237,9 @@ Concrete, each one met while switching seven brains to denoised images.
   it made again on 2026-11-27 on the segmentation the two brains use since that day); none
   validates a policy. The open steps and problems of that work are listed in
   [its README](../evaluation/README.md#edits-judged-by-the-capsule-status-and-open-problems).
+- **The candidate rules are heuristics.** What they reach of the capsule's errors is measured in
+  [candidate/](../candidate/README.md). A candidate stage found by an agent, and what it would
+  ask of this folder, is deferred: section 9.
 - **Minor.** `notebooks/verify_add_cache_metrics.py` reports the canonical `SWC Run Length`
   in voxel units, so the column is not comparable with the cache's.
 
@@ -674,3 +677,61 @@ Open:
    raw runs use whole-brain holdouts only. Removing either means deciding about those arms.
 8. **Merge is not helped by any of this**: after the first accepted merge generations no merge
    candidate was beyond noise on TRAIN or on validation (section 7).
+
+## 9. Deferred: a candidate stage found by an agent (2026-11-28)
+
+The sites a policy ranks come from fixed heuristic rules, and evolution only orders that pool.
+[candidate/README.md](../candidate/README.md) measures the rules by the capsule: on 2026-11-28 they
+reach three of four merges and four of five splits on eight brains, which is the most any policy
+can find. The user wants that stage to become something an agent can discover, and set the order
+of work on 2026-11-28: "currently we only evaluate and discover based on the new cache files,
+using the new segments, no need to worry about the proofreader_evolve now". The discovery and its
+evaluation happen on the caches, judged by the capsule as in `candidate/`, and nothing in this
+folder changes for it. Listed here is what has to be settled before a discovered pool is given to
+an evolution run. None of it is designed or scheduled.
+
+The discovery itself exists since 2026-11-29 ([candidate/discovery/](../candidate/discovery/README.md)):
+a search engine writes candidate rules, scored by the capsule at the declared rule's number of
+candidates. Its one trial, for split, found a rule that reaches 94.4% of the capsule's splits on
+794495 against the declared rule's 84.6%, or the declared rule's recall with 46% of its candidates
+there (about 60% on the other brains). Three in ten of its candidates are not the declared
+rule's, and one in ten pairs nodes more than 200 um apart; items 2 to 5 below are what stands
+between that rule and a run.
+
+1. **Keeping the two stages apart.** Proposed on 2026-11-28 and not adopted: the candidate stage
+   answers where errors are that no candidate names, and the policy answers which of the named
+   sites are errors. The stage adds families of sites, each credited with the capsule errors it
+   newly reaches per candidate it adds; it gives no score and removes nothing. A stage that
+   enumerates sites and keeps the best-scored ones is a policy under another name. The split trial
+   of 2026-11-29 is of that second kind: its task asks for a ranked list and keeps the first as
+   many as the declared rule produces, so the rule it found scores its candidates (a cost made of
+   the graph's geometry, no labels, no images) and part of its gain is that order
+   ([candidate/discovery/README.md](../candidate/discovery/README.md), "What the trial does not
+   show"). Whether to keep that form or to search for the generation alone is undecided.
+2. **A figure that does not depend on the pool.** Average precision, AUROC, the seed baselines and
+   K (the positives of a pool) change with the pool, so a run on a discovered pool compares with
+   no earlier run, as after a source change (section 5). Needed before such a run: a figure
+   counted against the same errors whatever the pool, for example the errors among the first K
+   sites of a policy, or the capsule's figures after the policy's edits (the root
+   [evaluation/](../evaluation/README.md)).
+3. **One definition of an error for both stages.** `candidate/` counts the capsule's errors. The
+   labels of the pools follow the older version of the metric (`length_v2`,
+   `labeled_cache/policy.py`), and the two versions report different merges. A new candidate at a
+   site only the capsule counts is labeled 0, so what the discovered stage gains would count
+   against a policy. Labeling caches and pools by the capsule is a decision of its own: it needs
+   the user's go-ahead, and every table, receipt and baseline is made again after it.
+4. **The pool as an input of a run.** A run reads one declared rule per kind
+   (`candidate_pools.json`, `candidate_rules.py`, `harness/candidate_pools.py`); tables, sidecars
+   and receipts carry its digests. A discovered family needs a place where its rule is frozen and
+   recorded, new raw pools for every brain (`harness/raw_pool.py`), a new seed baseline, and the
+   rebuild order of [docs/dataset_artifact_dependencies.md](../docs/dataset_artifact_dependencies.md).
+5. **The roles of the brains.** `candidate/README.md` records that an exploration of single sites
+   meant to change the rules has to respect the roles of the brains. A discovery that explores
+   the validation brains leaves a later run without development-validation brains for the
+   discovered pool. The split trial of 2026-11-29 searched on four TRAIN brains only, ran its
+   five best rules on the validation brains 789202, 794491, 794493 and 841260 to choose one (the
+   five were 0.0001 apart there), and ran the chosen rule once on 794495: for a pool made by that
+   rule, those four brains have chosen the pool and 794495 has been its test.
+6. **Merge precision is not the candidate stage's to solve.** By the capsule 1.3% of the merge
+   candidates on evaluated segments are at a merge (2026-11-28). That is the ordering problem of
+   section 7, and added families lower the share further.

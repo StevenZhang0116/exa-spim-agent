@@ -29,12 +29,37 @@ reading changes with that: the caches, their labels, the pools and the runs are 
 
 Nothing here feeds an evolution run, and no cache, pool table or file of the capsule is changed.
 
+**What comes next, and what is left for later (the user, 2026-11-28).** The rules are heuristics,
+and the aim is a candidate stage that an agent can discover. For now that discovery and its
+evaluation use the caches only, judged by the capsule as above: "currently we only evaluate and
+discover based on the new cache files, using the new segments, no need to worry about the
+proofreader_evolve now". What a discovered stage would ask of the evolution runs (a figure that
+does not depend on the pool, one definition of an error for both stages, the pool as an input of a
+run, the roles of the brains) is listed as deferred in
+[proofreader_evolve/TODO.md](../proofreader_evolve/TODO.md), section 9.
+
+**The discovery (2026-11-29): [discovery/](discovery/README.md).** A search engine writes
+candidate rules and an evaluator scores them by the capsule, at the number of candidates the
+declared rule produces on each brain; the search sees the four TRAIN brains among the eight, the
+other four choose among its best rules, and 794495 is the test, used once. One trial has been run,
+for split: the rule it found reaches 94.4% of the capsule's splits on the test brain against the
+declared rule's 84.6%, and 92.9% against 85.8% on the four brains the search never saw, mostly by
+reaching unlabeled stretches longer than the declared rule's 80 um. Read the other way, it reaches
+the declared rule's recall with 46% of the declared rule's candidates on the test brain and with
+about 60% on the others. The rule returns a ranked list that is cut at the declared rule's number
+(it generates 3.3 to 4.2 times as many), so part of the gain is the order it gives its candidates.
+Merge has not been searched.
+The declared rules, the pools and every number of this folder are unchanged by it.
+
 **Brains.** Eight: 754610, 754612, 754613, 802449, 789202, 794491, 794493, 841260. 794495 is
-left out as everywhere, and 747807, 750318 and 751473 by the user's choice for this analysis
+left out of this folder's measurement as everywhere (in `discovery/` it is the test brain, by the
+user's decision of 2026-11-29, with its candidates and capsule run under `discovery/results/`),
+and 747807, 750318 and 751473 by the user's choice for this analysis
 ("these brains are old"). The roles of the brains in the evolution runs (TRAIN or development
 validation) are not considered here (the user, 2026-11-26): the numbers are counts of the rules'
 output, no model is fitted or compared. An exploration of single sites that is meant to change
-the rules would have to respect those roles.
+the rules would have to respect those roles; `discovery/` does, its search reads the TRAIN brains
+only.
 
 **Independent of other results.** Everything is computed again inside this folder: the
 candidates are enumerated from the caches, the capsule is run on graphs written here, and every
@@ -57,6 +82,7 @@ site list) into `reference_comparison.json`.
 | `compare_with_reference.py` | step 6: the reference metric (the older version of the capsule's package, which the labels follow) beside the candidates and the capsule: its merge sites against the merge candidates and the capsule's merge sites, and its split count before and after the joins against the capsule's | yes |
 | `plot_precision_recall.py` | the figure: recall and precision of the candidates by the capsule, per brain and per kind, from `results/summary.csv`; it states that the candidates come from heuristic rules and gives each rule in a sentence, written from the parameters in the brains' `candidates.json` | yes |
 | `run_brain.sh` | steps 1 to 4 for one brain, each in its environment | yes |
+| `discovery/` | candidate rules found by a search and judged by the capsule: code, task texts, figure and results of its own ([discovery/README.md](discovery/README.md)); it reads this folder's `results/<brain>/` and writes only inside `discovery/` | yes (its `results/` is ignored) |
 | `README.md` | this file, with the results | yes |
 | `figures/precision_recall.png` | the figure of `plot_precision_recall.py`, shown at the head of the results | yes |
 | `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`; `unedited/capsule/split_places.csv`, the places of the capsule's splits); `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `split_places_vs_candidates.csv`, `split_candidates_at_capsule_splits.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json` | no (`results/` is ignored) |

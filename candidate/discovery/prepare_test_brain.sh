@@ -1,0 +1,40 @@
+#!/bin/bash
+# The test brain of the discovery through the steps that a brain of candidate/ goes through, with
+# everything written under candidate/discovery/results/, so that the tables of candidate/ keep their
+# eight brains:
+#
+#     bash candidate/discovery/prepare_test_brain.sh 794495 > candidate/discovery/results/logs/prepare_794495.log 2>&1
+#
+# Steps 1 to 4 of candidate/README.md (the declared candidates in panda; the segments under ground
+# truth and the capsule on the unedited cache graph, with the places of its splits, in the capsule's
+# environment), then the brain's arrays and truth tables (build_packs.py). No rule of a search is
+# evaluated here.
+set -euo pipefail
+
+BRAIN=$1
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+OUT=$REPO/candidate/discovery/results/test_source/$BRAIN
+PANDA=${PANDA_PYTHON:-/home/zihan.zhang/.conda/envs/panda/bin/python}
+CAPSULE=${CAPSULE_PYTHON:-/allen/programs/mindscope/workgroups/auto-model/zihan.zhang/exaspim-agent/conda_envs/arborist_eval/bin/python}
+export PYTHONNOUSERSITE=1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
+
+cd "$REPO"
+mkdir -p "$OUT"
+step() { printf '\n===== %s  %s  %s =====\n' "$BRAIN" "$(date '+%F %T')" "$1"; }
+
+step "1 candidates of the declared rules"
+"$PANDA" -u candidate/enumerate_candidates.py --brain "$BRAIN" --out "$OUT"
+
+step "2 segments under ground truth, as the capsule labels them"
+"$CAPSULE" -s -u evaluation/run_capsule_original.py --brain "$BRAIN" --segments-only --out "$OUT/capsule_segments"
+
+step "3 the cache graph for the capsule"
+"$PANDA" -u candidate/build_capsule_inputs.py --brain "$BRAIN" --results "$OUT"
+
+step "4 the capsule on the unedited graph, keeping the places of its splits"
+"$CAPSULE" -s -u evaluation/run_capsule_original.py --brain "$BRAIN" --overwrite --split-places \
+    --fragments "$OUT/unedited/fragments.zip" --out "$OUT/unedited/capsule"
+
+step "5 arrays and truth tables"
+"$PANDA" -u candidate/discovery/build_packs.py --brain "$BRAIN" --source "$OUT"
+step "done"
