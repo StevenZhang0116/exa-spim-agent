@@ -1,7 +1,8 @@
 """Choose a rule of a finished search on the brains kept for the choice, and test it once.
 
-The search (``run_search.py``) saw four brains, and the score it recorded for a solution was read by
-a model from the solution's output. Nothing of that is reported. Here, from the code of the solutions:
+The search (``run_search.py``) saw four brains, and the score its engine recorded for a solution
+guided the search (AIDE's is read by a model from the solution's output). Nothing of that is
+reported. Here, from the code of the solutions, whichever engine wrote them:
 
 1. **Scored again.** The ``--rescore`` solutions with the highest recorded score are run again on
    the search brains by the evaluator. A solution whose new score is not its recorded score is
@@ -26,8 +27,17 @@ that cut was never what the search was scored on.
 Written to the run's folder: ``chosen_rule.py``, ``summary.json``, ``summary.md`` and
 ``budget_curve.csv``. Every run of a search's rules on the brains that choose and on the test
 brain is added to ``results/hidden_use.log``. Steps are
-those of the search engine's journal, which counts from 0; ``summary.md`` gives the chosen solution
-by its place in the search as well (step + 1, the number in the search's step log).
+those of the engine's record of the search, which counts from 0; ``summary.md`` gives the chosen
+solution by its place in the search as well (step + 1, the number in the search's step log).
+
+The solutions of a stage (scored again; the choice) are evaluated ``--jobs`` at a time, each in a
+process of its own that makes the evaluation this process makes when they run one after another
+(``--jobs 1``). The default of 5 is, with four brains a solution, one process per core of a 20-core
+allocation. The evaluator's limits are per brain and by the clock, so a solution can fail beside
+others for want of the machine alone: one that fails beside others is evaluated again by itself
+once the others have ended, and that result is its result. The number at a time therefore changes
+how long a stage takes and the seconds a rule is measured to take on a brain, never a score. The
+test makes one evaluation at a time.
 
 Run on a compute node in the environment of the search engine, from the repository root:
 
@@ -35,9 +45,15 @@ Run on a compute node in the environment of the search engine, from the reposito
     python -u candidate/discovery/choose_and_test.py --run split_trial01 --test
 """
 import argparse
+import ctypes
+import importlib
 import json
+import os
+import pickle
 import shutil
+import signal
 import sys
+import traceback
 from datetime import datetime
 from pathlib import Path
 
@@ -52,6 +68,7 @@ from reference_lines import LINES, RULES, line_folder, same_as_stored, with_cons
 DRAWS = 2000
 SAME = 5e-7                 # a recorded score is printed with six decimals
 MEMORY_GB = 120             # per brain outside the search: the largest brain has 2.3 times the nodes of a search brain
+JOBS = 5                    # solutions evaluated at a time: with four brains each, one process per core of a 20-core allocation
 # where the chosen rule's candidates of a group of brains are kept in the run's folder
 WORK = {"search": "rescored/step_{step}", "choice": "choice/step_{step}", "test": "test/chosen"}
 GROUP_WORDS = {"search": "search brains", "choice": "brains that choose", "test": "test brain"}
@@ -65,24 +82,24 @@ def parse_args():
     parser.add_argument("--run", required=True, help="the run's folder under results/runs")
     parser.add_argument("--rescore", type=int, default=10)
     parser.add_argument("--top", type=int, default=5)
+    parser.add_argument("--jobs", type=int, default=JOBS, help="solutions evaluated at a time when they are scored again and "
+                        "in the choice; 1 for one after another")
     parser.add_argument("--test", action="store_true")
     return parser.parse_args()
 
 
+def engine_of(run):
+    """The module of the engine that made a run (``engine.json`` of the run's folder; a run from
+    before engines could be chosen is AIDE's)."""
+    path = run / "engine.json"
+    name = json.loads(path.read_text())["engine"] if path.exists() else "aide"
+    return importlib.import_module(f"engine_{name}")
+
+
 def solutions(run):
-    """The solutions of a run's journal, with its kind."""
-    folders = [folder for folder in sorted((run / "logs").iterdir()) if (folder / "journal.json").exists()]
-    if len(folders) != 1:
-        sys.exit(f"{run / 'logs'} holds {len(folders)} journals, expected one")
-    journal = json.loads((folders[0] / "journal.json").read_text())
-    parents = journal.get("node2parent", {})
-    by_id = {node["id"]: node["step"] for node in journal["nodes"]}
-    table = pd.DataFrame([{
-        "step": node["step"], "failed": bool(node["is_buggy"]),
-        "recorded": None if node["is_buggy"] or not node.get("metric") else node["metric"]["value"],
-        "parent": by_id.get(parents.get(node["id"])), "seconds": node.get("exec_time"),
-        "plan": " ".join((node.get("plan") or "").split()), "code": node["code"]} for node in journal["nodes"]])
-    return table, folders[0].name.split("-", 1)[1]
+    """The solutions of a run as its engine recorded them (step, failed, recorded, parent, seconds,
+    plan, code), with the run's kind. Steps count from 0."""
+    return engine_of(run).solutions(run)
 
 
 def note_use(run, what, brains, steps):
@@ -257,41 +274,134 @@ def group_rows(name, result, brains):
         "errors", "reached", "recall", "kept", "kept_evaluated", "at_error", "precision", "seconds")}} for brain in brains]
 
 
+def _evaluate_and_leave(job, out):
+    """In a forked process: one evaluation as the choosing process makes it, its result left in ``out``."""
+    code = 1
+    try:
+        ctypes.CDLL(None).prctl(1, signal.SIGKILL)       # PR_SET_PDEATHSIG, as a rule's own process: do not outlive the choosing process
+        partial = out.with_name(out.name + ".partial")
+        partial.write_bytes(pickle.dumps(evaluator.evaluate(**job)))
+        os.replace(partial, out)
+        code = 0
+    except BaseException:
+        traceback.print_exc()
+    finally:
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(code)
+
+
+def why_failed(result):
+    """In a few words why an evaluation failed: per brain the last line of its error."""
+    if result is None:
+        return "its process left no result"
+    return "; ".join(f"{brain}: {(row['error'].strip().splitlines() or ['no message'])[-1][:160]}"
+                     for brain, row in result["brains"].items() if "error" in row)
+
+
+def evaluate_each(jobs, at_once, said, again):
+    """Evaluate solutions, ``at_once`` of them at a time. ``jobs`` is ``{step: the arguments of
+    rule_evaluator.evaluate}``; returns ``{step: its result}`` in the order of ``jobs``, and calls
+    ``said(step, result)`` when a solution has its result.
+
+    Each solution is evaluated in a process of its own, forked here, which calls the evaluator as this
+    process does when they run one after another: a process per brain, the same limits. The limits
+    are per brain and by the clock and the processes share one machine, so a solution can fail beside
+    others where it would not by itself. One that fails on a brain beside others, or whose process
+    leaves no result, is evaluated again by this process once the others have ended, after
+    ``again(step, the failed result or None)``, and that result is its result."""
+    results, beside = {}, at_once > 1 and len(jobs) > 1
+    if beside:
+        waiting, running = list(jobs), {}
+        try:
+            while waiting or running:
+                while waiting and len(running) < at_once:
+                    step = waiting.pop(0)
+                    out = Path(jobs[step]["work"]) / "result.pkl"
+                    out.unlink(missing_ok=True)
+                    sys.stdout.flush()
+                    sys.stderr.flush()
+                    pid = os.fork()
+                    if pid == 0:
+                        _evaluate_and_leave(jobs[step], out)
+                    running[pid] = (step, out)
+                pid, _ = os.wait()
+                if pid not in running:
+                    continue
+                step, out = running.pop(pid)
+                result = pickle.loads(out.read_bytes()) if out.exists() else None
+                out.unlink(missing_ok=True)
+                if result is not None and result["score"] is not None:
+                    results[step] = result
+                    said(step, result)
+                else:
+                    results[step] = None
+                    again(step, result)
+        finally:                                         # interrupted from outside: leave no evaluation running
+            for pid in running:
+                os.kill(pid, signal.SIGKILL)
+                os.waitpid(pid, 0)
+    for step, job in jobs.items():                       # one after another: all of them, or those that failed beside others
+        if results.get(step) is None:
+            results[step] = evaluator.evaluate(**job)
+            said(step, results[step])
+    return {step: results[step] for step in jobs}
+
+
 def choose(options, run, table, kind):
     good = table[~table["failed"] & table["recorded"].notna()].drop_duplicates("code").sort_values(
         ["recorded", "step"], ascending=[False, True]).head(options.rescore)
     if good.empty:
         sys.exit("the run has no working solution")
-    rescored = []
-    for row in good.itertuples():
-        result = evaluator.evaluate(row.code, kind, evaluator.SEARCH, run / "rescored" / f"step_{row.step}",
-                                    timeout_s=evaluator.SEARCH_TIMEOUT_S)
-        rescored.append({"step": int(row.step), "recorded": float(row.recorded), "search": result["score"],
-                         "same": result["score"] is not None and abs(result["score"] - row.recorded) < SAME,
-                         "result": result})
-        print(f"step {row.step}: recorded {row.recorded:.6f}, scored again "
+    recorded = {int(row.step): float(row.recorded) for row in good.itertuples()}
+    code = {int(row.step): row.code for row in good.itertuples()}
+    alone = {"search": [], "choice": []}
+
+    def by_itself(group, step, result):
+        alone[group].append({"step": step, "why": why_failed(result)})
+        print(f"step {step}: failed beside others on the {GROUP_WORDS[group]} ({alone[group][-1]['why']}); "
+              "to be evaluated again by itself", flush=True)
+        if group == "choice":
+            note_use(run, "choice, again by itself", evaluator.CHOICE, [step])
+
+    def scored_again(step, result):
+        print(f"step {step}: recorded {recorded[step]:.6f}, scored again "
               + ("failed" if result["score"] is None else f"{result['score']:.6f}"), flush=True)
+
+    results = evaluate_each({step: dict(source=code[step], kind=kind, brains=evaluator.SEARCH, work=run / "rescored" / f"step_{step}",
+                                        timeout_s=evaluator.SEARCH_TIMEOUT_S) for step in recorded},
+                            options.jobs, scored_again, lambda step, result: by_itself("search", step, result))
+    rescored = [{"step": step, "recorded": recorded[step], "search": results[step]["score"],
+                 "same": results[step]["score"] is not None and abs(results[step]["score"] - recorded[step]) < SAME,
+                 "result": results[step]} for step in recorded]
     ranked = sorted((entry for entry in rescored if entry["search"] is not None), key=lambda entry: (-entry["search"], entry["step"]))
     finalists = ranked[:options.top]
     note_use(run, "choice", evaluator.CHOICE, [entry["step"] for entry in finalists])
+    search = {entry["step"]: entry["search"] for entry in finalists}
+
+    def on_the_choice(step, result):
+        print(f"step {step}: search {search[step]:.6f}, on the brains that choose "
+              + ("failed" if result["score"] is None else f"{result['score']:.6f}"), flush=True)
+
+    results = evaluate_each({step: dict(source=code[step], kind=kind, brains=evaluator.CHOICE, work=run / "choice" / f"step_{step}",
+                                        memory_gb=MEMORY_GB) for step in search},
+                            options.jobs, on_the_choice, lambda step, result: by_itself("choice", step, result))
     for entry in finalists:
-        code = table.loc[table["step"] == entry["step"], "code"].iloc[0]
-        entry["choice_result"] = evaluator.evaluate(code, kind, evaluator.CHOICE, run / "choice" / f"step_{entry['step']}",
-                                                    memory_gb=MEMORY_GB)
+        entry["choice_result"] = results[entry["step"]]
         entry["choice"] = entry["choice_result"]["score"]
-        print(f"step {entry['step']}: search {entry['search']:.6f}, on the brains that choose "
-              + ("failed" if entry["choice"] is None else f"{entry['choice']:.6f}"), flush=True)
     working = [entry for entry in finalists if entry["choice"] is not None]
     if not working:
         sys.exit("no finalist ran on the brains that choose")
     chosen = max(working, key=lambda entry: (entry["choice"], -entry["step"]))
     (run / "chosen_rule.py").write_text(table.loc[table["step"] == chosen["step"], "code"].iloc[0])
     rows = (group_rows("chosen", chosen["result"], evaluator.SEARCH) + group_rows("chosen", chosen["choice_result"], evaluator.CHOICE))
-    done = json.loads((run / "done.json").read_text()) if (run / "done.json").exists() else {}
+    done = {name: json.loads((run / name).read_text()) if (run / name).exists() else {} for name in ("engine.json", "done.json")}
     summary = {
         "run": run.name, "kind": kind, "date": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "model": done.get("model"), "search_minutes": done.get("minutes"),
+        "model": done["done.json"].get("model") or done["engine.json"].get("model"),
+        "search_minutes": done["done.json"].get("minutes"),
         "solutions": int(len(table)), "failed": int(table["failed"].sum()),
+        "jobs": options.jobs, "again_by_itself": alone,
         "rescored": [{key: entry[key] for key in ("step", "recorded", "search", "same")} for entry in rescored],
         "finalists": [{key: entry[key] for key in ("step", "search", "choice")} for entry in finalists],
         "chosen_step": chosen["step"],
@@ -345,9 +455,10 @@ def markdown(summary):
     rows["group"] = rows["brain"].map(group)
     lines_in_order = list(dict.fromkeys(rows["line"]))
     text = [f"# {summary['run']}: the chosen {kind} rule against the reference lines", "",
-            f"Recall by the capsule with as many candidates kept as the declared rule produces. "
-            f"Chosen: solution {summary['chosen_step'] + 1} of the search's {summary['solutions']} "
-            f"(step {summary['chosen_step']} of its journal, which counts from 0; {summary['failed']} solutions failed).", "",
+            f"Recall by the capsule with as many candidates kept as the declared rule produces. Search engine: "
+            f"{summary['engine_words']} with {summary.get('model') or 'a language model'}. "
+            f"Chosen: {summary['chosen_place']} "
+            f"(step {summary['chosen_step']} of the search's record, which counts from 0; {summary['failed']} solutions failed).", "",
             "| Line | search brains (mean) | brains that choose (mean) | test brain |", "|---|---|---|---|"]
     means = rows.groupby(["line", "group"])["recall"].mean().unstack()
     for line in lines_in_order:
@@ -442,6 +553,9 @@ def main():
         summary = choose(options, run, table, kind)
     if options.test:
         summary = test(run, summary)
+    engine = engine_of(run)
+    summary["engine"], summary["engine_words"] = engine.NAME, engine.WORDS
+    summary["chosen_place"] = engine.place(summary["chosen_step"], table)
     summary = describe_groups(run, summary)
     (run / "summary.md").write_text(markdown(summary))
     print((run / "summary.md").read_text())

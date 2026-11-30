@@ -251,8 +251,8 @@ def comparison_figure(run, summary, table, name, out=None):
     low = 1 - (band_top + band_height) / height
     figure.add_artist(Rectangle((0.03, low), 0.94, band_height / height, transform=figure.transFigure, color=band, lw=0))
     figure.add_artist(Rectangle((0.03, low), 0.004, band_height / height, transform=figure.transFigure, color=colour, lw=0))
-    figure.text(0.042, 1 - (band_top + 0.23) / height, f"The rule (found by AIDE with {summary.get('model') or 'a language model'}, "
-                f"solution {summary['chosen_step'] + 1} of {summary['solutions']})", color=INK, fontsize=10.5, fontweight="bold")
+    figure.text(0.042, 1 - (band_top + 0.23) / height, f"The rule (found by {summary['engine_words']} with "
+                f"{summary.get('model') or 'a language model'}, {summary['chosen_place']})", color=INK, fontsize=10.5, fontweight="bold")
     figure.text(0.042, 1 - (band_top + 0.31) / height, "\n".join(sentence), color=INK, fontsize=8.6, va="top", linespacing=1.35)
     legend_row(figure, legend, 0.14, 1 - legend_at / height, height)
     figure.text(0.03, 0.10 / height, f"Numbers of candidate/discovery/results/runs/{name}/summary.json and "

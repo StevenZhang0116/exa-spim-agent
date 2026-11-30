@@ -1,5 +1,6 @@
 # Task: a rule that proposes merge candidates on a neuron fragment graph
 
+[[only aide]]
 ## Read this first
 
 This is not a machine-learning competition with a training table and a test set. You write ONE
@@ -10,6 +11,16 @@ your program only has to define `propose` and call the evaluator (see "The progr
 Wherever your other instructions speak of a validation metric, a hold-out set, cross-validation,
 test predictions or a submission file, this section and "The program you write" take their place.
 
+[[end]]
+[[only shinka]]
+## Read this first
+
+You improve ONE Python program. It defines `propose(graph)`, which reads the skeleton graph of the
+automatic segmentation of a brain and returns candidate nodes where a segment may wrongly join two
+neurons. There is no model to train and no data file to read. A fixed evaluator runs `propose` on
+four brains and gives back a score and a short report (see "The program you edit").
+
+[[end]]
 ## Background
 
 An automatic segmentation of a whole mouse brain (light-sheet microscopy of sparsely labelled
@@ -66,10 +77,17 @@ What the present rule leaves without a candidate on the four brains: <<MISSED>>.
 
 ## Limits
 
+[[only aide]]
 - `propose` runs in a closed process. It sees only `graph`: it cannot read files, use the network
   or start processes. It may use numpy, scipy and networkx and the standard library. Ignore any
   list of packages in your other instructions: torch, scikit-learn, xgboost, lightgbm and the like
   are NOT installed.
+[[end]]
+[[only shinka]]
+- `propose` runs in a closed process. It sees only `graph`: it cannot read files, use the network
+  or start processes. It may use numpy, scipy and networkx and the standard library; nothing else
+  is installed for it.
+[[end]]
 - Per brain <<TIME_LIMIT>> minutes of wall time and 48 GB of memory; the four brains run side by
   side. The present rule takes about one minute on the largest brain. Vectorise: a Python loop
   over all nodes is too slow, and a loop over branch points or fragment tips (several hundred
@@ -77,6 +95,24 @@ What the present rule leaves without a candidate on the four brains: <<MISSED>>.
 - The rule must be deterministic and must hold no constant fitted to one brain. In the end it is
   judged on brains you never see.
 
+[[only shinka]]
+## The program you edit
+
+One Python module. Everything the rule needs stands between the lines `# EVOLVE-BLOCK-START` and
+`# EVOLVE-BLOCK-END`: the imports, the constants, the helper functions and `propose(graph)`, which
+the module must define. The module has no main block, and nothing in it may read a file: the whole
+module is executed inside the closed process, and only what `propose` returns is used. The program
+you start from is the present rule.
+
+With a program you are shown its `combined_score`, which is `SEARCH_SCORE` in percent (the mean
+recall of the four brains times 100), a few figures of the same evaluation, and the evaluator's
+report as text feedback. In the report a line per brain gives the merge sites reached, the recall
+beside the present rule's, the candidates kept of those returned, the precision and the time
+`propose` took. The line "still without a candidate" counts the merge sites that no kept candidate
+reaches on the four brains together. A program that fails on a brain (an exception, the time
+limit, the memory limit) has no score, and the report holds the error instead.
+[[end]]
+[[only aide]]
 ## The program you write
 
 One Python file. It defines `propose(graph)` with the helpers it needs and ends with exactly this:
@@ -111,3 +147,4 @@ the line "still without a candidate", and the main finding of any analysis the p
 ```python
 <<EXAMPLE>>
 ```
+[[end]]

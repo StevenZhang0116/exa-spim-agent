@@ -127,8 +127,10 @@ and fed back to no run; the edits themselves only read the brain's artifacts.
 On 2026-11-29 the user made it the test brain of the candidate-rule search in
 [candidate/discovery/](../candidate/discovery/README.md), outside any evolution run: the rule a
 search chose on other brains is run on it once per search (first on that day, for the split
-trial). That folder made its own candidates and capsule run from the brain's cache and changed
-none of its artifacts.
+trial `split_trial01`, and on 2026-11-30 for `split_trial02`; setting two searches side by side
+on it describes them, and choosing between searches by it would make it a brain that chooses).
+That folder made its own candidates and capsule run from the brain's cache and changed none of its
+artifacts.
 794495 was used in discovery and detector fitting,
 and as a TRAIN brain of evolution runs in 2026-10; that stays part of the provenance. This
 paragraph is the home of the statement; other documents give it in one sentence and link here.
