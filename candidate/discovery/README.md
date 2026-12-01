@@ -86,10 +86,10 @@ in random order; for merge, nodes at random.
 | `engine_aide.py`, `engine_shinka.py` | one module per engine with the same functions: its configuration, its self-test, the search, and the reading of a run's solutions for `choose_and_test.py` | yes |
 | `shinka_evaluate.py` | the evaluation ShinkaEvolve has made of a program: its source goes to `rule_evaluator`, the score and the report come back as the two files the engine reads | yes |
 | `choose_and_test.py` | the solutions scored again, the choice (the solutions of a stage several at a time, `--jobs`), the test; what the chosen rule and the declared rule each leave without a candidate; the recall of every line with fewer or more candidates than the declared rule's number | yes |
-| `plot_trial.py` | the figures of a run of either kind, from its `summary.json`, `budget_curve.csv` and the chosen rule's stored output (panda; no rule is run): recall and precision per brain and role in three bars, the declared rule, the chosen rule with as many candidates and the chosen rule with all it generates, each with the number of candidates it stands for; and recall by the number of candidates kept. `load_run`, `comparison_figure`, `budget_figure` and `whole_output` can be called from other code | yes |
+| `plot_trial.py` | the figures of a run of either kind, from its `summary.json`, `budget_curve.csv` and the chosen rule's stored output (panda; no rule is run): recall and precision per brain and role in three bars, the declared rule, the chosen rule with as many candidates and the chosen rule with all it generates, each with the number of candidates it stands for; and recall by the number of candidates kept. With `--progress`, the searches of several runs of one kind step by step in one figure, read from each engine's own record of its search, so a run needs no choice or test for it. `load_run`, `comparison_figure`, `budget_figure`, `whole_output`, `search_record` and `progress_figure` can be called from other code | yes |
 | `compare_runs.py` | two runs side by side, counted from the stored outputs of their chosen rules (panda; no rule is run): recall per brain and group with an interval of the difference between the runs, what each rule never generates and what it places after the cut, and what the two kept lists share; prints Markdown | yes |
 | `prepare_test_brain.sh` | the test brain through steps 1 to 4 of `candidate/`, written under this folder | yes |
-| `figures/<run>.png`, `figures/<run>_budget.png` | the figures of `plot_trial.py`, shown in the results | yes |
+| `figures/<run>.png`, `figures/<run>_budget.png`, `figures/<kind>_search_progress.png` | the figures of `plot_trial.py`, shown in the results | yes |
 | `results/visible/<brain>/`, `results/hidden/<brain>/` | `graph/*.npy` and `truth/` (the capsule's merge sites and splits, the evaluated segments, the declared candidates, `meta.json`) | no (`results/` is ignored) |
 | `results/references_<kind>.csv` | the reference lines, one row per line and brain | no |
 | `results/references/<kind>/<line>/<brain>/` | each reference line's candidates in the order its file returns them (`candidates.npy`); read by `choose_and_test.py` for the recall at other numbers of candidates, so they are kept (1.1 GB) | no |
@@ -243,11 +243,13 @@ declared split rule on the four search brains, 5 s for the rule of `split_trial0
 that of `split_trial02`, whose lists are three times as long and whose evaluation takes eight
 minutes.
 
-**What this does not show.** No search has been made with this report. One further run could not
-show that it helps, since each setting has one run; it can show whether solutions that repeat a
-score, and plans that ask for reach where the list already holds the error, become rarer. A run
-with it differs from `split_trial01` and `split_trial02` in this as well as in whatever else is
-changed. The paragraph "Optional analysis" of AIDE's task text is as it was.
+**What this does not show.** No finished search has this report: the first with it, `split_trial03`
+(AIDE, the settings of `split_trial01`), was started on 2026-11-30 and is not in this document. One
+run could not show that the report helps, since each setting has one run; it can show whether
+solutions that repeat a score, and plans that ask for reach where the list already holds the
+error, become rarer. A run with it differs from `split_trial01` and `split_trial02` in this as
+well as in whatever else is changed. The paragraph "Optional analysis" of AIDE's task text is as
+it was.
 
 ## Procedure
 
@@ -272,8 +274,10 @@ $PY -u candidate/discovery/run_search.py --kind split --engine $ENGINE --steps 4
 $PY -u candidate/discovery/choose_and_test.py --run $RUN > $RUNS/$RUN.choose.log 2>&1
 bash candidate/discovery/prepare_test_brain.sh 794495
 $PY -u candidate/discovery/choose_and_test.py --run $RUN --test > $RUNS/$RUN.test.log 2>&1
-# 5. the two figures (panda, a minute); first write the rule in a sentence into $RUNS/$RUN/rule_in_words.txt
+# 5. the run's two figures (panda, a minute); first write the rule in a sentence into $RUNS/$RUN/rule_in_words.txt;
+#    then the searches of the kind's runs step by step, in one figure (seconds; needs no choice or test)
 $PANDA candidate/discovery/plot_trial.py --run $RUN
+$PANDA candidate/discovery/plot_trial.py --progress split_trial01 split_trial02
 # 6. beside an earlier run, from the stored outputs of the two chosen rules (panda, four minutes)
 $PANDA candidate/discovery/compare_runs.py split_trial01 $RUN > $RUNS/$RUN/against_split_trial01.md
 ```
@@ -816,6 +820,21 @@ difference to the declared rule as its summary has it.
   brains, of which 49,725 are at a split; for the rule of `split_trial01` 71,834 and 48,570, for
   the declared rule 72,888 and 42,669.
 * **Twice the computing.** 14 to 2,005 s a brain against 9 to 937 s.
+
+![The split searches step by step](figures/split_search_progress.png)
+
+**The two searches step by step** (`plot_trial.py --progress split_trial01 split_trial02`, from each
+engine's own record of its search). A dot is a solution at the score the search was given for it,
+the mean recall of the search brains with N candidates kept, and a line is the best so far. After
+ten solutions AIDE had 0.9152 and ShinkaEvolve 0.9214, against the declared rule's 0.8448. The
+thirty that followed added 1.35 and 1.10 points, 0.69 of ShinkaEvolve's in one step (program 26),
+and the last ten 0.1 point in each run. A ring is a solution that scored exactly as an earlier one,
+nine in each run. These are the searches' own scores, which only rise along a line. The right
+panel is the test brain on the same scale. A run has one solution there, its chosen one, because
+the test brain is used once per run, so the panel holds a star a run and no line: 0.9442 and
+0.9563 against the declared rule's 0.8460, with the first N of a list kept as at the left (with
+all that the two rules generate, 0.9780 and 0.9942). How the solutions before the chosen one do on
+a brain outside the search is not known; it would take running each of them there.
 
 **What the comparison cannot say.** One run was made with each engine, and the two runs differ in
 more than the engine: where the search starts (the declared rule as the first program, or as an
