@@ -4,7 +4,9 @@ AIDE (WecoAI/aideml) searches a tree of solutions: a few first drafts, then at e
 solution so far is improved, or a failed one is repaired. A solution here is one Python file that
 defines ``propose(graph)`` and ends by calling ``rule_evaluator.run``, which prints the score AIDE
 reads. Its agent, prompts and search policy are used as they are; this module supplies the
-configuration and the loop of ``aide.run`` without its full-screen display.
+configuration and the loop of ``aide.run`` without its full-screen display. AIDE does not tell a
+solution which solution it was made from, so the evaluator's report sets a solution beside the
+best-scoring one before it, which is the one AIDE improves.
 
 The score AIDE records is read by a model from a solution's output. It guides the search and is
 not reported: ``choose_and_test.py`` scores the solutions again from their code.

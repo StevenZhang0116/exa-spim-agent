@@ -59,7 +59,9 @@ last two 3.9 to 4.8 times), so part of the gain is the order a rule gives its ca
 splits the second rule misses, nine in ten have a candidate further down its list. The two runs
 of one setting differ by 0.2 to 0.5 points and the other settings have one run each, so no
 difference of that size between runs can be given to the engine, the report or the length of a
-search. Merge has not been searched.
+search. Merge has not been searched. The report was extended once more on 2026-12-01 (what each
+class of errors costs of the score, and what a rule won and lost against the rule it was made
+from); no search has been made with it.
 The declared rules, the pools and every number of this folder are unchanged by it.
 
 **Brains.** Eight: 754610, 754612, 754613, 802449, 789202, 794491, 794493, 841260. 794495 is

@@ -15,6 +15,9 @@ search may see are the same for every engine:
   the model.
 * A rule itself runs one level further in: ``rule_evaluator`` executes it in closed processes that
   see nothing but a graph.
+* The evaluator keeps the errors each rule reached on the search brains in the run's folder
+  (``reached/``, named to it by ``CANDIDATE_REACHED``), so that its report can set a rule beside the
+  rule it was made from. A closed process cannot read that folder.
 
 The engines (``--engine``), one module each: ``aide`` (``engine_aide.py``, a tree search over whole
 solutions) and ``shinka`` (``engine_shinka.py``, ShinkaEvolve: an evolving archive of programs).
@@ -199,6 +202,8 @@ def main():
         "name": name, "kind": options.kind, "engine": options.engine, "model": options.model,
         "started": datetime.now().astimezone().isoformat(timespec="seconds")}, indent=2))
     os.environ["CANDIDATE_VISIBLE"] = str(evaluator.RESULTS / "visible")
+    (run / "reached").mkdir(exist_ok=True)               # what each rule of the search reached, for the report of the rules after it
+    os.environ["CANDIDATE_REACHED"] = str(run / "reached")
     os.environ["TMPDIR"] = str(run / "tmp")
     state = engine.prepare(options, run, task)
 

@@ -15,7 +15,9 @@ What is ours in a ShinkaEvolve run:
 * The score comes from ``shinka_evaluate.py``, once per program. It hands the program's source to
   ``rule_evaluator`` and never imports it, so a candidate runs only in the evaluator's closed
   processes. The engine is given the mean recall of the search brains in percent (it shows scores
-  with two decimals) and the evaluator's report as text.
+  with two decimals) and the evaluator's report as text. The engine leaves the code a program was
+  changed from beside it (``original.py``); that goes to the evaluator too, whose report sets a
+  program beside its parent.
 * The engine would start that evaluation as a new Python process. Inside the search's boundary no
   program can be executed, so its local launcher is replaced here by one that forks
   (``forked_evaluation``): the same call, the same files and logs, no new program. This reaches

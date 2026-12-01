@@ -26,7 +26,9 @@ rule's number of candidates; the report a search is given after an evaluation sa
 errors it misses stand in its list (section "What a search is told after an evaluation"); a
 third search, AIDE with that report, with its choice and its test; and then two ShinkaEvolve
 searches of 100 programs with that report and identical settings, each with its choice and its
-test, so that the spread between two runs of one setting is known.
+test, so that the spread between two runs of one setting is known. On 2026-12-01: the report
+also says what each class of errors costs of the score and what a rule won and lost against the
+rule it was made from (the same section; no search has been made with it yet).
 
 ## The task
 
@@ -65,7 +67,9 @@ in random order; for merge, nodes at random.
 * **A rule never sees what it is scored against.** The evaluator runs a rule's source in a process
   per brain that loads the graph, closes itself in with the repository's sandbox (no file, no
   network, no child process; `proofreader_evolve/harness/model_sandbox.py`) and only then executes
-  the source. The truth tables are read by the calling process afterwards.
+  the source. The truth tables are read by the calling process afterwards. What that process keeps
+  between the evaluations of a search, the errors each rule reached on the search brains
+  (`reached/` in the run's folder, for the report), lies where a closed process cannot read.
 * **The search engine cannot open the other brains.** Before its first step `run_search.py` closes
   the whole process in with the same Landlock boundary: readable are the Python environment, the
   folder of the search brains, the evaluator and the sandbox module; writable is the run's folder.
@@ -83,13 +87,13 @@ in random order; for merge, nodes at random.
 | Path | Content | In Git |
 |---|---|---|
 | `build_packs.py` | a brain's fragment graph as arrays and its truth tables, from the cache and the brain's folder of `candidate/results/` (panda) | yes |
-| `rule_evaluator.py` | runs a rule on brains in closed processes, scores it and writes the report a search is given; also the last call of a solution AIDE writes, and the place in a rule's list at which each error is first reached | yes |
+| `rule_evaluator.py` | runs a rule on brains in closed processes, scores it and writes the report a search is given; also the last call of a solution AIDE writes, the place in a rule's list at which each error is first reached, and, inside a search, the errors each rule reached, kept to set a rule beside the rule it was made from | yes |
 | `rules/declared_split.py`, `rules/declared_merge.py`, `rules/random_merge.py` | the declared rules and chance as rule files; the declared ones are the working example of the task text | yes |
 | `reference_lines.py` | the reference lines of a kind on the search brains and the brains that choose; keeps each line's candidates in the line's order | yes |
 | `task_split.md`, `task_merge.md` | the task text of the search, with places for the numbers of the search brains; the parts that speak to one engine's way of working stand between `[[only <engine>]]` and `[[end]]` | yes |
 | `run_search.py` | the search: the task text, the boundary and an engine inside it (`--engine aide` or `shinka`) | yes |
 | `engine_aide.py`, `engine_shinka.py` | one module per engine with the same functions: its configuration, its self-test, the search, and the reading of a run's solutions for `choose_and_test.py` | yes |
-| `shinka_evaluate.py` | the evaluation ShinkaEvolve has made of a program: its source goes to `rule_evaluator`, the score and the report come back as the two files the engine reads | yes |
+| `shinka_evaluate.py` | the evaluation ShinkaEvolve has made of a program: its source goes to `rule_evaluator`, with the code it was changed from (`original.py`), and the score and the report come back as the two files the engine reads | yes |
 | `choose_and_test.py` | the solutions scored again, the choice (the solutions of a stage several at a time, `--jobs`), the test; what the chosen rule and the declared rule each leave without a candidate; the recall of every line with fewer or more candidates than the declared rule's number | yes |
 | `plot_trial.py` | the figures of a run of either kind, from its `summary.json`, `budget_curve.csv` and the chosen rule's stored output (panda; no rule is run): recall and precision per brain and role in three bars, the declared rule, the chosen rule with as many candidates and the chosen rule with all it generates, each with the number of candidates it stands for; and recall by the number of candidates kept. With `--progress`, the searches of several runs of one kind step by step in one figure, read from each engine's own record of its search, so a run needs no choice or test for it. `load_run`, `comparison_figure`, `budget_figure`, `whole_output`, `search_record` and `progress_figure` can be called from other code | yes |
 | `compare_runs.py` | two runs side by side, counted from the stored outputs of their chosen rules (panda; no rule is run): recall per brain and group with an interval of the difference between the runs, what each rule never generates and what it places after the cut, and what the two kept lists share; prints Markdown | yes |
@@ -98,7 +102,7 @@ in random order; for merge, nodes at random.
 | `results/visible/<brain>/`, `results/hidden/<brain>/` | `graph/*.npy` and `truth/` (the capsule's merge sites and splits, the evaluated segments, the declared candidates, `meta.json`) | no (`results/` is ignored) |
 | `results/references_<kind>.csv` | the reference lines, one row per line and brain | no |
 | `results/references/<kind>/<line>/<brain>/` | each reference line's candidates in the order its file returns them (`candidates.npy`); read by `choose_and_test.py` for the recall at other numbers of candidates, so they are kept (1.1 GB) | no |
-| `results/runs/<run>/` | `task.md` (the task text as the search read it), `engine.json` (engine, model, start), `done.json`; of an AIDE run `logs/` (journal, tree), `workspaces/` and `aide.log` (every request and reply); of a ShinkaEvolve run `shinka/` (`initial.py`, the starting program; `results/gen_<n>/` with each program, its evaluation and the model's replies; `results/programs.sqlite`, the archive; `results/evolution_run.log`); from `choose_and_test.py` `chosen_rule.py`, `summary.json`, `summary.md`, `budget_curve.csv` (recall by the share of the declared rule's number of candidates, per group and line) and the chosen rule's candidates (`rescored/step_<n>/`, `choice/step_<n>/`, `test/chosen/`, with the reference lines on the test brain beside them in `test/`); `rule_in_words.txt`, the rule in a sentence for the figure, written by whoever read the code; `against_<run>.md`, the output of `compare_runs.py` with an earlier run, where it was kept | no |
+| `results/runs/<run>/` | `task.md` (the task text as the search read it), `engine.json` (engine, model, start), `done.json`; `reached/` (the errors each rule of the search reached on the search brains, for the reports of the rules after it; runs from 2026-12-01 on); of an AIDE run `logs/` (journal, tree), `workspaces/` and `aide.log` (every request and reply); of a ShinkaEvolve run `shinka/` (`initial.py`, the starting program; `results/gen_<n>/` with each program, its evaluation and the model's replies; `results/programs.sqlite`, the archive; `results/evolution_run.log`); from `choose_and_test.py` `chosen_rule.py`, `summary.json`, `summary.md`, `budget_curve.csv` (recall by the share of the declared rule's number of candidates, per group and line) and the chosen rule's candidates (`rescored/step_<n>/`, `choice/step_<n>/`, `test/chosen/`, with the reference lines on the test brain beside them in `test/`); `rule_in_words.txt`, the rule in a sentence for the figure, written by whoever read the code; `against_<run>.md`, the output of `compare_runs.py` with an earlier run, where it was kept | no |
 | `results/runs/<run>.log`, `<run>.choose.log`, `<run>.test.log` | the console logs: the search (AIDE: one line per step, counted from 1, while its journal and `choose_and_test.py` count from 0; ShinkaEvolve: the engine's own log, then one line per program with the steps of its record), the choice, the test | no |
 | `results/test_source/794495/` | the test brain's candidates and capsule run | no |
 | `results/work/` | working folders of the evaluator's command line (`rule_evaluator.py --rule ...`); made by a call, safe to delete | no |
@@ -184,26 +188,56 @@ to 07:44 and 07:21 the next morning, each followed by its choice and its test (s
 
 The evaluator's report is the same for every engine (`rule_evaluator.report_text`): a line per
 brain (the errors reached, the recall beside the declared rule's, the candidates kept of the rows
-returned, the precision, the seconds), then two lines for the brains together. For the rule of
-`split_trial02` on the search brains they read:
+returned, the precision, the seconds), then lines for the brains together. For program 99 of
+`split_trial04` on the search brains, evaluated again with the present evaluator after its parent,
+program 95, they read:
 
 ```
-still without a candidate, all brains (of these: in the list after the first N / not in the list): edges between two fragments 91 of 6,899 (85 / 6); unlabeled stretches 0-50 um 141 of 10,460 (132 / 9); unlabeled stretches 50-100 um 125 of 3,430 (124 / 1); unlabeled stretches 100-200 um 312 of 3,104 (300 / 12); unlabeled stretches over 200 um 970 of 2,585 (811 / 159)
-recall with another number of candidates kept, mean of the brains: 0.25 N 0.6045; 0.5 N 0.8327; N 0.9323; 2 N 0.9675; 4 N 0.9827; the whole list 0.9911 (10.44 to 12.72 N)
+against the program this one was made from (score 0.939381), errors newly reached / no longer reached: brain 754610 5 / 4; brain 754612 10 / 2; brain 754613 6 / 6; brain 802449 54 / 25
+still without a candidate, all brains, with what each class costs of the score (of these: in the list after the first N / not in the list): edges between two fragments 81 of 6,899 (65 / 16), 0.0050; unlabeled stretches 0-50 um 124 of 10,460 (104 / 20), 0.0053; unlabeled stretches 50-100 um 90 of 3,430 (77 / 13), 0.0043; unlabeled stretches 100-200 um 298 of 3,104 (217 / 81), 0.0112; unlabeled stretches over 200 um 961 of 2,585 (619 / 342), 0.0337; all classes 0.0594 (0.0387 / 0.0208)
+recall with another number of candidates kept, mean of the brains: 0.25 N 0.6366; 0.5 N 0.8432; N 0.9406; 2 N 0.9682; 4 N 0.9789; the whole list 0.9792 (4.36 to 4.73 N)
 ```
 
-The two numbers in brackets and the second line are there since 2026-11-30 (the user's decision
-that day: the form of the task stays, the feedback changes). An error that the first N candidates
-miss is either reached by a candidate further down the rule's list, which is a matter of the
-rule's order, or by none of the list, which is a matter of what the rule generates. Both are read
-from the rows the evaluator has in any case, a rule's first 20 N, as the place in the list at
-which each error is first reached (`first_reach`, `along_list`). The score is not made of them:
-it is counted as before, and the evaluator stops if the two countings ever disagree about what the
-first N reach. The task texts explain the lines in a section of their own, "The report".
+The report has grown twice. **Since 2026-11-30** (the user's decision that day: the form of the
+task stays, the feedback changes) it has the two numbers in brackets and the line of recall along
+the list. An error that the first N candidates miss is either reached by a candidate further down
+the rule's list, which is a matter of the rule's order, or by none of the list, which is a matter
+of what the rule generates. Both are read from the rows the evaluator has in any case, a rule's
+first 20 N, as the place in the list at which each error is first reached (`first_reach`,
+`along_list`). The score is not made of them: it is counted as before, and the evaluator stops if
+the two countings ever disagree about what the first N reach.
 
-**Why.** Both trials were made with a report whose last line gave the misses by class and nothing
-more, and both searches steered by that line. It does not say which of the two an error is, and
-the two call for opposite changes:
+**Since 2026-12-01** (the user's word, on a reviewer's comment) it has two things more.
+
+* **What a class costs of the score.** The misses of a class are summed over the brains, but the
+  score is the mean of the brains' recalls, so an error of a brain with few errors weighs more
+  than an error of a brain with many: one split is worth 0.000128 of the score on 754613 (1,955
+  splits) and 0.000013 on 802449 (18,678). The number after a class's brackets is the mean over
+  the brains of the class's misses on a brain divided by the brain's errors, which is what the
+  score would gain if the class were reached. The costs add up to one minus the score (the
+  evaluator stops if they do not), and the end of the line divides that sum as the brackets
+  divide a count.
+* **What a rule changed against the rule it was made from.** The line "against ..." counts, brain
+  by brain, the errors a rule reaches that its reference did not and the errors the reference
+  reached that it no longer reaches; a change of the score shows only their difference. The
+  reference is the rule the search made this one from. ShinkaEvolve leaves the parent's code
+  beside every program (`original.py`; in the three runs made so far it is, white space at its
+  ends aside, the parent's code of the engine's database for all 240 programs), and
+  `shinka_evaluate.py` hands it to the evaluator. AIDE does not say which solution one was made
+  from; it improves its best solution (`Agent.search_policy`), so there the reference is the
+  best-scoring solution so far and the line begins "against the best solution so far". The errors
+  a rule reached are kept in the run's folder (`reached/<hash of the source>.npz`, about 4 KB a
+  rule; `run_search.py` names the folder to the evaluator by `CANDIDATE_REACHED`). The first rule
+  of a run has no reference and no line, nor has a rule that failed on a brain or whose reference
+  is not in the store. An evaluation outside a search (`choose_and_test.py`, the command line) has
+  no store and no line. A rule itself cannot read the store: it runs in a closed process.
+
+The task texts explain the lines in a section of their own, "The report".
+
+**Why the brackets and the line along the list (2026-11-30).** The first two trials were made
+with a report whose last line gave the misses by class and nothing more, and both searches
+steered by that line. It does not say which of the two an error is, and the two call for opposite
+changes:
 
 * In each trial nine of the 40 solutions scored exactly as an earlier one: their changes did not
   change what the first N candidates reach. Three of AIDE's had changed only the order after its
@@ -215,6 +249,30 @@ the two call for opposite changes:
   for more reach or a deeper search (a reading of their first lines). Its summary of program 39
   names "long-range gap bridging" as the main limit, while 811 of the 970 stretches over 200 um
   that program misses on the search brains, and 1,452 of its 1,639 misses in all, are in its list.
+
+**Why the costs and the comparison (2026-12-01).** A reviewer pointed out that the class line and
+the score weigh the brains differently, and that a net change hides what was won and what was
+lost. Checked on the search brains from stored outputs, without running a rule:
+
+* 802449 has 18,678 of the 26,478 splits of the search brains (70.5%) and a quarter of the score.
+  Of the 1,554 splits that program 94 of `split_trial04` misses, 69% are on that brain, which
+  holds 24% of the 0.0598 the score has left (0.0116, 0.0219, 0.0119 and 0.0144 on the four
+  brains).
+* The order of the classes is the same either way, because the brains' mix of classes is alike:
+  stretches over 200 um are 61.9% of that program's misses and 56.7% of what they cost, stretches
+  of 100 to 200 um 19.0% and 18.7%, the three small classes together 19.1% and 24.6%. The summed
+  line did not point at the wrong class; what it could not show is a trade between brains.
+* Such trades happen. Programs 94 and 99 of `split_trial04` reach the same number of splits (the
+  second 2, 1 and 1 more on the three smaller brains and 4 fewer on 802449) and score 0.940249
+  and 0.940576. In `split_trial05` the summed misses rose from 1,646 (program 34) to 1,684
+  (program 87) while the score rose from 0.9337 to 0.9355.
+* A net change hides a larger turnover. Program 99 of `split_trial04` reaches 29 splits more than
+  its parent on 802449: 54 won and 25 lost (the example above). The chosen rule of that run
+  against the declared rule wins 276, 294, 139 and 2,903 splits on the four brains and loses 27,
+  46, 16 and 136 that the declared rule reached.
+
+A third proposal of the reviewer, a geometric example of the worst regression, was not taken up:
+the evaluator knows a rule as a ranked list and nothing of its partners or directions.
 
 **How the report reaches the model that writes.** With AIDE it does not reach it as it is. A
 second request reads a solution's output and writes a summary, and every later request holds the
@@ -254,27 +312,55 @@ declared split rule on the four search brains, 5 s for the rule of `split_trial0
 that of `split_trial02`, whose lists are three times as long and whose evaluation takes eight
 minutes.
 
-**The first search with it** is `split_trial03` (AIDE with the settings of `split_trial01`,
-2026-11-30; section "Results: `split_trial03`"). One of its 40 solutions repeats an earlier score,
-against nine. Its plans use both numbers: the sixth says that most misses "are already in the list
-but ranked after the first N, so ordering is the lever", and the two that lengthen the list name
-"the largest class that no pair in the list reaches". Its rule scores as that of `split_trial01`
-on every group of brains.
+**Checked on 2026-12-01, on the search brains only and without a request to a model.** The stored
+outputs of the three reference lines and of the five chosen rules (split) and of the declared rule
+and random nodes (merge) went through `evaluate` with no rule run: every score is the recorded
+one, the costs add up to one minus the score, the counts and brackets are those of the report
+before, and for the chosen programs of `split_trial04` and `split_trial05` the two older lines
+are, character for character, those of the feedback stored in the runs. Every error of the nine
+brains is in exactly one class, for both kinds. With a store, the chosen rule of `split_trial04`
+after the declared rule gives the 276 / 27, 294 / 46, 139 / 16 and 2,903 / 136 counted
+independently, the same output against itself 0 / 0 on every brain, and a rule whose parent is
+not in the store no line. Through the whole path: programs 95 and 99 of `split_trial04`, each
+from a copy of its generation folder through `shinka_evaluate.main`, scored 0.939381 and 0.940576
+as recorded, and the line of program 99 against its parent has, brain by brain, the difference of
+the splits reached in the run's own feedback (1, 8, 0 and 29). The declared rule and the chosen
+rule of `split_trial03`, run one after the other as AIDE runs a solution, scored 0.844833 and
+0.929168, the second "against the best solution so far (score 0.844833)", and run once more 0 / 0
+on every brain. That first run through the whole path showed the brains of the new line in the
+order in which they had ended, not in the order of the report; it was corrected and run again.
+A stand-in rule that fails on two brains gets the counts without costs and no comparison, and is
+not kept; one that returns a thousand rows is compared and kept. The self-test of both engines
+passed for both kinds inside the boundary, where the store is written, and `compare_runs.py`
+printed for `split_trial04` and `split_trial05` the file it had printed before. A split report
+is 1,290 to 1,320 characters and about 1,490 with the comparison (1,170 to 1,200 before), a merge
+report 1,000; the comparison and the keeping take 0.05 s.
 
-**ShinkaEvolve with it** are `split_trial04` and `split_trial05` (100 programs each, 2026-11-30
-and 12-01; section "Results: `split_trial04` and `split_trial05`"). This engine hands the report
-to the model word for word. Of the 20 recommendations its summaries gave after 10 and 20 programs
-of the two runs, 12 cite one of the report's two new figures and three ask for more reach, each
-of the three for the errors it calls "absent" or "never-listed" (a reading of their text; in
-`split_trial02` 14 of 20 asked for more reach). The lists of both rules stayed at 4 to 5 N, where
-that of `split_trial02` grew to 10 to 13 N. Programs that score as an earlier one did not become
-rarer: 16 of 100 in each run, against 9 of 40.
+**The first search with the report of 2026-11-30** is `split_trial03` (AIDE with the settings of
+`split_trial01`, 2026-11-30; section "Results: `split_trial03`"). One of its 40 solutions repeats
+an earlier score, against nine. Its plans use both numbers: the sixth says that most misses "are
+already in the list but ranked after the first N, so ordering is the lever", and the two that
+lengthen the list name "the largest class that no pair in the list reaches". Its rule scores as
+that of `split_trial01` on every group of brains.
 
-**What this does not show.** One AIDE run was made with each report, and the ShinkaEvolve runs
-with the new report are also longer than the one before it, so neither the equal score of the
-AIDE runs, nor the fewer repeats of the second, nor the higher scores of the ShinkaEvolve runs
-can be given to the report beyond what the plans and recommendations say of themselves. The
-paragraph "Optional analysis" of AIDE's task text is as it was, and again no solution used it.
+**ShinkaEvolve with that report** are `split_trial04` and `split_trial05` (100 programs each,
+2026-11-30 and 12-01; section "Results: `split_trial04` and `split_trial05`"). This engine hands
+the report to the model word for word. Of the 20 recommendations its summaries gave after 10 and
+20 programs of the two runs, 12 cite one of the two figures that report added and three ask for
+more reach, each of the three for the errors it calls "absent" or "never-listed" (a reading of
+their text; in `split_trial02` 14 of 20 asked for more reach). The lists of both rules stayed at
+4 to 5 N, where that of `split_trial02` grew to 10 to 13 N. Programs that score as an earlier one
+did not become rarer: 16 of 100 in each run, against 9 of 40.
+
+**What this does not show.** One AIDE run was made with each of the first two reports, and the
+ShinkaEvolve runs with the second are also longer than the one before it, so neither the equal
+score of the AIDE runs, nor the fewer repeats of the second, nor the higher scores of the
+ShinkaEvolve runs can be given to the report beyond what the plans and recommendations say of
+themselves. The paragraph "Optional analysis" of AIDE's task text is as it was, and again no
+solution used it. No search has been made with the report of 2026-12-01: `split_trial01` and
+`split_trial02` had the first report, `split_trial03` to `split_trial05` the second. Two runs of
+one setting differ by 0.2 to 0.5 points, so what a change of the report is worth will not show in
+one run.
 
 ## Procedure
 
@@ -825,14 +911,15 @@ side: 65 s for the first program, five to eight minutes from program 20 on.
 The third search, `split_trial03`: 40 solutions of AIDE with Claude Opus 5.5 for split, with the
 settings of `split_trial01`, then the choice and the test (at the user's word for all three,
 given before the search). What differs from `split_trial01` is what the search is told: the
-evaluator's report with its two further lines and the section of the task text that explains them
-("What a search is told after an evaluation"). **With the declared rule's number of candidates,
-the rule it found reaches 94.5% of the capsule's splits on the test brain against 84.6%, and
-93.1% against 85.8% on the four brains the search never saw. That is the rule of `split_trial01`
-to within 0.14 points on every group of brains, and each interval of the difference includes
-zero.** What changed is how the search went: one of its 40 solutions repeats an earlier score,
-against nine. Numbers: `results/runs/split_trial03/summary.md` and `summary.json`, and beside the
-earlier runs `against_split_trial01.md` and `against_split_trial02.md` in the same folder.
+evaluator's report as extended on 2026-11-30, with its two further lines, and the section of the
+task text that explains them ("What a search is told after an evaluation"). **With the declared
+rule's number of candidates, the rule it found reaches 94.5% of the capsule's splits on the test
+brain against 84.6%, and 93.1% against 85.8% on the four brains the search never saw. That is the
+rule of `split_trial01` to within 0.14 points on every group of brains, and each interval of the
+difference includes zero.** What changed is how the search went: one of its 40 solutions repeats
+an earlier score, against nine. Numbers: `results/runs/split_trial03/summary.md` and
+`summary.json`, and beside the earlier runs `against_split_trial01.md` and
+`against_split_trial02.md` in the same folder.
 
 | Recall, mean of the brains | search brains (4) | brains that choose (4) | test brain 794495 |
 |---|---|---|---|
@@ -955,7 +1042,7 @@ later request holds had 87,500 characters at the end against 74,300. A step's ev
 The fourth and fifth searches: 100 programs of ShinkaEvolve with Claude Opus 5.5 for split, each
 followed by its choice and its test (at the user's word for all of it, given before the
 searches). The settings are those of `split_trial02` but for three things: 100 programs where that
-run had 40, the evaluator's report with its two further lines ("What a search is told after an
+run had 40, the evaluator's report as extended on 2026-11-30 ("What a search is told after an
 evaluation"), and a cost limit of 60 USD. The two runs have identical settings and ran side by
 side on one node, which makes them the first two runs of one setting. **With the declared rule's
 number of candidates their rules reach 96.0% and 95.6% of the capsule's splits on the test brain
@@ -1103,12 +1190,13 @@ A hundred programs each in 8 h 3 min and 7 h 34 min, none of which failed
   quarter to two fifths were not in its list (means of twenty programs: 31% to 39% in
   `split_trial04`, 25% to 31% in `split_trial05`) and the rest stood after N.
 * **The recommendations use the report.** Of the 20 recommendations the summaries gave after 10
-  and 20 programs of the two runs, 12 cite one of the report's two new figures, such as "the 835
-  long stretches and 247 stretches of 100–200 µm that are in the list but beyond N, where recall
-  rises from 0.9266 at N to 0.9637 at 2N" or "the 403 never-listed >200 µm stretches". Three ask
-  for more reach, each naming the errors not in the list as its target and two of them for the
-  unresolved tips alone; one says of a steeper penalty by rank that it "needs no new reach and so
-  costs no ceiling" (a reading of their text; in `split_trial02` 14 of 20 asked for more reach).
+  and 20 programs of the two runs, 12 cite one of the two figures the report had gained on
+  2026-11-30, such as "the 835 long stretches and 247 stretches of 100–200 µm that are in the list
+  but beyond N, where recall rises from 0.9266 at N to 0.9637 at 2N" or "the 403 never-listed
+  >200 µm stretches". Three ask for more reach, each naming the errors not in the list as its
+  target and two of them for the unresolved tips alone; one says of a steeper penalty by rank
+  that it "needs no new reach and so costs no ceiling" (a reading of their text; in
+  `split_trial02` 14 of 20 asked for more reach).
 * **Repeats did not become rarer.** 16 programs of each run scored as an earlier one (in
   `split_trial04` two of the 16 only to within the 5e-7 the count allows, so 14 are identical),
   3 and 7 of them among the first 40, where `split_trial02` had 9.
@@ -1308,7 +1396,9 @@ own record of its search; set the way a paper's figures are since 2026-12-01, at
 in the face of the other figures). Panel a: a dot is a solution at the score the search was given
 for it, the mean recall of the search brains with N candidates kept, and a line is the best so
 far, dashed for AIDE and solid for ShinkaEvolve; a star is the solution chosen afterwards and the
-dotted line the declared rule. After ten solutions `split_trial01` had 0.9152, `split_trial02`
+dotted line the declared rule. Each panel names its N, the number of candidates the declared rule
+produces on a brain: 107 K to 480 K on a search brain (401,056, 134,265, 107,076 and 479,867) and
+302 K on the test brain (302,077). After ten solutions `split_trial01` had 0.9152, `split_trial02`
 0.9214 and `split_trial03` 0.8985, against the declared rule's 0.8448. The thirty that followed
 added 1.35, 1.10 and 3.07 points, 0.69 of ShinkaEvolve's in one step (program 26), and the last
 ten 0.1 point or less in every one of the three. The two runs of 100 programs had 0.9266 and

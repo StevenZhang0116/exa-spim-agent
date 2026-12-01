@@ -32,11 +32,12 @@ search brains with N candidates kept), in the order written, the best so far as 
 solid by the engine, and a star at the solution that was chosen. Panels b and c: the test brain,
 where a run has one solution, the chosen one, because the test brain is used once per run; a star
 a run on an axis of runs, with the first N of its list kept and with all it generates (the length
-of that list under the star), the two on a scale of their own. It is read from each engine's own
-record of the search (``search_record``), so a run needs no choice or test to be drawn, and an
-engine needs no code here. The scores in panel a are the search's own and only rise along a line.
-The numbers behind the figure are printed as a table, with the counts of new bests and of
-solutions that scored as an earlier one.
+of that list under the star), the two on a scale of their own. Each panel names the value of N on
+its brains, from the brains' packs. A search is read from its engine's own record
+(``search_record``), so a run needs no choice or test to be drawn, and an engine needs no code
+here. The scores in panel a are the search's own and only rise along a line. The numbers behind
+the figure are printed as a table, with the counts of new bests and of solutions that scored as
+an earlier one.
 
 Run on a compute node in panda, from the repository root:
 
@@ -417,8 +418,8 @@ def progress_figure(names, out=None):
     the search brains, in the order written, the best so far as a line (dashed or solid by the engine)
     and a star at the solution chosen afterwards. Panels b and c: the test brain, on which a run has
     its chosen solution alone, a star a run: with the first N of its list kept, and with all of it
-    (the length of that list under the star). The two share a scale of their own. Prints the numbers
-    behind the figure as a table."""
+    (the length of that list under the star). The two share a scale of their own. Every panel names the
+    value of N on its brains. Prints the numbers behind the figure as a table."""
     records = [search_record(name) for name in names]
     kind = records[0].kind
     if any(record.kind != kind for record in records):
@@ -430,11 +431,19 @@ def progress_figure(names, out=None):
         sys.exit(f"{len(known)} runs of the kind and {len(RUN_COLOURS)} colours: draw fewer runs per figure")
 
     def declared_on(brains):
-        """The declared rule's mean recall on brains in percent, from their packs (None when one is not prepared)."""
+        """The declared rule on brains, from their packs: its mean recall in percent, and N, the number of
+        candidates it produces on each of them (None and None when a brain is not prepared)."""
         packs = [evaluator.brain_folder(brain) / "truth" / "meta.json" for brain in brains]
         if not all(pack.exists() for pack in packs):
-            return None
-        return 100 * float(np.mean([json.loads(pack.read_text())["declared_recall"][kind] for pack in packs]))
+            return None, None
+        metas = [json.loads(pack.read_text()) for pack in packs]
+        return (100 * float(np.mean([meta["declared_recall"][kind] for meta in metas])),
+                [int(meta["declared_candidates"][kind]) for meta in metas])
+
+    def n_words(numbers):                                # N of a group of brains: one number, or the smallest and the largest
+        if len(numbers) == 1:
+            return f"$N$ = {short(numbers[0])} candidates"
+        return f"$N$ = {short(min(numbers))} to {short(max(numbers))} candidates a brain"
 
     def written(record):                                 # the solutions the search wrote itself
         return record.rows[record.rows["number"] > 0]
@@ -465,7 +474,7 @@ def progress_figure(names, out=None):
         found = re.search(r"\d+$", record.name)
         return found.group() if found else record.name
 
-    declared, declared_test = declared_on(evaluator.SEARCH), declared_on(evaluator.TEST)
+    (declared, kept), (declared_test, kept_test) = declared_on(evaluator.SEARCH), declared_on(evaluator.TEST)
     longest = max(int(record.rows["number"].max()) for record in records)
     top = max(100 * record.rows["best"].max() for record in records)
     lowest = min(100 * record.rows["score"].min() for record in records)
@@ -501,6 +510,9 @@ def progress_figure(names, out=None):
                 at = rows[rows["number"] == record.chosen]
                 search.plot(at["number"], 100 * at["score"], color=colour(record), markersize=8.5, zorder=5, **star)
         search.axhline(declared, color=QUIET, linewidth=0.8, linestyle=(0, (1, 1.6)), zorder=1)
+        # the value of N stands over the declared rule's line: N is the number of candidates that rule produces on a brain
+        search.annotate(n_words(kept), (1, declared), xytext=(-3, 3.5), xycoords=("axes fraction", "data"),
+                        textcoords="offset points", ha="right", va="bottom", fontsize=6.2, color=QUIET, style="italic")
         search.set_xlim(-0.02 * longest, 1.02 * longest)
         search.set_ylim(max(math.floor(min(declared, lowest)), math.floor(declared) - 5) - 0.5, math.ceil(top) + 0.5)
         search.xaxis.set_major_locator(MultipleLocator(10 if longest <= 60 else 20))
@@ -508,11 +520,21 @@ def progress_figure(names, out=None):
         search.set_ylabel("Recall (%)")
 
         # panels b and c have a scale of their own; the declared rule is drawn when it lies within four
-        # points of the stars, and named in a note under them when it does not
+        # points of the stars, and named in a note under them when it does not. The notes under the stars:
+        # that rule, the value of N on the test brain, and in c what the number under a star is
         values = [value for value, _ in (*first.values(), *everything.values())]
         near = bool(values) and declared_test is not None and min(values) - declared_test <= 4
-        if values:
-            low = math.floor(declared_test) - 0.5 if near else math.floor(min(values)) - 1.2
+        notes = {ax: [] for ax in (test, rest)}
+        for ax in (test, rest):
+            if declared_test is not None and not near:
+                notes[ax].append(f"declared rule: {declared_test:.1f}% $\\downarrow$")
+            if kept_test is not None:
+                notes[ax].append(n_words(kept_test))
+        if everything:
+            notes[rest].append("under a star: list length")
+        if values:                                       # the scale begins far enough under the stars for the notes
+            room = 0.5 + 0.4 * max(len(lines) for lines in notes.values())
+            low = math.floor(declared_test) - 0.5 if near else math.floor(min(values)) - room
             test.set_ylim(low, math.ceil(max(values)) + 0.9)
         panels = ((test, "b", "Test brain, first $N$", first), (rest, "c", "Test brain, all kept", everything))
         for ax, letter, title, marks in panels:
@@ -526,15 +548,10 @@ def progress_figure(names, out=None):
                 if length is not None:                   # how long the list is that reaches this
                     ax.annotate(f"{length:.1f}$N$", (place, value), xytext=(0, -6.5), textcoords="offset points", ha="center",
                                 va="top", fontsize=6.4, color=QUIET)
-            notes = []
             if declared_test is not None and near:
                 ax.axhline(declared_test, color=QUIET, linewidth=0.8, linestyle=(0, (1, 1.6)), zorder=1)
-            elif declared_test is not None:
-                notes.append(f"declared rule: {declared_test:.1f}% $\\downarrow$")
-            if ax is rest and everything:
-                notes.append("under a star: list length")
-            if notes:
-                ax.text(0.04, 0.03, "\n".join(reversed(notes)), transform=ax.transAxes, fontsize=6.2, color=QUIET,
+            if notes[ax]:
+                ax.text(0.04, 0.03, "\n".join(reversed(notes[ax])), transform=ax.transAxes, fontsize=6.2, color=QUIET,
                         style="italic", va="bottom", linespacing=1.35, bbox=dict(facecolor="white", edgecolor="none", pad=1.2))
             ax.set_xlim(-0.6, len(records) - 0.4)
             ax.set_xticks(range(len(records)), [tick(record) for record in records])

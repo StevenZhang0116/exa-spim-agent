@@ -71,16 +71,32 @@ share that is at a split error); it is not part of the score.
 
 ## The report
 
-Every evaluation gives a short report: a line per brain, then two lines for the four brains
-together.
+Every evaluation gives a short report: a line per brain, then lines for the four brains together.
 
 - A brain's line: the split errors reached, the recall beside the present rule's, the candidates
   kept of the rows returned, the precision and the seconds `propose` took.
+[[only shinka]]
+- "against the program this one was made from" sets a program beside the program it was changed
+  from, brain by brain: the split errors it reaches that the other did not, and the errors the
+  other reached that it no longer reaches. A small change of the score can hide many errors won
+  and as many lost. The program the search started from has no such line.
+[[end]]
+[[only aide]]
+- "against the best solution so far" sets a solution beside the best-scoring solution before it,
+  brain by brain: the split errors it reaches that the other did not, and the errors the other
+  reached that it no longer reaches. A small change of the score can hide many errors won and as
+  many lost. The first solution has no such line.
+[[end]]
 - "still without a candidate" counts, by class, the split errors that none of the first N pairs
   reaches. The two numbers in brackets divide each count: the errors that a pair further down your
   list reaches (the right pair is in the list, after the first N: a matter of order), and the
   errors that no pair of your list reaches (a matter of what the rule generates). Your list is
-  what `propose` returned, as far as it is read.
+  what `propose` returned, as far as it is read. The number after the brackets is what the class
+  costs of the score: `SEARCH_SCORE` would rise by that much if every error of the class were
+  reached. The counts are summed over the four brains, but the score is the mean of four recalls,
+  so an error of a brain with few errors costs more than an error of a brain with many (one error
+  is worth 1 / (4 x the brain's errors)); judge a class by its cost. The costs add up to
+  1 - `SEARCH_SCORE`, and the end of the line divides that sum as the brackets divide a count.
 - "recall with another number of candidates kept" is the mean recall of the four brains if the
   first 0.25 N, 0.5 N, N, 2 N or 4 N pairs of your list were kept, and with the whole list, whose
   length is given in N. The value at N is the score; the others show how the errors lie along
@@ -163,8 +179,10 @@ rule. `propose` itself can never read them.
 
 The metric is the number after `SEARCH_SCORE:` and it is maximized (`lower_is_better` is false).
 A run without that line has failed. In your summary repeat the recall of each brain, the line
-"still without a candidate" with both numbers in brackets for every class, the line "recall with
-another number of candidates kept", and the main finding of any analysis the program printed.
+"against the best solution so far" with both numbers for every brain, the line "still without a
+candidate" with both numbers in brackets and the cost for every class and the costs at its end,
+the line "recall with another number of candidates kept", and the main finding of any analysis
+the program printed.
 
 ## A working example: the present rule
 

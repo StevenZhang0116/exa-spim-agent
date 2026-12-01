@@ -12,9 +12,13 @@ brains in closed processes that see nothing but a graph, as it does for every en
 is the evaluator's: the mean recall of the search brains, with as many candidates kept as the
 declared rule produces. It is handed to the engine in percent, because the engine shows a model
 its scores with two decimals; the text handed back with it is the evaluator's report.
+The engine leaves the code a candidate was changed from beside it (``original.py``). Inside a
+search (``CANDIDATE_REACHED``) that source goes to the evaluator too, whose report then sets the
+candidate beside its parent.
 """
 import argparse
 import json
+import os
 import shutil
 import sys
 import traceback
@@ -27,10 +31,13 @@ import rule_evaluator as evaluator  # noqa: E402
 PERCENT = 100.0             # combined_score = PERCENT x the mean recall of the search brains
 
 
-def scored(source, kind, work):
-    """``(metrics, correct, error)`` of a candidate's source, in the form ShinkaEvolve stores."""
+def scored(source, kind, work, made_from=None):
+    """``(metrics, correct, error)`` of a candidate's source, in the form ShinkaEvolve stores.
+    ``made_from`` is the source of the program the candidate was changed from: inside a search the
+    report sets the candidate beside it (the errors newly reached and no longer reached)."""
     try:
-        result = evaluator.evaluate(source, kind, evaluator.SEARCH, work, timeout_s=evaluator.SEARCH_TIMEOUT_S)
+        result = evaluator.evaluate(source, kind, evaluator.SEARCH, work, timeout_s=evaluator.SEARCH_TIMEOUT_S,
+                                    store=os.environ.get("CANDIDATE_REACHED"), made_from=made_from)
     except Exception:                                    # the evaluator itself, not the candidate
         error = traceback.format_exc()[-1500:]
         return {"combined_score": 0.0, "public": {}, "private": {}, "text_feedback": error}, False, error
@@ -56,7 +63,9 @@ def main(arguments=None):
     parser.add_argument("--kind", required=True, choices=evaluator.KINDS)
     options = parser.parse_args(arguments)
     options.results_dir.mkdir(parents=True, exist_ok=True)
-    metrics, correct, error = scored(options.program_path.read_text(), options.kind, options.results_dir / "work")
+    original = options.program_path.with_name("original.py")       # the engine leaves the parent's code beside its child
+    metrics, correct, error = scored(options.program_path.read_text(), options.kind, options.results_dir / "work",
+                                     original.read_text() if original.exists() else None)
     (options.results_dir / "metrics.json").write_text(json.dumps(metrics, indent=2))
     (options.results_dir / "correct.json").write_text(json.dumps({"correct": correct, "error": error}, indent=2))
     print(metrics["text_feedback"], flush=True)

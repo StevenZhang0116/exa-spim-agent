@@ -28,6 +28,16 @@ of the list, which is a matter of what the rule generates; and what recall anoth
 candidates would give. Both are read from the rows the evaluator has in any case (``first_reach``,
 ``along_list``), and the score is not made of them.
 
+The report also says what each class of errors costs of the score. The errors of a class are
+summed over the brains, but the score is the mean of the brains' recalls, so an error of a brain
+with few errors weighs more than an error of a brain with many; a class's cost is the mean over
+the brains of its misses on a brain divided by the brain's errors, and the costs of the classes
+add up to one minus the score. Inside a search a report sets a rule beside the rule it was made
+from, brain by brain: the errors it newly reaches and those it no longer reaches, which a change
+of the score does not show. For that the errors each rule reached are kept in a folder of the run
+(``CANDIDATE_REACHED``, set by ``run_search.py``) under the hash of the rule's source; an
+evaluation outside a search has no such folder and no such line.
+
 A rule never sees what it is scored against. Each brain is run in a process of its own that loads
 the graph, then closes itself in with the repository's sandbox (no other file readable, no
 network, no child process; ``proofreader_evolve/harness/model_sandbox.py``) and only then executes
@@ -41,6 +51,7 @@ the other scripts of this folder. Run on a compute node, from the repository roo
 """
 import argparse
 import ctypes
+import hashlib
 import importlib.util
 import json
 import os
@@ -345,14 +356,76 @@ def missed_by_class(kind, truth, reached):
     return {name: (int((mask & ~reached).sum()), int(mask.sum())) for name, mask in classes.items()}
 
 
-def evaluate(source, kind, brains, work, visible=None, timeout_s=TIMEOUT_S, memory_gb=MEMORY_GB):
+def _key(source):
+    """A rule's name in a store of reached errors: the hash of its source without the white space at
+    its ends (ShinkaEvolve hands a program on to its child without the last newline)."""
+    return hashlib.sha256(source.strip().encode()).hexdigest()
+
+
+def _reference(store, made_from):
+    """What a rule is set beside: the rule it was made from when its source is given, otherwise the
+    best-scoring rule of the store. ``(words, score, {brain: reached})``, or None when the store
+    does not hold it."""
+    if made_from is not None:
+        path, words = store / f"{_key(made_from)}.npz", "the program this one was made from"
+    elif (store / "best.json").exists():
+        path, words = store / f"{json.loads((store / 'best.json').read_text())['key']}.npz", "the best solution so far"
+    else:
+        return None
+    if not path.exists():
+        return None
+    with np.load(path) as kept:
+        return words, float(kept["score"]), {name[len("brain_"):]: kept[name] for name in kept.files if name.startswith("brain_")}
+
+
+def _remember(store, source, score, masks):
+    """Keep the errors a rule reached on each brain, and note the rule as the best of the store when
+    no rule before it scored as high."""
+    key = _key(source)
+    np.savez_compressed(store / f"{key}.part.npz", score=np.float64(score), **{f"brain_{brain}": mask for brain, mask in masks.items()})
+    os.replace(store / f"{key}.part.npz", store / f"{key}.npz")
+    best = json.loads((store / "best.json").read_text()) if (store / "best.json").exists() else None
+    if best is None or score > best["score"]:
+        (store / "best.json.part").write_text(json.dumps({"key": key, "score": score}))
+        os.replace(store / "best.json.part", store / "best.json")
+
+
+def compared(store, source, made_from, score, masks):
+    """Set a rule beside the rule it comes from and keep what it reached for the rules after it.
+    ``{"words", "score", "brains": {brain: [newly reached, no longer reached]}}``, or None when the
+    store holds nothing to set it beside. The store serves the report alone: whatever goes wrong with
+    it is said on the error stream and the evaluation goes on without the comparison."""
+    try:
+        store = Path(store)
+        store.mkdir(parents=True, exist_ok=True)
+        found, against = _reference(store, made_from), None
+        if found and set(found[2]) == set(masks) and all(len(found[2][brain]) == len(masks[brain]) for brain in masks):
+            words, other_score, other = found
+            against = {"words": words, "score": other_score,
+                       "brains": {brain: [int((masks[brain] & ~other[brain]).sum()), int((other[brain] & ~masks[brain]).sum())]
+                                  for brain in masks}}
+        _remember(store, source, score, masks)
+        return against
+    except Exception:
+        print(f"the store of reached errors could not be used:\n{traceback.format_exc()[-600:]}", file=sys.stderr, flush=True)
+        return None
+
+
+def evaluate(source, kind, brains, work, visible=None, timeout_s=TIMEOUT_S, memory_gb=MEMORY_GB, store=None, made_from=None):
     """Run a rule's source on brains and score it. Returns ``{"score", "brains": {brain: counts or
     {"error"}}, "missed": {class: [missed, all]}, "unlisted": {class: missed by the whole list},
-    "along": {share of N or "all": mean recall of the brains}}``. The score is None when the rule
-    failed on a brain, and so is ``along``; ``missed`` and ``unlisted`` then count the brains it ran on."""
+    "along": {share of N or "all": mean recall of the brains}, "cost": {class: what its misses cost
+    of the score}, "cost_unlisted": {class: the part of that cost the whole list misses},
+    "against"}``. The score is None when the rule failed on a brain, and so are ``along`` and the
+    costs; ``missed`` and ``unlisted`` then count the brains it ran on.
+
+    ``store`` is a folder that keeps what the rules of a search reached. With it the rule is set
+    beside the rule of ``made_from`` (a source; without one, beside the best-scoring rule of the
+    store) and is kept there itself: ``against`` is what ``compared`` returns. Without a store, or
+    when the rule failed on a brain, ``against`` is None and nothing is kept."""
     folders = {brain: brain_folder(brain, visible) for brain in brains}
     done = run_rule(source, kind, folders, work, timeout_s, memory_gb)
-    report, missed, unlisted = {}, {}, {}
+    report, missed, unlisted, masks, cost, cost_unlisted = {}, {}, {}, {}, {}, {}
     for brain, out in done.items():
         if not (out / "candidates.npy").exists():
             log = (out / "log.txt").read_text()[-600:] if (out / "log.txt").exists() else ""
@@ -367,17 +440,27 @@ def evaluate(source, kind, brains, work, visible=None, timeout_s=TIMEOUT_S, memo
         counts["seconds"] = float((out / "seconds.txt").read_text())
         counts["declared_recall"] = truth.meta["declared_recall"][kind]
         report[brain] = counts
+        masks[brain] = reached
+        weight = 1.0 / (len(reached) * len(brains)) if len(reached) else 0.0     # what one error of this brain is worth of the score
         for name, (lost, total) in missed_by_class(kind, truth, reached).items():
             before = missed.get(name, (0, 0))
             missed[name] = (before[0] + lost, before[1] + total)
+            cost[name] = cost.get(name, 0.0) + lost * weight
         for name, (lost, _) in missed_by_class(kind, truth, listed).items():
             unlisted[name] = unlisted.get(name, 0) + lost
+            cost_unlisted[name] = cost_unlisted.get(name, 0.0) + lost * weight
     failed = [brain for brain in brains if "error" in report[brain]]
     mean = None if failed else float(np.mean([report[brain]["recall"] for brain in brains]))
     along = None if failed else {key: float(np.mean([report[brain]["recall_at"][key] for brain in brains]))
                                  for key in (*(f"{share:g}" for share in SHARES), "all")}
+    if failed:
+        cost = cost_unlisted = None
+    elif abs(sum(cost.values()) - (1.0 - mean)) > 1e-9:
+        raise RuntimeError("the costs of the classes do not add up to one minus the score: an error is in no class or in two")
+    masks = {brain: masks[brain] for brain in brains if brain in masks}      # in the order asked for, not the order the brains ended in
+    against = compared(store, source, made_from, mean, masks) if store and not failed else None
     return {"kind": kind, "score": mean, "brains": {brain: report[brain] for brain in brains}, "missed": missed,
-            "unlisted": unlisted, "along": along}
+            "unlisted": unlisted, "along": along, "cost": cost, "cost_unlisted": cost_unlisted, "against": against}
 
 
 def report_text(result):
@@ -391,11 +474,19 @@ def report_text(result):
         lines.append(f"brain {brain}: {row['reached']:,} of {row['errors']:,} {name} reached, recall {row['recall']:.4f} "
                      f"(declared rule {row['declared_recall']:.4f}); {row['kept']:,} candidates kept of {row['returned']:,} "
                      f"returned; precision {row['precision']:.4f}; {row['seconds']:.0f} s")
+    against = result.get("against")
+    if against:
+        lines.append(f"against {against['words']} (score {against['score']:.6f}), errors newly reached / no longer reached: "
+                     + "; ".join(f"brain {brain} {won:,} / {lost:,}" for brain, (won, lost) in against["brains"].items()))
     if result["missed"]:
-        unlisted = result["unlisted"]
-        lines.append("still without a candidate, all brains (of these: in the list after the first N / not in the list): " + "; ".join(
-            f"{name} {lost:,} of {total:,} ({lost - unlisted[name]:,} / {unlisted[name]:,})"
-            for name, (lost, total) in result["missed"].items()))
+        unlisted, cost = result["unlisted"], result.get("cost")
+        parts = [f"{name} {lost:,} of {total:,} ({lost - unlisted[name]:,} / {unlisted[name]:,})" + (f", {cost[name]:.4f}" if cost else "")
+                 for name, (lost, total) in result["missed"].items()]
+        if cost:                                         # the costs add up to one minus the score; the brackets divide the sum
+            beyond = sum(result["cost_unlisted"].values())
+            parts.append(f"all classes {sum(cost.values()):.4f} ({sum(cost.values()) - beyond:.4f} / {beyond:.4f})")
+        lines.append("still without a candidate, all brains" + (", with what each class costs of the score" if cost else "")
+                     + " (of these: in the list after the first N / not in the list): " + "; ".join(parts))
     if result["along"]:
         along = result["along"]
         sizes = [row["listed"] / row["limit"] for row in result["brains"].values()]
@@ -408,11 +499,14 @@ def report_text(result):
 
 def run(propose, kind="split"):
     """The last call of a solution of the search engine: evaluate the file that defines ``propose``
-    on the search brains and print the score. The file is read again and run in closed processes,
-    so nothing the solution computed outside ``propose`` and its helpers reaches the rule."""
+    on the search brains and print the report and the score. The file is read again and run in
+    closed processes, so nothing the solution computed outside ``propose`` and its helpers reaches
+    the rule. Inside a search (``CANDIDATE_REACHED``) the report sets the solution beside the
+    best-scoring solution before it."""
     source = Path(propose.__code__.co_filename).read_text()
     work = Path("working") / f"evaluation_{os.getpid()}"
-    result = evaluate(source, kind, SEARCH, work, timeout_s=SEARCH_TIMEOUT_S)
+    # this engine does not say which solution one was made from; it improves its best solution, so that is the reference
+    result = evaluate(source, kind, SEARCH, work, timeout_s=SEARCH_TIMEOUT_S, store=os.environ.get("CANDIDATE_REACHED"))
     shutil.rmtree(work, ignore_errors=True)          # the candidates of every solution would fill the workspace
     print(report_text(result), flush=True)
     if result["score"] is None:

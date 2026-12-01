@@ -330,7 +330,9 @@ older than the cache makes `plot_merge_blind_sites.py` stop with "the census pre
   `results/references/<kind>/`). The number of candidates the declared rule produces, at
   which every rule is compared, changes with the cache, so a finished search's figures for that
   brain (`results/runs/<run>/summary.json`) no longer compare
-  ([candidate/discovery/README.md](../candidate/discovery/README.md)).
+  ([candidate/discovery/README.md](../candidate/discovery/README.md)). A run's `reached/` (the
+  errors its rules reached, kept by their row in a brain's truth table for the evaluator's report)
+  belongs to the packs the run was made with in the same way.
 - **Documents quoting numbers**: `proofreader_evolve/TODO.md` (pool counts in its data section;
   its section 9 quotes dated figures of `candidate/`),
   `notebooks/merge_label_shadow_findings.md`, the feature specifications (item 5).

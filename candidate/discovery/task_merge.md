@@ -67,16 +67,32 @@ at a merge site); it is not part of the score.
 
 ## The report
 
-Every evaluation gives a short report: a line per brain, then two lines for the four brains
-together.
+Every evaluation gives a short report: a line per brain, then lines for the four brains together.
 
 - A brain's line: the merge sites reached, the recall beside the present rule's, the candidates
   kept of the entries returned, the precision and the seconds `propose` took.
+[[only shinka]]
+- "against the program this one was made from" sets a program beside the program it was changed
+  from, brain by brain: the merge sites it reaches that the other did not, and the sites the
+  other reached that it no longer reaches. A small change of the score can hide many sites won
+  and as many lost. The program the search started from has no such line.
+[[end]]
+[[only aide]]
+- "against the best solution so far" sets a solution beside the best-scoring solution before it,
+  brain by brain: the merge sites it reaches that the other did not, and the sites the other
+  reached that it no longer reaches. A small change of the score can hide many sites won and as
+  many lost. The first solution has no such line.
+[[end]]
 - "still without a candidate" counts the merge sites that none of the first N nodes reaches. The
   two numbers in brackets divide the count: the sites that a node further down your list reaches
   (the right node is in the list, after the first N: a matter of order), and the sites that no
   node of your list reaches (a matter of what the rule generates). Your list is what `propose`
-  returned, as far as it is read.
+  returned, as far as it is read. The number after the brackets is what these sites cost of the
+  score: `SEARCH_SCORE` would rise by that much if every one of them were reached. The count is
+  summed over the four brains, but the score is the mean of four recalls, so a site of a brain
+  with few sites costs more than a site of a brain with many (one site is worth
+  1 / (4 x the brain's sites)). The cost is 1 - `SEARCH_SCORE`, and the end of the line divides
+  it as the brackets divide the count.
 - "recall with another number of candidates kept" is the mean recall of the four brains if the
   first 0.25 N, 0.5 N, N, 2 N or 4 N nodes of your list were kept, and with the whole list, whose
   length is given in N. The value at N is the score; the others show how the sites lie along your
@@ -154,8 +170,10 @@ rule. `propose` itself can never read them.
 
 The metric is the number after `SEARCH_SCORE:` and it is maximized (`lower_is_better` is false).
 A run without that line has failed. In your summary repeat the recall of each brain, the line
-"still without a candidate" with both numbers in brackets, the line "recall with another number
-of candidates kept", and the main finding of any analysis the program printed.
+"against the best solution so far" with both numbers for every brain, the line "still without a
+candidate" with both numbers in brackets, the cost and the costs at its end, the line "recall
+with another number of candidates kept", and the main finding of any analysis the program
+printed.
 
 ## A working example: the present rule
 
