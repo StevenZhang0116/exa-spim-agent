@@ -9,9 +9,10 @@ program that reads a brain's fragment graph and returns candidates; an off-the-s
 by a language model writes and improves such programs, and an evaluator of ours scores them by the
 capsule. Two engines can be chosen (section "Engines"): [AIDE](https://github.com/WecoAI/aideml), a
 tree search over programs, and [ShinkaEvolve](https://github.com/SakanaAI/ShinkaEvolve), an
-evolving archive of programs. The code serves both kinds; two trials have been run, both for
-split: `split_trial01` with AIDE and `split_trial02` with ShinkaEvolve (results below, each in its
-section, then the two side by side).
+evolving archive of programs. The code serves both kinds; three trials have been run, all for
+split: `split_trial01` with AIDE, `split_trial02` with ShinkaEvolve and `split_trial03` with AIDE
+again, after the evaluator's report had been extended (results below, each in its section, then the
+runs side by side).
 
 Decisions of the user (2026-11-28 and 2026-11-29): the search and its evaluation use the caches
 only and the capsule as the standard, as in `candidate/`; what a discovered pool would mean for
@@ -20,8 +21,9 @@ section 9); a rule is judged by recall at the declared rule's number of candidat
 AIDE as the first engine with Claude Opus 5.5; the roles of the brains below; and ShinkaEvolve as
 a second engine, with migration between its two islands, then its first search with the choice
 and the test. On 2026-11-30: the form of the task stays as it is, a ranked list cut at the declared
-rule's number of candidates; and the report a search is given after an evaluation says where the
-errors it misses stand in its list (section "What a search is told after an evaluation").
+rule's number of candidates; the report a search is given after an evaluation says where the
+errors it misses stand in its list (section "What a search is told after an evaluation"); and a
+third search, AIDE with that report, with its choice and its test.
 
 ## The task
 
@@ -237,19 +239,22 @@ fails on two of the brains or on all, or returns a short or an empty list, gets 
 first of the two lines counts the brains the rule ran on, and the second is left out when a brain
 failed. The self-test of both engines passed for both kinds inside the boundary (the task texts
 are made without a token left; ShinkaEvolve stores the new report as a program's text feedback),
-and `compare_runs.py` printed for the two runs what it had printed before. A split report is
+and `compare_runs.py` printed for the first two runs what it had printed before. A split report is
 1,170 to 1,200 characters (900 before), a merge report 920. Finding the places takes 2 s for the
 declared split rule on the four search brains, 5 s for the rule of `split_trial01` and 17 s for
 that of `split_trial02`, whose lists are three times as long and whose evaluation takes eight
 minutes.
 
-**What this does not show.** No finished search has this report: the first with it, `split_trial03`
-(AIDE, the settings of `split_trial01`), was started on 2026-11-30 and is not in this document. One
-run could not show that the report helps, since each setting has one run; it can show whether
-solutions that repeat a score, and plans that ask for reach where the list already holds the
-error, become rarer. A run with it differs from `split_trial01` and `split_trial02` in this as
-well as in whatever else is changed. The paragraph "Optional analysis" of AIDE's task text is as
-it was.
+**The first search with it** is `split_trial03` (AIDE with the settings of `split_trial01`,
+2026-11-30; section "Results: `split_trial03`"). One of its 40 solutions repeats an earlier score,
+against nine. Its plans use both numbers: the sixth says that most misses "are already in the list
+but ranked after the first N, so ordering is the lever", and the two that lengthen the list name
+"the largest class that no pair in the list reaches". Its rule scores as that of `split_trial01`
+on every group of brains.
+
+**What this does not show.** One run was made with each report, so neither the equal score nor the
+fewer repeats can be given to the report beyond what the plans say of themselves. The paragraph
+"Optional analysis" of AIDE's task text is as it was, and again no solution used it.
 
 ## Procedure
 
@@ -277,7 +282,7 @@ $PY -u candidate/discovery/choose_and_test.py --run $RUN --test > $RUNS/$RUN.tes
 # 5. the run's two figures (panda, a minute); first write the rule in a sentence into $RUNS/$RUN/rule_in_words.txt;
 #    then the searches of the kind's runs step by step, in one figure (seconds; needs no choice or test)
 $PANDA candidate/discovery/plot_trial.py --run $RUN
-$PANDA candidate/discovery/plot_trial.py --progress split_trial01 split_trial02
+$PANDA candidate/discovery/plot_trial.py --progress split_trial01 split_trial02 split_trial03
 # 6. beside an earlier run, from the stored outputs of the two chosen rules (panda, four minutes)
 $PANDA candidate/discovery/compare_runs.py split_trial01 $RUN > $RUNS/$RUN/against_split_trial01.md
 ```
@@ -294,13 +299,15 @@ For merge the same commands with `--kind merge` and a name such as `merge_trial0
 changes. The AIDE search of `split_trial01` took 2 h 46 min for 40 steps, the scoring again and the choice 1 h 55 min, the
 test 4 minutes. The ShinkaEvolve search of `split_trial02` took 4 h 5 min for 40 programs, the
 scoring again 1 h 21 min, the choice 2 h 53 min and the test 9 minutes: its rules take twice as
-long on a brain (33 minutes on 794491, the largest), and in both runs `choose_and_test.py`
-evaluated one solution after another. The summary and both figures can be made at any stage after the choice (before the
+long on a brain (33 minutes on 794491, the largest), and in those two runs `choose_and_test.py`
+evaluated one solution after another. The AIDE search of `split_trial03` took 1 h 48 min, the
+scoring again 6 minutes, the choice 15 minutes and the test 5 minutes, with five solutions at a
+time (below). The summary and both figures can be made at any stage after the choice (before the
 test they hold two groups of brains). No merge search exists yet; the read-out by the number of
 candidates and the figures were tried for merge on the search brains with the declared merge rule
 standing in for a chosen rule (2026-11-29), so the code is known to run for that kind.
 
-**Several solutions at a time** (2026-11-30, after both runs). `choose_and_test.py` now evaluates
+**Several solutions at a time** (2026-11-30, after the first two runs). `choose_and_test.py` now evaluates
 the solutions of a stage `--jobs` at a time, 5 by default: with four brains a solution that is 20
 processes, one per core of the allocation the runs are made on (20 cores, 400 GB). Each solution
 is evaluated in a process of its own that calls the evaluator as before, so the evaluator, its
@@ -322,13 +329,17 @@ one after another). Beside 19 other processes a rule's slowest brain took 12% to
 84 s on 754613); the longest evaluation used 564 of the 900 s a search brain is allowed. All
 processes together peaked at 33 GB (the step's memory, file cache included).
 
-Not measured: the choice on the brains that choose themselves, which no rehearsal may use. One
-solution on those four brains peaked at 12 and 19 GB in the two runs (Slurm's record of the two
-chains), and the stage cannot be shorter than its slowest brain, 794491, which took 33 of its 60
-minutes alone under the rule of `split_trial02`. By these figures the chain after a search like
-`split_trial02` would take 1 h 10 min to 1 h 20 min (19 minutes, 40 to 50, and 9 for the test)
-instead of 4 h 23 min. Seconds measured several at a time are not those of the two runs above;
-`compare_runs.py` says so when two runs differ in the number at a time.
+On the brains that choose themselves, which no rehearsal may use, it was first used for
+`split_trial03` (2026-11-30): the ten solutions were scored again in 5.6 minutes, the five
+finalists ran on the four brains in 15 minutes, none had to be evaluated again by itself, and the
+chain after the search took 26 minutes. That rule is a fast one (642 s on 794491 beside the
+others). A stage cannot be shorter than its slowest brain, and the rule of `split_trial02` took 33
+of its 60 minutes on 794491 alone: by the rehearsal's figures the chain after a search like that
+one would take 1 h 10 min to 1 h 20 min (19 minutes, 40 to 50, and 9 for the test) instead of
+4 h 23 min, which is not measured. One solution on the four brains peaked at 12 and 19 GB in the
+first two runs (Slurm's record of the two chains). Seconds measured several at a time are not
+those of the first two runs; `compare_runs.py` says so when two runs differ in the number at a
+time.
 
 **More runs.** Runs are numbered per kind, `<kind>_trial<NN>`, and everything a run writes carries
 its name: `results/runs/<run>/`, the three logs `results/runs/<run>.*` and the two figures
@@ -340,8 +351,8 @@ the number after the highest one in `results/runs`. `run_search.py` refuses a na
 run, but the shell empties `results/runs/<run>.log` before it can refuse, so never redirect into
 the log of an existing run. `results/hidden_use.log` is appended to. The script allows one test
 per run, not one in all: every further run that reaches its test looks at 794495 again, and its
-five finalists at the brains that choose. Two runs have done so (`results/hidden_use.log` has
-their four lines).
+five finalists at the brains that choose. Three runs have done so (`results/hidden_use.log` has
+their six lines).
 
 ## Results: `split_trial01`, the split trial of 2026-11-29
 
@@ -589,8 +600,8 @@ the test brain against 84.6%, and 93.7% against 85.8% on the four brains the sea
 For the declared rule's recall it needs 35% of that number on the test brain and 53% to 59% on
 the others.** It is one run of this engine. The rule generates about twelve times the candidates
 it may keep and is judged by the first of them, so most of what the search worked on is the order
-of a list ("What the two trials do not show"). How it stands beside the rule of `split_trial01`
-is in "The two runs side by side". Numbers: `results/runs/split_trial02/summary.md` and
+of a list ("What the trials do not show"). How it stands beside the rule of `split_trial01`
+is in "The runs side by side". Numbers: `results/runs/split_trial02/summary.md` and
 `summary.json`.
 
 | Recall, mean of the brains | search brains (4) | brains that choose (4) | test brain 794495 |
@@ -769,20 +780,159 @@ summaries (3.20 USD), 12.82 USD in all (the rehearsal before it 0.87 USD, the su
 first self-test 0.10 USD). About 194 of the 245 minutes were evaluations, four brains side by
 side: 65 s for the first program, five to eight minutes from program 20 on.
 
-## The two runs side by side
+## Results: `split_trial03`, the AIDE trial of 2026-11-30 with the extended report
 
-`compare_runs.py split_trial01 split_trial02`, counted from the stored outputs of the two chosen
-rules (`results/runs/split_trial02/against_split_trial01.md`); no rule was run for it.
+![Recall and precision of the split rule found by the second AIDE search beside the declared rule, per brain](figures/split_trial03.png)
+
+The third search, `split_trial03`: 40 solutions of AIDE with Claude Opus 5.5 for split, with the
+settings of `split_trial01`, then the choice and the test (at the user's word for all three,
+given before the search). What differs from `split_trial01` is what the search is told: the
+evaluator's report with its two further lines and the section of the task text that explains them
+("What a search is told after an evaluation"). **With the declared rule's number of candidates,
+the rule it found reaches 94.5% of the capsule's splits on the test brain against 84.6%, and
+93.1% against 85.8% on the four brains the search never saw. That is the rule of `split_trial01`
+to within 0.14 points on every group of brains, and each interval of the difference includes
+zero.** What changed is how the search went: one of its 40 solutions repeats an earlier score,
+against nine. Numbers: `results/runs/split_trial03/summary.md` and `summary.json`, and beside the
+earlier runs `against_split_trial01.md` and `against_split_trial02.md` in the same folder.
+
+| Recall, mean of the brains | search brains (4) | brains that choose (4) | test brain 794495 |
+|---|---|---|---|
+| declared rule | 0.8448 | 0.8576 | 0.8460 |
+| the declared family in order of the gap | 0.7899 | 0.8331 | 0.7945 |
+| the same pairs in random order | 0.4771 | 0.5366 | 0.4814 |
+| chosen rule | 0.9292 | 0.9305 | 0.9448 |
+| chosen minus declared | +0.0843 (+0.0734 to +0.0999) | +0.0729 (+0.0636 to +0.0829) | +0.0988 (+0.0836 to +0.1134) |
+| chosen minus the rule of `split_trial01` | +0.0006 (-0.0050 to +0.0061) | +0.0014 (-0.0020 to +0.0047) | +0.0006 (-0.0044 to +0.0054) |
+
+The intervals are those of the other runs: the ground-truth neurons of each brain resampled 2,000
+times (64, 44 and 22 neurons); the brains are not resampled.
+
+| Brain | role | capsule splits | candidates kept (N) | the chosen rule generates | recall, declared | recall, chosen | precision, declared | precision, chosen |
+|---|---|---|---|---|---|---|---|---|
+| 754610 | search | 3,091 | 401,056 | 1,829,836 | 0.8732 | 0.9401 | 0.7022 | 0.6627 |
+| 754612 | search | 2,754 | 134,265 | 583,019 | 0.8224 | 0.9009 | 0.5747 | 0.6343 |
+| 754613 | search | 1,955 | 107,076 | 372,872 | 0.8895 | 0.9468 | 0.6177 | 0.6670 |
+| 802449 | search | 18,678 | 479,867 | 3,320,245 | 0.7942 | 0.9288 | 0.5219 | 0.6096 |
+| 789202 | choice | 10,075 | 29,743 | 77,042 | 0.7515 | 0.8909 | 0.7362 | 0.8307 |
+| 794491 | choice | 3,848 | 1,343,936 | 12,771,435 | 0.9176 | 0.9548 | 0.5854 | 0.6206 |
+| 794493 | choice | 4,008 | 510,914 | 3,263,270 | 0.9281 | 0.9581 | 0.5724 | 0.6155 |
+| 841260 | choice | 6,406 | 571,197 | 2,454,245 | 0.8333 | 0.9184 | 0.5822 | 0.6055 |
+| 794495 | test | 7,736 | 302,077 | 1,653,731 | 0.8460 | 0.9448 | 0.5669 | 0.6225 |
+
+On the nine brains together the chosen rule reaches 54,269 of the capsule's 58,551 splits, the
+rule of `split_trial01` 54,048, that of `split_trial02` 54,822 and the declared rule 48,242. Its
+precision with N kept is higher than the declared rule's on eight brains (by 2.3 to 9.5 points)
+and lower on 754610 (0.663 against 0.702), and 70% to 72% of the candidates it keeps are also the
+declared rule's. It generates 2.6 to 9.5 times N on a brain (26.3 M candidates on the nine brains
+for the 3.88 M that are kept), all of which reach 0.9625, 0.9651 and 0.9712 (search brains, brains
+that choose, test brain), and it has the declared rule's mean recall with 57%, 61% and 43% of N.
+
+### The rule
+
+`results/runs/split_trial03/chosen_rule.py`, 190 lines. Each fragment tip gets a direction from up
+to 16 nodes back along its fragment, and a tip whose walk meets a branch point within 8 nodes
+counts as the end of a side twig. Partners come from two sources: the four nearest other segments
+within 80 um of the tip, and other tips up to 550 um away, kept when the two tips lie ahead of
+each other (within 250 um with a cosine above 0.5 on both sides or a gap under 80 um, beyond that
+with both cosines above 0.85). A partner's cost is the gap times 1 + half its misalignment, on
+both sides for a pair of tips, discounted by up to 85% when the two tips face each other, and
+times 1.5 for a twig's tip. Each tip's partners are ranked by cost, and the list is ordered by
+cost × (1 + 1.8 × rank) + 10 × rank; pairs closer than 5 um come first in order of their gap, and
+the other partners of a tip that touches a segment that closely are set back by a factor of 1.6.
+It is the family of `split_trial01` (a direction per tip, a gap weighted by alignment, a penalty
+by a partner's rank) with tip-to-tip pairs in place of a cone of balls, and it takes less time:
+28 to 140 s on a search brain against 45 to 209 s, though measured beside four other solutions
+where the earlier rule ran alone, and 57 s on the test brain against 109 s.
+
+### What it leaves, and where that stands in its list
+
+On the search brains the report of the chosen solution reads, for the errors without a candidate
+among the first N (in brackets: in the list after N / not in the list): edges between two
+fragments 62 of 6,899 (55 / 7); unlabeled stretches up to 50 um 92 of 10,460 (80 / 12); 50 to
+100 um 176 of 3,430 (146 / 30); 100 to 200 um 479 of 3,104 (251 / 228); over 200 um 1,082 of
+2,585 (441 / 641). So 973 of the 1,891 errors it misses there stand in its list after N and 918
+are not in it; on the nine brains 2,133 of 4,282 and 2,149. The rule of `split_trial01` misses
+more with N kept (4,503) and has more of them further down its list (2,896, with 1,607 not in
+it): this search ordered a shorter reach better. Its recall along the list on the search brains:
+0.5930, 0.8142, 0.9292, 0.9562 and 0.9623 with 0.25, 0.5, 1, 2 and 4 N.
+
+### How the search went
+
+Forty solutions in 1 h 48 min, none of which failed (`results/runs/split_trial03.log`). The five
+drafts scored 0.875, 0.869, 0.891, 0.890 and 0.892, lower than those of `split_trial01` (three at
+0.913), and the best score was 0.8985 after ten solutions, 0.9194 after twenty, 0.9289 after
+thirty and 0.9292 at solution 39; 18 solutions set a new best. Each solution's report says what
+its list holds, so the course can be read from the outputs the journal keeps:
+
+* **Solutions 6 to 15 changed the order of one list.** The errors that no candidate of the list
+  reaches stayed at 1,213 to 1,241 while those reached after N fell from 1,700 to 995
+  (0.896 to 0.918). The plan of solution 6 names the lever: "Most remaining misses are already
+  in the list but ranked after the first N, so ordering is the lever."
+* **Solutions 16 and 17 lengthened the list**, tip-to-tip pairs to 400 and then 550 um, and say
+  why in the report's terms: "the largest class that no pair in the list reaches (947 errors)",
+  then "The last widening, from 300 to 400 um, cut that count from 947 to 767". The errors not in
+  the list fell to 918 in all, the whole list rose from 0.952 to 0.9625.
+* **From solution 18 on the list stayed as it was** and its order was worked on: the errors after
+  N fell from 1,231 to 973 (0.9194 to 0.9292). One solution, 32, reached farther instead, with
+  probes along a tip's direction for pieces that are met at an inner node and not at a tip: 570
+  errors not in its list and 0.9757 for the whole of it, but 0.9187 with N kept, a point below
+  the best. AIDE goes on from its best solution, so nothing was built on it.
+
+One solution scored exactly as an earlier one (18 as 17), against nine in `split_trial01`. Of the
+40 plans, 14 speak of the order of the list or of what stands after N, against one plan of
+`split_trial01` (a reading by a list of phrases; two plans in each run ask for more reach). The
+review of the last best solution states both halves: about 970 errors with the right pair further
+down the list, and about 640 stretches over 200 um not in the list at all. No solution printed an
+analysis of the truth tables, as in `split_trial01`.
+
+`choose_and_test.py` scored the ten best recorded solutions again, five at a time, and all ten
+scores equal the recorded ones. The five best went to the brains that choose: 0.93054, 0.93023,
+0.92954, 0.92988 and 0.92946 (solutions 39, 38, 28, 36 and 37), 0.0011 apart; solution 39, also
+the best on the search brains, was chosen and run once on 794495.
+
+The search made 80 requests to Claude Opus 5.5: 1.40 M input and 0.22 M output tokens, about
+10.0 USD at the rates of the other runs' figures (`split_trial01`: 1.24 M and 0.23 M, 9.6 USD).
+The reviews are longer, 1,092 to 1,696 characters against 790 to 1,306, and the memory every
+later request holds had 87,500 characters at the end against 74,300. A step's evaluation took
+80 to 166 s. The scoring again, the choice and the test took 26 minutes after the search.
+
+### What the trial does not show
+
+* **Whether the report helps.** `split_trial03` and `split_trial01` are one run each. Their rules
+  score alike on every group of brains, and this run's drafts began lower, so neither an effect of
+  the report on the score nor its absence can be read from them. What the records show is the way
+  of the search: its plans name the order from the sixth solution, where `split_trial01` reached
+  that at step 29, and one solution in 40 repeats a score.
+* **A rule with more reach and its order kept.** The search saw the 918 errors missing from its
+  list and tried once to reach them; the attempt lost a point at N and was dropped. Whether a
+  farther reach can be had without that loss was not found in 40 steps.
+* The rest as for `split_trial01`: one model, reaching is not repairing, no search for another
+  number of candidates, merge not searched.
+
+## The runs side by side
+
+`compare_runs.py <run> <run>` sets two runs side by side, counted from the stored outputs of
+their chosen rules; no rule is run for it. Its outputs are kept in the later run's folder:
+`results/runs/split_trial02/against_split_trial01.md`, and `against_split_trial01.md` and
+`against_split_trial02.md` of `results/runs/split_trial03/`.
 
 | Recall with N candidates, mean of the brains | search brains | brains that choose | test brain |
 |---|---|---|---|
 | declared rule | 0.8448 | 0.8576 | 0.8460 |
 | `split_trial01` (AIDE, solution 40 of 40) | 0.9286 | 0.9292 | 0.9442 |
 | `split_trial02` (ShinkaEvolve, program 39 of 40) | 0.9323 | 0.9368 | 0.9563 |
+| `split_trial03` (AIDE with the extended report, solution 39 of 40) | 0.9292 | 0.9305 | 0.9448 |
 | `split_trial02` minus `split_trial01` | +0.0037 (-0.0020 to +0.0096) | +0.0077 (+0.0047 to +0.0107) | +0.0122 (+0.0061 to +0.0177) |
+| `split_trial03` minus `split_trial01` | +0.0006 (-0.0050 to +0.0061) | +0.0014 (-0.0020 to +0.0047) | +0.0006 (-0.0044 to +0.0054) |
+| `split_trial03` minus `split_trial02` | -0.0031 (-0.0065 to +0.0003) | -0.0063 (-0.0083 to -0.0044) | -0.0115 (-0.0163 to -0.0064) |
 
 The interval is over resampled ground-truth neurons, with the draws that give each run's
-difference to the declared rule as its summary has it.
+difference to the declared rule as its summary has it. The rules of the two AIDE runs are alike
+on every group of brains, and the rule of the ShinkaEvolve run is ahead of both on the brains
+outside the search.
+
+**`split_trial02` beside `split_trial01`.**
 
 | Brain | role | `split_trial01` | `split_trial02` | difference | whole output, `split_trial01` (times N) | whole output, `split_trial02` (times N) | seconds, `split_trial01` | seconds, `split_trial02` |
 |---|---|---|---|---|---|---|---|---|
@@ -821,33 +971,74 @@ difference to the declared rule as its summary has it.
   the declared rule 72,888 and 42,669.
 * **Twice the computing.** 14 to 2,005 s a brain against 9 to 937 s.
 
+**`split_trial03` beside the two.**
+
+| Brain | role | `split_trial01` | `split_trial02` | `split_trial03` | whole output, `split_trial03` (times N) | seconds, `split_trial03` |
+|---|---|---|---|---|---|---|
+| 754610 | search | 0.9440 | 0.9437 | 0.9401 | 0.9628 (4.56) | 117 |
+| 754612 | search | 0.9060 | 0.9016 | 0.9009 | 0.9434 (4.34) | 34 |
+| 754613 | search | 0.9478 | 0.9417 | 0.9468 | 0.9760 (3.48) | 28 |
+| 802449 | search | 0.9166 | 0.9422 | 0.9288 | 0.9679 (6.92) | 140 |
+| 789202 | choice | 0.8969 | 0.9074 | 0.8909 | 0.9383 (2.59) | 5 |
+| 794491 | choice | 0.9511 | 0.9550 | 0.9548 | 0.9782 (9.50) | 642 |
+| 794493 | choice | 0.9631 | 0.9618 | 0.9581 | 0.9765 (6.39) | 168 |
+| 841260 | choice | 0.9056 | 0.9230 | 0.9184 | 0.9675 (4.30) | 171 |
+| 794495 | test | 0.9442 | 0.9563 | 0.9448 | 0.9712 (5.47) | 57 |
+
+* **As the first AIDE run, brain by brain differently.** The means differ from those of
+  `split_trial01` by 0.06 to 0.14 points with every interval across zero; single brains differ by
+  -0.6 to +1.3 points, 802449 and 841260 gaining most (1.2 and 1.3) and 789202, 754612 and 794493
+  losing half a point each.
+* **Behind the rule of `split_trial02` outside the search**, by 0.6 points on the brains that
+  choose and 1.2 on the test brain, both intervals below zero, as the rule of `split_trial01` is
+  (0.8 and 1.2); on the search brains by 0.3 with an interval that reaches zero.
+* **A shorter reach, better ordered.** With N kept it leaves 4,282 of the 58,551 splits without a
+  candidate, between the 4,503 of `split_trial01` and the 3,729 of `split_trial02`; its whole
+  output leaves 2,149 (1,607 and 405). Half of what it misses stands in its list after N, against
+  64% and 89%.
+* **Nearer to the list of `split_trial02` than the first AIDE rule is.** 80% to 82% of a group's
+  N candidates are kept by both rules (75% to 76% with `split_trial01`). The two kept lists
+  together are 1.18 to 1.20 N and reach 0.943, 0.945 and 0.961; the rule of `split_trial02` alone
+  with as many candidates reaches 0.942, 0.946 and 0.962, so again a second rule's list adds no
+  more than further candidates of the first.
+* **Less computing.** 5 to 642 s a brain, measured beside four other solutions, against 9 to 937 s
+  and 14 to 2,005 s measured alone; on the test brain, where every run makes one evaluation at a
+  time, 57 s against 109 and 232.
+
 ![The split searches step by step](figures/split_search_progress.png)
 
-**The two searches step by step** (`plot_trial.py --progress split_trial01 split_trial02`, from each
-engine's own record of its search). A dot is a solution at the score the search was given for it,
-the mean recall of the search brains with N candidates kept, and a line is the best so far. After
-ten solutions AIDE had 0.9152 and ShinkaEvolve 0.9214, against the declared rule's 0.8448. The
-thirty that followed added 1.35 and 1.10 points, 0.69 of ShinkaEvolve's in one step (program 26),
-and the last ten 0.1 point in each run. A ring is a solution that scored exactly as an earlier one,
-nine in each run. These are the searches' own scores, which only rise along a line. The right
-panel is the test brain on the same scale. A run has one solution there, its chosen one, because
-the test brain is used once per run, so the panel holds a star a run and no line: 0.9442 and
-0.9563 against the declared rule's 0.8460, with the first N of a list kept as at the left (with
-all that the two rules generate, 0.9780 and 0.9942). How the solutions before the chosen one do on
+**The searches step by step** (`plot_trial.py --progress split_trial01 split_trial02 split_trial03`,
+from each engine's own record of its search). A dot is a solution at the score the search was
+given for it, the mean recall of the search brains with N candidates kept, and a line is the best
+so far. After ten solutions `split_trial01` had 0.9152, `split_trial02` 0.9214 and `split_trial03`
+0.8985, against the declared rule's 0.8448. The thirty that followed added 1.35, 1.10 and 3.07
+points, 0.69 of ShinkaEvolve's in one step (program 26), and the last ten 0.1 point or less in
+every run. A ring is a solution that scored exactly as an earlier one: nine, nine and one. These
+are the searches' own scores, which only rise along a line. The middle and right panels are the
+test brain on the same scale. A run has one solution there, its chosen one, because the test brain
+is used once per run, so each of the two holds a star a run and no line. In the middle the first N
+of a list are kept, as at the left: 0.9442, 0.9563 and 0.9448 against the declared rule's 0.8460.
+At the right everything a rule generates is kept: 0.9780, 0.9942 and 0.9712, from lists 3.8, 11.5
+and 5.5 times N long; the declared rule generates N, so its line stays where it is. A longer list
+always reaches more, and no search was scored on it. How the solutions before the chosen one do on
 a brain outside the search is not known; it would take running each of them there.
 
-**What the comparison cannot say.** One run was made with each engine, and the two runs differ in
-more than the engine: where the search starts (the declared rule as the first program, or as an
-example in the task text), the requests (91 against 80), their cost (12.8 against 9.6 USD) and
-the time (4 h 5 min against 2 h 46 min). No second run of either engine exists, so the spread
-between runs of one engine is unknown and the difference cannot be given to the engine. 794495
-has now been the test brain of two runs. Setting the runs side by side on it describes them;
-choosing between runs by it would make it a brain that chooses.
+**What the comparison cannot say.** One run was made with each setting: AIDE, ShinkaEvolve, and
+AIDE with the extended report. The first two differ in more than the engine: where the search
+starts (the declared rule as the first program, or as an example in the task text), the requests
+(91 against 80), their cost (12.8 against 9.6 USD) and the time (4 h 5 min against 2 h 46 min).
+The two AIDE runs differ in the report and ended 0.06 to 0.14 points apart, which is either a
+small spread between runs of this engine or two larger things that cancel; one pair cannot tell,
+and no setting has two runs. So the difference to the rule of ShinkaEvolve cannot be given to the
+engine, nor the likeness of the two AIDE rules to the report. 794495 has now been the test brain
+of three runs. Setting the runs side by side on it describes them; choosing between runs by it
+would make it a brain that chooses.
 
-## What the two trials do not show
+## What the trials do not show
 
-What is listed for `split_trial01` holds for both: one run each, reaching is not repairing, no
-search for another number of candidates, merge not searched. `split_trial02` adds:
+What is listed for `split_trial01` holds for all three: one run of each setting, reaching is not
+repairing, no search for another number of candidates, merge not searched. `split_trial03` adds
+what its own section lists. `split_trial02` adds:
 
 * **The search has become a search for an order.** Its rule generates twelve times N, and nine of
   ten splits it misses with N kept have a candidate further down its list (3,324 of 3,729 on the

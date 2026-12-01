@@ -698,7 +698,9 @@ there (about 60% on the other brains). Three in ten of its candidates are not th
 rule's, and one in ten pairs nodes more than 200 um apart. A second split trial with another
 search engine (2026-11-30) found a rule that reaches 95.6% there, or the declared rule's recall
 with 35% of its candidates (53% to 59% on the other brains); a third of its candidates are not
-the declared rule's. Items 2 to 5 below are what stands between either rule and a run.
+the declared rule's. A third trial, the first engine again with a fuller report from the evaluator
+(2026-11-30), found a rule like the first one's (94.5% there). Items 2 to 5 below are what stands
+between any of these rules and a run.
 
 1. **Keeping the two stages apart.** Proposed on 2026-11-28 and not adopted: the candidate stage
    answers where errors are that no candidate names, and the policy answers which of the named
@@ -710,8 +712,8 @@ the declared rule's. Items 2 to 5 below are what stands between either rule and 
    the graph's geometry, no labels, no images) and part of its gain is that order
    ([candidate/discovery/README.md](../candidate/discovery/README.md), "What the trial does not
    show"). The second trial went further that way: its rule generates twelve times what is kept,
-   and nine of ten splits it misses have a candidate further down its list ("What the two trials
-   do not show"). The user kept that form on 2026-11-30; a search for the generation alone is not
+   and nine of ten splits it misses have a candidate further down its list ("What the trials do
+   not show"). The user kept that form on 2026-11-30; a search for the generation alone is not
    pursued.
 2. **A figure that does not depend on the pool.** Average precision, AUROC, the seed baselines and
    K (the positives of a pool) change with the pool, so a run on a discovered pool compares with
