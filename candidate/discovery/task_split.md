@@ -18,7 +18,7 @@ test predictions or a submission file, this section and "The program you write" 
 You improve ONE Python program. It defines `propose(graph)`, which reads the skeleton graph of the
 automatic segmentation of a brain and returns candidate pairs of segments that may belong to the
 same neuron. There is no model to train and no data file to read. A fixed evaluator runs `propose`
-on four brains and gives back a score and a short report (see "The program you edit").
+on four brains and gives back a score and a short report (see "The report").
 
 [[end]]
 ## Background
@@ -69,6 +69,23 @@ number of its split errors. `SEARCH_SCORE` is the mean recall of the four brains
 better. The evaluator also prints the precision (of the kept pairs between traced segments, the
 share that is at a split error); it is not part of the score.
 
+## The report
+
+Every evaluation gives a short report: a line per brain, then two lines for the four brains
+together.
+
+- A brain's line: the split errors reached, the recall beside the present rule's, the candidates
+  kept of the rows returned, the precision and the seconds `propose` took.
+- "still without a candidate" counts, by class, the split errors that none of the first N pairs
+  reaches. The two numbers in brackets divide each count: the errors that a pair further down your
+  list reaches (the right pair is in the list, after the first N: a matter of order), and the
+  errors that no pair of your list reaches (a matter of what the rule generates). Your list is
+  what `propose` returned, as far as it is read.
+- "recall with another number of candidates kept" is the mean recall of the four brains if the
+  first 0.25 N, 0.5 N, N, 2 N or 4 N pairs of your list were kept, and with the whole list, whose
+  length is given in N. The value at N is the score; the others show how the errors lie along
+  your list.
+
 ## The present rule and the lines to beat
 
 The present rule is a hand-made heuristic: from every fragment tip, the nearest node of each other
@@ -114,11 +131,8 @@ you start from is the present rule.
 
 With a program you are shown its `combined_score`, which is `SEARCH_SCORE` in percent (the mean
 recall of the four brains times 100), a few figures of the same evaluation, and the evaluator's
-report as text feedback. In the report a line per brain gives the split errors reached, the recall
-beside the present rule's, the candidates kept of those returned, the precision and the time
-`propose` took. The line "still without a candidate" counts, by class, the split errors that no
-kept candidate reaches on the four brains together. A program that fails on a brain (an exception,
-the time limit, the memory limit) has no score, and the report holds the error instead.
+report as text feedback (see "The report"). A program that fails on a brain (an exception, the
+time limit, the memory limit) has no score, and the report holds the error instead.
 [[end]]
 [[only aide]]
 ## The program you write
@@ -132,8 +146,8 @@ if __name__ == "__main__":
 ```
 
 `rule_evaluator.run` reads your file again, runs `propose` on the four brains in closed processes,
-prints a short report and, as its last line, `SEARCH_SCORE: <number>`. That number is the
-validation metric of the solution. Do not compute or print another metric, do not write a
+prints the report (see "The report") and, as its last line, `SEARCH_SCORE: <number>`. That number
+is the validation metric of the solution. Do not compute or print another metric, do not write a
 submission file, do not cross-validate. The module-level code of your file is executed inside the
 closed process as well, so nothing outside the `if __name__ == "__main__":` block may read a file.
 
@@ -148,8 +162,9 @@ rule. `propose` itself can never read them.
 ## When you review an execution
 
 The metric is the number after `SEARCH_SCORE:` and it is maximized (`lower_is_better` is false).
-A run without that line has failed. In your summary repeat the recall of each brain, the counts of
-the line "still without a candidate", and the main finding of any analysis the program printed.
+A run without that line has failed. In your summary repeat the recall of each brain, the line
+"still without a candidate" with both numbers in brackets for every class, the line "recall with
+another number of candidates kept", and the main finding of any analysis the program printed.
 
 ## A working example: the present rule
 

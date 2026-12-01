@@ -711,7 +711,8 @@ the declared rule's. Items 2 to 5 below are what stands between either rule and 
    ([candidate/discovery/README.md](../candidate/discovery/README.md), "What the trial does not
    show"). The second trial went further that way: its rule generates twelve times what is kept,
    and nine of ten splits it misses have a candidate further down its list ("What the two trials
-   do not show"). Whether to keep that form or to search for the generation alone is undecided.
+   do not show"). The user kept that form on 2026-11-30; a search for the generation alone is not
+   pursued.
 2. **A figure that does not depend on the pool.** Average precision, AUROC, the seed baselines and
    K (the positives of a pool) change with the pool, so a run on a discovered pool compares with
    no earlier run, as after a source change (section 5). Needed before such a run: a figure

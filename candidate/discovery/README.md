@@ -19,7 +19,9 @@ the evolution runs is left for later ([proofreader_evolve/TODO.md](../../proofre
 section 9); a rule is judged by recall at the declared rule's number of candidates; split first;
 AIDE as the first engine with Claude Opus 5.5; the roles of the brains below; and ShinkaEvolve as
 a second engine, with migration between its two islands, then its first search with the choice
-and the test.
+and the test. On 2026-11-30: the form of the task stays as it is, a ranked list cut at the declared
+rule's number of candidates; and the report a search is given after an evaluation says where the
+errors it misses stand in its list (section "What a search is told after an evaluation").
 
 ## The task
 
@@ -76,7 +78,7 @@ in random order; for merge, nodes at random.
 | Path | Content | In Git |
 |---|---|---|
 | `build_packs.py` | a brain's fragment graph as arrays and its truth tables, from the cache and the brain's folder of `candidate/results/` (panda) | yes |
-| `rule_evaluator.py` | runs a rule on brains in closed processes and scores it; also the last call of a solution AIDE writes, and the place in a rule's list at which each error is first reached | yes |
+| `rule_evaluator.py` | runs a rule on brains in closed processes, scores it and writes the report a search is given; also the last call of a solution AIDE writes, and the place in a rule's list at which each error is first reached | yes |
 | `rules/declared_split.py`, `rules/declared_merge.py`, `rules/random_merge.py` | the declared rules and chance as rule files; the declared ones are the working example of the task text | yes |
 | `reference_lines.py` | the reference lines of a kind on the search brains and the brains that choose; keeps each line's candidates in the line's order | yes |
 | `task_split.md`, `task_merge.md` | the task text of the search, with places for the numbers of the search brains; the parts that speak to one engine's way of working stand between `[[only <engine>]]` and `[[end]]` | yes |
@@ -117,7 +119,7 @@ are the same for every engine; `run_search.py --engine` chooses who writes the r
 |---|---|---|
 | The search | a tree: five first drafts, then at each step the best solution so far is improved, or a failed one repaired | an archive of all scored programs, kept as two islands; a step takes one island, samples a parent on it (the better ones more often, the much-used ones less) and changes it; after every ten programs a tenth of each island's programs (at least one, never its best) move to the other |
 | What the model writes | a whole solution each time | a patch of the parent (60% of the steps), a rewrite (30%) or a crossover with another program of the archive (10%); these are the engine's defaults |
-| What it is shown | the task text, the solution to improve with its output, a memory of earlier steps | the task text, the parent with its score and the evaluator's report, up to two other programs of the parent's island, and after every ten programs one recommendation from a summary of the whole run written by the same model |
+| What it is shown | the task text, the code of the solution to improve and a memory of every working solution so far (its plan, a summary of its output written by a second request, its score); an output itself only when a failed solution is repaired | the task text, the parent with its score and the evaluator's report, up to two other programs of the parent's island, and after every ten programs one recommendation from a summary of the whole run written by the same model |
 | Where it starts | from the task text, which holds the declared rule as an example | from the declared rule, which is the first program of the archive (step 0 of the run) |
 | Who calls the evaluator | the solution itself, as its last line; a second request to the model reads the score from the output | the engine, once per program (`shinka_evaluate.py`); the score is the evaluator's number |
 | Requests to the model | two per step (write, read the output) | one per step, more when a patch does not apply (up to nine); a summary takes one request per program since the last summary and two more |
@@ -166,6 +168,86 @@ boundary (0.8928 and 0.9006 on the search brains; a rehearsal, not a result). Wh
 "Results: `split_trial02`"). In it one program of each island moved after programs 10 and 20, and
 three programs in all after programs 30 and 40, when an island held twenty or more. The rehearsal's
 folder and log were deleted once the search had been made.
+
+## What a search is told after an evaluation
+
+The evaluator's report is the same for every engine (`rule_evaluator.report_text`): a line per
+brain (the errors reached, the recall beside the declared rule's, the candidates kept of the rows
+returned, the precision, the seconds), then two lines for the brains together. For the rule of
+`split_trial02` on the search brains they read:
+
+```
+still without a candidate, all brains (of these: in the list after the first N / not in the list): edges between two fragments 91 of 6,899 (85 / 6); unlabeled stretches 0-50 um 141 of 10,460 (132 / 9); unlabeled stretches 50-100 um 125 of 3,430 (124 / 1); unlabeled stretches 100-200 um 312 of 3,104 (300 / 12); unlabeled stretches over 200 um 970 of 2,585 (811 / 159)
+recall with another number of candidates kept, mean of the brains: 0.25 N 0.6045; 0.5 N 0.8327; N 0.9323; 2 N 0.9675; 4 N 0.9827; the whole list 0.9911 (10.44 to 12.72 N)
+```
+
+The two numbers in brackets and the second line are there since 2026-11-30 (the user's decision
+that day: the form of the task stays, the feedback changes). An error that the first N candidates
+miss is either reached by a candidate further down the rule's list, which is a matter of the
+rule's order, or by none of the list, which is a matter of what the rule generates. Both are read
+from the rows the evaluator has in any case, a rule's first 20 N, as the place in the list at
+which each error is first reached (`first_reach`, `along_list`). The score is not made of them:
+it is counted as before, and the evaluator stops if the two countings ever disagree about what the
+first N reach. The task texts explain the lines in a section of their own, "The report".
+
+**Why.** Both trials were made with a report whose last line gave the misses by class and nothing
+more, and both searches steered by that line. It does not say which of the two an error is, and
+the two call for opposite changes:
+
+* In each trial nine of the 40 solutions scored exactly as an earlier one: their changes did not
+  change what the first N candidates reach. Three of AIDE's had changed only the order after its
+  first group, from which its model concluded at step 29 that "the budget of N pairs is used up
+  inside the first tier"; four programs of ShinkaEvolve (23, 25, 27, 30) carried the design of
+  program 20 to another parent or added farther probes and scored 0.924593 as it did, while
+  returning 0.3% to 4.4% more rows on 754610.
+* Of the recommendations ShinkaEvolve's summaries gave with the programs 11 to 30, 14 of 20 asked
+  for more reach or a deeper search (a reading of their first lines). Its summary of program 39
+  names "long-range gap bridging" as the main limit, while 811 of the 970 stretches over 200 um
+  that program misses on the search brains, and 1,452 of its 1,639 misses in all, are in its list.
+
+**How the report reaches the model that writes.** With AIDE it does not reach it as it is. A
+second request reads a solution's output and writes a summary, and every later request holds the
+plan, that summary and the score of all working solutions (74,300 characters once the 40 solutions
+of `split_trial01` were in it) beside the code of the solution to improve; an output itself is
+shown only when a failed solution is repaired. So AIDE's task text tells the reviewer which lines
+to repeat. Its own instructions say "Don't suggest to do EDA", and none of the 40 solutions made
+the analysis of the truth tables that its task text allows. ShinkaEvolve hands the report word for
+word to the model, with the parent and with each of the up to two other programs it shows, and to
+its summaries (`use_text_feedback`, off by default in the engine, on here); a request of
+`split_trial02` was 5,300 to 78,000 characters beside the task text, half of them over 39,000, and
+36 of the 40 held three programs' code and three reports.
+
+**What the engines' papers say.** AIDE (arXiv 2502.13138): the evaluator gives a scalar, and a
+summary of the tree (the idea of each attempt, its metrics, hints from repairs) stands in for the
+logs. ShinkaEvolve (arXiv 2509.19349): an evaluation gives the fitness, public metrics and textual
+feedback, which enter the prompt with the parent, and every T programs a summary with
+recommendations. Neither says what the feedback should hold or measures what it is worth;
+ShinkaEvolve's ablations are of the parent sampling, the model ensemble and the check for
+near-copies.
+
+**Checked on 2026-11-30, on the search brains only and without a request to a model.** The stored
+outputs of the three reference lines and of the two chosen rules (split) and of the declared rule
+and random nodes (merge) went through `evaluate` with no rule run. Every score is the recorded
+one; the two numbers in brackets of the two chosen rules are those `compare_runs.py` counts; the
+recall with 0.25, 0.5, 1 and 2 N and with the whole list is that of each run's `budget_curve.csv`
+and summary; under the declared rule nothing stands after N. Three evaluations through the whole
+path, the declared rules of both kinds and the rule of `split_trial02`, gave 0.844833, 0.707992
+and 0.932293, the last with the same two lines as from its stored output. A stand-in rule that
+fails on two of the brains or on all, or returns a short or an empty list, gets its report: the
+first of the two lines counts the brains the rule ran on, and the second is left out when a brain
+failed. The self-test of both engines passed for both kinds inside the boundary (the task texts
+are made without a token left; ShinkaEvolve stores the new report as a program's text feedback),
+and `compare_runs.py` printed for the two runs what it had printed before. A split report is
+1,170 to 1,200 characters (900 before), a merge report 920. Finding the places takes 2 s for the
+declared split rule on the four search brains, 5 s for the rule of `split_trial01` and 17 s for
+that of `split_trial02`, whose lists are three times as long and whose evaluation takes eight
+minutes.
+
+**What this does not show.** No search has been made with this report. One further run could not
+show that it helps, since each setting has one run; it can show whether solutions that repeat a
+score, and plans that ask for reach where the list already holds the error, become rarer. A run
+with it differs from `split_trial01` and `split_trial02` in this as well as in whatever else is
+changed. The paragraph "Optional analysis" of AIDE's task text is as it was.
 
 ## Procedure
 
@@ -471,8 +553,8 @@ side (one draft 13 minutes).
   within 80 um; and within the declared family the order is worth about 30 points at N (0.48 to
   0.54 in random order against 0.79 to 0.83 in order of the gap). The chosen rule's list in
   random order was not counted. A rule also does not know N, which only the evaluator has: used
-  alone it needs a threshold on its cost in place of the cut. Whether to keep this form or to
-  search for the generation alone has not been decided.
+  alone it needs a threshold on its cost in place of the cut. The user kept this form on
+  2026-11-30; a search for the generation alone is not pursued.
 * **No search for another number of candidates.** The search was scored at the declared rule's
   number of candidates, as asked. What the chosen rule reaches with fewer or more is read from its
   stored output (section "With fewer or more candidates"); a rule searched for a smaller number
@@ -753,9 +835,10 @@ search for another number of candidates, merge not searched. `split_trial02` add
   nine brains; 2,615 of them are stretches over 100 um). After program 26 the one further gain
   was a change of the order, the exponent of the fusion; deeper cones and wider lists did not
   raise the best score. The rule orders by the graph's geometry alone, without labels or images,
-  which is the kind of work the policies of the evolution runs do with both. Whether to keep the
-  form of the task (a ranked list cut at N) or to search for the generation alone is the user's
-  open decision; this trial makes it more pressing and does not answer it.
+  which is the kind of work the policies of the evolution runs do with both. The user kept the
+  form of the task (a ranked list cut at N) on 2026-11-30. Since that day the evaluator's report
+  tells a search which of its misses are a matter of order (section "What a search is told after
+  an evaluation"); this trial was made before that.
 * **Nothing about the engine's parts.** Islands, migration, the three kinds of change and the
   summaries were used with one setting each. That the largest step after the first joined the
   two islands' orders through a migrated program is one observation, not a measurement of what
