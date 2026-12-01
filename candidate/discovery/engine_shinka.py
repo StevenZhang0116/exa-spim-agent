@@ -64,7 +64,7 @@ EFFORT = "high"             # reasoning effort of the model that writes; the eng
 META_EVERY = 10             # the engine summarises what it has learnt every so many programs, with the same model
 EMBEDDING_MODEL = None      # its check for near-copies needs an embedding model of another provider: off
 EVALUATION_LIMIT_S = evaluator.SEARCH_TIMEOUT_S + 600    # per program, as for the other engine; a brain alone has SEARCH_TIMEOUT_S
-COST_LIMIT_USD = 30.0       # the engine starts no proposal beyond this
+COST_LIMIT_USD = 60.0       # the engine starts no proposal beyond this (40 programs cost 13 USD, 100 programs 37 and 41)
 
 
 def task_tokens(kind):

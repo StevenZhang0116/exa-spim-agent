@@ -699,8 +699,10 @@ rule's, and one in ten pairs nodes more than 200 um apart. A second split trial 
 search engine (2026-11-30) found a rule that reaches 95.6% there, or the declared rule's recall
 with 35% of its candidates (53% to 59% on the other brains); a third of its candidates are not
 the declared rule's. A third trial, the first engine again with a fuller report from the evaluator
-(2026-11-30), found a rule like the first one's (94.5% there). Items 2 to 5 below are what stands
-between any of these rules and a run.
+(2026-11-30), found a rule like the first one's (94.5% there). Two further trials (2026-12-01),
+the second engine with that report and 100 programs instead of 40, twice with identical settings,
+found rules that reach 96.0% and 95.6% there; two runs of one setting thus differ by 0.3 points
+on that brain. Items 2 to 5 below are what stands between any of these rules and a run.
 
 1. **Keeping the two stages apart.** Proposed on 2026-11-28 and not adopted: the candidate stage
    answers where errors are that no candidate names, and the policy answers which of the named

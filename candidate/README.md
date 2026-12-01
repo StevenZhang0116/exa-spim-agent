@@ -41,7 +41,7 @@ run, the roles of the brains) is listed as deferred in
 **The discovery (2026-11-29): [discovery/](discovery/README.md).** A search engine writes
 candidate rules and an evaluator scores them by the capsule, at the number of candidates the
 declared rule produces on each brain; the search sees the four TRAIN brains among the eight, the
-other four choose among its best rules, and 794495 is the test, used once per run. Three trials have
+other four choose among its best rules, and 794495 is the test, used once per run. Five trials have
 been run, all for split, with two search engines. The rule of the first reaches 94.4%
 of the capsule's splits on the test brain against the declared rule's 84.6%, and 92.9% against
 85.8% on the four brains the search never saw, mostly by reaching unlabeled stretches longer than
@@ -50,13 +50,16 @@ the declared rule's candidates on the test brain and with about 60% on the other
 second (2026-11-30) reaches 95.6% on the test brain and 93.7% on those four brains, and the
 declared rule's recall with 35% and 53% to 59% of its candidates. A third trial (2026-11-30), the
 first engine again after the evaluator's report to the search was extended, found a rule that
-reaches 94.5% and 93.1%, as the first did. Each rule returns a ranked list
-that is cut at the declared rule's number (the first generates 3.3 to 4.2 times as many, the
-second 9.5 to 12.7 times, the third 2.6 to 9.5 times), so part of the gain is the order a rule
-gives its candidates; of the
-splits the second rule misses, nine in ten have a candidate further down its list. One run was
-made with each setting, so no difference between runs can be given to the engine or to the report.
-Merge has not been searched.
+reaches 94.5% and 93.1%, as the first did. The fourth and fifth (2026-12-01) are the second
+engine with that report and 100 programs where the earlier searches had 40, twice with identical
+settings: their rules reach 96.0% and 95.6% on the test brain and 94.4% and 94.1% on those four
+brains. Each rule returns a ranked list that is cut at the declared rule's number (the first
+generates 3.3 to 4.2 times as many, the second 9.5 to 12.7 times, the third 2.6 to 9.5 times, the
+last two 3.9 to 4.8 times), so part of the gain is the order a rule gives its candidates; of the
+splits the second rule misses, nine in ten have a candidate further down its list. The two runs
+of one setting differ by 0.2 to 0.5 points and the other settings have one run each, so no
+difference of that size between runs can be given to the engine, the report or the length of a
+search. Merge has not been searched.
 The declared rules, the pools and every number of this folder are unchanged by it.
 
 **Brains.** Eight: 754610, 754612, 754613, 802449, 789202, 794491, 794493, 841260. 794495 is

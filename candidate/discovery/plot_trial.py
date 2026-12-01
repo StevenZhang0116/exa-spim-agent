@@ -24,16 +24,19 @@ candidates: the mean recall of each group of brains when every brain keeps a sha
 number the declared rule produces on it, with every rule's candidates taken in its own order. The
 axis names N as the number of candidates of the group's brains together.
 
-``progress_figure`` (``figures/<kind>_search_progress.png``). How the searches of several runs of one
-kind went, step by step: every solution a search wrote at the score the search was given for it
-(the mean recall of the search brains with N candidates kept), in the order written, and the best
-so far as a line; beside it the test brain on the same scale, where a run has one solution, the
-chosen one, because the test brain is used once per run, drawn twice: with the first N of its
-list kept, and with all it generates (the length of that list beside it). It is read from each
-engine's own record of the search (``search_record``), so a run needs no choice or test to be
-drawn, and an engine needs no code here. The scores at left are the search's own and only rise
-along a line. A solid dot set a new best, a ring scored exactly as an earlier solution, a star is
-the solution that was chosen. The numbers behind the figure are printed as a table.
+``progress_figure`` (``figures/<kind>_search_progress.png``). How the searches of several runs of
+one kind went, step by step, set the way a paper's figures are (panels a to c, one legend above
+them, no title or paragraph of explanation in the figure, the face of the other figures). Panel a:
+every solution a search wrote at the score the search was given for it (the mean recall of the
+search brains with N candidates kept), in the order written, the best so far as a line, dashed or
+solid by the engine, and a star at the solution that was chosen. Panels b and c: the test brain,
+where a run has one solution, the chosen one, because the test brain is used once per run; a star
+a run on an axis of runs, with the first N of its list kept and with all it generates (the length
+of that list under the star), the two on a scale of their own. It is read from each engine's own
+record of the search (``search_record``), so a run needs no choice or test to be drawn, and an
+engine needs no code here. The scores in panel a are the search's own and only rise along a line.
+The numbers behind the figure are printed as a table, with the counts of new bests and of
+solutions that scored as an earlier one.
 
 Run on a compute node in panda, from the repository root:
 
@@ -60,6 +63,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
+from matplotlib.ticker import MultipleLocator
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -67,12 +71,22 @@ import rule_evaluator as evaluator  # noqa: E402
 from choose_and_test import SAME, engine_of, line_folders, solutions  # noqa: E402
 
 INK, QUIET, DECLARED = "#191919", "#666666", "#b4b4b4"
-GRID, AXIS = "#e7e7e7", "#c2c2c2"
 # The colour of a run among the runs of its kind, taken in the order of their names, so that a run keeps
-# its colour whichever runs are drawn beside it. A fixed order of hues, not cycled: neighbours in it stay
-# apart under the common colour-vision deficiencies. Orange, aqua, yellow and magenta are faint on white,
-# which is why a line also carries its run's name at its end.
-RUN_COLOURS = ("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647")
+# its colour whichever runs are drawn beside it. A fixed order of hues, not cycled: the six of the
+# Okabe-Ito palette that are neither too light nor without hue, then two of Tol's muted scheme.
+# Neighbours in the order stay apart under the common colour-vision deficiencies; orange and sky blue are
+# faint on white, and green and pink lie close for a deutan eye, which is why a run is also told by its
+# engine's line and by its place on the axis of runs.
+RUN_COLOURS = ("#0072B2", "#D55E00", "#009E73", "#E69F00", "#CC79A7", "#56B4E9", "#882255", "#44AA99")
+ENGINE_DASHES = {"AIDE": (0, (3.6, 1.4))}                # the line of an engine's runs; solid for an engine not named here
+# How the figure of the searches is set, the way a paper's figures are: small type and thin axes with
+# their ticks outside. The face is DejaVu Sans, that of the repository's other figures (the user, 2026-12-01).
+PAPER = {"font.family": "DejaVu Sans", "mathtext.fontset": "dejavusans",
+         "font.size": 7.5, "axes.labelsize": 8, "xtick.labelsize": 7.2, "ytick.labelsize": 7.2,
+         "legend.fontsize": 7, "axes.linewidth": 0.6, "axes.edgecolor": INK, "text.color": INK, "axes.labelcolor": INK,
+         "xtick.color": INK, "ytick.color": INK, "xtick.major.width": 0.6, "ytick.major.width": 0.6, "ytick.minor.width": 0.4,
+         "xtick.major.size": 2.6, "ytick.major.size": 2.6, "ytick.minor.size": 1.5, "xtick.direction": "out",
+         "ytick.direction": "out", "axes.spines.top": False, "axes.spines.right": False}
 # the chosen rule with N candidates kept, the band, the chosen rule with all it generates kept
 CHOSEN = {"merge": ("#257de0", "#eaf3fe", "#9cc5f2"), "split": ("#f47230", "#fef0e8", "#f9b795")}
 EVERYTHING = "all generated"                             # the line of the chosen rule with its whole output kept
@@ -112,8 +126,7 @@ def legend_row(figure, entries, left, level, height, right=0.97):
     """Legend entries from ``left`` (figure fraction), the baseline of their words at ``level``; each
     entry follows the one before it, whatever the length of its words, and a new row begins when
     the next entry would pass ``right``. An entry is ``(mark, colour, words)`` with the mark "bar",
-    "line", "thin" or "tick", or the properties of a marker as a dict; ``height`` is the figure's
-    height in inches."""
+    "line", "thin" or "tick"; ``height`` is the figure's height in inches."""
     renderer, start = figure.canvas.get_renderer(), left
     for mark, shade, words in entries:
         indent = 0.028 if mark in ("line", "thin") else 0.022
@@ -128,9 +141,6 @@ def legend_row(figure, entries, left, level, height, right=0.97):
         elif mark == "tick":
             figure.add_artist(Line2D([left + 0.008, left + 0.008], [level - 0.03 / height, level + 0.14 / height],
                                      transform=figure.transFigure, color=shade, linewidth=1.3))
-        elif isinstance(mark, dict):
-            figure.add_artist(Line2D([left + 0.008], [level + 0.05 / height], transform=figure.transFigure, linestyle="none",
-                                     **{"color": shade, **mark}))
         else:
             figure.add_artist(Line2D([left, left + 0.022], [level + 0.05 / height, level + 0.05 / height],
                                      transform=figure.transFigure, color=shade, linewidth=2.4 if mark == "line" else 1.2))
@@ -155,10 +165,10 @@ def whole_output(run, summary):
     return pd.DataFrame(rows)
 
 
-def saved(figure, name, suffix, out):
+def saved(figure, name, suffix, out, dpi=200):
     out = Path(out) if out else HERE / "figures" / f"{name}{suffix}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    figure.savefig(out, dpi=200, facecolor="white")
+    figure.savefig(out, dpi=dpi, facecolor="white")
     plt.close(figure)
     return out
 
@@ -402,10 +412,13 @@ def search_record(name):
 
 
 def progress_figure(names, out=None):
-    """The searches of runs of one kind step by step (``figures/<kind>_search_progress.png``): the score
-    of every solution on the search brains in the order written with the best so far as a line, and
-    beside it the test brain, on which a run has its chosen solution alone, twice: with the first N
-    of its list kept and with all of it. Prints the numbers behind it as a table."""
+    """The searches of runs of one kind step by step, set the way a paper's figures are
+    (``figures/<kind>_search_progress.png``). Panel a: every solution a search wrote at its score on
+    the search brains, in the order written, the best so far as a line (dashed or solid by the engine)
+    and a star at the solution chosen afterwards. Panels b and c: the test brain, on which a run has
+    its chosen solution alone, a star a run: with the first N of its list kept, and with all of it
+    (the length of that list under the star). The two share a scale of their own. Prints the numbers
+    behind the figure as a table."""
     records = [search_record(name) for name in names]
     kind = records[0].kind
     if any(record.kind != kind for record in records):
@@ -426,32 +439,11 @@ def progress_figure(names, out=None):
     def written(record):                                 # the solutions the search wrote itself
         return record.rows[record.rows["number"] > 0]
 
-    def set_apart(values, gap):
-        """Levels for labels at ascending ``values``, no two of them closer than ``gap``."""
-        levels, level = [], -math.inf
-        for value in values:
-            level = max(value, level + gap)
-            levels.append(level)
-        return levels
-
-    declared, declared_test = declared_on(evaluator.SEARCH), declared_on(evaluator.TEST)
-    tested = sorted(((100 * record.outside["test"], record) for record in records if "test" in record.outside),
-                    key=lambda mark: mark[0])
-    tested_whole = sorted(((100 * record.whole["test"][0], record) for record in records if "test" in record.whole),
-                          key=lambda mark: mark[0])
-    longest = max(int(record.rows["number"].max()) for record in records)
-    top = max(100 * record.rows["best"].max() for record in records)
-    lowest = min(100 * record.rows["score"].min() for record in records)
-    # one scale for all panels, so that a recall on the search brains can be set beside one on the test brain
-    limits = (max(math.floor(min(declared, lowest)), math.floor(declared) - 5) - 0.5,
-              math.ceil(max([top, *(value for value, _ in tested), *(value for value, _ in tested_whole)])) + 0.5)
-    span = limits[1] - limits[0]
-
     def hours(minutes):
         return f"{int(minutes // 60)} h {int(round(minutes % 60))} min" if minutes >= 60 else f"{minutes:.0f} min"
 
     def words(record):
-        """A run in two parts: its search, and its chosen rule on the brains outside the search (None before the choice)."""
+        """A run in two parts for the table: its search, and its chosen rule on the brains outside the search (None before the choice)."""
         mine = written(record)
         new, again = int(mine["new"].sum()), int(mine["again"].sum())
         search = (f"{record.name}, {record.engine}: {len(mine)} solutions"
@@ -466,117 +458,112 @@ def progress_figure(names, out=None):
         return search, f"chosen: solution {record.chosen}, " + ", ".join(
             f"{100 * score:.2f}% on {places[group]}" for group, score in record.outside.items())
 
-    rows_of_legend = len(records) + 1
-    legend_at = 1.16                                     # inches from the top of the figure
-    axes_top = legend_at + LEGEND_ROW * rows_of_legend + 0.42
-    axes_height = 3.7
-    height = axes_top + axes_height + 0.86
-    figure = plt.figure(figsize=(12, height))
-    bottom = 1 - (axes_top + axes_height) / height
-    search = figure.add_axes((0.05, bottom, 0.315, axes_height / height))
-    test = figure.add_axes((0.545, bottom, 0.20, axes_height / height))
-    whole = figure.add_axes((0.775, bottom, 0.20, axes_height / height))
-    for ax in (search, test, whole):
-        ax.set_xlim(-1.2, longest + 1.2)
-        ax.set_ylim(*limits)
-        ax.set_xticks(np.arange(0, longest + 1, 10 if longest <= 80 else 20))
-        ticks = np.arange(math.ceil(limits[0] / 2) * 2, limits[1] + 1e-9, 2)
-        ax.set_yticks(ticks, [f"{tick:.0f}%" for tick in ticks])
-        ax.grid(axis="y", color=GRID, linewidth=0.8)
-        ax.set_axisbelow(True)
-        ax.tick_params(length=0, labelsize=8, labelcolor=QUIET, labelleft=ax is not whole)   # the third reads the second's scale
-        for side in ("top", "right", "left"):
-            ax.spines[side].set_visible(False)
-        ax.spines["bottom"].set_color(AXIS)
-        ax.set_xlabel("solution of the search, in the order written" if ax is search else "solution of the search", color=QUIET,
-                      fontsize=9, labelpad=6)
+    def colour(record):
+        return RUN_COLOURS[slots[record.name]]
 
-    for record in records:
-        colour, rows = RUN_COLOURS[slots[record.name]], record.rows
-        x, y = rows["number"].to_numpy(), 100 * rows["score"].to_numpy()
-        new, again = rows["new"].to_numpy() & (x > 0), rows["again"].to_numpy()
-        other = np.isfinite(y) & ~new & ~again & (x > 0)
-        search.step(x, 100 * rows["best"].to_numpy(), where="post", color=colour, linewidth=2.0, solid_capstyle="round",
-                    solid_joinstyle="round", zorder=3)
-        search.plot(x[other], y[other], "o", color=colour, alpha=0.38, markersize=4.6, markeredgewidth=0, zorder=2)
-        search.plot(x[again], y[again], "o", markerfacecolor="white", markeredgecolor=colour, markeredgewidth=1.3, markersize=5.2,
-                    zorder=4)
-        search.plot(x[new], y[new], "o", color=colour, markeredgecolor="white", markeredgewidth=1.2, markersize=6.6, zorder=5)
-        if record.chosen is not None:
-            at = rows[rows["number"] == record.chosen]
-            search.plot(at["number"], 100 * at["score"], "*", color=colour, markeredgecolor="white", markeredgewidth=0.9,
-                        markersize=15, zorder=6)
-    search.axhline(declared, color=DECLARED, linewidth=1.2, zorder=1)
-    search.text(longest + 0.9, declared + 0.012 * span, f"declared rule, {declared:.2f}%", color=QUIET, fontsize=8.5, ha="right",
-                va="bottom")
-    search.text(0, 1.0 + 0.14 / axes_height, f"Mean recall of the {len(evaluator.SEARCH)} search brains with N candidates kept",
-                transform=search.transAxes, color=INK, fontsize=10.5, fontweight="bold")
-    # a line's end carries its run's name and best score; ends that lie close are set apart and tied to their lines
-    ends = sorted(((100 * record.rows["best"].iloc[-1], int(record.rows["number"].iloc[-1]), record) for record in records),
-                  key=lambda end: end[0])
-    for (value, last, record), level in zip(ends, set_apart([end[0] for end in ends], 0.06 * span)):
-        search.annotate("", xy=(last, value), xytext=(1.03, level), textcoords=("axes fraction", "data"), annotation_clip=False,
-                        arrowprops=dict(arrowstyle="-", color=AXIS, linewidth=0.8, shrinkA=4, shrinkB=3))
-        search.plot(1.04, level, "o", color=RUN_COLOURS[slots[record.name]], markersize=5.5, transform=search.get_yaxis_transform(),
-                    clip_on=False, zorder=6)
-        search.text(1.058, level, f"{record.name}  {value:.2f}%", transform=search.get_yaxis_transform(), color=INK, fontsize=8.5,
-                    va="center", ha="left")
+    def tick(record):                                    # a run on an axis of runs: the digits its name ends in
+        found = re.search(r"\d+$", record.name)
+        return found.group() if found else record.name
 
+    declared, declared_test = declared_on(evaluator.SEARCH), declared_on(evaluator.TEST)
+    longest = max(int(record.rows["number"].max()) for record in records)
+    top = max(100 * record.rows["best"].max() for record in records)
+    lowest = min(100 * record.rows["score"].min() for record in records)
     # the test brain: a search never sees it, and a run has one solution on it, the chosen one; with the first
     # N of that solution's list kept, as a search is scored, and with all the solution generates
-    panels = ((test, tested, lambda value, record: f"{record.name}  {value:.2f}%",
-               f"Test brain {', '.join(evaluator.TEST)}, first N kept",
-               "No search sees this brain. Only a\nrun's chosen solution is run on it,\nonce: one star a run, its recall\n"
-               "with the first N of its list kept."),
-              (whole, tested_whole, lambda value, record: f"{record.name}  {value:.2f}%, {record.whole['test'][1]:.1f} N",
-               "Test brain, all candidates kept",
-               "The same solutions with all that\nthey generate kept, and the length\nof that list in N. A longer list\n"
-               "always reaches more; a search is\nscored on the first N."))
-    for ax, marks, label, title, note in panels:
-        if declared_test is not None:
-            ax.axhline(declared_test, color=DECLARED, linewidth=1.2, zorder=1)
-            ax.text(longest + 0.9, declared_test + 0.012 * span, f"declared rule, {declared_test:.2f}%", color=QUIET, fontsize=8.5,
-                    ha="right", va="bottom")
-        for (value, record), level in zip(marks, set_apart([value for value, _ in marks], 0.06 * span)):
-            ax.plot(record.chosen, value, "*", color=RUN_COLOURS[slots[record.name]], markeredgecolor="white", markeredgewidth=0.9,
-                    markersize=15, zorder=6)
-            ax.annotate(label(value, record), xy=(record.chosen, value), xytext=(record.chosen - 0.07 * longest, level),
-                        color=INK, fontsize=8.5, va="center", ha="right", bbox=dict(facecolor="white", edgecolor="none", pad=1.5),
-                        arrowprops=dict(arrowstyle="-", color=AXIS, linewidth=0.8, shrinkA=3, shrinkB=8))
-        ax.text(0.04, 0.42, note, transform=ax.transAxes, color=QUIET, fontsize=8.5, va="center", linespacing=1.45,
-                bbox=dict(facecolor="white", edgecolor="none", pad=3.0))
-        ax.text(0, 1.0 + 0.14 / axes_height, title, transform=ax.transAxes, color=INK, fontsize=10.5, fontweight="bold")
+    first = {record.name: (100 * record.outside["test"], None) for record in records if "test" in record.outside}
+    everything = {record.name: (100 * record.whole["test"][0], record.whole["test"][1]) for record in records if "test" in record.whole}
+    star = dict(marker="*", markeredgecolor=INK, markeredgewidth=0.4, linestyle="none")
 
-    figure.text(0.03, 1 - 0.33 / height, f"The {kind} searches step by step", color=INK, fontsize=13.5, fontweight="bold")
-    figure.text(0.03, 1 - 0.60 / height, "Left: a dot is a solution a search wrote, at the score the search was given for it, the mean "
-                "recall of the search brains with N candidates kept; a line is the best so far.", color=QUIET, fontsize=9)
-    figure.text(0.03, 1 - 0.79 / height, "Middle and right: the test brain, which no search sees. A run has one solution there, the one "
-                "chosen afterwards: with the first N of its list kept, and with all of it.", color=QUIET, fontsize=9)
-    star = dict(marker="*", markersize=11, markeredgecolor="white", markeredgewidth=0.6)
-    for row, record in enumerate(records):
-        colour, (facts, chosen) = RUN_COLOURS[slots[record.name]], words(record)
-        legend_row(figure, [("line", colour, facts), *([(star, colour, chosen)] if chosen else [])], 0.03,
-                   1 - (legend_at + LEGEND_ROW * row) / height, height)
-    legend_row(figure, [(dict(marker="o", markersize=6.6, markeredgecolor="white", markeredgewidth=1.2), QUIET, "a new best"),
-                        (dict(marker="o", markersize=5.2, markerfacecolor="white", markeredgecolor=QUIET, markeredgewidth=1.3), QUIET,
-                         "a repeat: scored exactly as an earlier solution"),
-                        (dict(marker="o", markersize=4.6, markeredgewidth=0, alpha=0.5), QUIET, "another solution"),
-                        (star, QUIET, "the solution chosen afterwards on the choice brains")],
-               0.03, 1 - (legend_at + LEGEND_ROW * len(records)) / height, height)
-    figure.text(0.03, 0.10 / height, "Scores on the search brains as each run's engine recorded them, the test brain's from the run's "
-                "summary.json (candidate/discovery/results/runs/<run>/); the declared rule's from the brains' packs.",
-                color=QUIET, fontsize=8)
+    with plt.rc_context(PAPER):
+        handles = [Line2D([], [], color=colour(record), linewidth=1.25, linestyle=ENGINE_DASHES.get(record.engine, "-"),
+                          label=f"{record.name}, {record.engine}") for record in records]
+        handles += [Line2D([], [], color=DECLARED, markersize=7.5, label="solution chosen afterwards", **star),
+                    Line2D([], [], color=QUIET, alpha=0.6, marker="o", markersize=2.6, markeredgewidth=0, linestyle="none",
+                           label="a solution of a search"),
+                    Line2D([], [], color=QUIET, linewidth=0.8, linestyle=(0, (1, 1.6)), label="declared rule")]
+        columns = min(4, len(handles))
+        legend_rows = math.ceil(len(handles) / columns)
+        tall, below, above = 2.35, 0.47, 0.30            # inches: the panels, the room under them, their titles
+        height = 0.165 * legend_rows + 0.12 + above + tall + below
+        figure = plt.figure(figsize=(7.0, height))
+        search = figure.add_axes((0.068, below / height, 0.43, tall / height))
+        test = figure.add_axes((0.563, below / height, 0.19, tall / height))
+        rest = figure.add_axes((0.778, below / height, 0.19, tall / height), sharey=test)
 
-    print(f"declared rule: {declared:.2f}% on the search brains"
-          + ("" if declared_test is None else f", {declared_test:.2f}% on the test brain"))
-    for record in records:
-        mine = written(record)
-        marks = [f"{100 * mine['best'].iloc[min(len(mine), count) - 1]:.2f}% after {min(len(mine), count)}"
-                 for count in sorted({max(1, len(mine) // 4), max(1, len(mine) // 2), max(1, 3 * len(mine) // 4), len(mine)})]
-        print("; ".join(part for part in words(record) if part) + "\n    best so far: " + ", ".join(marks))
-        if "test" in record.whole:
-            print(f"    all it generates on the test brain: {100 * record.whole['test'][0]:.2f}% with {record.whole['test'][1]:.2f} N")
-    return saved(figure, kind, "_search_progress", out)
+        for record in records:
+            rows = record.rows
+            x, y = rows["number"].to_numpy(), 100 * rows["score"].to_numpy()
+            search.plot(x[x > 0], y[x > 0], "o", color=colour(record), alpha=0.45, markersize=2.4, markeredgewidth=0, zorder=2)
+            search.step(x, 100 * rows["best"].to_numpy(), where="post", color=colour(record), linewidth=1.25,
+                        linestyle=ENGINE_DASHES.get(record.engine, "-"), zorder=3)
+            if record.chosen is not None:
+                at = rows[rows["number"] == record.chosen]
+                search.plot(at["number"], 100 * at["score"], color=colour(record), markersize=8.5, zorder=5, **star)
+        search.axhline(declared, color=QUIET, linewidth=0.8, linestyle=(0, (1, 1.6)), zorder=1)
+        search.set_xlim(-0.02 * longest, 1.02 * longest)
+        search.set_ylim(max(math.floor(min(declared, lowest)), math.floor(declared) - 5) - 0.5, math.ceil(top) + 0.5)
+        search.xaxis.set_major_locator(MultipleLocator(10 if longest <= 60 else 20))
+        search.set_xlabel("Solution number")
+        search.set_ylabel("Recall (%)")
+
+        # panels b and c have a scale of their own; the declared rule is drawn when it lies within four
+        # points of the stars, and named in a note under them when it does not
+        values = [value for value, _ in (*first.values(), *everything.values())]
+        near = bool(values) and declared_test is not None and min(values) - declared_test <= 4
+        if values:
+            low = math.floor(declared_test) - 0.5 if near else math.floor(min(values)) - 1.2
+            test.set_ylim(low, math.ceil(max(values)) + 0.9)
+        panels = ((test, "b", "Test brain, first $N$", first), (rest, "c", "Test brain, all kept", everything))
+        for ax, letter, title, marks in panels:
+            for place, record in enumerate(records):
+                if record.name not in marks:
+                    continue
+                value, length = marks[record.name]
+                ax.plot(place, value, color=colour(record), markersize=9, zorder=5, **star)
+                ax.annotate(f"{value:.1f}", (place, value), xytext=(0, 6), textcoords="offset points", ha="center", va="bottom",
+                            fontsize=6.8, color=INK)
+                if length is not None:                   # how long the list is that reaches this
+                    ax.annotate(f"{length:.1f}$N$", (place, value), xytext=(0, -6.5), textcoords="offset points", ha="center",
+                                va="top", fontsize=6.4, color=QUIET)
+            notes = []
+            if declared_test is not None and near:
+                ax.axhline(declared_test, color=QUIET, linewidth=0.8, linestyle=(0, (1, 1.6)), zorder=1)
+            elif declared_test is not None:
+                notes.append(f"declared rule: {declared_test:.1f}% $\\downarrow$")
+            if ax is rest and everything:
+                notes.append("under a star: list length")
+            if notes:
+                ax.text(0.04, 0.03, "\n".join(reversed(notes)), transform=ax.transAxes, fontsize=6.2, color=QUIET,
+                        style="italic", va="bottom", linespacing=1.35, bbox=dict(facecolor="white", edgecolor="none", pad=1.2))
+            ax.set_xlim(-0.6, len(records) - 0.4)
+            ax.set_xticks(range(len(records)), [tick(record) for record in records])
+            ax.set_xlabel("Trial")
+            ax.set_title(f"$\\mathbf{{{letter}}}$  {title}", loc="left", fontsize=8, pad=5)
+        rest.tick_params(labelleft=False)
+        search.set_title(f"$\\mathbf{{a}}$  Search brains (mean of {len(evaluator.SEARCH)}), first $N$", loc="left",
+                         fontsize=8, pad=5)
+        for ax in (search, test, rest):
+            ax.yaxis.set_major_locator(MultipleLocator(2))
+            ax.yaxis.set_minor_locator(MultipleLocator(1))
+            ax.grid(axis="y", which="major", color=INK, alpha=0.10, linewidth=0.4)
+            ax.set_axisbelow(True)
+        # the legend reads along its rows; matplotlib fills a legend by columns
+        along = [handles[row * columns + column] for column in range(columns) for row in range(legend_rows)
+                 if row * columns + column < len(handles)]
+        figure.legend(handles=along, loc="upper center", bbox_to_anchor=(0.5, 1 - 0.05 / height), ncol=columns, frameon=False,
+                      handlelength=2.1, handletextpad=0.6, columnspacing=1.3, labelspacing=0.4, borderaxespad=0)
+
+        print(f"declared rule: {declared:.2f}% on the search brains"
+              + ("" if declared_test is None else f", {declared_test:.2f}% on the test brain"))
+        for record in records:
+            mine = written(record)
+            marks = [f"{100 * mine['best'].iloc[min(len(mine), count) - 1]:.2f}% after {min(len(mine), count)}"
+                     for count in sorted({max(1, len(mine) // 4), max(1, len(mine) // 2), max(1, 3 * len(mine) // 4), len(mine)})]
+            print("; ".join(part for part in words(record) if part) + "\n    best so far: " + ", ".join(marks))
+            if "test" in record.whole:
+                print(f"    all it generates on the test brain: {100 * record.whole['test'][0]:.2f}% with {record.whole['test'][1]:.2f} N")
+        return saved(figure, kind, "_search_progress", out, dpi=300)
 
 
 def main():
