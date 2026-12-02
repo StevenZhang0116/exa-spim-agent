@@ -315,7 +315,8 @@ one; the two numbers in brackets of the two chosen rules are those `compare_runs
 recall with 0.25, 0.5, 1 and 2 N and with the whole list is that of each run's `budget_curve.csv`
 and summary; under the declared rule nothing stands after N. Three evaluations through the whole
 path, the declared rules of both kinds and the rule of `split_trial02`, gave 0.844833, 0.707992
-and 0.932293, the last with the same two lines as from its stored output. A stand-in rule that
+(the merge score of that day; 0.816640 since the merge criterion of 2026-12-01) and 0.932293, the
+last with the same two lines as from its stored output. A stand-in rule that
 fails on two of the brains or on all, or returns a short or an empty list, gets its report: the
 first of the two lines counts the brains the rule ran on, and the second is left out when a brain
 failed. The self-test of both engines passed for both kinds inside the boundary (the task texts

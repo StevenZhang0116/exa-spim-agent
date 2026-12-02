@@ -402,8 +402,10 @@ do seven of the twenty-five graphs of the policy there, against two on 841260 (p
    part of the rules differs was not traced. How far the two versions' own site lists are
    apart is counted in [`candidate/`](../candidate/README.md), section 5 (2026-11-28, eight
    brains): on 841260 the older version reports 179 sites and the capsule 191, with 127 in
-   common, and a candidate labeled as a merge is at 100 of the 127 and at 7 of the capsule's
-   other 64. A policy that follows these labels perfectly stops at 83. Details: "The reach".
+   common, and a candidate labeled as a merge is at 101 of the 127 and at 7 of the capsule's
+   other 64 (by that folder's count since 2026-12-01, a candidate where a cut removes the site's
+   merge; 100 and 7 within 20 um). A policy that follows these labels perfectly stops at 83.
+   Details: "The reach".
 2. **About 5% of the pairs that the split truth names are joins the capsule counts as
    merges.** In 214 of 3,955 joins one of the two fragments labels less than 50 um of the
    neuron. Joining every named pair takes the merges from 83 to 174; without those 214 they
@@ -591,8 +593,8 @@ the Arborist rule stays ahead on everything but the split count.
 
 **The reach.** The cuts remove a little more than half of the capsule's merges, and the cut
 rule is not what limits it. The 191 merge sites of the unedited graph, by what lies within 20 um
-(the classes are those of [`candidate/`](../candidate/README.md), which counts them with the same
-rule):
+(the classes are those of [`candidate/`](../candidate/README.md), which counted them with the same
+rule until 2026-12-01 and counts since then a candidate where a cut removes the site's merge):
 
 | | sites | still there after `remove`, 12 um |
 |---|---:|---:|

@@ -747,5 +747,6 @@ on that brain. Items 2 to 5 below are what stands between any of these rules and
    five were 0.0001 apart there), and ran the chosen rule once on 794495: for a pool made by that
    rule, those four brains have chosen the pool and 794495 has been its test.
 6. **Merge precision is not the candidate stage's to solve.** By the capsule 1.3% of the merge
-   candidates on evaluated segments are at a merge (2026-11-28). That is the ordering problem of
-   section 7, and added families lower the share further.
+   candidates on evaluated segments are at a merge (2026-11-28; 1.4% as counted since
+   2026-12-01). That is the ordering problem of section 7, and added families lower the share
+   further.

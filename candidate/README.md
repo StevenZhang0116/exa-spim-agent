@@ -66,8 +66,12 @@ it. The five found rules were then measured as section 4 measures the declared r
 search brains (2026-12-01): where their candidates lie, what the labels say of them and what
 joining them does. Joined at every capsule split a found rule removes 91.8% to 94.0% of the
 capsule's splits against the declared rule's 80.9%, but five sixths of that gain is in pairs the
-labels do not name ([discovery/](discovery/README.md), the section before its last).
-The declared rules, the pools and every number of this folder are unchanged by it.
+labels do not name ([discovery/](discovery/README.md), the section before its last). The same
+day cuts at the declared candidates beside the capsule's merge sites were judged by the capsule
+there, and the definition of a candidate at a capsule merge site was made from them
+(Definitions): the merge figures by the capsule in this file are counted by it since then. The
+declared rules, the pools, the labels and every other number of this folder are unchanged by the
+discovery.
 
 **Brains.** Eight: 754610, 754612, 754613, 802449, 789202, 794491, 794493, 841260. 794495 is
 left out of this folder's measurement as everywhere (in `discovery/` it is the test brain, by the
@@ -81,16 +85,16 @@ only.
 
 **Independent of other results.** Everything is computed again inside this folder: the
 candidates are enumerated from the caches, the capsule is run on graphs written here, and every
-later step reads only `candidate/results/` (step 6 also the cache once more). Nothing is read from
-`proofreader_evolve/feature_tables/` or `evaluation/results/`, so a rebuilt pool table or a
-deleted evaluation result does not change what is recorded here. What the numbers do depend on
-is written into each brain's `candidates.json`: the cache file (size, date, SHA-256), the
-declared rules, the SHA-256 of `candidate_rules.py` and the commit. The code imports the
-graph export, the piece-level truth and the capsule runner from `evaluation/` and the rule loader
-from `proofreader_evolve/harness/candidate_pools.py`; it copies none of them. One input is not
-computed here: step 6 reads the reference metric's output (its merge sites and its table of
-neurons) from `metrics_out/`, and writes which run it read (folder, size, date, SHA-256 of the
-site list) into `reference_comparison.json`.
+later step reads only `candidate/results/` (step 6 and `merge_reach.py` also the cache once more).
+Nothing is read from `proofreader_evolve/feature_tables/` or `evaluation/results/`, so a rebuilt
+pool table or a deleted evaluation result does not change what is recorded here. What the numbers
+do depend on is written into each brain's `candidates.json`: the cache file (size, date,
+SHA-256), the declared rules, the SHA-256 of `candidate_rules.py` and the commit. The code imports
+the graph export, the piece-level truth, what a cut deletes and the capsule runner from
+`evaluation/` and the rule loader from `proofreader_evolve/harness/candidate_pools.py`; it copies
+none of them. One input is not computed here: step 6 reads the reference metric's output (its
+merge sites and its table of neurons) from `metrics_out/`, and writes which run it read (folder,
+size, date, SHA-256 of the site list) into `reference_comparison.json`.
 
 | Path | Content | In Git |
 |---|---|---|
@@ -512,7 +516,8 @@ Ground truth of the two sides:
   made. On the other seven brains the two sets of neurons have the same names.
 
 The two brains before their source changed (segmentation `..._segment_09_it2`, caches of
-2026-11-11, measured on 2026-11-26; the eight-brain totals of that day in the last row):
+2026-11-11, measured on 2026-11-26; the eight-brain totals of that day in the last row; a
+candidate at a capsule merge site by the definition of that time, within 20 um on the segment):
 
 | Brain | Merge candidates | labeled 1 | Split candidates | labeled 1 | Capsule merge sites | a candidate labeled 1 there | labeled 0 | none | Capsule splits | after the joins | with 50 um |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -522,9 +527,10 @@ The two brains before their source changed (segmentation `..._segment_09_it2`, c
 
 On `segment_09` both brains have a quarter to a half fewer candidates of either kind and more
 split candidates labeled 1; the capsule counts 40% fewer splits on 789202's cache graph and 11%
-fewer on 841260's. The eight-brain shares in the bullets above move by at most four points (the
-split candidates labeled 1 among the judgeable ones from 42% to 46%, the splits removed with the
-50 um condition from 56% to 60%).
+fewer on 841260's. With that change of source, and by the definitions of that time, the
+eight-brain shares in the bullets above moved by at most four points (the split candidates
+labeled 1 among the judgeable ones from 42% to 46%, the splits removed with the 50 um condition
+from 56% to 60%).
 
 ### 5. The reference metric: how much of the gap is the metric's version
 

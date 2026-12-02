@@ -5,7 +5,8 @@ fragment SWCs against ground truth. To judge the candidates by what it counts, i
 the candidates live on, the fragment graph of the labeled cache:
 
 * ``unedited/fragments.zip``: the cache's fragments of the segments under ground truth. Its merge
-  sites are compared with the merge candidates by position (``compare_with_capsule.py``).
+  sites are set against the merge candidates by the nodes at which a cut removes a site
+  (``merge_reach.py``, then ``compare_with_capsule.py``).
 * ``joined/fragments.zip``: the same graph after every split candidate labeled 1 is joined by an
   edge between the two nodes of its closest occurrence, closest first; a join between two pieces
   that earlier joins already connect is skipped. The splits that disappear after these joins
