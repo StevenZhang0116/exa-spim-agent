@@ -7,16 +7,19 @@ The capsule is this folder's standard (the user, 2026-11-28): a merge is a merge
 reports, a split is one of the places its split count is made of. The labels of the evolution
 runs, which follow an older version of the metric, are set beside it.
 
-Merge candidates, by position. The capsule lists the merge sites of the unedited cache graph
-with their segment. A site and a candidate are at the same place when the candidate is a node of
-the site's segment within 20 um (Euclidean). By the capsule a candidate is a merge when it is at
-a site; those candidates are counted and listed, with the label each of them carries, and the
-sites are counted by whether the rule put a candidate there. Against the labels, each site falls
-in one class, the first that applies: a candidate labeled 1 is there; a candidate labeled 0; a
-candidate ground truth cannot judge; no candidate. In the other direction each candidate labeled
-1 has a capsule site of its segment within 20 um or not. The merge sites the cache records (the
-source of the labels) are set against the capsule's in the same way, which tells a difference
-between the two site lists from a site the candidate rule does not reach.
+Merge candidates, by what a cut does. The capsule lists the merge sites of the unedited cache
+graph with their fragment. A candidate is at a site when a cut at the candidate removes the site's
+merge by the capsule's own rule: it is one of the nodes that reach the site (``merge_reach.py``:
+within 12 um of path of a site that is a branch point, within 50 um along the unbranched path of
+any other site). By the capsule a candidate is a merge when it is at a site; those candidates are
+counted and listed, with the label each of them carries, and the sites are counted by whether the
+rule put a candidate there. Against the labels, each site falls in one class, the first that
+applies: a candidate labeled 1 is there; a candidate labeled 0; a candidate ground truth cannot
+judge; no candidate. In the other direction each candidate labeled 1 is at a capsule site or not.
+The merge sites the cache records (the source of the labels) are set against the capsule's by
+position (the same segment, within 20 um, Euclidean), which tells a difference between the two
+site lists from a site the candidate rule does not reach. The Euclidean distances from a site to
+the segment's nearest candidates are kept as columns; they decide nothing.
 
 Split candidates, by the segments at a split's sides. The capsule's files give a split count per
 neuron and no positions; ``run_capsule_original.py --split-places`` keeps the places its count is
@@ -65,7 +68,7 @@ from export_cache_fragments import read_segments, segment_of  # noqa: E402
 from plot_merge_policy_cuts import totals  # noqa: E402
 
 BRAINS = ("754610", "754612", "754613", "802449", "789202", "794491", "794493", "841260")
-RADIUS_UM = 20.0
+RADIUS_UM = 20.0                    # two sites at the same place; a site of the reference metric and a candidate
 WIDER_UM = (50, 150)                # how far a site without a candidate is from the segment's nearest one
 POSITION = ["x_um", "y_um", "z_um"]
 SITE_CLASSES = ("labeled 1", "labeled 0", "not judgeable", "none")
@@ -87,9 +90,14 @@ def nearest_on_segment(xyz, segments, other_xyz, other_segments):
     return nearest
 
 
-def merge_overlap(sites, candidates, cache_sites):
-    """The capsule's merge sites against the merge candidates, and the candidates labeled 1 against
-    the sites; returns the two tables and the counts."""
+def merge_overlap(sites, candidates, cache_sites, reach=None):
+    """Merge sites against the merge candidates, and the candidates labeled 1 against the sites;
+    returns the two tables and the counts.
+
+    With ``reach`` (the capsule's sites: the rows of ``merge_reach.csv``) a candidate is at a site
+    when its node reaches the site. Without it (the sites of the reference metric, which are not
+    nodes of the cache graph) a candidate is at a site when it is a node of the site's segment
+    within 20 um."""
     site_xyz = site_positions(sites)
     site_segment = sites["Segment_ID"].to_numpy(dtype=np.int64) if len(sites) else np.zeros(0, dtype=np.int64)
     there = candidates[candidates["segment_id"].isin(np.unique(site_segment))]
@@ -98,8 +106,15 @@ def merge_overlap(sites, candidates, cache_sites):
     groups = {"labeled 1": label == 1, "labeled 0": label == 0, "not judgeable": np.isnan(label)}
     distance = {name: nearest_on_segment(site_xyz, site_segment, xyz[mask], segment[mask]) for name, mask in groups.items()}
     found = np.full(len(site_xyz), "none", dtype=object)
-    for name in ("not judgeable", "labeled 0", "labeled 1"):            # the later one wins: 1 before 0 before none
-        found[distance[name] <= RADIUS_UM] = name
+    if reach is None:
+        for name in ("not judgeable", "labeled 0", "labeled 1"):        # the later one wins: 1 before 0 before none
+            found[distance[name] <= RADIUS_UM] = name
+    else:
+        label_of = candidates.set_index("node_id")["label"]
+        pairs = reach[reach["node_id"].isin(label_of.index)]
+        at, said = pairs["site"].to_numpy(dtype=np.int64), label_of.reindex(pairs["node_id"]).to_numpy(dtype=float)
+        for name, chosen in (("not judgeable", np.isnan(said)), ("labeled 0", said == 0), ("labeled 1", said == 1)):
+            found[at[chosen]] = name
     cache_xyz, cache_segment = cache_sites[POSITION].to_numpy(dtype=float), cache_sites["segment_id"].to_numpy(dtype=np.int64)
     to_cache_site = nearest_on_segment(site_xyz, site_segment, cache_xyz, cache_segment)
     site_table = pd.DataFrame({
@@ -111,6 +126,8 @@ def merge_overlap(sites, candidates, cache_sites):
     positives = candidates[candidates["label"] == 1].copy()
     positives["nearest_capsule_site_um"] = nearest_on_segment(
         positives[POSITION].to_numpy(dtype=float), positives["segment_id"].to_numpy(dtype=np.int64), site_xyz, site_segment)
+    positives["at_a_site"] = (positives["nearest_capsule_site_um"] <= RADIUS_UM if reach is None
+                              else positives["node_id"].isin(reach["node_id"])).astype(int)
     cache_to_site = nearest_on_segment(cache_xyz, cache_segment, site_xyz, site_segment)
     counts = {"capsule_sites": len(site_xyz),
               **{f"sites_{name.replace(' ', '_')}": int((found == name).sum()) for name in SITE_CLASSES},
@@ -119,22 +136,22 @@ def merge_overlap(sites, candidates, cache_sites):
               "sites_on_a_segment_without_candidates": int(np.isinf(site_table["nearest_candidate_um"]).sum()),
               "sites_with_a_cache_site": int((to_cache_site <= RADIUS_UM).sum()),
               "labeled_1": len(positives),
-              "labeled_1_at_a_capsule_site": int((positives["nearest_capsule_site_um"] <= RADIUS_UM).sum()),
+              "labeled_1_at_a_capsule_site": int(positives["at_a_site"].sum()),
               "labeled_1_within_100_um_of_a_site": int((positives["nearest_capsule_site_um"] <= 100).sum()),
               "cache_sites": len(cache_sites), "cache_sites_at_a_capsule_site": int((cache_to_site <= RADIUS_UM).sum())}
     return site_table, positives, counts
 
 
-def at_capsule_sites(sites, candidates, evaluated):
-    """The merge candidates by the capsule: those at one of its merge sites (a node of the site's
-    segment within 20 um), with the label each carries, and how many lie on a segment the capsule
-    evaluated at all; returns the candidates at a site and the counts."""
+def at_capsule_sites(sites, candidates, evaluated, reach):
+    """The merge candidates by the capsule: those at one of its merge sites (a node that reaches
+    the site, ``merge_reach.csv``), with the label each carries, and how many lie on a segment the
+    capsule evaluated at all; returns the candidates at a site and the counts."""
     site_xyz = site_positions(sites)
     site_segment = sites["Segment_ID"].to_numpy(dtype=np.int64) if len(sites) else np.zeros(0, dtype=np.int64)
-    there = candidates[candidates["segment_id"].isin(np.unique(site_segment))].copy()
+    there = candidates[candidates["node_id"].isin(reach["node_id"])].copy()
     there["nearest_capsule_site_um"] = nearest_on_segment(
         there[POSITION].to_numpy(dtype=float), there["segment_id"].to_numpy(dtype=np.int64), site_xyz, site_segment)
-    there = there[there["nearest_capsule_site_um"] <= RADIUS_UM]
+    there["capsule_sites"] = reach["node_id"].value_counts().reindex(there["node_id"]).to_numpy()
     label = there["label"].to_numpy(dtype=float)
     on_evaluated = candidates["segment_id"].astype(str).isin(evaluated)
     counts = {"candidates_on_evaluated_segments": int(on_evaluated.sum()),
@@ -230,9 +247,16 @@ def compare(brain, results):
 
     cache_sites = pd.read_csv(results / "gt_merge_sites.csv")
     candidates = pd.read_csv(results / "merge_candidates.csv.gz")
-    site_table, positives, merge = merge_overlap(sites, candidates, cache_sites)
-    at_sites, by_capsule = at_capsule_sites(sites, candidates, listed)
-    merge.update({"sites_with_a_candidate": merge["capsule_sites"] - merge["sites_none"], **by_capsule})
+    if not (results / "merge_reach.csv").exists():
+        sys.exit(f"{brain}: no merge_reach.csv: python -u candidate/merge_reach.py --brain {brain}")
+    reach, reach_record = pd.read_csv(results / "merge_reach.csv"), json.loads((results / "merge_reach.json").read_text())
+    named = reach.drop_duplicates("site").set_index("site")["merge_id"].reindex(range(len(sites)))
+    if reach_record["cache"]["bytes"] != record["cache"]["bytes"] or named.tolist() != sites["Merge_ID"].tolist():
+        sys.exit(f"{brain}: merge_reach.csv is not of the present cache and capsule sites; run merge_reach.py again")
+    site_table, positives, merge = merge_overlap(sites, candidates, cache_sites, reach)
+    at_sites, by_capsule = at_capsule_sites(sites, candidates, listed, reach)
+    merge.update({"sites_with_a_candidate": merge["capsule_sites"] - merge["sites_none"], **by_capsule,
+                  "sites_at_a_branch": reach_record["sites_at_a_branch"], "sites_on_a_path": reach_record["sites_on_a_path"]})
     merge["cache_sites_found_on_a_neuron_the_capsule_lacks"] = int(cache_sites["gt_neuron"].isin(lacking).sum())
     site_table.to_csv(results / "merge_sites_vs_candidates.csv", index=False)
     at_sites.to_csv(results / "merge_candidates_at_capsule_sites.csv", index=False)
@@ -257,6 +281,7 @@ def compare(brain, results):
     joined = json.loads((results / "joined/fragments.json").read_text())["candidates"]
     comparison = {
         "brain": brain, "radius_um": RADIUS_UM,
+        "merge_reach": {key: reach_record[key] for key in ("on_a_path_um", "at_a_branch_um")},
         "gt_neurons": {"cache": len(in_cache), "capsule": len(in_capsule), "only_in_cache": sorted(lacking),
                        "only_in_capsule": sorted(in_capsule - in_cache)},
         "segments_under_gt": len(listed), "segments_list_same_in_both_runs": listed == again,
@@ -348,14 +373,15 @@ def markdown(table):
         "| Brain | Recorded merge sites | a candidate within 20 um of cable | within 150 um "
         "| Pairs of cache segments ground truth puts next to each other | with a candidate |",
         "|---|---:|---:|---:|---:|---:|", *rows(table, reach), "",
-        f"Merge: the candidates by the capsule (a merge is a candidate at a capsule site: {RADIUS_UM:g} um, same segment)", "",
+        "Merge: the candidates by the capsule (a merge is a candidate at a capsule site: a cut there removes the site's "
+        "merge, `merge_reach.py`)", "",
         "| Brain | Capsule merge sites | with a candidate | without | a candidate of the segment within 150 um "
         "| Merge candidates | on a segment the capsule evaluated | at a capsule site | of those, labeled 1 | labeled 0 "
         "| not judgeable |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|", *rows(judged, truth), "",
-        f"Merge: the capsule's sites on the unedited graph against the labels of the candidates ({RADIUS_UM:g} um, same segment)", "",
+        "Merge: the capsule's sites on the unedited graph against the labels of the candidates at them", "",
         "| Brain | Capsule merge sites | a candidate labeled 1 there | labeled 0 | not judgeable | no candidate "
-        "| a recorded cache site there | Candidates labeled 1 | at a capsule site |",
+        f"| a recorded cache site within {RADIUS_UM:g} um | Candidates labeled 1 | at a capsule site |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|", *rows(judged, merge), "",
         "Split: the candidates by the capsule (a split is reached when a candidate pairs two of the segments at its sides)", "",
         "| Brain | Capsule splits | with a candidate | of those, labeled 1 | labeled 0 | not judgeable | without "

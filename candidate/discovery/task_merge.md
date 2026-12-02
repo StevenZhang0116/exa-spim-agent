@@ -31,9 +31,14 @@ are in the graph. A *merge error* is a place where one segment covers two differ
 proofreading pipeline first lists *candidates*, places on a segment where it may have to be cut,
 and judges them later. You design the rule that lists the candidates.
 
-For a few neurons per brain a human tracing exists. A merge site is reported where the fragment
-of a segment that follows one traced neuron leaves it and runs along another neuron. A merge site
-is *reached* when one of your candidates is a node of the site's segment within 20 um of the site.
+For a few neurons per brain a human tracing exists. A merge site is reported where a fragment
+that follows a traced neuron for at least 50 um leaves it and runs on to a tip more than 100 um
+away from it; the site is the node where it leaves, or a branch point of the fragment when one
+lies within 40 um. A cut at a candidate removes the nodes within 12 um of path around it, and a
+merge site is *reached* when such a cut would part the two sides: when the site is a branch
+point, by a candidate within 12 um of path of it; otherwise by a candidate on the same unbranched
+path within 50 um of path of the site, up to the first branch point on either side, that node
+included.
 
 ## The graph
 
@@ -160,7 +165,9 @@ submission file, do not cross-validate. The module-level code of your file is ex
 closed process as well, so nothing outside the `if __name__ == "__main__":` block may read a file.
 
 Optional analysis. `./input/<brain>/truth/merge_sites.csv` lists the merge sites of the four
-brains (columns `neuron`, `segment_id`, `x_um`, `y_um`, `z_um`), and `./input/<brain>/graph/` holds
+brains (columns `neuron`, `segment_id`, `x_um`, `y_um`, `z_um`), `merge_reach.csv` beside it lists
+the nodes that reach each site (columns `site`, the row of the site in `merge_sites.csv` counted
+from 0, `node_id`, `path_um`), and `./input/<brain>/graph/` holds
 the arrays as `xyz.npy`, `segment.npy`, `fragment.npy`, `degree.npy`, `edges.npy`. Inside the
 `if __name__ == "__main__":` block and BEFORE the call of `rule_evaluator.run`, your program may
 load them and print a short analysis, at most 1,500 characters, that helps to design the next

@@ -10,9 +10,11 @@ versions.
 
 Merge, by position:
 
-* the reference sites against the merge candidates, by the rule applied to the capsule's sites (a
-  candidate of the site's segment within 20 um; the first class that applies of labeled 1, labeled
-  0, not judgeable, none), and the candidates labeled 1 against the reference sites;
+* the reference sites against the merge candidates, by position (a candidate of the site's segment
+  within 20 um, the radius of the labels; the first class that applies of labeled 1, labeled 0, not
+  judgeable, none), and the candidates labeled 1 against the reference sites. The capsule's sites
+  are judged by what a cut does (``merge_reach.py``), which takes a site that is a node of the
+  cache graph; a reference site is not;
 * whether the cache holds the site's segment at all (the reference metric reads every fragment, the
   cache keeps fragments of at least 100 um), from the distance to the segment's nearest cache node;
 * the reference sites against the capsule's sites on the unedited cache graph, matched one to one

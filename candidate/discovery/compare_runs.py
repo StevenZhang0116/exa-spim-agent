@@ -61,7 +61,7 @@ def compare(first, second):
         for brain in brains:
             folder = evaluator.brain_folder(brain)
             truth = evaluator.load_truth(folder, kind)
-            arrays = {name: np.load(folder / "graph" / f"{name}.npy") for name in ("segment", "xyz")}
+            arrays = {"segment": np.load(folder / "graph" / "segment.npy")}
             paths = {"declared": folder / "truth" / f"declared_{kind}.npy",
                      **{name: run / WORK[group].format(step=summaries[name]["chosen_step"]) / brain / "candidates.npy"
                         for name, run in runs.items()}}

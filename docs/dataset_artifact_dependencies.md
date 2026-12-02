@@ -333,9 +333,15 @@ older than the cache makes `plot_merge_blind_sites.py` stop with "the census pre
   ([candidate/discovery/README.md](../candidate/discovery/README.md)). A run's `reached/` (the
   errors its rules reached, kept by their row in a brain's truth table for the evaluator's report)
   belongs to the packs the run was made with in the same way. So do that folder's
-  `results/position/` and `results/replay/` (2026-12-01): both scripts check their inputs against
-  the packs and the cache, and both are made again after a brain's cache changes (steps 7 and 8 of
-  that README).
+  `results/position/`, `results/replay/` and `results/replay_cuts/` (2026-12-01): the scripts
+  check their inputs against the packs and the cache, and all three are made again after a brain's
+  cache changes (steps 7 to 9 of that README). Since 2026-12-01 a pack's merge truth also holds
+  `merge_reach.csv`, the nodes at which a cut removes each capsule merge site, copied from
+  `candidate/results/<brain>/` where `candidate/merge_reach.py` writes it (inside `run_brain.sh`
+  and `prepare_test_brain.sh`). After a change of that script alone: `merge_reach.py` per brain,
+  `compare_with_capsule.py`, `compare_with_reference.py`, `plot_precision_recall.py`, then
+  `build_packs.py --brain <b> --merge-truth` and `reference_lines.py --kind merge`; the split
+  side of every pack and result stays as it is.
 - **Documents quoting numbers**: `proofreader_evolve/TODO.md` (pool counts in its data section;
   its section 9 quotes dated figures of `candidate/`),
   `notebooks/merge_label_shadow_findings.md`, the feature specifications (item 5).

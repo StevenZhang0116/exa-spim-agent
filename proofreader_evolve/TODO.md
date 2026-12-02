@@ -683,12 +683,13 @@ Open:
 The sites a policy ranks come from fixed heuristic rules, and evolution only orders that pool.
 [candidate/README.md](../candidate/README.md) measures the rules by the capsule: on 2026-11-28 they
 reach three of four merges and four of five splits on eight brains, which is the most any policy
-can find. The user wants that stage to become something an agent can discover, and set the order
-of work on 2026-11-28: "currently we only evaluate and discover based on the new cache files,
-using the new segments, no need to worry about the proofreader_evolve now". The discovery and its
-evaluation happen on the caches, judged by the capsule as in `candidate/`, and nothing in this
-folder changes for it. Listed here is what has to be settled before a discovered pool is given to
-an evolution run. None of it is designed or scheduled.
+can find (four of five merges since 2026-12-01, when a merge candidate came to be counted where
+a cut removes the merge). The user wants that stage to become something an agent can discover,
+and set the order of work on 2026-11-28: "currently we only evaluate and discover based on the
+new cache files, using the new segments, no need to worry about the proofreader_evolve now". The
+discovery and its evaluation happen on the caches, judged by the capsule as in `candidate/`, and
+nothing in this folder changes for it. Listed here is what has to be settled before a discovered
+pool is given to an evolution run. None of it is designed or scheduled.
 
 The discovery itself exists since 2026-11-29 ([candidate/discovery/](../candidate/discovery/README.md)):
 a search engine writes candidate rules, scored by the capsule at the declared rule's number of

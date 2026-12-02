@@ -16,7 +16,9 @@ produces on that brain, so a rule is compared with the declared rule at the same
 candidates. By the capsule (the standard of ``candidate/``):
 
 * a split is reached when a kept candidate pairs two of the segments at its sides;
-* a merge site is reached when a kept candidate is a node of the site's segment within 20 um.
+* a merge site is reached when a kept candidate is one of the nodes at which a cut removes the
+  site's merge (``truth/merge_reach.csv``: within 12 um of path of a site that is a branch point,
+  within 50 um along the unbranched path of any other site; ``candidate/merge_reach.py``).
 
 Recall is the share of the capsule's errors that are reached, and the score of a rule is the mean
 recall of the brains. Precision is the share of the kept candidates the capsule could judge
@@ -81,7 +83,6 @@ CHOICE = ("789202", "794491", "794493", "841260")
 TEST = ("794495",)
 GROUPS = {"search": SEARCH, "choice": CHOICE, "test": TEST}
 
-RADIUS_UM = 20.0            # a merge candidate and a capsule merge site at the same place
 ROWS_PER_KEPT = 20          # rows of a rule that are read: this many times the number that is kept
 TIMEOUT_S = 3600            # per brain
 SEARCH_TIMEOUT_S = 900      # per brain inside the search, where the brains are the four smaller ones
@@ -107,15 +108,22 @@ def load_graph(folder):
 
 def load_truth(folder, kind):
     """What a brain's candidates are scored against: the capsule's errors of the kind, the segments
-    the capsule evaluated, and the number of candidates that is kept."""
+    the capsule evaluated, and the number of candidates that is kept; for merge also ``reach``, the
+    pairs ``(site, node)`` of the nodes that reach each site (``site``: a row of ``errors``)."""
     truth = Path(folder) / "truth"
     meta = json.loads((truth / "meta.json").read_text())
     evaluated = np.array(sorted(int(line) for line in (truth / "evaluated_segments.txt").read_text().split()), dtype=np.int64)
+    reach = None
     if kind == "merge":
         errors = pd.read_csv(truth / "merge_sites.csv", dtype={"neuron": str})
+        if not (truth / "merge_reach.csv").exists():
+            raise FileNotFoundError(f"{truth / 'merge_reach.csv'} is missing: candidate/merge_reach.py for the brain, then "
+                                    f"candidate/discovery/build_packs.py --brain {Path(folder).name} --merge-truth")
+        pairs = pd.read_csv(truth / "merge_reach.csv", usecols=["site", "node_id"])
+        reach = (pairs["site"].to_numpy(dtype=np.int64), pairs["node_id"].to_numpy(dtype=np.int64))
     else:
         errors = pd.read_csv(truth / "split_places.csv", dtype={"neuron": str, "segments": str})
-    return SimpleNamespace(errors=errors, evaluated=evaluated, kept=int(meta["declared_candidates"][kind]), meta=meta)
+    return SimpleNamespace(errors=errors, evaluated=evaluated, kept=int(meta["declared_candidates"][kind]), meta=meta, reach=reach)
 
 
 # ----------------------------------------------------------------------------- one brain, one process
@@ -245,30 +253,18 @@ def score_split(pairs, truth):
             "kept_evaluated": int(between.sum()), "at_error": len(used)}, reached
 
 
-def score_merge(nodes, truth, xyz, segment):
-    """``(counts, reached)``: a site is reached when a kept node of its segment lies within 20 um."""
-    from scipy.spatial.distance import cdist
-
-    site_xyz = truth.errors[["x_um", "y_um", "z_um"]].to_numpy(dtype=float)
-    site_segment = truth.errors["segment_id"].to_numpy(dtype=np.int64)
-    node_segment, node_xyz = segment[nodes], xyz[nodes].astype(float)
-    order = np.argsort(node_segment, kind="stable")
-    ordered = node_segment[order]
-    reached, at_site = np.zeros(len(site_segment), dtype=bool), np.zeros(len(nodes), dtype=bool)
-    for one in np.unique(site_segment):
-        low, high = np.searchsorted(ordered, [one, one + 1])
-        if low == high:
-            continue
-        theirs, mine = order[low:high], np.flatnonzero(site_segment == one)
-        distance = cdist(site_xyz[mine], node_xyz[theirs])
-        reached[mine] = distance.min(axis=1) <= RADIUS_UM
-        at_site[theirs] |= distance.min(axis=0) <= RADIUS_UM
+def score_merge(nodes, truth, segment):
+    """``(counts, reached)``: a site is reached when a kept node is one of the nodes that reach it."""
+    site, node = truth.reach
+    reached = np.zeros(len(truth.errors), dtype=bool)
+    reached[site[np.isin(node, nodes)]] = True
     return {"errors": len(reached), "reached": int(reached.sum()), "kept": len(nodes),
-            "kept_evaluated": int(np.isin(node_segment, truth.evaluated).sum()), "at_error": int(at_site.sum())}, reached
+            "kept_evaluated": int(np.isin(segment[nodes], truth.evaluated).sum()),
+            "at_error": int(np.isin(nodes, node).sum())}, reached
 
 
 def score(kind, raw, folder, truth=None, arrays=None):
-    """Score a brain's raw candidates. ``arrays`` may hold the brain's ``xyz`` and ``segment``."""
+    """Score a brain's raw candidates. ``arrays`` may hold the brain's ``segment``."""
     truth = truth or load_truth(folder, kind)
     arrays = arrays or {}
     segment = arrays["segment"] if "segment" in arrays else np.load(Path(folder) / "graph" / "segment.npy")
@@ -276,8 +272,7 @@ def score(kind, raw, folder, truth=None, arrays=None):
     if kind == "split":
         counts, reached = score_split(kept, truth)
     else:
-        xyz = arrays["xyz"] if "xyz" in arrays else np.load(Path(folder) / "graph" / "xyz.npy")
-        counts, reached = score_merge(kept, truth, xyz, segment)
+        counts, reached = score_merge(kept, truth, segment)
     counts["recall"] = counts["reached"] / counts["errors"] if counts["errors"] else float("nan")
     counts["precision"] = counts["at_error"] / counts["kept_evaluated"] if counts["kept_evaluated"] else float("nan")
     counts["returned"] = int(len(raw))
@@ -307,21 +302,12 @@ def first_reach(kind, raw, folder, truth=None, arrays=None):
             first = sides.merge(places, on=["low", "high"]).groupby("error")["rank"].min()
             rank[first.index.to_numpy()] = first.to_numpy()
         return rank, len(kept)
-    from scipy.spatial.distance import cdist
-
-    xyz = arrays["xyz"] if "xyz" in arrays else np.load(Path(folder) / "graph" / "xyz.npy")
-    site_xyz = truth.errors[["x_um", "y_um", "z_um"]].to_numpy(dtype=float)
-    site_segment = truth.errors["segment_id"].to_numpy(dtype=np.int64)
-    node_segment, node_xyz = segment[kept], xyz[kept].astype(float)
-    order = np.argsort(node_segment, kind="stable")
-    ordered = node_segment[order]
-    for one in np.unique(site_segment):
-        low, high = np.searchsorted(ordered, [one, one + 1])
-        if low == high:
-            continue
-        theirs, mine = order[low:high], np.flatnonzero(site_segment == one)
-        near = cdist(site_xyz[mine], node_xyz[theirs]) <= RADIUS_UM
-        rank[mine] = np.where(near, theirs[None, :] + 1.0, np.inf).min(axis=1)
+    site, node = truth.reach
+    order = np.argsort(kept, kind="stable")                  # the kept nodes are distinct
+    ordered = kept[order]
+    where = np.minimum(np.searchsorted(ordered, node), len(kept) - 1)
+    found = ordered[where] == node
+    np.minimum.at(rank, site[found], order[where[found]] + 1.0)
     return rank, len(kept)
 
 
@@ -433,7 +419,7 @@ def evaluate(source, kind, brains, work, visible=None, timeout_s=TIMEOUT_S, memo
             continue
         truth = load_truth(folders[brain], kind)
         raw = np.load(out / "candidates.npy")
-        arrays = {name: np.load(folders[brain] / "graph" / f"{name}.npy") for name in (("segment", "xyz") if kind == "merge" else ("segment",))}
+        arrays = {"segment": np.load(folders[brain] / "graph" / "segment.npy")}
         counts, reached, _ = score(kind, raw, folders[brain], truth, arrays)
         places, listed = along_list(kind, raw, folders[brain], truth, reached, arrays)
         counts.update(places)

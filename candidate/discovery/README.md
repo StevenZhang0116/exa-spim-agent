@@ -31,8 +31,10 @@ third search, AIDE with that report, with its choice and its test; and then two 
 searches of 100 programs with that report and identical settings, each with its choice and its
 test, so that the spread between two runs of one setting is known. On 2026-12-01: the report
 also says what each class of errors costs of the score and what a rule won and lost against the
-rule it was made from (the same section; no search has been made with it yet); and the chosen
-rules' candidates are audited and their joins replayed on the four search brains only.
+rule it was made from (the same section; no split search has been made with it yet); the chosen
+rules' candidates are audited and their joins replayed on the four search brains only; and for
+merge, leaving the labels aside, cuts beside the capsule's sites are judged by the capsule there,
+and the merge score is made from what those cuts did, in `candidate/` as well.
 
 ## The task
 
@@ -49,7 +51,9 @@ its ranking. Without this cut recall has no meaning: more candidates always reac
 
 **The score.** By the capsule, with the definitions of [candidate/](../README.md): a split is
 reached when a kept candidate pairs two of the segments at its sides, a merge site when a kept
-candidate is a node of the site's segment within 20 um. Recall is the share of a brain's errors
+candidate is one of the nodes at which a cut removes its merge (since 2026-12-01: within 12 um of
+path of a site that is a branch point, within 50 um along the unbranched path of any other;
+section "What a cut beside a merge site does"). Recall is the share of a brain's errors
 that are reached; the score of a rule is the mean recall of the brains, so that no brain decides
 alone. Precision is reported beside it and is not part of the score.
 
@@ -90,7 +94,7 @@ in random order; for merge, nodes at random.
 
 | Path | Content | In Git |
 |---|---|---|
-| `build_packs.py` | a brain's fragment graph as arrays and its truth tables, from the cache and the brain's folder of `candidate/results/` (panda) | yes |
+| `build_packs.py` | a brain's fragment graph as arrays and its truth tables, from the cache and the brain's folder of `candidate/results/` (panda); with `--merge-truth` only the merge truth of an existing pack is made again, without the cache | yes |
 | `rule_evaluator.py` | runs a rule on brains in closed processes, scores it and writes the report a search is given; also the last call of a solution AIDE writes, the place in a rule's list at which each error is first reached, and, inside a search, the errors each rule reached, kept to set a rule beside the rule it was made from | yes |
 | `rules/declared_split.py`, `rules/declared_merge.py`, `rules/random_merge.py` | the declared rules and chance as rule files; the declared ones are the working example of the task text | yes |
 | `reference_lines.py` | the reference lines of a kind on the search brains and the brains that choose; keeps each line's candidates in the line's order | yes |
@@ -103,9 +107,10 @@ in random order; for merge, nodes at random.
 | `compare_runs.py` | two runs side by side, counted from the stored outputs of their chosen rules (panda; no rule is run): recall per brain and group with an interval of the difference between the runs, what each rule never generates and what it places after the cut, and what the two kept lists share; prints Markdown | yes |
 | `position_audit.py` | where the two nodes of a split candidate lie, for the declared rule and the chosen rules, from their stored candidates on the search brains (panda; no rule is run) | yes |
 | `replay_joins.py`, `replay_brain.sh` | kept candidates joined on the cache graph of a search brain and judged by the capsule, with what two readings of ground truth say of them; `replay_joins.py --summarize` writes the tables (panda, and the capsule's environment for its runs; no rule is run) | yes |
+| `replay_cuts.py`, `replay_cuts_brain.sh` | the cache graph of a search brain cut at the declared merge candidate nearest to each capsule merge site and judged by the capsule: does a cut beside a site remove the merge; `replay_cuts.py --summarize` writes the tables (panda, and the capsule's environment for its runs; no rule is run) | yes |
 | `prepare_test_brain.sh` | the test brain through steps 1 to 4 of `candidate/`, written under this folder | yes |
 | `figures/<run>.png`, `figures/<run>_budget.png`, `figures/<kind>_search_progress.png` | the figures of `plot_trial.py`, shown in the results; the last is set as a paper's figure | yes |
-| `results/visible/<brain>/`, `results/hidden/<brain>/` | `graph/*.npy` and `truth/` (the capsule's merge sites and splits, the evaluated segments, the declared candidates, `meta.json`) | no (`results/` is ignored) |
+| `results/visible/<brain>/`, `results/hidden/<brain>/` | `graph/*.npy` and `truth/` (the capsule's merge sites and splits, the nodes that reach each merge site, the evaluated segments, the declared candidates, `meta.json`) | no (`results/` is ignored) |
 | `results/references_<kind>.csv` | the reference lines, one row per line and brain | no |
 | `results/references/<kind>/<line>/<brain>/` | each reference line's candidates in the order its file returns them (`candidates.npy`); read by `choose_and_test.py` for the recall at other numbers of candidates, so they are kept (1.1 GB) | no |
 | `results/runs/<run>/` | `task.md` (the task text as the search read it), `engine.json` (engine, model, start), `done.json`; `reached/` (the errors each rule of the search reached on the search brains, for the reports of the rules after it; runs from 2026-12-01 on); of an AIDE run `logs/` (journal, tree), `workspaces/` and `aide.log` (every request and reply); of a ShinkaEvolve run `shinka/` (`initial.py`, the starting program; `results/gen_<n>/` with each program, its evaluation and the model's replies; `results/programs.sqlite`, the archive; `results/evolution_run.log`); from `choose_and_test.py` `chosen_rule.py`, `summary.json`, `summary.md`, `budget_curve.csv` (recall by the share of the declared rule's number of candidates, per group and line) and the chosen rule's candidates (`rescored/step_<n>/`, `choice/step_<n>/`, `test/chosen/`, with the reference lines on the test brain beside them in `test/`); `rule_in_words.txt`, the rule in a sentence for the figure, written by whoever read the code; `against_<run>.md`, the output of `compare_runs.py` with an earlier run, where it was kept | no |
@@ -113,6 +118,7 @@ in random order; for merge, nodes at random.
 | `results/test_source/794495/` | the test brain's candidates and capsule run | no |
 | `results/position/` | `sides/<brain>/` (the capsule on a search brain's unedited graph once more, with `split_sides.csv`), `audit.csv.gz` and `audit.md` | no |
 | `results/replay/` | per line and search brain `labels.json` and, per joined graph, its joins and the capsule's results; `summary.csv` and `summary.md`. The declared rule's `joined` and `joined_s50` are those of `candidate/results/` | no |
+| `results/replay_cuts/` | per search brain `sites.csv` (every capsule merge site with the cut made for it) and, per cut graph, its record and the capsule's results; `summary.csv` and `summary.md` | no |
 | `results/work/` | working folders of the evaluator's command line (`rule_evaluator.py --rule ...`); made by a call, safe to delete | no |
 | `results/logs/` | the console logs of `build_packs.py` per brain, of `reference_lines.py` and of `prepare_test_brain.sh` | no |
 | `results/hidden_use.log` | every run of a search's rules on the brains that choose and on the test brain | no |
@@ -365,7 +371,7 @@ ShinkaEvolve runs with the second are also longer than the one before it, so nei
 score of the AIDE runs, nor the fewer repeats of the second, nor the higher scores of the
 ShinkaEvolve runs can be given to the report beyond what the plans and recommendations say of
 themselves. The paragraph "Optional analysis" of AIDE's task text is as it was, and again no
-solution used it. No search has been made with the report of 2026-12-01: `split_trial01` and
+solution used it. No split search has been made with the report of 2026-12-01: `split_trial01` and
 `split_trial02` had the first report, `split_trial03` to `split_trial05` the second. Two runs of
 one setting differ by 0.2 to 0.5 points, so what a change of the report is worth will not show in
 one run.
@@ -379,7 +385,8 @@ PANDA=/home/zihan.zhang/.conda/envs/panda/bin/python
 ENVS=/allen/programs/mindscope/workgroups/auto-model/zihan.zhang/exaspim-agent/conda_envs
 ENGINE=aide                  # or shinka
 PY=$ENVS/${ENGINE}_candidate/bin/python
-# 1. arrays and truth tables of the eight brains of candidate/ (panda; one to two minutes a brain)
+# 1. arrays and truth tables of the eight brains of candidate/ (panda; one to two minutes a brain).
+#    After a change of candidate/merge_reach.py, --merge-truth makes only the merge truth again
 for b in 754610 754612 754613 802449 789202 794491 794493 841260; do $PANDA -u candidate/discovery/build_packs.py --brain $b; done
 # 2. reference lines (the declared rule's file must give the stored candidates)
 $ENVS/aide_candidate/bin/python -u candidate/discovery/reference_lines.py --kind split
@@ -420,6 +427,13 @@ for b in 754610 754612 754613 802449; do
     bash candidate/discovery/replay_brain.sh $b split_trial01 $RUN > $LOGS/replay_$b.log 2>&1
 done
 $PANDA candidate/discovery/replay_joins.py --summarize
+# 9. merge: the cache graph cut at the declared candidate nearest to each capsule merge site and
+#    judged by the capsule, on the search brains (no rule is run; the four brains side by side
+#    17 minutes). Then the tables
+for b in 754610 754612 754613 802449; do
+    bash candidate/discovery/replay_cuts_brain.sh $b > $LOGS/replay_cuts_$b.log 2>&1
+done
+$PANDA candidate/discovery/replay_cuts.py --summarize
 ```
 
 The search needs its engine's environment. Step 4 runs in either engine's environment for a run of
@@ -431,7 +445,7 @@ search: it checks the boundary from the inside and the declared rule's score, an
 it passes the declared rule alone through the engine; only with `--api` does it send a request to
 the model (two short ones for AIDE, one for ShinkaEvolve).
 
-For merge the same commands with `--kind merge` and a name such as `merge_trial01`; nothing else
+For merge the same commands with `--kind merge` and the name `merge_trial02`; nothing else
 changes. The AIDE search of `split_trial01` took 2 h 46 min for 40 steps, the scoring again and the choice 1 h 55 min, the
 test 4 minutes. The ShinkaEvolve search of `split_trial02` took 4 h 5 min for 40 programs, the
 scoring again 1 h 21 min, the choice 2 h 53 min and the test 9 minutes: its rules take twice as
@@ -442,9 +456,10 @@ time (below). The ShinkaEvolve searches of `split_trial04` and `split_trial05`, 
 and the two side by side on one node, took 8 h 3 min and 7 h 34 min; the scoring again 10 and 9
 minutes, the choice 19 and 18 minutes and the test 5 and 6 minutes, one chain after the other.
 The summary and both figures can be made at any stage after the choice (before the
-test they hold two groups of brains). No merge search exists yet; the read-out by the number of
-candidates and the figures were tried for merge on the search brains with the declared merge rule
-standing in for a chosen rule (2026-11-29), so the code is known to run for that kind.
+test they hold two groups of brains). No merge search is kept (the one of 2026-12-01 was deleted,
+below); the read-out by the number of candidates and the figures were tried for merge on the
+search brains with the declared merge rule standing in for a chosen rule (2026-11-29), so the code
+is known to run for that kind.
 
 **Several solutions at a time** (2026-11-30, after the first two runs). `choose_and_test.py` now evaluates
 the solutions of a stage `--jobs` at a time, 5 by default: with four brains a solution that is 20
@@ -492,8 +507,10 @@ the number after the highest one in `results/runs`. `run_search.py` refuses a na
 run, but the shell empties `results/runs/<run>.log` before it can refuse, so never redirect into
 the log of an existing run. `results/hidden_use.log` is appended to. The script allows one test
 per run, not one in all: every further run that reaches its test looks at 794495 again, and its
-five finalists at the brains that choose. Five runs have done so (`results/hidden_use.log` has
-their ten lines).
+five finalists at the brains that choose. Five split runs have done so. A first merge run of
+2026-12-01 (`merge_trial01`, 40 programs) did too; it found no better rule, and its results were
+deleted at the user's word. Its two lines stay in `results/hidden_use.log`, which has twelve, and
+the next merge run is `merge_trial02`.
 
 **Two searches on one node** (2026-11-30, at the user's word; one run a node is the rule
 otherwise). `split_trial04` and `split_trial05` ran side by side on the 20-core allocation: a
@@ -513,7 +530,9 @@ the capsule `REPLAY_JOBS` at a time (5 by default; a run on 802449 holds 15 to 1
 graph that has its capsule result alone, and deletes the joined graph and the capsule's fragment
 archives after each run. The four brains side by side took 28 minutes for the 38 runs of the two
 label graphs and 23 minutes for the 24 runs of `joined_at_splits`. The control is one more run:
-`bash candidate/discovery/replay_brain.sh --random-place 754610 split_trial04`.
+`bash candidate/discovery/replay_brain.sh --random-place 754610 split_trial04`. Step 9 writes two
+cut graphs a brain and runs the capsule on both at once; the four brains side by side took 17
+minutes.
 
 ## Results: `split_trial01`, the split trial of 2026-11-29
 
@@ -749,9 +768,9 @@ side (one draft 13 minutes).
   errors of 794495. No rule of the search was run on it before the test; `results/hidden_use.log`
   holds the two uses of hidden brains, the five finalists on the brains that choose and the
   chosen rule on 794495.
-* **Merge has not been searched.** The code and the task text for it exist
-  (`task_merge.md`, `rules/declared_merge.py`), and its reference lines are in
-  `results/references_merge.csv`.
+* **No merge search is kept.** The one of 2026-12-01 found no better rule and was deleted
+  ("More runs"). The code and the task text for it exist (`task_merge.md`,
+  `rules/declared_merge.py`), and its reference lines are in `results/references_merge.csv`.
 
 ## Results: `split_trial02`, the ShinkaEvolve trial of 2026-11-29 and 30
 
@@ -1074,7 +1093,7 @@ later request holds had 87,500 characters at the end against 74,300. A step's ev
   list and tried once to reach them; the attempt lost a point at N and was dropped. Whether a
   farther reach can be had without that loss was not found in 40 steps.
 * The rest as for `split_trial01`: one model, reaching is not repairing, no search for another
-  number of candidates, merge not searched.
+  number of candidates, no merge search kept.
 
 ## Results: `split_trial04` and `split_trial05`, two ShinkaEvolve trials of 100 programs (2026-11-30 and 12-01)
 
@@ -1280,7 +1299,7 @@ about three minutes here (181 and 190 s in the median) where the later programs 
   AIDE's, the three ShinkaEvolve rules lie within 0.6 points of each other. Why was not looked
   into.
 * The rest as for `split_trial01`: one model, reaching is not repairing, no search for another
-  number of candidates, merge not searched.
+  number of candidates, no merge search kept.
 
 ## The runs side by side
 
@@ -1478,6 +1497,62 @@ runs are longer or told more. 794495 has now been the test brain of five runs. S
 side by side on it describes them; choosing between runs by it would make it a brain that
 chooses.
 
+## What a cut beside a merge site does (2026-12-01)
+
+Until 2026-12-01 the merge score counted a site as reached when a kept node of its segment lay
+within 20 um, the radius `candidate/` had chosen. The capsule's own rule is wider
+(`MergeCountMetric`): a merge is a part of a fragment that runs more than 10 um from the neuron
+and ends in a tip more than 100 um from it, the fragment having followed the neuron for at least
+50 um of cable. Measured on the four search brains (262 capsule merge sites; `replay_cuts.py`):
+every site with a declared candidate of its segment within 150 um was cut at the nearest one as
+`evaluation/cut_merge_sites.py` cuts (`remove`, 12 um of path around the candidate), the sites
+with a candidate within 20 um and the others on two separate graphs, and the capsule was run on
+each cut graph. No rule was run and no label read.
+
+| Cut from the site | Sites cut | Merge gone | Found at another node | Still found |
+|---|---:|---:|---:|---:|
+| up to 20 um (the sites the score counted as reached) | 181 | 173 | 4 | 4 |
+| 20 to 50 um | 28 | 28 | 0 | 0 |
+| 50 to 100 um | 9 | 3 | 0 | 6 |
+| 100 to 150 um | 1 | 0 | 0 | 1 |
+
+A merge is gone when the capsule finds no site within 20 um on the cut graph (one to one) and no
+other site of the segment within 60 um; the latter is "found at another node".
+
+* **A cut 20 to 50 um from a site removes the merge every time**, where the 20 um score counted
+  the site as missed. Along the fragment the merge is gone with the cut up to 63 um of path away
+  (31 of 31 sites) and still found from 72 um (7 of 7): the cut then leaves the stray part less
+  than 50 um of the neuron, which the capsule does not count as following it.
+* **Cut at their nearest declared candidate, 204 of the 262 sites are gone (78%).** The 20 um
+  score counted 181 as reached (69%), and 8 of those stay, all at branching nodes: three were cut
+  on an arm 17 to 19 um from the branch point, which leaves the other arms together.
+* **The cuts cost little by the capsule.** The 38 cuts beside missed sites: merges 262 to 230, 36
+  more splits, no new merge site, merged edges down and edge accuracy up on every brain. The 181
+  cuts at reached sites: merges 262 to 89 and 1.4 more splits a cut.
+
+**The merge score made from it** (the user's decision of that day). A site is reached by a kept
+node at which a cut removes its merge: within 12 um of path of a site that is a branch point,
+which is what the cut itself deletes; on the same unbranched path within 50 um of any other site,
+up to the first branch point on either side. `candidate/merge_reach.py` lists those nodes per
+site, `candidate/` counts by them as well, and the packs hold the list (`truth/merge_reach.csv`).
+The same cuts by this score:
+
+| The cut's node | Sites cut | Merge gone | Found at another node | Still found |
+|---|---:|---:|---:|---:|
+| reaches the site by the score | 200 | 195 | 4 | 1 |
+| does not | 19 | 9 | 0 | 10 |
+
+* **By the score the declared rule reaches 200 of the 262 sites of the search brains** (181 by
+  the 20 um radius): mean recall of the brains 0.8166 (0.7080 before), 0.7663 on the brains that
+  choose (0.7108) and 0.8415 on the test brain (0.8171). Merge figures of before that day do not
+  compare with later ones.
+* **It leaves out some cuts that work**: 9 of the 19 it does not count removed the merge, 8 of
+  them 50 to 63 um along the path. A cut on the straying arm beside a branch point is not counted
+  either; telling the arms apart takes ground truth.
+* **Not shown**: the 43 sites without a declared candidate within 150 um; a cut on the stray side
+  of a site (6 of the 38 cuts beside sites, 5 of them removed the merge); any brain outside the
+  search, where the definition is applied without having been tested.
+
 ## Where the candidates lie, what the labels say of them, and what joining them does (2026-12-01)
 
 The score reads a candidate as a pair of segments, so it says neither where the two nodes are nor
@@ -1627,7 +1702,7 @@ neurons of a brain:
 
 What is listed for `split_trial01` holds for all five: reaching is not repairing (measured on
 the search brains on 2026-12-01, section "Where the candidates lie, what the labels say of them,
-and what joining them does"), no search for another number of candidates, merge not searched, one
+and what joining them does"), no search for another number of candidates, no merge search kept, one
 model; one setting has been run twice and the others once. `split_trial03` and the two runs of
 100 programs add what their own sections list. `split_trial02` adds:
 

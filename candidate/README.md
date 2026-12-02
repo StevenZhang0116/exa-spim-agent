@@ -59,14 +59,14 @@ last two 3.9 to 4.8 times), so part of the gain is the order a rule gives its ca
 splits the second rule misses, nine in ten have a candidate further down its list. The two runs
 of one setting differ by 0.2 to 0.5 points and the other settings have one run each, so no
 difference of that size between runs can be given to the engine, the report or the length of a
-search. Merge has not been searched. The report was extended once more on 2026-12-01 (what each
-class of errors costs of the score, and what a rule won and lost against the rule it was made
-from); no search has been made with it. The five found rules were then measured as section 4
-measures the declared rule, on the four search brains (2026-12-01): where their candidates lie,
-what the labels say of them and what joining them does. Joined at every capsule split a found
-rule removes 91.8% to 94.0% of the capsule's splits against the declared rule's 80.9%, but five
-sixths of that gain is in pairs the labels do not name ([discovery/](discovery/README.md), the
-section before its last).
+search. No merge search is kept (one of 2026-12-01 found no better rule and was deleted). The
+report was extended once more on 2026-12-01 (what each class of errors costs of the score, and
+what a rule won and lost against the rule it was made from); no split search has been made with
+it. The five found rules were then measured as section 4 measures the declared rule, on the four
+search brains (2026-12-01): where their candidates lie, what the labels say of them and what
+joining them does. Joined at every capsule split a found rule removes 91.8% to 94.0% of the
+capsule's splits against the declared rule's 80.9%, but five sixths of that gain is in pairs the
+labels do not name ([discovery/](discovery/README.md), the section before its last).
 The declared rules, the pools and every number of this folder are unchanged by it.
 
 **Brains.** Eight: 754610, 754612, 754613, 802449, 789202, 794491, 794493, 841260. 794495 is
@@ -96,6 +96,7 @@ site list) into `reference_comparison.json`.
 |---|---|---|
 | `enumerate_candidates.py` | step 1: the declared rules on a brain's cache; the candidates with their labels and the counts | yes |
 | `build_capsule_inputs.py` | step 3: the cache graph as SWCs for the capsule, unedited and with the split candidates labeled 1 joined | yes |
+| `merge_reach.py` | step 4, after the capsule's run on the unedited graph: per capsule merge site the nodes at which a cut removes it, which is what "a candidate at a capsule merge site" means here and in `discovery/` | yes |
 | `compare_with_capsule.py` | step 5: the candidates by the capsule (its merge sites and its splits with and without a candidate, the candidates at one and their labels), the capsule's counts before and after the joins, and the tables of all brains | yes |
 | `compare_with_reference.py` | step 6: the reference metric (the older version of the capsule's package, which the labels follow) beside the candidates and the capsule: its merge sites against the merge candidates and the capsule's merge sites, and its split count before and after the joins against the capsule's | yes |
 | `plot_precision_recall.py` | the figure: recall and precision of the candidates by the capsule, per brain and per kind, from `results/summary.csv`; it states that the candidates come from heuristic rules and gives each rule in a sentence, written from the parameters in the brains' `candidates.json` | yes |
@@ -103,7 +104,7 @@ site list) into `reference_comparison.json`.
 | `discovery/` | candidate rules found by a search and judged by the capsule: code, task texts, figure and results of its own ([discovery/README.md](discovery/README.md)); it reads this folder's `results/<brain>/` and writes only inside `discovery/` | yes (its `results/` is ignored) |
 | `README.md` | this file, with the results | yes |
 | `figures/precision_recall.png` | the figure of `plot_precision_recall.py`, shown at the head of the results | yes |
-| `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`; `unedited/capsule/split_places.csv`, the places of the capsule's splits); `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `split_places_vs_candidates.csv`, `split_candidates_at_capsule_splits.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json` | no (`results/` is ignored) |
+| `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`; `unedited/capsule/split_places.csv`, the places of the capsule's splits); `merge_reach.csv`, `merge_reach.json`; `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `split_places_vs_candidates.csv`, `split_candidates_at_capsule_splits.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json` | no (`results/` is ignored) |
 | `results/summary.csv`, `results/summary.md` | one row per brain with every number; the tables of sections 1 to 4 below | no |
 | `results/reference_summary.csv`, `results/reference_summary.md` | the same for step 6; the tables of section 5 | no |
 | `results/<brain>.log`, `results/<brain>.enumerate.log`, `results/<brain>.places.log` | the console log of a brain; for the six brains measured on 2026-11-26, the log of step 1 run a second time that day, which added the neuron names to the tables (the candidates came out identical); the log of the capsule on the unedited graph run again on 2026-11-28 with `--split-places` | no |
@@ -146,7 +147,9 @@ python candidate/plot_precision_recall.py
    the run stops unless the kept places number the capsule's splits for every neuron. Since
    2026-12-01 the option also writes `split_sides.csv`, the labeled ground-truth nodes at the edge
    of each split, which [discovery/](discovery/README.md) measures the two nodes of a candidate
-   against; the runs kept in `results/` were made before that and do not have the file.
+   against; the runs kept in `results/` were made before that and do not have the file. After
+   the run on the unedited graph `merge_reach.py` (panda, the cache once more) lists for each of
+   the capsule's merge sites the nodes at which a cut removes it (`merge_reach.csv`; Definitions).
 5. **The candidates by the capsule** (`compare_with_capsule.py`, panda, half a minute), for all
    brains at once: which of the capsule's merge sites and of its splits have a candidate, which
    candidates are at one and what label they carry, and the capsule's counts before and after the
@@ -156,11 +159,12 @@ python candidate/plot_precision_recall.py
    panda (`notebooks/evaluate_skeleton_metrics.py`, run on every fragment SWC;
    `metrics_out/<brain>/<segmentation>/`). The capsule is a later version of that package with
    another merge search and another split count. Merge: the step sets the reference sites against
-   the candidates by the rule of step 5, and against the capsule's sites one to one by position
-   within 20 um. Split: it computes the reference metric's count from the labels the cache stores,
-   in all and between the segments the cache holds, before and after the joins of step 3, beside
-   the capsule's count on the same graphs. It refuses a reference run that is not of the cache's
-   segmentation.
+   the candidates by position (a candidate of the site's segment within 20 um, the radius of the
+   labels: a reference site is not a node of the cache graph, so the definition of step 5 does
+   not apply to it), and against the capsule's sites one to one by position within 20 um. Split:
+   it computes the reference metric's count from the labels the cache stores, in all and between
+   the segments the cache holds, before and after the joins of step 3, beside the capsule's count
+   on the same graphs. It refuses a reference run that is not of the cache's segmentation.
 
 **The figure** (`plot_precision_recall.py`, panda, seconds) is drawn from the summary of step 5 and
 from the rules that step 1 recorded. `figures/precision_recall.png` is in Git while `results/` is
@@ -181,8 +185,14 @@ not, so it is drawn again whenever step 5 has been run again.
 * **Judgeable.** Label 0 or 1 and not empty. Merge: the candidate's segment labels a
   ground-truth node and the candidate is within 150 um of one. Split: both segments label a
   ground-truth node.
-* **A capsule merge site and a candidate at the same place.** The candidate is a node of the
-  site's segment within 20 um (Euclidean) of the site.
+* **A candidate at a capsule merge site** (since 2026-12-01). The candidate is one of the nodes at
+  which a cut removes the site's merge by the capsule's own rule (`merge_reach.py`): within 12 um
+  of path of a site that is a branch point, which is what a cut itself deletes; on the same
+  unbranched path within 50 um of any other site. Until then it was a node of the site's segment
+  within 20 um (Euclidean). That counted a site as missed where a cut 20 to 50 um away removes the
+  merge, and as reached where a cut on an arm beside a branch point does not
+  ([discovery/](discovery/README.md), "What a cut beside a merge site does"). Two sites are at
+  the same place when they lie within 20 um of each other on one segment.
 * **A merge by the capsule** (the folder's standard). A merge candidate at a capsule merge site of
   the unedited cache graph. A site is reached when it has such a candidate. The capsule reads only
   the fragments of the segments it finds under ground truth (step 2); a candidate on any other
@@ -235,13 +245,21 @@ and the total of 162 merges are the same, while four merge sites are now counted
 neuron (N031-802449-JT instead of N032-802449-PP) and one of the four lies 10 um from where it
 was, on the same segment: the capsule's merge count per neuron is not reproducible between runs
 ([evaluation/README.md](../evaluation/README.md)). No number of the tables below changed with it.
+On 2026-12-01 the definition of a candidate at a capsule merge site changed (Definitions; the
+user's decision after cuts beside sites were judged by the capsule). `merge_reach.py`, steps 5 and
+6 and the figure were made again from the same candidates and capsule runs, so every merge figure
+by the capsule below is by the new definition: the figure, section 3, and in section 5 the table
+of the candidates at the sites of each group. The split figures and sections 1 and 2 are as they
+were. The merge figures by the earlier definition (563 of 755 sites with a candidate, 568
+candidates at a site) are in the Git history of this file.
 
 ### In one figure: recall and precision by the capsule
 
 ![Recall and precision of the candidates by the capsule, per brain and per kind](figures/precision_recall.png)
 
-Drawn on 2026-11-28 by `plot_precision_recall.py` from `results/summary.csv`; the counts are those
-of the first tables of sections 3 and 4. The candidates are chosen by a heuristic: one fixed
+Drawn by `plot_precision_recall.py` from `results/summary.csv` (2026-11-28; again on 2026-12-01
+with the merge definition of that day); the counts are those of the first tables of sections 3
+and 4. The candidates are chosen by a heuristic: one fixed
 geometric rule per kind, read off the fragment graph alone, with no image, no ground truth and no
 learned model or policy. The band above each kind's bars gives its rule in a sentence and by its
 name in `proofreader_evolve/candidate_pools.json`; the sentence is written from the parameters that
@@ -249,11 +267,11 @@ each brain's `candidates.json` records, and the script stops if the brains do no
 
 | | Recall, all brains | by brain | Precision, all brains | by brain |
 |---|---|---|---|---|
-| Merge | 74.6% (563 of 755 capsule merge sites) | 51.9% to 81.7% | 1.3% (568 of 43,354 candidates) | 0.4% to 3.0% |
+| Merge | 80.0% (604 of 755 capsule merge sites) | 59.3% to 89.7% | 1.4% (626 of 43,354 candidates) | 0.5% to 3.1% |
 | Split | 82.1% (41,697 of 50,815 capsule splits) | 75.1% to 92.8% | 58.9% (36,400 of 61,830 candidates) | 52.2% to 73.6% |
 
-The two kinds differ in precision, not in recall: the rules put a candidate at three of four
-capsule merges and at four of five capsule splits, while one merge candidate in 76 is at a capsule
+The two kinds differ in precision, not in recall: the rules put a candidate at four of five
+capsule merges and at four of five capsule splits, while one merge candidate in 69 is at a capsule
 merge and more than one split candidate in two is at a capsule split.
 
 ### 1. How many candidates, how many labeled 1
@@ -307,72 +325,75 @@ many have a candidate.
 
 ### 3. Merge candidates by the capsule
 
-By the folder's standard a merge candidate is a merge when it lies at a merge site that the
-capsule reports on the unedited cache graph (a node of the site's segment within 20 um). The
-capsule's sites by whether the rule put a candidate there, and the candidates at a site with the
-label they carry:
+By the folder's standard a merge candidate is a merge when it is at a merge site that the capsule
+reports on the unedited cache graph: one of the nodes at which a cut removes the site's merge
+(Definitions). The capsule's sites by whether the rule put a candidate there, and the candidates
+at a site with the label they carry:
 
 | Brain | Capsule merge sites | with a candidate | without | a candidate of the segment within 150 um | Merge candidates | on a segment the capsule evaluated | at a capsule site | of those, labeled 1 | labeled 0 | not judgeable |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 754610 | 54 | 33 | 21 | 51 | 191,083 | 3,445 | 33 | 16 | 17 | 0 |
-| 754612 | 29 | 22 | 7 | 27 | 70,950 | 2,373 | 23 | 15 | 8 | 0 |
-| 754613 | 17 | 13 | 4 | 15 | 78,253 | 1,521 | 14 | 6 | 8 | 0 |
-| 802449 | 162 | 113 | 49 | 126 | 79,621 | 11,599 | 113 | 86 | 27 | 0 |
-| 789202 | 27 | 14 | 13 | 19 | 8,679 | 3,482 | 14 | 8 | 6 | 0 |
-| 794491 | 179 | 145 | 34 | 166 | 542,686 | 9,419 | 147 | 106 | 41 | 0 |
-| 794493 | 96 | 67 | 29 | 86 | 198,751 | 6,257 | 67 | 20 | 47 | 0 |
-| 841260 | 191 | 156 | 35 | 169 | 130,601 | 5,258 | 157 | 107 | 50 | 0 |
-| all | 755 | 563 | 192 | 659 | 1,300,624 | 43,354 | 568 | 364 | 204 | 0 |
+| 754610 | 54 | 41 | 13 | 51 | 191,083 | 3,445 | 44 | 15 | 29 | 0 |
+| 754612 | 29 | 26 | 3 | 27 | 70,950 | 2,373 | 29 | 15 | 14 | 0 |
+| 754613 | 17 | 15 | 2 | 15 | 78,253 | 1,521 | 18 | 6 | 12 | 0 |
+| 802449 | 162 | 118 | 44 | 126 | 79,621 | 11,599 | 119 | 87 | 32 | 0 |
+| 789202 | 27 | 16 | 11 | 19 | 8,679 | 3,482 | 16 | 8 | 8 | 0 |
+| 794491 | 179 | 150 | 29 | 166 | 542,686 | 9,419 | 158 | 100 | 58 | 0 |
+| 794493 | 96 | 75 | 21 | 86 | 198,751 | 6,257 | 77 | 20 | 57 | 0 |
+| 841260 | 191 | 163 | 28 | 169 | 130,601 | 5,258 | 165 | 107 | 58 | 0 |
+| all | 755 | 604 | 151 | 659 | 1,300,624 | 43,354 | 626 | 358 | 268 | 0 |
 
-* **The present rule puts a candidate at three quarters of the capsule's merge sites**: 563 of
-  755 (75%), from 52% on 789202 to 82% on 841260. Against the cache's own recorded sites the same
-  rule reaches 88% (section 2).
-* **The 192 sites it does not reach.** 59 have a candidate of their segment within 50 um and 96
-  within 150 um, so 659 sites (87%) have one within 150 um. The other 96 have none within 150 um:
-  at 27 the segment's nearest candidate is farther away, and 69 (9% of all sites) are on a segment
-  that has no candidate at all.
-* **568 candidates are merges by the capsule**, one per site reached and two at five sites (the
-  rule keeps one candidate per 20 um of a segment; no candidate is at two sites): 432 branching
-  nodes and 136 shaft nodes next to another segment's tip. They are 1.3% of the 43,354 candidates
-  on segments the capsule evaluated, one in 76 (0.4% on 789202 to 3.0% on 841260). The other 1.26
-  million candidates are on segments under no ground truth, which the capsule does not read.
-* **The labels call 64% of them a merge.** 364 of the 568 are labeled 1 and 204 are labeled 0;
-  ground truth can judge all of them. By brain 30% (794493) to 76% (802449). In the other
-  direction 158 of the 522 candidates labeled 1 are not at a capsule site. A policy that ranked
-  the labels perfectly would rank 204 merges of the capsule as non-errors and 158 places the
+* **The present rule puts a candidate at four fifths of the capsule's merge sites**: 604 of 755
+  (80%), from 59% on 789202 to 90% on 754612. Of the 427 sites that are a branch point it has
+  one at 414 (97%); of the 328 sites on a path at 190 (58%). Against the cache's own recorded
+  sites the same rule reaches 88% (section 2).
+* **The 151 sites it does not reach** are 138 on a path and 13 at a branch point. 18 have a
+  candidate of their segment within 50 um (Euclidean) and 55 within 150 um, so 659 sites (87%)
+  have one within 150 um. The other 96 have none within 150 um: at 27 the segment's nearest
+  candidate is farther away, and 69 (9% of all sites) are on a segment that has no candidate at
+  all.
+* **626 candidates are merges by the capsule**, one at 579 of the sites reached and two at 25
+  (the rule keeps one candidate per 20 um of a segment; 3 candidates are at two sites): 426
+  branching nodes and 200 shaft nodes next to another segment's tip. They are 1.4% of the 43,354
+  candidates on segments the capsule evaluated, one in 69 (0.5% on 789202 to 3.1% on 841260). The
+  other 1.26 million candidates are on segments under no ground truth, which the capsule does not
+  read.
+* **The labels call 57% of them a merge.** 358 of the 626 are labeled 1 and 268 are labeled 0;
+  ground truth can judge all of them. By brain 26% (794493) to 73% (802449). In the other
+  direction 164 of the 522 candidates labeled 1 are not at a capsule site. A policy that ranked
+  the labels perfectly would rank 268 merges of the capsule as non-errors and 164 places the
   capsule does not count as errors.
 
-The same sites by the labels: the candidate of the site's segment that lies within 20 um, and the
-candidates labeled 1 by whether a capsule site is there.
+The same sites by the labels of the candidates at them, and the candidates labeled 1 by whether
+they are at a capsule site.
 
-| Brain | Capsule merge sites | a candidate labeled 1 there | labeled 0 | not judgeable | no candidate | a recorded cache site there | Candidates labeled 1 | at a capsule site |
+| Brain | Capsule merge sites | a candidate labeled 1 there | labeled 0 | not judgeable | no candidate | a recorded cache site within 20 um | Candidates labeled 1 | at a capsule site |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 754610 | 54 | 16 | 17 | 0 | 21 | 21 | 21 | 16 |
-| 754612 | 29 | 14 | 8 | 0 | 7 | 15 | 22 | 15 |
-| 754613 | 17 | 6 | 7 | 0 | 4 | 6 | 9 | 6 |
-| 802449 | 162 | 86 | 27 | 0 | 49 | 99 | 128 | 86 |
-| 789202 | 27 | 8 | 6 | 0 | 13 | 10 | 14 | 8 |
-| 794491 | 179 | 106 | 39 | 0 | 34 | 111 | 142 | 106 |
-| 794493 | 96 | 20 | 47 | 0 | 29 | 24 | 41 | 20 |
-| 841260 | 191 | 107 | 49 | 0 | 35 | 121 | 145 | 107 |
-| all | 755 | 363 | 200 | 0 | 192 | 407 | 522 | 364 |
+| 754610 | 54 | 15 | 26 | 0 | 13 | 21 | 21 | 15 |
+| 754612 | 29 | 14 | 12 | 0 | 3 | 15 | 22 | 15 |
+| 754613 | 17 | 6 | 9 | 0 | 2 | 6 | 9 | 6 |
+| 802449 | 162 | 87 | 31 | 0 | 44 | 99 | 128 | 87 |
+| 789202 | 27 | 8 | 8 | 0 | 11 | 10 | 14 | 8 |
+| 794491 | 179 | 100 | 50 | 0 | 29 | 111 | 142 | 100 |
+| 794493 | 96 | 21 | 54 | 0 | 21 | 24 | 41 | 20 |
+| 841260 | 191 | 108 | 55 | 0 | 28 | 121 | 145 | 107 |
+| all | 755 | 359 | 245 | 0 | 151 | 407 | 522 | 358 |
 
-* **Less than half of the capsule's merge sites have a candidate labeled 1**: 363 of 755 (48%),
-  from 21% on 794493 to 59% on 794491.
-* **The rule reaches more of them than the labels do.** At another 200 sites (26%) a candidate
-  of the segment is there and its label is 0. At 192 sites (25%) the segment has no candidate
-  within 20 um. (The 204 candidates labeled 0 of the first table are 202 at these 200 sites and 2
-  at sites that also have a candidate labeled 1.)
+* **Less than half of the capsule's merge sites have a candidate labeled 1**: 359 of 755 (48%),
+  from 22% on 794493 to 57% on 841260.
+* **The rule reaches more of them than the labels do.** At another 245 sites (32%) a candidate
+  is there and its label is 0. At 151 sites (20%) no candidate is. (The 268 candidates labeled 0
+  of the first table are 263 at these 245 sites and 5 at sites that also have a candidate labeled
+  1.)
 * **The two site lists differ.** 407 capsule sites have a merge site of the cache within 20 um;
-  348 do not, and those are sites the labels cannot have. Of the 392 sites without a candidate
-  labeled 1, 45 have a recorded cache site (40 of them in the class without any candidate: the
+  348 do not, and those are sites the labels cannot have. Of the 396 sites without a candidate
+  labeled 1, 52 have a recorded cache site (45 of them in the class without any candidate: the
   rule did not reach a site the cache knows).
-* **The 20 um radius does not decide this.** Of the 392 sites without a candidate labeled 1,
-  5 have one within 50 um and 6 within 100 um.
-* **In the other direction 70% of the candidates labeled 1 are at a capsule site** (364 of 522;
-  49% on 794493, 57% on 789202, 67% to 76% on the others). The other 158 have no capsule site of
-  their segment within 20 um, and 144 of them none within 100 um: places that the labels call a
-  merge and the capsule does not count.
+* **A wider look does not change this.** Of the 396 sites without a candidate labeled 1, 9 have
+  one of their segment within 50 um (Euclidean) and 10 within 100 um.
+* **In the other direction 69% of the candidates labeled 1 are at a capsule site** (358 of 522;
+  49% on 794493, 57% on 789202, 67% to 74% on the others). Of the other 164, 144 have no capsule
+  site of their segment within 100 um: places that the labels call a merge and the capsule does
+  not count.
 * On 841260 the unedited graph of this folder and the cache graph of `evaluation/README.md`
   (run separately on 2026-11-27) give the capsule the same totals: 191 merges and 6,406 splits.
 
@@ -520,7 +541,9 @@ the candidates do not hold.
 
 #### Merge sites
 
-The comparison of section 3 against the reference metric's own sites:
+The comparison of section 3 against the reference metric's own sites. A reference site is not a
+node of the cache graph, so a candidate is at one by position: a node of the site's segment
+within 20 um, the radius of the labels.
 
 | Brain | Reference merge sites | a candidate labeled 1 there | labeled 0 | not judgeable | no candidate | of those, the cache lacks the segment | a recorded cache site there | Candidates labeled 1 | at a reference site |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -538,7 +561,7 @@ The comparison of section 3 against the reference metric's own sites:
   (471 of 620; 48% of the capsule's), from 44% on 789202 to 89% on 754613. 44 sites (7%) have only
   a candidate labeled 0 and 105 (17%) none; 22 of the 105 are on segments the cache does not hold
   (the reference metric reads every fragment, the cache keeps those of at least 100 um).
-* **91% of the candidates labeled 1 are at a reference site** (473 of 522; 70% at a capsule site).
+* **91% of the candidates labeled 1 are at a reference site** (473 of 522; 69% at a capsule site).
 * The two sides describe the same data: the reference's neurons are the cache's on all eight
   brains (both read `voxel/`), and the 598 sites on a segment the cache holds lie at most 4.6 um
   from that segment's nearest cache node (median about 2 um).
@@ -575,29 +598,30 @@ The two site lists, matched one to one by position within 20 um:
   794495 the picture is the same (86 against 70; 57 in both, 29 only the capsule, 13 only the
   reference).
 
-The candidate at the sites of each group (for the sites in both lists, the class of the capsule's
+The candidate at the sites of each group (the capsule's sites by the definition of section 3,
+the reference's own sites by position; for the sites in both lists, the class of the capsule's
 site):
 
 | Brain | In both | a candidate labeled 1 there | Only the capsule | labeled 1 | labeled 0 | no candidate | Only the reference | labeled 1 | labeled 0 | no candidate |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 754610 | 21 | 16 | 33 | 0 | 16 | 17 | 5 | 1 | 2 | 2 |
-| 754612 | 15 | 13 | 14 | 1 | 7 | 6 | 8 | 5 | 2 | 1 |
-| 754613 | 6 | 6 | 11 | 0 | 7 | 4 | 3 | 2 | 0 | 1 |
-| 802449 | 95 | 81 | 67 | 5 | 24 | 38 | 62 | 36 | 9 | 17 |
-| 789202 | 10 | 8 | 17 | 0 | 5 | 12 | 17 | 4 | 2 | 11 |
-| 794491 | 109 | 96 | 70 | 10 | 33 | 27 | 39 | 31 | 4 | 4 |
-| 794493 | 23 | 19 | 73 | 1 | 47 | 25 | 28 | 20 | 2 | 6 |
-| 841260 | 127 | 100 | 64 | 7 | 39 | 18 | 52 | 32 | 1 | 19 |
-| all | 406 | 339 | 349 | 24 | 178 | 147 | 214 | 131 | 22 | 61 |
+| 754610 | 21 | 15 | 33 | 0 | 24 | 9 | 5 | 1 | 2 | 2 |
+| 754612 | 15 | 13 | 14 | 1 | 11 | 2 | 8 | 5 | 2 | 1 |
+| 754613 | 6 | 6 | 11 | 0 | 9 | 2 | 3 | 2 | 0 | 1 |
+| 802449 | 95 | 80 | 67 | 7 | 28 | 32 | 62 | 36 | 9 | 17 |
+| 789202 | 10 | 8 | 17 | 0 | 7 | 10 | 17 | 4 | 2 | 11 |
+| 794491 | 109 | 91 | 70 | 9 | 42 | 19 | 39 | 31 | 4 | 4 |
+| 794493 | 23 | 19 | 73 | 2 | 53 | 18 | 28 | 20 | 2 | 6 |
+| 841260 | 127 | 101 | 64 | 7 | 43 | 14 | 52 | 32 | 1 | 19 |
+| all | 406 | 333 | 349 | 26 | 217 | 106 | 214 | 131 | 22 | 61 |
 
 * **Most of the gap of section 3 is the distance between the two versions of the metric.** Where
-  both metrics report a merge, a candidate labeled 1 is there at 83% of the sites (339 of 406).
-  At the sites only the capsule reports it is there at 7% (24 of 349), and a candidate of the
-  present rule (labeled 1 or 0) at 58%. Of the 392 capsule sites without a candidate labeled 1,
-  325 (83%) are sites the reference metric does not report, so the labels cannot have them.
+  both metrics report a merge, a candidate labeled 1 is there at 82% of the sites (333 of 406).
+  At the sites only the capsule reports it is there at 7% (26 of 349), and a candidate of the
+  present rule (labeled 1 or 0) at 70%. Of the 396 capsule sites without a candidate labeled 1,
+  323 (82%) are sites the reference metric does not report, so the labels cannot have them.
 * **In the other direction** 131 of the reference's 214 own sites have a candidate labeled 1:
   places the labels call a merge, rightly by their metric, that the capsule does not count
-  (section 3 found 158 candidates labeled 1 without a capsule site).
+  (section 3 found 164 candidates labeled 1 that are not at a capsule site).
 * **What is left to the rule and to the cache:** against the reference's 620 sites, 44 with only a
   candidate labeled 0, 83 without a candidate on a segment the cache holds, and 22 on segments
   the cache lacks.
@@ -677,19 +701,20 @@ segments of a join become one), on the neurons both sides have:
 
 * The pools are large against what can be judged: 4.9 million candidates on eight brains,
   102,571 of them judgeable, 28,714 labeled 1.
-* **By the capsule, the folder's standard, the merge rule reaches three quarters of the errors.**
-  A candidate is at 563 of the capsule's 755 merge sites (75%), and 568 of the 43,354 candidates
-  on the segments it evaluated are at one. Half of the 192 sites the rule misses have no
-  candidate of their segment within 150 um. This, and not the figure against the cache's own
-  record, is the reach a rule or an agent that chooses sites is to be compared with.
-* **On the merge side the labels are another truth.** They mark 364 of those 568 candidates and
-  158 that are at no capsule site. A candidate labeled 1 is at 48% of the capsule's merge sites:
+* **By the capsule, the folder's standard, the merge rule reaches four fifths of the errors.**
+  A candidate is at 604 of the capsule's 755 merge sites (80%), and 626 of the 43,354 candidates
+  on the segments it evaluated are at one. It is at 97% of the sites that are a branch point and
+  at 58% of the sites on a path; 96 of the 151 sites the rule misses have no candidate of their
+  segment within 150 um. This, and not the figure against the cache's own record, is the reach a
+  rule or an agent that chooses sites is to be compared with.
+* **On the merge side the labels are another truth.** They mark 358 of those 626 candidates and
+  164 that are at no capsule site. A candidate labeled 1 is at 48% of the capsule's merge sites:
   a policy that ranked the labels perfectly would point at fewer than half of the merges the
-  capsule counts on these brains, and 30% of what the labels call a merge the capsule does not
+  capsule counts on these brains, and 31% of what the labels call a merge the capsule does not
   count. The merge side is limited by the labels before it is limited by the rule.
 * Most of that is not the candidate stage. The labels follow the older version of the metric, and
   the two versions report different merges (section 5): 406 sites in common out of 620 and 755.
-  Against the older version's own sites a candidate labeled 1 is at 76%, and 325 of the 392
+  Against the older version's own sites a candidate labeled 1 is at 76%, and 323 of the 396
   capsule sites without one are sites the older version does not report. Policies are trained and
   scored on labels of one definition of a merge while `evaluation/` judges their edits by another.
 * **By the capsule the split rule reaches 82% of the errors.** A candidate pairs the sides of
@@ -730,9 +755,15 @@ segments of a join become one), on the neurons both sides have:
   makes it was not traced, here or in `evaluation/`, and no site of either list was looked at in
   the image: the capsule is taken because it is the metric that judges an edited graph, and
   neither list is shown to be the right one.
-* **A merge by the capsule is a position on an evaluated segment.** A candidate counts when it
-  is within 20 um (Euclidean) of a capsule site on the site's segment; the labels use 20 um along
-  the fragment's cable. A candidate that is not at a site is not thereby shown to be no merge:
+* **A merge by the capsule is a node at which a cut removes it.** A candidate counts when it is
+  one of the nodes `merge_reach.py` lists for a capsule site (Definitions); the labels use 20 um
+  along the fragment's cable from a site of the older metric. The definition rests on cuts at the
+  present rule's candidates on four of the brains, each site cut at its nearest candidate and
+  the capsule run again: of the 200 sites where it counts the cut's node the merge was gone at
+  195, and of the 19 where it does not at 9 ([discovery/](discovery/README.md)). So it leaves out
+  some cuts that work: 50 to 63 um along the path, and on the straying arm beside a branch point,
+  which takes ground truth to tell from the other arms. A candidate that is not at a site is not
+  thereby shown to be no merge:
   the capsule reports a site where a fragment leaves a traced neuron and reads only segments under
   ground truth. Of the 43,354 candidates on evaluated segments 2,572 are outside what the labels'
   ground truth can judge (farther than 150 um from a ground-truth node, or on a segment only the

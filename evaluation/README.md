@@ -617,8 +617,9 @@ side in [`candidate/`](../candidate/README.md), section 5 (406 common sites on e
 of the older version's 620 and the capsule's 755). A policy trained and measured on these labels is aimed at the first
 group only; relabeling by the capsule's rule would put a candidate within 20 um of 156 of the
 191 sites (`candidate/` takes the capsule's sites as its standard since 2026-11-28 and counts
-this on eight brains in its section 3: 563 of 755 sites). (A policy's cuts do remove some sites of the second group all the same: see the
-section on a policy's cuts.)
+this on eight brains in its section 3: 563 of 755 sites by that radius; since 2026-12-01 it counts a
+candidate where a cut removes the site's merge, 604 of 755). (A policy's cuts do remove some sites of
+the second group all the same: see the section on a policy's cuts.)
 
 Limits: one brain here (the cut of every labeled merge with the Arborist rule was repeated on
 794495 on 2026-11-21, last section); ground truth chose the sites, so nothing here measures a

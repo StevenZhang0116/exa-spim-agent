@@ -217,7 +217,7 @@ def by_budget(kind, brains, folders):
         folder = evaluator.brain_folder(brain)
         truth = evaluator.load_truth(folder, kind)
         candidates[brain] = int(truth.kept)
-        arrays = {name: np.load(folder / "graph" / f"{name}.npy") for name in ("segment", "xyz")}
+        arrays = {"segment": np.load(folder / "graph" / "segment.npy")}
         ranks = {}
         for line, where in folders.items():
             path = where / brain / "candidates.npy"

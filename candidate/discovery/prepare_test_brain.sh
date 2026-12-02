@@ -7,8 +7,8 @@
 #
 # Steps 1 to 4 of candidate/README.md (the declared candidates in panda; the segments under ground
 # truth and the capsule on the unedited cache graph, with the places of its splits, in the capsule's
-# environment), then the brain's arrays and truth tables (build_packs.py). No rule of a search is
-# evaluated here.
+# environment; the nodes that reach each of its merge sites in panda), then the brain's arrays and
+# truth tables (build_packs.py). No rule of a search is evaluated here.
 set -euo pipefail
 
 BRAIN=$1
@@ -34,6 +34,8 @@ step "3 the cache graph for the capsule"
 step "4 the capsule on the unedited graph, keeping the places of its splits"
 "$CAPSULE" -s -u evaluation/run_capsule_original.py --brain "$BRAIN" --overwrite --split-places \
     --fragments "$OUT/unedited/fragments.zip" --out "$OUT/unedited/capsule"
+step "4 the nodes at which a cut removes each of the capsule's merge sites"
+"$PANDA" -u candidate/merge_reach.py --brain "$BRAIN" --results "$OUT"
 
 step "5 arrays and truth tables"
 "$PANDA" -u candidate/discovery/build_packs.py --brain "$BRAIN" --source "$OUT"

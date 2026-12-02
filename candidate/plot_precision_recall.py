@@ -11,7 +11,7 @@ the script stops when the brains do not share one rule or a rule's mode has no s
 
 Recall: of the errors the capsule counts, the share that has a candidate.
 
-* merge: capsule merge sites with a merge candidate of the site's segment within 20 um;
+* merge: capsule merge sites with a merge candidate where a cut removes the merge (``merge_reach.py``);
 * split: capsule splits with a split candidate that pairs two of the segments at their sides.
 
 Precision: of the candidates the capsule could judge, the share that is at one of its errors.
@@ -56,7 +56,7 @@ RULE_IN_WORDS = {
 # kind: per measure, the column counted, the column it is a share of, and both in words
 PANELS = {
     "merge": {"recall": ("merge_sites_with_a_candidate", "merge_capsule_sites",
-                         "capsule merge sites with a candidate within 20 um on their segment"),
+                         "capsule merge sites with a candidate where a cut removes the merge"),
               "precision": ("merge_candidates_at_a_capsule_site", "merge_candidates_on_evaluated_segments",
                             "candidates at a capsule merge site, of those on evaluated segments")},
     "split": {"recall": ("split_places_with_a_candidate", "split_places",

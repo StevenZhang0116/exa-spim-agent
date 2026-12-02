@@ -3,7 +3,9 @@
 #
 #     bash candidate/run_brain.sh 802449 > candidate/results/802449.log 2>&1
 #
-# Steps 1 and 3 run in panda, steps 2 and 4 in the capsule's environment (never mix the two).
+# Steps 1 and 3 run in panda, steps 2 and 4 in the capsule's environment (never mix the two); the
+# list of the nodes that reach each merge site, which follows the capsule's first run of step 4, in
+# panda again.
 # Steps 5 and 6, the comparisons of all brains, are run once afterwards:
 # candidate/compare_with_capsule.py, then candidate/compare_with_reference.py.
 set -euo pipefail
@@ -32,6 +34,8 @@ step "3 the cache graph for the capsule, unedited and with the split candidates 
 step "4 the capsule on the unedited graph, keeping the places of its splits"
 "$CAPSULE" -s -u evaluation/run_capsule_original.py --brain "$BRAIN" --overwrite --split-places \
     --fragments "$OUT/unedited/fragments.zip" --out "$OUT/unedited/capsule"
+step "4 the nodes at which a cut removes each of the capsule's merge sites"
+"$PANDA" -u candidate/merge_reach.py --brain "$BRAIN"
 for name in joined joined_s50; do
     step "4 the capsule on $name"
     "$CAPSULE" -s -u evaluation/run_capsule_original.py --brain "$BRAIN" --overwrite \
