@@ -167,7 +167,7 @@ Follow-up of 2026-11-28, on the user's decisions:
   section 5): the reference metric of `metrics_out/` beside the candidates and the capsule, merge
   sites and split count. It is the folder's only reader of `metrics_out/`. After a brain's cache
   changes, its `candidate/results/` are made again in this order: `run_brain.sh <brain>`,
-  `compare_with_capsule.py`, `plot_precision_recall.py` (the folder's figure,
+  `compare_with_capsule.py`, `plot_precision_recall.py` (its figure,
   `candidate/figures/precision_recall.png`, is in Git while the results are not, so it is drawn
   again from the new summary), then, once the brain's reference metrics have been run for the new
   segmentation, `compare_with_reference.py`, which refuses a reference run of another segmentation.
@@ -327,7 +327,9 @@ older than the cache makes `plot_merge_blind_sites.py` stop with "the census pre
   later. After a brain's cache changes, and after its `candidate/results/` are made again:
   `candidate/discovery/build_packs.py --brain <b>` (794495: `prepare_test_brain.sh 794495`), then
   `reference_lines.py --kind <kind>` (the table and the lines' kept candidates,
-  `results/references/<kind>/`). The number of candidates the declared rule produces, at
+  `results/references/<kind>/`), and `candidate/plot_capsule_errors.py` (2026-12-02: the
+  capsule's errors and the traced neurons per brain by role, `candidate/figures/capsule_errors.png`,
+  drawn from the truth tables and in Git). The number of candidates the declared rule produces, at
   which every rule is compared, changes with the cache, so a finished search's figures for that
   brain (`results/runs/<run>/summary.json`) no longer compare
   ([candidate/discovery/README.md](../candidate/discovery/README.md)). A run's `reached/` (the

@@ -69,6 +69,13 @@ alone. Precision is reported beside it and is not part of the score.
 | choice | 789202, 794491, 794493, 841260 (the validation brains) | the evaluator only, after the search: the best few rules are run on them and one is chosen |
 | test | 794495 | the evaluator only, once per run, for the chosen rule |
 
+How many errors the capsule counts on each brain, which is what a rule is scored against there,
+and how many traced neurons it judged the brain against (`../plot_capsule_errors.py`, from the
+brains' truth tables; training, validation and test in the figure are the roles search, choice
+and test):
+
+![Traced neurons and the capsule's merge sites and splits on each of the nine brains, by the brain's role](../figures/capsule_errors.png)
+
 **Reference lines**, run through the same evaluator (`reference_lines.py`): the declared rule
 written as a rule file, which must return exactly the stored candidates on every brain; for split,
 the same family without its limit of two partner segments in order of the gap, and the same pairs
@@ -1595,7 +1602,8 @@ candidates kept, mean of a group's brains:
 | `merge_trial03` minus `merge_trial02` | +0.0403 (+0.0119 to +0.0879) | +0.1127 (+0.0739 to +0.1548) | +0.0610 (-0.0130 to +0.1328) |
 | sites without a candidate: declared, 02, 03 | 62, 44, 39 of 262 | 89, 95, 52 of 493 | 13, 12, 7 of 82 |
 
-The intervals are the 2.5 to 97.5 percentiles over resampled ground-truth neurons (52, 37 and 19).
+The intervals are the 2.5 to 97.5 percentiles over resampled ground-truth neurons (52, 37 and 19:
+those with a merge site, of the 64, 44 and 22 traced).
 Per brain: [merge_trial02](figures/merge_trial02.png), [merge_trial03](figures/merge_trial03.png);
 by the number of candidates kept: [merge_trial02](figures/merge_trial02_budget.png),
 [merge_trial03](figures/merge_trial03_budget.png); the two rules set side by side:

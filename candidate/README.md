@@ -84,11 +84,14 @@ and 747807, 750318 and 751473 by the user's choice for this analysis
 validation) are not considered here (the user, 2026-11-26): the numbers are counts of the rules'
 output, no model is fitted or compared. An exploration of single sites that is meant to change
 the rules would have to respect those roles; `discovery/` does, its search reads the TRAIN brains
-only.
+only. One figure here shows 794495 and the roles that search gives the nine brains: the second
+figure of the results, which counts the capsule's errors and the traced neurons and measures no
+rule.
 
 **Independent of other results.** Everything is computed again inside this folder: the
 candidates are enumerated from the caches, the capsule is run on graphs written here, and every
-later step reads only `candidate/results/` (step 6 and `merge_reach.py` also the cache once more).
+later step reads only `candidate/results/` (step 6 and `merge_reach.py` also the cache once more;
+the second figure also the truth tables of `discovery/`, see "The figure" below).
 Nothing is read from `proofreader_evolve/feature_tables/` or `evaluation/results/`, so a rebuilt
 pool table or a deleted evaluation result does not change what is recorded here. What the numbers
 do depend on is written into each brain's `candidates.json`: the cache file (size, date,
@@ -107,10 +110,12 @@ size, date, SHA-256 of the site list) into `reference_comparison.json`.
 | `compare_with_capsule.py` | step 5: the candidates by the capsule (its merge sites and its splits with and without a candidate, the candidates at one and their labels), the capsule's counts before and after the joins, and the tables of all brains | yes |
 | `compare_with_reference.py` | step 6: the reference metric (the older version of the capsule's package, which the labels follow) beside the candidates and the capsule: its merge sites against the merge candidates and the capsule's merge sites, and its split count before and after the joins against the capsule's | yes |
 | `plot_precision_recall.py` | the figure: recall and precision of the candidates by the capsule, per brain and per kind, from `results/summary.csv`; it states that the candidates come from heuristic rules and gives each rule in a sentence, written from the parameters in the brains' `candidates.json` | yes |
+| `plot_capsule_errors.py` | a second figure: how many merge sites and splits the capsule counts on each brain and how many traced neurons it judged the brain against, with the brain's role in the rule search of `discovery/` (training, validation, test); nine brains, the folder's eight and the search's test brain 794495, from the rows of the truth tables in `discovery/results/` and of the capsule's results they were made from | yes |
 | `run_brain.sh` | steps 1 to 4 for one brain, each in its environment | yes |
 | `discovery/` | candidate rules found by a search and judged by the capsule: code, task texts, figure and results of its own ([discovery/README.md](discovery/README.md)); it reads this folder's `results/<brain>/` and writes only inside `discovery/` | yes (its `results/` is ignored) |
 | `README.md` | this file, with the results | yes |
 | `figures/precision_recall.png` | the figure of `plot_precision_recall.py`, shown at the head of the results | yes |
+| `figures/capsule_errors.png` | the figure of `plot_capsule_errors.py`, shown after it | yes |
 | `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`; `unedited/capsule/split_places.csv`, the places of the capsule's splits); `merge_reach.csv`, `merge_reach.json`; `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `split_places_vs_candidates.csv`, `split_candidates_at_capsule_splits.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json` | no (`results/` is ignored) |
 | `results/summary.csv`, `results/summary.md` | one row per brain with every number; the tables of sections 1 to 4 below | no |
 | `results/reference_summary.csv`, `results/reference_summary.md` | the same for step 6; the tables of section 5 | no |
@@ -130,6 +135,9 @@ python candidate/compare_with_capsule.py
 python candidate/compare_with_reference.py
 # the figure of recall and precision by the capsule, from the summary of step 5 (panda, seconds)
 python candidate/plot_precision_recall.py
+# the capsule's errors and the traced neurons per brain, with the brains' roles in the rule search
+# (panda, seconds; needs the truth tables of candidate/discovery/, steps 1 and 4 of its procedure)
+python candidate/plot_capsule_errors.py
 ```
 
 1. **Candidates** (`enumerate_candidates.py`, panda). `candidate_rules.build_universe` under the
@@ -175,7 +183,11 @@ python candidate/plot_precision_recall.py
 
 **The figure** (`plot_precision_recall.py`, panda, seconds) is drawn from the summary of step 5 and
 from the rules that step 1 recorded. `figures/precision_recall.png` is in Git while `results/` is
-not, so it is drawn again whenever step 5 has been run again.
+not, so it is drawn again whenever step 5 has been run again. The second figure
+(`plot_capsule_errors.py`, `figures/capsule_errors.png`) is the one thing here that reads
+`discovery/`: the brains' roles from `discovery/rule_evaluator.py` and the truth tables of
+`discovery/results/`, which `discovery/build_packs.py` makes from this folder's results (for
+794495 from the discovery's own capsule run). It is drawn again whenever those tables are.
 
 ## Definitions
 
@@ -280,6 +292,19 @@ each brain's `candidates.json` records, and the script stops if the brains do no
 The two kinds differ in precision, not in recall: the rules put a candidate at four of five
 capsule merges and at four of five capsule splits, while one merge candidate in 69 is at a capsule
 merge and more than one split candidate in two is at a capsule split.
+
+### The capsule's errors per brain, with the brains' roles in the rule search
+
+![Traced neurons and the capsule's merge sites and splits on each of the nine brains, by the brain's role](figures/capsule_errors.png)
+
+Drawn by `plot_capsule_errors.py` (2026-12-02) from the truth tables of
+[discovery/](discovery/README.md), whose rule search gives the brains their roles: training (the
+search brains), validation (the brains that choose among a search's best rules) and test. The
+errors of the eight brains are the capsule merge sites and splits of the figure above; 794495 is
+the search's test brain and not one of this folder's eight, and its capsule run is the
+discovery's. The traced neurons are those the capsule judged the graph against (754613: 6, the
+cache's ground truth has a seventh, "Ground truth of the two sides" in section 4). By role: 64,
+44 and 22 traced neurons, 262, 493 and 82 merge sites, 26,478, 24,337 and 7,736 splits.
 
 ### 1. How many candidates, how many labeled 1
 
