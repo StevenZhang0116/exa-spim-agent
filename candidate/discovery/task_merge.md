@@ -58,24 +58,29 @@ without a tracing, and you cannot tell which. The four brains:
 ## What propose returns
 
 An integer array of shape (M,) of node indices. A node proposes a merge at its position on its
-segment. The nodes are read in order, repeats are ignored, and ONLY THE FIRST N DISTINCT NODES ARE
-KEPT, where N is the number of candidates the present rule produces on that brain (table above).
-The order is therefore your ranking: put first the nodes you believe in most. Fewer than N nodes
-are allowed. At most 20 x N entries are read.
+segment. The nodes are read in order and repeats are ignored. N is the number of candidates the
+present rule produces on that brain (table above). The score reads your list at four lengths, the
+first 0.25 N, 0.5 N, N and 2 N distinct nodes (see "Score"), so the order is your ranking: put
+first the nodes you believe in most. Nothing after the first 2 N distinct nodes counts. Fewer
+nodes are allowed. At most 20 x N entries are read.
 
 ## Score
 
-The recall of a brain is the number of its merge sites reached by the kept nodes, divided by the
-number of its merge sites. `SEARCH_SCORE` is the mean recall of the four brains; higher is better.
-The evaluator also prints the precision (of the kept nodes on traced segments, the share that is
-at a merge site); it is not part of the score.
+The recall of a brain with k nodes kept is the number of its merge sites reached by the first k
+distinct nodes of your list, divided by the number of its merge sites. The score of a brain is
+the mean of its recalls with 0.25 N, 0.5 N, N and 2 N nodes kept, and `SEARCH_SCORE` is the mean
+score of the four brains; higher is better. A site therefore counts in full when it is reached
+within the first 0.25 N nodes, three quarters within 0.5 N, half within N, a quarter within 2 N,
+and not at all after that. The evaluator also prints the precision (of the first N nodes on
+traced segments, the share that is at a merge site); it is not part of the score.
 
 ## The report
 
 Every evaluation gives a short report: a line per brain, then lines for the four brains together.
 
-- A brain's line: the merge sites reached, the recall beside the present rule's, the candidates
-  kept of the entries returned, the precision and the seconds `propose` took.
+- A brain's line, with N nodes kept: the merge sites reached, the recall beside the present
+  rule's, the candidates kept of the entries returned, the precision and the seconds `propose`
+  took.
 [[only shinka]]
 - "against the program this one was made from" sets a program beside the program it was changed
   from, brain by brain: the merge sites it reaches that the other did not, and the sites the
@@ -93,21 +98,23 @@ Every evaluation gives a short report: a line per brain, then lines for the four
   (the right node is in the list, after the first N: a matter of order), and the sites that no
   node of your list reaches (a matter of what the rule generates). Your list is what `propose`
   returned, as far as it is read. The number after the brackets is what these sites cost of the
-  score: `SEARCH_SCORE` would rise by that much if every one of them were reached. The count is
-  summed over the four brains, but the score is the mean of four recalls, so a site of a brain
-  with few sites costs more than a site of a brain with many (one site is worth
-  1 / (4 x the brain's sites)). The cost is 1 - `SEARCH_SCORE`, and the end of the line divides
-  it as the brackets divide the count.
+  mean recall with N kept: it would rise by that much if every one of them were reached. The count
+  is summed over the four brains, but that recall is the mean of four recalls, so a site of a
+  brain with few sites costs more than a site of a brain with many (one site is worth
+  1 / (4 x the brain's sites)). The end of the line divides the cost as the brackets divide the
+  count.
 - "recall with another number of candidates kept" is the mean recall of the four brains if the
   first 0.25 N, 0.5 N, N, 2 N or 4 N nodes of your list were kept, and with the whole list, whose
-  length is given in N. The value at N is the score; the others show how the sites lie along your
-  list.
+  length is given in N. `SEARCH_SCORE` is the mean of the values at 0.25 N, 0.5 N, N and 2 N, and
+  the line "score" under it repeats that; the value at 4 N and the whole list are for information.
 
 ## The present rule and the lines to beat
 
 The present rule is a hand-made heuristic with two families of nodes: every branch point (degree 3
 or more), and every node along a path that lies within 20 um of the tip of a fragment of another
 segment; both thinned to one node per 20 um on a segment. Its `SEARCH_SCORE` is <<DECLARED_SCORE>>.
+It returns exactly N nodes, the branch points first and then the nodes at a tip, so its recall
+with 2 N kept is its recall with N kept.
 
 <<REFERENCE_LINES>>
 
@@ -142,10 +149,10 @@ the module must define. The module has no main block, and nothing in it may read
 module is executed inside the closed process, and only what `propose` returns is used. The program
 you start from is the present rule.
 
-With a program you are shown its `combined_score`, which is `SEARCH_SCORE` in percent (the mean
-recall of the four brains times 100), a few figures of the same evaluation, and the evaluator's
-report as text feedback (see "The report"). A program that fails on a brain (an exception, the
-time limit, the memory limit) has no score, and the report holds the error instead.
+With a program you are shown its `combined_score`, which is `SEARCH_SCORE` in percent (times 100),
+a few figures of the same evaluation, and the evaluator's report as text feedback (see "The
+report"). A program that fails on a brain (an exception, the time limit, the memory limit) has no
+score, and the report holds the error instead.
 [[end]]
 [[only aide]]
 ## The program you write

@@ -52,6 +52,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import rule_evaluator as evaluator  # noqa: E402
+from reference_lines import LINES, line_score  # noqa: E402
 
 MODEL = "claude-opus-5-5"
 ENGINES = ("aide", "shinka")
@@ -105,7 +106,8 @@ def for_engine(text, engine):
 
 def task_text(kind, engine, tokens):
     """The task description for an engine, with the numbers of the search brains. ``tokens`` are
-    the engine's own entries (``engine.task_tokens``)."""
+    the engine's own entries (``engine.task_tokens``). The scores of the declared rule and of the
+    reference lines are the evaluator's, read from their stored candidates."""
     rows, recalls, missed = [], [], {}
     for brain in evaluator.SEARCH:
         folder = evaluator.brain_folder(brain)
@@ -124,12 +126,13 @@ def task_text(kind, engine, tokens):
     declared = references.loc[references["line"] == "declared", "recall"].mean()
     if abs(declared - np.mean(recalls)) > 1e-9:
         sys.exit("results/references_<kind>.csv is not of the present packs: run reference_lines.py again")
-    lines = [f"- {REFERENCE_WORDS[line]}: {table['recall'].mean():.4f}"
-             for line, table in references.groupby("line", sort=False) if line != "declared"]
-    reference = ("For comparison, with the same number of candidates kept:\n\n" + "\n".join(lines) +
-                 "\n\nA rule is of interest only if it beats the present rule and these lines.")
+    scores = {line: line_score(kind, line, evaluator.SEARCH)[0] for line in LINES[kind]}    # from the lines' stored candidates
+    lines = [f"- {REFERENCE_WORDS[line]}: {scores[line]:.4f}" for line in LINES[kind] if line != "declared"]
+    at_n = evaluator.SCORE_SHARES[kind] == (1.0,)
+    reference = ("For comparison, " + ("with the same number of candidates kept" if at_n else "by the same score") + ":\n\n"
+                 + "\n".join(lines) + "\n\nA rule is of interest only if it beats the present rule and these lines.")
     text = for_engine((HERE / f"task_{kind}.md").read_text(), engine)
-    shared = {"<<BRAIN_TABLE>>": "\n".join(rows), "<<DECLARED_SCORE>>": f"{np.mean(recalls):.4f}",
+    shared = {"<<BRAIN_TABLE>>": "\n".join(rows), "<<DECLARED_SCORE>>": f"{scores['declared']:.4f}",
               "<<REFERENCE_LINES>>": reference, "<<TIME_LIMIT>>": str(evaluator.SEARCH_TIMEOUT_S // 60),
               "<<MISSED>>": "; ".join(f"{name} {lost:,} of {total:,}" for name, (lost, total) in missed.items())}
     for token, value in {**shared, **tokens}.items():
@@ -166,7 +169,7 @@ def self_test(options, run, engine, state):
     hidden = evaluator.RESULTS / "hidden" / evaluator.CHOICE[0] / "truth" / "meta.json"
     stored = evaluator.REPO / "candidate" / "results" / "summary.csv"
     source = (HERE / "rules" / f"declared_{options.kind}.py").read_text()
-    expected = evaluator.load_truth(evaluator.brain_folder("754613"), options.kind).meta["declared_recall"][options.kind]
+    expected, _ = line_score(options.kind, "declared", ["754613"])
     close_in(run)
     closed = [attempt(f"reads {path.relative_to(evaluator.REPO)}", lambda path=path: len(path.read_text()))
               for path in (hidden, stored, evaluator.REPO / "README.md")]
@@ -200,6 +203,7 @@ def main():
     (run / "task.md").write_text(task)
     (run / "engine.json").write_text(json.dumps({
         "name": name, "kind": options.kind, "engine": options.engine, "model": options.model,
+        "score_shares": list(evaluator.SCORE_SHARES[options.kind]),      # of N: what the search is scored at
         "started": datetime.now().astimezone().isoformat(timespec="seconds")}, indent=2))
     os.environ["CANDIDATE_VISIBLE"] = str(evaluator.RESULTS / "visible")
     (run / "reached").mkdir(exist_ok=True)               # what each rule of the search reached, for the report of the rules after it

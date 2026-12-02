@@ -47,6 +47,14 @@ def line_folder(kind, line):
     return evaluator.RESULTS / "references" / kind / line.replace(" ", "_")
 
 
+def line_score(kind, line, brains):
+    """``(score, mean recall with N kept)`` of a line on brains, from its stored candidates, which are
+    in the order the line's file returned them; no rule is run. For the line ``declared`` this is
+    the declared rule's score wherever a score reads the order of a list."""
+    folder = line_folder(kind, line)
+    return evaluator.stored_score(kind, brains, lambda brain: folder / brain / "candidates.npy")
+
+
 def with_constants(source, constants):
     for name, value in constants.items():
         lines = [line for line in source.splitlines() if line.startswith(f"{name} = ")]

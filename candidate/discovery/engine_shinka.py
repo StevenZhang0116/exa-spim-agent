@@ -14,10 +14,10 @@ What is ours in a ShinkaEvolve run:
   engine's markers, so that every line of it may be changed.
 * The score comes from ``shinka_evaluate.py``, once per program. It hands the program's source to
   ``rule_evaluator`` and never imports it, so a candidate runs only in the evaluator's closed
-  processes. The engine is given the mean recall of the search brains in percent (it shows scores
-  with two decimals) and the evaluator's report as text. The engine leaves the code a program was
-  changed from beside it (``original.py``); that goes to the evaluator too, whose report sets a
-  program beside its parent.
+  processes. The engine is given the evaluator's score on the search brains in percent (it shows
+  scores with two decimals) and the evaluator's report as text. The engine leaves the code a
+  program was changed from beside it (``original.py``); that goes to the evaluator too, whose
+  report sets a program beside its parent.
 * The engine would start that evaluation as a new Python process. Inside the search's boundary no
   program can be executed, so its local launcher is replaced here by one that forks
   (``forked_evaluation``): the same call, the same files and logs, no new program. This reaches
@@ -45,6 +45,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import rule_evaluator as evaluator  # noqa: E402
 import shinka_evaluate  # noqa: E402
+from reference_lines import line_score  # noqa: E402
 from shinka_evaluate import PERCENT  # noqa: E402  (the engine is given the score in percent)
 
 NAME, WORDS = "shinka", "ShinkaEvolve"
@@ -92,7 +93,10 @@ def prepare(options, run, task):
     (home / "initial.py").write_text(seed_program(options.kind))
     for module in ("shinka.core", "shinka.database", "shinka.launch"):       # their module-level work, outside the boundary
         importlib.import_module(module)
-    return {"home": home, "results": home / "results", "task": task}
+    state = {"home": home, "results": home / "results", "task": task}
+    if options.self_test:                                # the declared rule's score, read while its stored list can be opened
+        state["declared_score"] = line_score(options.kind, "declared", evaluator.SEARCH)[0]
+    return state
 
 
 def before_boundary(state):
@@ -199,8 +203,7 @@ def self_test(options, run, state):
     shutil.rmtree(state["results"], ignore_errors=True)
     runner(options, state, programs=1, summaries=False).run()      # with summaries the engine would ask the model at the end
     table, _ = solutions(run)
-    expected = sum(evaluator.load_truth(evaluator.brain_folder(brain), options.kind).meta["declared_recall"][options.kind]
-                   for brain in evaluator.SEARCH) / len(evaluator.SEARCH)
+    expected = state["declared_score"]
     stored = None if table.empty else table["recorded"].iloc[0]
     passed = len(table) == 1 and stored is not None and abs(stored - expected) < 1e-9
     print(f"engine, starting program alone: {len(table)} program stored, score {stored} (declared rule {expected:.6f})", flush=True)

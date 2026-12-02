@@ -706,8 +706,11 @@ found rules that reach 96.0% and 95.6% there; two runs of one setting thus diffe
 on that brain. Two merge trials followed on 2026-12-01, with identical settings and the merge
 score of that day: one rule reaches 91.5% of the capsule's merge sites there against the declared
 rule's 84.1%, the other 85.4%, and on the four brains that choose among a search's rules the two
-have 83.9% and 72.6% against 76.6%: two runs of one setting differ by 11 points there. Items 2 to
-5 below are what stands between any of these rules and a run.
+have 83.9% and 72.6% against 76.6%: two runs of one setting differ by 11 points there. Since
+2026-12-02 a merge search is scored at four lengths of its list, up to twice the declared rule's
+number, and a rule is tested only when it is better than the declared rule on the brains that
+choose (no search made with these yet). Items 2 to 5 below are what stands between any of these
+rules and a run.
 
 1. **Keeping the two stages apart.** Proposed on 2026-11-28 and not adopted: the candidate stage
    answers where errors are that no candidate names, and the policy answers which of the named

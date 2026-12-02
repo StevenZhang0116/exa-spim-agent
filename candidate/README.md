@@ -63,10 +63,13 @@ search. Two merge searches with identical settings followed the merge definition
 (below): the rule of one reaches 91.5% of the capsule's merge sites on the test brain against the
 declared rule's 84.1%, and 83.9% against 76.6% on the four brains the search never saw; the rule
 of the other gained on the search brains alone (72.6% on those four). An earlier merge search, by
-the 20 um radius, found nothing and was deleted. The report was extended once more on 2026-12-01
-(what each class of errors costs of the score, and what a rule won and lost against the rule it
-was made from); the two merge searches had it, no split search yet. The five found split rules
-were then measured as section 4 measures the declared rule, on the four search brains
+the 20 um radius, found nothing and was deleted. After those two (2026-12-02) a merge search is
+scored at four lengths of its list, and a run's rule must be better than the declared rule on the
+brains that choose before it is tested ([discovery/](discovery/README.md), "The task" and
+"Procedure"); no search has been made with these yet. The report was extended once more on
+2026-12-01 (what each class of errors costs of the score, and what a rule won and lost against the
+rule it was made from); the two merge searches had it, no split search yet. The five found split
+rules were then measured as section 4 measures the declared rule, on the four search brains
 (2026-12-01): where their candidates lie, what the labels say of them and what joining them does.
 Joined at every capsule split a found rule removes 91.8% to 94.0% of the capsule's splits against
 the declared rule's 80.9%, but five sixths of that gain is in pairs the labels do not name

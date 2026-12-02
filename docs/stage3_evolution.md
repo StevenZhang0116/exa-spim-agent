@@ -126,7 +126,8 @@ made again on its new segmentation: an exploratory look with full knowledge, not
 and fed back to no run; the edits themselves only read the brain's artifacts.
 On 2026-11-29 the user made it the test brain of the candidate-rule search in
 [candidate/discovery/](../candidate/discovery/README.md), outside any evolution run: the rule a
-search chose on other brains is run on it once per search (first on that day, for the split
+search chose on other brains is run on it once per search or, since 2026-12-02, once for several
+searches taken as a set (first on that day, for the split
 trial `split_trial01`, on 2026-11-30 for `split_trial02` and `split_trial03`, and on 2026-12-01 for
 `split_trial04`, `split_trial05`, a merge trial whose results were deleted, and the merge trials
 `merge_trial02` and `merge_trial03`; setting searches side by side on it describes them, and

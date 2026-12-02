@@ -9,9 +9,10 @@ runs as a command. The engine's own helper for writing the two files imports the
 calls it in the evaluating process; this file does not.
 The candidate's source is handed to ``rule_evaluator``, which executes it on the four search
 brains in closed processes that see nothing but a graph, as it does for every engine. The score
-is the evaluator's: the mean recall of the search brains, with as many candidates kept as the
-declared rule produces. It is handed to the engine in percent, because the engine shows a model
-its scores with two decimals; the text handed back with it is the evaluator's report.
+is the evaluator's, the mean of the search brains' scores (``rule_evaluator.SCORE_SHARES``: for
+split the recall with as many candidates kept as the declared rule produces, for merge the mean of
+the recalls with four numbers kept). It is handed to the engine in percent, because the engine
+shows a model its scores with two decimals; the text handed back with it is the evaluator's report.
 The engine leaves the code a candidate was changed from beside it (``original.py``). Inside a
 search (``CANDIDATE_REACHED``) that source goes to the evaluator too, whose report then sets the
 candidate beside its parent.
@@ -28,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import rule_evaluator as evaluator  # noqa: E402
 
-PERCENT = 100.0             # combined_score = PERCENT x the mean recall of the search brains
+PERCENT = 100.0             # combined_score = PERCENT x the evaluator's score on the search brains
 
 
 def scored(source, kind, work, made_from=None):

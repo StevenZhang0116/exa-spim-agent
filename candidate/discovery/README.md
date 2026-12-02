@@ -38,7 +38,10 @@ rules' candidates are audited and their joins replayed on the four search brains
 merge, leaving the labels aside, cuts beside the capsule's sites are judged by the capsule there,
 and the merge score is made from what those cuts did, in `candidate/` as well; then a merge
 search with its choice and its test, and a second one with the same settings while the first ran,
-moved to a node of its own.
+moved to a node of its own. On 2026-12-02, after those two: the merge score reads a list at four
+lengths (split stays as it is), the rules that go to the choice are those at which a search set a
+new best, the declared rule takes part in the choice, and several runs can be chosen and tested as
+one set ("The task" and "Procedure"); no search has been made with these yet.
 
 ## The task
 
@@ -51,23 +54,52 @@ priority.
 **The same number of candidates.** The evaluator keeps the first N candidates of a brain, each
 pair of segments (split) or node (merge) once, where N is the number the declared rule produces on
 that brain. A rule is therefore compared with the declared rule at equal cost, and its order is
-its ranking. Without this cut recall has no meaning: more candidates always reach more.
+its ranking. Without this cut recall has no meaning: more candidates always reach more. A recall
+in this document is with N kept unless it says otherwise; the merge score reads a list at three
+further cuts, the last at 2 N (below).
 
 **The score.** By the capsule, with the definitions of [candidate/](../README.md): a split is
 reached when a kept candidate pairs two of the segments at its sides, a merge site when a kept
 candidate is one of the nodes at which a cut removes its merge (since 2026-12-01: within 12 um of
 path of a site that is a branch point, within 50 um along the unbranched path of any other;
 section "What a cut beside a merge site does"). Recall is the share of a brain's errors
-that are reached; the score of a rule is the mean recall of the brains, so that no brain decides
-alone. Precision is reported beside it and is not part of the score.
+that are reached; the split score of a rule is the mean recall of the brains with N kept, so that
+no brain decides alone. Precision is reported beside it and is not part of the score.
+
+**The merge score reads the list at four lengths** (a plan the user approved on 2026-12-02;
+`SCORE_SHARES` in `rule_evaluator.py`; `merge_trial02` and `merge_trial03` were scored with N
+kept, like split). A brain's score is the mean of its recalls with the first 0.25 N, 0.5 N, N and
+2 N candidates kept, and a rule's score the mean of the brains': a site counts in full when it is
+reached within the first quarter of N, three quarters within 0.5 N, half within N, a quarter
+within 2 N, and not at all after that. With N kept the score of those two runs was near its
+ceiling on the search brains (the rule of `merge_trial03`: 39 of 262 sites left without a
+candidate, two brains at 100%) and coarse (25 and 26 of 40 programs scored exactly as an earlier
+one). The recall with N kept is reported as before, and the tables and intervals of a run's
+summary are with N kept for both kinds.
+
+| Mean of the group's brains: score (recall with N kept) | search brains | brains that choose |
+|---|---|---|
+| declared rule | 0.6320 (0.8166) | 0.6033 (0.7663) |
+| rule of `merge_trial02` | 0.7163 (0.8841) | 0.6149 (0.7260) |
+| rule of `merge_trial03` | 0.8082 (0.9244) | 0.7337 (0.8387) |
+
+These are read from the stored lists of rules that were searched with N kept; no search has been
+made with the score. Two things follow from its form. The declared rule's list ends at N, so its
+recall with 2 N kept is its recall with N kept, and a searched rule can earn a quarter of a site
+between N and 2 N where the declared rule cannot: the rule of `merge_trial02` is below the
+declared rule on the brains that choose with N kept and above it by the score, which is why the
+choice asks for both ("Procedure"). And the order of a list counts, so the declared rule's score
+is that of the list its rule file returns, branch points first and then the nodes at a tip (the
+reference line `declared`, `reference_lines.line_score`); a pack's `truth/declared_merge.npy`
+holds the same candidates in another order, which would score 0.5726 on the search brains.
 
 **The roles of the brains** (the user, 2026-11-29).
 
 | Role | Brains | Who sees them |
 |---|---|---|
 | search | 754610, 754612, 754613, 802449 (the TRAIN brains of the evolution runs) | the search engine and the programs it writes: graphs, the capsule's errors, scores |
-| choice | 789202, 794491, 794493, 841260 (the validation brains) | the evaluator only, after the search: the best few rules are run on them and one is chosen |
-| test | 794495 | the evaluator only, once per run, for the chosen rule |
+| choice | 789202, 794491, 794493, 841260 (the validation brains) | the evaluator only, after the search: a few rules of the search are run on them and one is chosen, if it is better than the declared rule there |
+| test | 794495 | the evaluator only, once per run or set of runs, for the chosen rule |
 
 How many errors the capsule counts on each brain, which is what a rule is scored against there,
 and how many traced neurons it judged the brain against (`../plot_capsule_errors.py`, from the
@@ -96,7 +128,8 @@ in random order; for merge, nodes at random.
 * **No score of the engine is reported.** AIDE records for each solution a number that a model
   read from the solution's output; ShinkaEvolve records the number our evaluator gave it.
   Whichever engine made the run, `choose_and_test.py` scores the solutions again from their code,
-  chooses on the brains kept for that, and tests the chosen rule once.
+  chooses on the brains kept for that, and tests the chosen rule once (since 2026-12-02 only a
+  rule that is better than the declared rule on those brains).
 * **The evaluator counts as `candidate/` does.** `build_packs.py` scores the stored candidates of
   the declared rules with the evaluator's functions and stops unless all five counts of both kinds
   equal `candidate/results/summary.csv` on every brain.
@@ -108,23 +141,23 @@ in random order; for merge, nodes at random.
 | `build_packs.py` | a brain's fragment graph as arrays and its truth tables, from the cache and the brain's folder of `candidate/results/` (panda); with `--merge-truth` only the merge truth of an existing pack is made again, without the cache | yes |
 | `rule_evaluator.py` | runs a rule on brains in closed processes, scores it and writes the report a search is given; also the last call of a solution AIDE writes, the place in a rule's list at which each error is first reached, and, inside a search, the errors each rule reached, kept to set a rule beside the rule it was made from | yes |
 | `rules/declared_split.py`, `rules/declared_merge.py`, `rules/random_merge.py` | the declared rules and chance as rule files; the declared ones are the working example of the task text | yes |
-| `reference_lines.py` | the reference lines of a kind on the search brains and the brains that choose; keeps each line's candidates in the line's order | yes |
+| `reference_lines.py` | the reference lines of a kind on the search brains and the brains that choose; keeps each line's candidates in the line's order; `line_score` reads a line's score from them without running a rule | yes |
 | `task_split.md`, `task_merge.md` | the task text of the search, with places for the numbers of the search brains; the parts that speak to one engine's way of working stand between `[[only <engine>]]` and `[[end]]` | yes |
 | `run_search.py` | the search: the task text, the boundary and an engine inside it (`--engine aide` or `shinka`) | yes |
 | `engine_aide.py`, `engine_shinka.py` | one module per engine with the same functions: its configuration, its self-test, the search, and the reading of a run's solutions for `choose_and_test.py` | yes |
 | `shinka_evaluate.py` | the evaluation ShinkaEvolve has made of a program: its source goes to `rule_evaluator`, with the code it was changed from (`original.py`), and the score and the report come back as the two files the engine reads | yes |
-| `choose_and_test.py` | the solutions scored again, the choice (the solutions of a stage several at a time, `--jobs`), the test; what the chosen rule and the declared rule each leave without a candidate; the recall of every line with fewer or more candidates than the declared rule's number | yes |
+| `choose_and_test.py` | for a run, or several runs as one set: the solutions scored again, the choice with the declared rule taking part (the solutions of a stage several at a time, `--jobs`), the test; what the chosen rule and the declared rule each leave without a candidate; the recall of every line with fewer or more candidates than the declared rule's number | yes |
 | `plot_trial.py` | the figures of a run of either kind, from its `summary.json`, `budget_curve.csv` and the chosen rule's stored output (panda; no rule is run): recall and precision per brain and role in three bars, the declared rule, the chosen rule with as many candidates and the chosen rule with all it generates, each with the number of candidates it stands for; and recall by the number of candidates kept. With `--progress`, the searches of several runs of one kind step by step in one figure, read from each engine's own record of its search, so a run needs no choice or test for it. `load_run`, `comparison_figure`, `budget_figure`, `whole_output`, `search_record` and `progress_figure` can be called from other code | yes |
 | `compare_runs.py` | two runs side by side, counted from the stored outputs of their chosen rules (panda; no rule is run): recall per brain and group with an interval of the difference between the runs, what each rule never generates and what it places after the cut, and what the two kept lists share; prints Markdown | yes |
 | `position_audit.py` | where the two nodes of a split candidate lie, for the declared rule and the chosen rules, from their stored candidates on the search brains (panda; no rule is run) | yes |
 | `replay_joins.py`, `replay_brain.sh` | kept candidates joined on the cache graph of a search brain and judged by the capsule, with what two readings of ground truth say of them; `replay_joins.py --summarize` writes the tables (panda, and the capsule's environment for its runs; no rule is run) | yes |
 | `replay_cuts.py`, `replay_cuts_brain.sh` | the cache graph of a search brain cut at the declared merge candidate nearest to each capsule merge site and judged by the capsule: does a cut beside a site remove the merge; `replay_cuts.py --summarize` writes the tables (panda, and the capsule's environment for its runs; no rule is run) | yes |
 | `prepare_test_brain.sh` | the test brain through steps 1 to 4 of `candidate/`, written under this folder | yes |
-| `figures/<run>.png`, `figures/<run>_budget.png`, `figures/<kind>_search_progress.png` | the figures of `plot_trial.py`, shown in the results; the last is set as a paper's figure | yes |
+| `figures/<run>.png`, `figures/<run>_budget.png`, `figures/<kind>_search_progress.png` | the figures of `plot_trial.py`, shown in the results; the last is set as a paper's figure, and merge runs scored at four lengths will have one of their own beside it (`merge_search_progress_2n.png`; none yet) | yes |
 | `results/visible/<brain>/`, `results/hidden/<brain>/` | `graph/*.npy` and `truth/` (the capsule's merge sites and splits, the nodes that reach each merge site, the evaluated segments, the declared candidates, `meta.json`) | no (`results/` is ignored) |
 | `results/references_<kind>.csv` | the reference lines, one row per line and brain | no |
-| `results/references/<kind>/<line>/<brain>/` | each reference line's candidates in the order its file returns them (`candidates.npy`); read by `choose_and_test.py` for the recall at other numbers of candidates, so they are kept (1.1 GB) | no |
-| `results/runs/<run>/` | `task.md` (the task text as the search read it), `engine.json` (engine, model, start), `done.json`; `reached/` (the errors each rule of the search reached on the search brains, for the reports of the rules after it; runs from 2026-12-01 on); of an AIDE run `logs/` (journal, tree), `workspaces/` and `aide.log` (every request and reply); of a ShinkaEvolve run `shinka/` (`initial.py`, the starting program; `results/gen_<n>/` with each program, its evaluation and the model's replies; `results/programs.sqlite`, the archive; `results/evolution_run.log`); from `choose_and_test.py` `chosen_rule.py`, `summary.json`, `summary.md`, `budget_curve.csv` (recall by the share of the declared rule's number of candidates, per group and line) and the chosen rule's candidates (`rescored/step_<n>/`, `choice/step_<n>/`, `test/chosen/`, with the reference lines on the test brain beside them in `test/`); `rule_in_words.txt`, the rule in a sentence for the figure, written by whoever read the code; `against_<run>.md`, the output of `compare_runs.py` with an earlier run, where it was kept | no |
+| `results/references/<kind>/<line>/<brain>/` | each reference line's candidates in the order its file returns them (`candidates.npy`); read by `choose_and_test.py` for the recall at other numbers of candidates and, since 2026-12-02, for the declared rule's score in the choice, and by `run_search.py` for the scores of the task text, so they are kept (1.1 GB) | no |
+| `results/runs/<run>/` | `task.md` (the task text as the search read it), `engine.json` (engine, model, start and, from 2026-12-02 on, the shares of N its score is made at), `done.json`; `reached/` (the errors each rule of the search reached on the search brains, for the reports of the rules after it; runs from 2026-12-01 on); of an AIDE run `logs/` (journal, tree), `workspaces/` and `aide.log` (every request and reply); of a ShinkaEvolve run `shinka/` (`initial.py`, the starting program; `results/gen_<n>/` with each program, its evaluation and the model's replies; `results/programs.sqlite`, the archive; `results/evolution_run.log`); from `choose_and_test.py` `chosen_rule.py`, `summary.json`, `summary.md`, `budget_curve.csv` (recall by the share of the declared rule's number of candidates, per group and line) and the chosen rule's candidates (`rescored/step_<n>/`, `choice/step_<n>/`, `test/chosen/`, with the reference lines on the test brain beside them in `test/`); `rule_in_words.txt`, the rule in a sentence for the figure, written by whoever read the code; `against_<run>.md`, the output of `compare_runs.py` with an earlier run, where it was kept | no |
 | `results/runs/<run>.log`, `<run>.choose.log`, `<run>.test.log` | the console logs: the search (AIDE: one line per step, counted from 1, while its journal and `choose_and_test.py` count from 0; ShinkaEvolve: the engine's own log, then one line per program with the steps of its record), the choice, the test | no |
 | `results/test_source/794495/` | the test brain's candidates and capsule run | no |
 | `results/position/` | `sides/<brain>/` (the capsule on a search brain's unedited graph once more, with `split_sides.csv`), `audit.csv.gz` and `audit.md` | no |
@@ -263,6 +296,12 @@ the two countings ever disagree about what the first N reach.
   no store and no line. A rule itself cannot read the store: it runs in a closed process.
 
 The task texts explain the lines in a section of their own, "The report".
+
+**Since 2026-12-02**, for merge alone: the report ends with a line "score", the mean of the
+recalls with 0.25 N, 0.5 N, N and 2 N kept ("The task"), and the cost of a class is said of the
+mean recall with N kept, which the merge score no longer is. The line "against ..." counts the
+sites reached with N kept, as before, beside the reference's score. The split report is word for
+word what it was.
 
 **Why the brackets and the line along the list (2026-11-30).** The first two trials were made
 with a report whose last line gave the misses by class and nothing more, and both searches
@@ -414,12 +453,14 @@ RUNS=candidate/discovery/results/runs
 $PY -u candidate/discovery/run_search.py --kind split --engine $ENGINE --name selftest_$ENGINE --self-test --api
 $PY -u candidate/discovery/run_search.py --kind split --engine $ENGINE --steps 40 --name $RUN > $RUNS/$RUN.log 2>&1
 # 4. the solutions scored again and the choice (five solutions at a time; --jobs 1 for one after
-#    another); the test brain; the test (once per run)
+#    another); the test brain; the test (once per run, and only of a run that found a rule).
+#    Several runs as one set, with one rule and one test: --run with all their names, both times
 $PY -u candidate/discovery/choose_and_test.py --run $RUN > $RUNS/$RUN.choose.log 2>&1
 bash candidate/discovery/prepare_test_brain.sh 794495
 $PY -u candidate/discovery/choose_and_test.py --run $RUN --test > $RUNS/$RUN.test.log 2>&1
-# 5. the run's two figures (panda, a minute); first write the rule in a sentence into $RUNS/$RUN/rule_in_words.txt;
-#    then the searches of the kind's runs step by step, in one figure (seconds; needs no choice or test)
+# 5. the two figures of a run that found a rule (panda, a minute); first write the rule in a sentence into
+#    $RUNS/$RUN/rule_in_words.txt; then the searches of the kind's runs step by step, in one figure (seconds;
+#    needs no choice or test)
 $PANDA candidate/discovery/plot_trial.py --run $RUN
 $PANDA candidate/discovery/plot_trial.py --progress split_trial01 split_trial02 split_trial03 split_trial04 split_trial05
 # 6. beside an earlier run, from the stored outputs of the two chosen rules (panda, four minutes)
@@ -463,8 +504,38 @@ search: it checks the boundary from the inside and the declared rule's score, an
 it passes the declared rule alone through the engine; only with `--api` does it send a request to
 the model (two short ones for AIDE, one for ShinkaEvolve).
 
-For merge the same commands with `--kind merge` (the next merge run is `merge_trial04`); nothing
-else changes.
+For merge the same commands with `--kind merge` (the next merge run is `merge_trial04`); what
+differs is the score ("The task").
+
+**The choice since 2026-12-02** (the same plan; both kinds; the seven runs above were chosen
+the earlier way and are not chosen again). Three things changed in step 4.
+
+* **Which solutions go to the choice.** Those at which the search set a new best, the last five
+  (`--top`), in place of the five with the highest scores, which were near copies of one another:
+  the five of `merge_trial02` lay between 0.718 and 0.726 on the brains that choose, those of a
+  split run within 0.01 to 0.11 points. By their records `merge_trial02` would have sent programs
+  3, 6, 10, 23 and 29 (it sent 29, 31, 32, 34, 35) and `merge_trial03` programs 2, 4, 6, 9 and 26
+  (26, 27, 32, 33, 37). The option `--rescore` is gone: the solutions scored again are those that
+  go to the choice.
+* **The declared rule takes part.** Its score on the brains that choose is read from its stored
+  list. The run's rule is the solution with the highest score there among those that reach no
+  less than the declared rule with N kept, and the run has found a rule when that solution also
+  scores above the declared rule. For split the two conditions are one number. A run that found
+  none says so in the first line of its `summary.md`, keeps its best-scoring solution for the
+  record and is not tested. By the stored numbers `merge_trial02`, whose five solutions were all
+  below the declared rule and whose rule was tested nevertheless, would not have been.
+* **A set of runs.** Two merge runs of one setting lay 11 points apart on the brains that choose,
+  so one run says little. `--run A B C` takes several runs as one set: each makes its choice as
+  above, the set's rule is the found rule with the highest score on the brains that choose, and
+  `--test` tests that rule alone, once for the set. Every member's `summary.json` names the set
+  and the run whose rule it is; a run is in one set at most, no other run of a set is tested, and
+  a set that cannot be one is refused before anything is evaluated. The more solutions a choice
+  sees, the more its best score flatters, so a set's number is the one of the test.
+
+No choice has been made this way on the brains that choose. The chain was rehearsed once on the
+search brains alone (2026-12-02; in a scratch results folder that held no other brain, two of
+them as the search brains, one in the place of the brains that choose and one in the place of the
+test brain): two runs chosen and taken as a set, the set's rule tested, every refusal.
 
 The AIDE search of `split_trial01` took 2 h 46 min for 40 steps, the scoring again and the choice
 1 h 55 min, the test 4 minutes. The ShinkaEvolve search of `split_trial02` took 4 h 5 min for 40
@@ -527,12 +598,12 @@ preparation of the test brain are shared by all runs and are not repeated (they 
 the number after the highest one in `results/runs`. `run_search.py` refuses a name that holds a
 run, but the shell empties `results/runs/<run>.log` before it can refuse, so never redirect into
 the log of an existing run. `results/hidden_use.log` is appended to. The script allows one test
-per run, not one in all: every further run that reaches its test looks at 794495 again, and its
-five finalists at the brains that choose. Five split runs and two merge runs have done so. A
-first merge run of 2026-12-01 (`merge_trial01`, 40 programs, scored by the 20 um radius the merge
-score had until that day) did too; it found no better rule, and its results were deleted at the
-user's word. Its two lines stay in `results/hidden_use.log`, which has sixteen, and the next merge
-run is `merge_trial04`.
+per run or set of runs, not one in all: every further run or set that reaches its test looks at
+794495 again, and its finalists at the brains that choose. Five split runs and two merge runs
+have done so. A first merge run of 2026-12-01 (`merge_trial01`, 40 programs, scored by the 20 um
+radius the merge score had until that day) did too; it found no better rule, and its results were
+deleted at the user's word. Its two lines stay in `results/hidden_use.log`, which has sixteen,
+and the next merge run is `merge_trial04`.
 
 **Two searches on one node** (2026-11-30, at the user's word; one run a node is the rule
 otherwise). `split_trial04` and `split_trial05` ran side by side on the 20-core allocation: a
