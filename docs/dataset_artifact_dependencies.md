@@ -332,7 +332,13 @@ older than the cache makes `plot_merge_blind_sites.py` stop with "the census pre
   brain (`results/runs/<run>/summary.json`) no longer compare
   ([candidate/discovery/README.md](../candidate/discovery/README.md)). A run's `reached/` (the
   errors its rules reached, kept by their row in a brain's truth table for the evaluator's report)
-  belongs to the packs the run was made with in the same way.
+  belongs to the packs the run was made with in the same way. So do that folder's
+  `results/position/` and `results/replay/` (2026-12-01; the search brains): the nodes at the
+  edges of the capsule's splits come from a capsule run on the brain's unedited graph and are
+  matched to the truth table of the packs, which `position_audit.py` checks; the replayed joins
+  are made on the cache graph with the node ids of the packs, which `replay_joins.py` checks
+  against the cache file's size and its fragment of every node. After a brain's cache changes,
+  both are made again (steps 7 and 8 of that README).
 - **Documents quoting numbers**: `proofreader_evolve/TODO.md` (pool counts in its data section;
   its section 9 quotes dated figures of `candidate/`),
   `notebooks/merge_label_shadow_findings.md`, the feature specifications (item 5).

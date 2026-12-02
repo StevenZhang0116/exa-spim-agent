@@ -13,7 +13,10 @@ evolving archive of programs. The code serves both kinds; five trials have been 
 split: `split_trial01` with AIDE, `split_trial02` with ShinkaEvolve, `split_trial03` with AIDE
 again, after the evaluator's report had been extended, and `split_trial04` and `split_trial05`
 with ShinkaEvolve, that report and 100 programs each, the first two runs of one setting (results
-below, each in its section, then the runs side by side).
+below, each in its section, then the runs side by side). The score reads a candidate as a pair of
+segments; where the two nodes of the candidates lie, what the labels of the evolution runs say of
+them and what joining them does was measured afterwards for the five chosen rules, on the search
+brains (the section before the last).
 
 Decisions of the user (2026-11-28 and 2026-11-29): the search and its evaluation use the caches
 only and the capsule as the standard, as in `candidate/`; what a discovered pool would mean for
@@ -28,7 +31,11 @@ third search, AIDE with that report, with its choice and its test; and then two 
 searches of 100 programs with that report and identical settings, each with its choice and its
 test, so that the spread between two runs of one setting is known. On 2026-12-01: the report
 also says what each class of errors costs of the score and what a rule won and lost against the
-rule it was made from (the same section; no search has been made with it yet).
+rule it was made from (the same section; no search has been made with it yet); the audit of the
+candidates' places and the replay of their joins are made on the four search brains only, the
+joins being the candidates the labels of the evolution runs name; and, once that replay had shown
+that the labels name a sixth of what a found rule gains, a second replay of every kept candidate
+at a capsule split.
 
 ## The task
 
@@ -97,6 +104,8 @@ in random order; for merge, nodes at random.
 | `choose_and_test.py` | the solutions scored again, the choice (the solutions of a stage several at a time, `--jobs`), the test; what the chosen rule and the declared rule each leave without a candidate; the recall of every line with fewer or more candidates than the declared rule's number | yes |
 | `plot_trial.py` | the figures of a run of either kind, from its `summary.json`, `budget_curve.csv` and the chosen rule's stored output (panda; no rule is run): recall and precision per brain and role in three bars, the declared rule, the chosen rule with as many candidates and the chosen rule with all it generates, each with the number of candidates it stands for; and recall by the number of candidates kept. With `--progress`, the searches of several runs of one kind step by step in one figure, read from each engine's own record of its search, so a run needs no choice or test for it. `load_run`, `comparison_figure`, `budget_figure`, `whole_output`, `search_record` and `progress_figure` can be called from other code | yes |
 | `compare_runs.py` | two runs side by side, counted from the stored outputs of their chosen rules (panda; no rule is run): recall per brain and group with an interval of the difference between the runs, what each rule never generates and what it places after the cut, and what the two kept lists share; prints Markdown | yes |
+| `position_audit.py` | where the two nodes of a split candidate lie: for the declared rule and the chosen rule of each run named, from their stored candidates on the search brains, the distance from each node of the candidate that reaches a split to its side of that split (panda; no rule is run) | yes |
+| `replay_joins.py`, `replay_brain.sh` | the edit of `candidate/` (section 4 there) for a found rule, on a search brain: kept candidates are joined on the cache graph and the capsule is run on the result, for three selections: those ground truth labels 1 (`joined`), those of them with 50 um on both pieces (`joined_s50`), and every kept candidate at a capsule split (`joined_at_splits`, also made for the declared rule); beside it, how many kept candidates and how many of the capsule's splits each of two readings of ground truth names. `replay_joins.py --summarize` writes the tables (panda, and the capsule's environment for its runs; no rule is run) | yes |
 | `prepare_test_brain.sh` | the test brain through steps 1 to 4 of `candidate/`, written under this folder | yes |
 | `figures/<run>.png`, `figures/<run>_budget.png`, `figures/<kind>_search_progress.png` | the figures of `plot_trial.py`, shown in the results; the last is set as a paper's figure | yes |
 | `results/visible/<brain>/`, `results/hidden/<brain>/` | `graph/*.npy` and `truth/` (the capsule's merge sites and splits, the evaluated segments, the declared candidates, `meta.json`) | no (`results/` is ignored) |
@@ -105,6 +114,8 @@ in random order; for merge, nodes at random.
 | `results/runs/<run>/` | `task.md` (the task text as the search read it), `engine.json` (engine, model, start), `done.json`; `reached/` (the errors each rule of the search reached on the search brains, for the reports of the rules after it; runs from 2026-12-01 on); of an AIDE run `logs/` (journal, tree), `workspaces/` and `aide.log` (every request and reply); of a ShinkaEvolve run `shinka/` (`initial.py`, the starting program; `results/gen_<n>/` with each program, its evaluation and the model's replies; `results/programs.sqlite`, the archive; `results/evolution_run.log`); from `choose_and_test.py` `chosen_rule.py`, `summary.json`, `summary.md`, `budget_curve.csv` (recall by the share of the declared rule's number of candidates, per group and line) and the chosen rule's candidates (`rescored/step_<n>/`, `choice/step_<n>/`, `test/chosen/`, with the reference lines on the test brain beside them in `test/`); `rule_in_words.txt`, the rule in a sentence for the figure, written by whoever read the code; `against_<run>.md`, the output of `compare_runs.py` with an earlier run, where it was kept | no |
 | `results/runs/<run>.log`, `<run>.choose.log`, `<run>.test.log` | the console logs: the search (AIDE: one line per step, counted from 1, while its journal and `choose_and_test.py` count from 0; ShinkaEvolve: the engine's own log, then one line per program with the steps of its record), the choice, the test | no |
 | `results/test_source/794495/` | the test brain's candidates and capsule run | no |
+| `results/position/` | `sides/<brain>/`, the capsule on a search brain's unedited graph once more, with `split_sides.csv` (the labeled ground-truth nodes at the edges of its splits) beside its results; `audit.csv.gz` (one row per line, brain and reached split) and `audit.md`, from `position_audit.py`. 17 MB: the capsule's fragment archives of those runs (1.7 GB, copies of what `candidate/results/` holds) were deleted | no |
+| `results/replay/` | per line and search brain `labels.json` (kept candidates labeled 1, named by the second reading of ground truth, at a capsule split; the capsule's splits with one of each, by class) and, per joined graph (`joined`, `joined_s50`, `joined_at_splits`), `fragments.json`, `fragments_joins.csv`, `fragments_connections.txt` and the capsule's results; the line `declared` holds the declared rule's `labels.json` and its `joined_at_splits`, its two other graphs being those of `candidate/results/`; `summary.csv` and `summary.md`, from `replay_joins.py --summarize`. The joined graphs and the capsule's fragment archives are deleted after each run (144 MB stay) | no |
 | `results/work/` | working folders of the evaluator's command line (`rule_evaluator.py --rule ...`); made by a call, safe to delete | no |
 | `results/logs/` | the console logs of `build_packs.py` per brain, of `reference_lines.py` and of `prepare_test_brain.sh` | no |
 | `results/hidden_use.log` | every run of a search's rules on the brains that choose and on the test brain | no |
@@ -391,6 +402,27 @@ $PANDA candidate/discovery/plot_trial.py --run $RUN
 $PANDA candidate/discovery/plot_trial.py --progress split_trial01 split_trial02 split_trial03 split_trial04 split_trial05
 # 6. beside an earlier run, from the stored outputs of the two chosen rules (panda, four minutes)
 $PANDA candidate/discovery/compare_runs.py split_trial01 $RUN > $RUNS/$RUN/against_split_trial01.md
+# 7. where the nodes of the candidates lie, on the search brains (no rule is run). Once per
+#    brain, the capsule on the unedited graph with the nodes at the edges of its splits (the
+#    capsule's environment; 2 to 16 minutes a brain), then the audit of the declared rule and
+#    of the chosen rules named (panda, seven minutes for five runs)
+CAPSULE=$ENVS/arborist_eval/bin/python
+SIDES=candidate/discovery/results/position/sides
+for b in 754610 754612 754613 802449; do
+    $CAPSULE -s -u evaluation/run_capsule_original.py --brain $b --split-places \
+        --fragments candidate/results/$b/unedited/fragments.zip --out $SIDES/$b
+done
+$PANDA candidate/discovery/position_audit.py --runs split_trial01 $RUN
+# 8. kept candidates joined and judged by the capsule, on the search brains: those ground truth
+#    labels 1, those of them with 50 um on both pieces, and every kept candidate at a capsule
+#    split (REPLAY_GRAPHS names one or two of the three). No rule is run; one rule on 754610 two
+#    minutes; five rules on the four brains side by side 28 and 23 minutes, see below. Then
+#    the tables
+LOGS=candidate/discovery/results/logs
+for b in 754610 754612 754613 802449; do
+    bash candidate/discovery/replay_brain.sh $b split_trial01 $RUN > $LOGS/replay_$b.log 2>&1
+done
+$PANDA candidate/discovery/replay_joins.py --summarize
 ```
 
 The search needs its engine's environment. Step 4 runs in either engine's environment for a run of
@@ -474,6 +506,25 @@ brain of a program took 181 and 190 s in the median and 611 s at most, of the 90
 seconds of these two searches are measured under that load. The two chains after the searches do
 not share the node: each makes 20 processes of its own, so the second search waited with its
 choice until the first chain had ended.
+
+**The audit and the replay** (2026-12-01; steps 7 and 8). Both read stored candidates and run no
+rule, so they need no engine and no boundary. They are made for the search brains: the brains
+that choose and the test brain need the user's word, and the nodes at the sides of their splits
+have not been written. In step 7 the capsule took 80 to 965 s a brain and the audit of six lines
+7 minutes; the capsule's fragment archives of those runs (`original/original_fragments`,
+`original_fragments_with_merges.zip`) are copies of what `candidate/results/` holds and can be
+deleted, the audit reads `split_places.csv` and `split_sides.csv`. In step 8 `replay_brain.sh`
+first makes the declared rule's selection and joins by the script's own steps and stops unless
+they are the stored ones; it then writes two joined graphs per rule and runs the capsule on each,
+`REPLAY_JOBS` at a time (5 by default; a run on 802449 holds 15 to 18 GB and one core for most of
+its time), and deletes the joined graph and the capsule's fragment archives after each run. The
+four brains side by side, ten runs at a time on 802449 and three on each of the others, took 28
+minutes for 38 runs on the 20-core allocation, under a load of 50; a run on 802449 took 21
+minutes there and takes 14 by itself. The graphs of the labels were made first and those of the
+capsule's sides afterwards (`REPLAY_GRAPHS=joined_at_splits`, which also writes and judges the
+declared rule's): 24 runs in 23 minutes, six at a time on 802449. A graph that has its capsule
+result is left alone, so a later call adds what is missing. The control is one more run:
+`bash candidate/discovery/replay_brain.sh --random-place 754610 split_trial04`.
 
 ## Results: `split_trial01`, the split trial of 2026-11-29
 
@@ -677,10 +728,15 @@ side (one draft 13 minutes).
 * **Reaching is not repairing.** A split counts as reached when a kept candidate pairs two of the
   segments at its sides. The candidates behind the gain bridge hundreds of micrometres, where the
   cache graph has no fragment (it holds fragments of at least 100 um). Whether a policy can rank
-  such candidates, what the labels of the pools say about them and what joining them does to the
-  capsule's merged edges is not measured. The pools, labels and evolution runs are untouched; what
-  a discovered pool would ask of them is deferred
-  ([proofreader_evolve/TODO.md](../../proofreader_evolve/TODO.md), section 9).
+  such candidates is not measured. What the labels of the pools say about them and what joining
+  them does was measured on the search brains on 2026-12-01 (section "Where the candidates lie,
+  what the labels say of them, and what joining them does"): five sixths of what the rule gains
+  is in pairs the labels do not name, though the cache's ground truth read on the fragments it
+  holds names them; joined by the labels the rule removes 1.8 points more of the capsule's splits
+  than the declared rule, joined by the capsule's sides 11.0 points more, with no more new merge
+  sites and with more merged edges, since the merges already in the graph spread over what is
+  joined. The pools, labels and evolution runs are untouched; what a discovered pool would ask of
+  them is deferred ([proofreader_evolve/TODO.md](../../proofreader_evolve/TODO.md), section 9).
 * **The rule orders its candidates, and the comparison rests on that order.** The task asks for a
   ranked list and keeps its first N (`task_split.md`: "put first the pairs you believe in most"),
   so a rule that generates more than N has to score its candidates. The chosen rule's cost is such
@@ -1437,12 +1493,298 @@ runs are longer or told more. 794495 has now been the test brain of five runs. S
 side by side on it describes them; choosing between runs by it would make it a brain that
 chooses.
 
+## Where the candidates lie, what the labels say of them, and what joining them does (2026-12-01)
+
+The score reads a candidate as a pair of segments: a split is reached when a kept candidate pairs
+two of the segments at its sides, wherever on the two fragments its two nodes are. Two rules can
+pair the same segments at places far apart and score the same, and a split that is reached is not
+yet a split that is repaired. A review of this folder asked for both to be measured (2026-12-01):
+where the nodes are, and what the capsule counts once candidates are joined. Both were measured for
+the declared rule and the five chosen rules on the four search brains, from their stored
+candidates; no rule was run. The brains that choose and the test brain were left out, and the
+joins were first those the labels of the evolution runs name (the user's two choices,
+2026-12-01). The labels turned out to name a sixth of what a found rule gains, so the user had a
+second replay made the same day, of every kept candidate at a capsule split.
+
+In short: the found rules place their candidates as well as the declared rule does. Joined by
+the capsule's own sides they remove 91.8% to 94.0% of the capsule's splits against the declared
+rule's 80.9%, with no more new merge sites; joined by the labels, 65.9% to 66.5% against 64.1%.
+The capsule's edge accuracy falls with every join and falls further the more is joined, because
+the merges already in the graph spread over what is joined.
+
+### Where the two nodes lie
+
+`position_audit.py`. For every split a rule reaches with N candidates kept, and for the kept
+candidate that pairs two of its sides, the distance from each of its two nodes to its side of the
+split. A side is the labeled ground-truth node next to the split in the capsule's labeled graph: a
+labeled neighbour of the unlabeled stretch, or an end of the edge between two fragments
+(`run_capsule_original.py --split-places` keeps these nodes since that day, `split_sides.csv`). A
+join is as good as its worse node, so the larger of the two distances is given. A split with three
+or more segments at its sides takes the best of the kept candidates that pair two of them. The
+splits of the four brains together:
+
+| Line | Splits reached | Worse node to its side, median | 90th percentile | both nodes within 20 um | within 50 um | worse node over 100 um |
+|---|---:|---:|---:|---:|---:|---:|
+| declared | 21,537 | 4.9 um | 37.4 um | 84.2% | 92.2% | 3.1% |
+| `split_trial01` | 24,387 | 4.5 um | 29.4 um | 86.1% | 93.6% | 2.6% |
+| `split_trial02` | 24,839 | 4.4 um | 27.8 um | 86.7% | 93.9% | 2.5% |
+| `split_trial03` | 24,587 | 4.4 um | 28.9 um | 86.3% | 93.7% | 2.4% |
+| `split_trial04` | 24,924 | 4.4 um | 27.9 um | 86.7% | 94.0% | 2.3% |
+| `split_trial05` | 24,787 | 4.4 um | 28.4 um | 86.4% | 93.9% | 2.4% |
+
+Both nodes within 20 um, by class of split (of the splits of the class a rule reaches):
+
+| Class of split | declared | `split_trial01` | `split_trial02` | `split_trial03` | `split_trial04` | `split_trial05` |
+|---|---|---|---|---|---|---|
+| edges between two fragments | 80.0% of 6,864 | 80.3% of 6,831 | 78.7% of 6,808 | 80.1% of 6,837 | 80.2% of 6,818 | 80.0% of 6,816 |
+| unlabeled stretches 0-50 um | 90.3% of 10,386 | 91.0% of 10,328 | 91.7% of 10,319 | 90.8% of 10,368 | 91.3% of 10,334 | 90.9% of 10,320 |
+| unlabeled stretches 50-100 um | 83.0% of 3,131 | 86.8% of 3,197 | 87.9% of 3,305 | 86.1% of 3,254 | 87.2% of 3,340 | 87.1% of 3,313 |
+| unlabeled stretches 100-200 um | 57.5% of 831 | 84.0% of 2,515 | 87.0% of 2,792 | 86.4% of 2,625 | 86.0% of 2,809 | 85.9% of 2,789 |
+| unlabeled stretches over 200 um | 58.8% of 325 | 81.6% of 1,516 | 84.9% of 1,615 | 84.2% of 1,503 | 84.8% of 1,623 | 84.6% of 1,549 |
+
+* **A found rule puts its candidates where the declared rule puts its own.** Of the splits it
+  reaches, both nodes lie within 20 um of their sides for 86.1% to 86.7% (declared 84.2%) and
+  within 50 um for 93.6% to 94.0% (92.2%); the worse node is a median 4.4 to 4.5 um from its side.
+  One reached split in forty has a node more than 100 um from its side (2.3% to 2.6%; 3.1%).
+* **On the long stretches the found rules are placed better than the declared rule, which reaches
+  few of them and often elsewhere.** Over 200 um: both nodes within 20 um for 81.6% to 84.9% of
+  1,503 to 1,623 splits, against 58.8% of the declared rule's 325; a node more than 100 um away for
+  3.9% to 5.3%, against 24.3%. The declared rule looks 80 um from a tip: on the long stretches it
+  reaches (median length 289 um) its two nodes are a median 47 um apart, so it found the pair where
+  the two fragments pass near each other, which need not be at the stretch; a found rule's two
+  nodes are a median 177 to 183 um apart there.
+* **Edges between two fragments are the class placed worst, for every rule alike**: one in five
+  has a node beyond 20 um and 4.1% to 4.6% beyond 100 um. A reading that was not checked: two
+  fragments lying side by side along a neuron, where the edge at which the label changes can be
+  anywhere along the length they share while a candidate sits at a tip.
+* **By brain** the share within 20 um runs from 76.0% to 77.4% on 754610 to 86.5% to 89.3% on
+  802449, the six lines together; the mean of the brains is 82.8% to 83.2% against the declared
+  rule's 81.4%.
+* **The measure of `candidate/README.md` agrees.** The middle of the two nodes lies within 50 um
+  of the split's centre for 93.1% of the declared rule's reached splits (93% there, on eight
+  brains) and for 94.3% to 94.7% of a found rule's; on stretches over 200 um for 29.8% and for
+  85.6% to 88.6%.
+* **What a side is, and what the distance overstates.** The side is the capsule's: where ground
+  truth stops being labeled by the fragment. A fragment can run on beside ground truth that it
+  does not label, and a node at the fragment's tip then counts as away from its side. The distance
+  is an upper reading of how far a join is misplaced; how often that happens was not looked at.
+
+### What the labels say of the splits a rule reaches
+
+`replay_joins.py`. Each kept candidate was given the label the evolution runs give a split
+candidate: 1 when ground truth puts its two fragments next to each other on one neuron
+(`candidate_rules.split_truth`, carried to connected pieces as `candidate/` does). The search for a
+rule never read these labels; it was scored on the capsule's splits. Of the 26,478 capsule splits
+and the 1,122,264 kept candidates of the four brains:
+
+| Line | Capsule splits with a kept candidate | with one labeled 1 | Kept candidates labeled 1 |
+|---|---:|---:|---:|
+| declared | 21,537 (81.3%) | 16,988 (64.2%) | 15,058 |
+| `split_trial01` | 24,387 (92.1%) | 17,455 (65.9%) | 15,509 |
+| `split_trial02` | 24,839 (93.8%) | 17,560 (66.3%) | 15,803 |
+| `split_trial03` | 24,587 (92.9%) | 17,545 (66.3%) | 15,681 |
+| `split_trial04` | 24,924 (94.1%) | 17,598 (66.5%) | 15,844 |
+| `split_trial05` | 24,787 (93.6%) | 17,561 (66.3%) | 15,774 |
+
+| Class of split | Capsule splits | with a kept candidate, declared | found rules | with one labeled 1, declared | found rules |
+|---|---:|---:|---:|---:|---:|
+| edges between two fragments | 6,899 | 99.5% | 98.7% to 99.1% | 96.8% | 96.0% to 96.4% |
+| unlabeled stretches 0-50 um | 10,460 | 99.3% | 98.7% to 99.1% | 79.7% | 79.4% to 79.7% |
+| unlabeled stretches 50-100 um | 3,430 | 91.3% | 93.2% to 97.4% | 44.7% | 44.8% to 46.5% |
+| unlabeled stretches 100-200 um | 3,104 | 26.8% | 81.0% to 90.5% | 9.5% | 21.0% to 23.4% |
+| unlabeled stretches over 200 um | 2,585 | 12.6% | 58.1% to 62.8% | 5.5% | 11.8% to 13.1% |
+
+* **Five sixths of the gain lies in pairs the labels do not name.** A found rule has a candidate
+  at 2,850 to 3,387 more of the capsule's splits than the declared rule, and a candidate labeled 1
+  at 467 to 610 more (16% to 18% of the first number). By the labels the declared rule covers 64.2%
+  of the capsule's splits and a found rule 65.9% to 66.5%, where by the capsule's sides they stand
+  at 81.3% and at 92.1% to 94.1%. As a mean of the brains, which is how the score is made: 0.6598
+  against 0.6702 to 0.6735, where the score is 0.8448 against 0.9286 to 0.9402.
+* **It is the long stretches.** Stretches of 100 to 200 um with a kept candidate go from 26.8% to
+  81.0% to 90.5%, those with one labeled 1 from 9.5% to 21.0% to 23.4%; over 200 um from 12.6% to
+  58.1% to 62.8% and from 5.5% to 11.8% to 13.1%.
+* **A found rule keeps 3.0% to 5.2% more candidates labeled 1** (15,509 to 15,844 against
+  15,058), 79% to 90% of them on 802449 (11,413 to 11,742 against 11,058) and most of the rest on
+  754612 (1,311 to 1,327 against 1,245); on 754610 it keeps as many as the declared rule (1,699 to
+  1,708 against 1,707).
+* **Why: the labels count fragments the cache does not hold.** A label reads the segment at
+  every ground-truth node, also a segment whose fragment is shorter than 100 um and so is not in
+  the cache. The capsule is given the cache's fragments alone: for it such a node is unlabeled,
+  and the two cache fragments on either side of the short one are the two sides of one split. For
+  the labels the neighbour of each is the short segment between them, so the pair is not named.
+  `join_split_candidates.py` has a second reading of ground truth for this case (`--truth graph`:
+  a ground-truth node belongs to the nearest piece of its segment within 20 um, and to nothing
+  when the cache has no fragment of the segment). Under it 99.0% to 99.1% of the kept candidates
+  at a capsule split are named, for every line, where the labels name 75.0% of the declared
+  rule's and 66.0% to 67.3% of a found rule's (table below). `candidate/README.md` had found the
+  gap for the declared rule (17.5% of the capsule's splits on its eight brains have a candidate
+  labeled 0 and none labeled 1) and read it this way without counting.
+* **What follows for the evolution runs.** Their labels see little of what the search found: a
+  policy trained and scored on them would be told that most of the new candidates are no splits
+  (labeled 0, or not judgeable; which of the two was not counted), although the cache's own
+  ground truth, read on the fragments the cache holds, names them.
+  [proofreader_evolve/TODO.md](../../proofreader_evolve/TODO.md) (section 9, item 3) names this
+  before a discovered pool can be given to a run; these are its first numbers.
+
+The kept candidates at a capsule split by the two readings of ground truth, and the capsule's
+splits with a candidate the second reading names:
+
+| Line | Kept candidates at a capsule split | labeled 1 | named by the reading `graph` | by neither | Capsule splits with a candidate the reading `graph` names |
+|---|---:|---:|---:|---:|---:|
+| declared | 18,807 | 14,107 (75.0%) | 18,621 (99.0%) | 186 | 21,269 (80.3%) |
+| `split_trial01` | 21,657 | 14,569 (67.3%) | 21,472 (99.1%) | 185 | 24,124 (91.1%) |
+| `split_trial02` | 22,340 | 14,764 (66.1%) | 22,134 (99.1%) | 206 | 24,565 (92.8%) |
+| `split_trial03` | 21,914 | 14,686 (67.0%) | 21,715 (99.1%) | 199 | 24,317 (91.8%) |
+| `split_trial04` | 22,418 | 14,801 (66.0%) | 22,220 (99.1%) | 198 | 24,654 (93.1%) |
+| `split_trial05` | 22,250 | 14,751 (66.3%) | 22,050 (99.1%) | 200 | 24,518 (92.6%) |
+
+By class the second reading follows the capsule's sides: stretches of 100 to 200 um with a
+candidate it names go from 26.5% to 80.7% to 90.1%, those over 200 um from 12.4% to 57.6% to
+62.2%.
+
+### Joined by the labels, and judged by the capsule
+
+`replay_joins.py` and `replay_brain.sh`: the edit `candidate/` made with the declared rule's
+candidates (section 4 there), made with a found rule's. Every kept candidate labeled 1 is joined
+by an edge between the two nodes the rule gave, closest first, a join between two pieces that
+earlier joins already connect being skipped (`joined`); or only those in which each piece labels
+at least 50 um of the neuron's ground truth (`joined_s50`). The capsule runs on the joined cache
+graph. The declared rule's rows are the runs of `candidate/results/`; before anything was written
+the script made the declared rule's selection and joins by its own steps and found the stored
+ones (the candidates labeled 1, the joins made and skipped, the splits with a candidate labeled
+1). The four brains together, 26,478 splits and 262 merges before:
+
+| Line | Joins made | Splits after | removed | per join | Merge sites added | Merges after | Joins made, 50 um | Splits after | removed | Merge sites added | Merges after |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| declared | 14,667 | 9,507 | 16,971 (64.1%) | 1.16 | 127 | 315 | 14,174 | 10,682 | 15,796 (59.7%) | 29 | 224 |
+| `split_trial01` | 15,235 | 9,032 | 17,446 (65.9%) | 1.15 | 127 | 311 | 14,741 | 10,206 | 16,272 (61.5%) | 29 | 222 |
+| `split_trial02` | 15,402 | 8,916 | 17,562 (66.3%) | 1.14 | 120 | 302 | 14,904 | 10,093 | 16,385 (61.9%) | 28 | 218 |
+| `split_trial03` | 15,333 | 8,927 | 17,551 (66.3%) | 1.14 | 120 | 306 | 14,834 | 10,112 | 16,366 (61.8%) | 27 | 221 |
+| `split_trial04` | 15,438 | 8,872 | 17,606 (66.5%) | 1.14 | 124 | 307 | 14,935 | 10,053 | 16,425 (62.0%) | 30 | 221 |
+| `split_trial05` | 15,389 | 8,920 | 17,558 (66.3%) | 1.14 | 125 | 310 | 14,889 | 10,098 | 16,380 (61.9%) | 30 | 223 |
+
+* **Joined by the labels, a found rule removes 1.8 to 2.4 points more of the capsule's splits
+  than the declared rule** (65.9% to 66.5% against 64.1%; 475 to 635 splits), where it has a
+  candidate at 10.8 to 12.8 points more of them. With the 50 um condition 1.8 to 2.4 points as
+  well (61.5% to 62.0% against 59.7%). As a mean of the brains: 0.676 to 0.680 against 0.665, and
+  0.630 to 0.633 against 0.619, where the score is 0.929 to 0.940 against 0.845. Without the
+  condition the splits removed are the splits with a candidate labeled 1, to within 17 of 17,000,
+  as `candidate/` found for the declared rule.
+* **The joins cost what the declared rule's cost.** 120 to 127 merge sites that were not there
+  before, against 127; with the 50 um condition 27 to 30 against 29. A join removes 1.14 to 1.15
+  splits against 1.16.
+* **The edge figures move with single joins and do not rank the rules.** On 754610 every rule
+  makes 1,684 to 1,692 joins; 1,683 of the 1,689 of `split_trial04` join a pair the declared rule
+  joins, at least nine in ten of them at the same two nodes. Yet merged edges end at 20.1% for
+  three of the six lines and at 17.4% for the other three, edge accuracy at 59.4 and at 62.1, ERL
+  near 3,970 and near 4,800 um. On 802449 ERL ends between 4,877 and 6,975 um among the found
+  rules (declared 4,948). A brain's figure is a mean over 6 to 38 neurons, and one join that
+  attaches a fragment with a merge relabels the edges of a neuron. As in `candidate/`, the joins
+  raise merged edges on every brain (2.25% to 4.11% before, 11.15% to 20.14% after, the six lines
+  together).
+* **A control: what the capsule sees of the place of a join.** The 1,689 joins of
+  `split_trial04` on 754610 were made once more between a random node of either fragment. The
+  capsule counts the same 1,049 splits, the same merged edges (17.41%), edge accuracy (62.15) and
+  ERL (4,834 um), and 53 merges where the rule's own nodes give 34, with 37 new merge sites where
+  they give 5. Its split count cannot depend on the place (ground truth takes the name of the
+  joined fragment whichever nodes carry the edge; read from the package) and its edge figures did
+  not here; its merge search follows the shape of a fragment and counts a join that is far out of
+  place. So a rule that pairs the right fragments at wrong places would show in the merges of a
+  replay and nowhere else; the audit above measures it directly.
+
+### Joined by the capsule's sides
+
+The replay above joins what the labels name, and the labels name a sixth of what a found rule
+gains. In the second replay every kept candidate at a capsule split is joined, whatever its label:
+the candidates the score of the search counts as reaching (`joined_at_splits`; the declared rule's
+graph is made the same way, by the same script). The four brains together, 26,478 splits and 262
+merges before:
+
+| Line | Kept candidates at a capsule split | Joins made | Splits after | removed | per join | Merge sites added | per 1,000 joins | Merges after |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| declared | 18,807 | 18,345 | 5,065 | 21,413 (80.9%) | 1.17 | 182 | 9.9 | 351 |
+| `split_trial01` | 21,657 | 21,287 | 2,162 | 24,316 (91.8%) | 1.14 | 168 | 7.9 | 325 |
+| `split_trial02` | 22,340 | 21,789 | 1,669 | 24,809 (93.7%) | 1.14 | 172 | 7.9 | 325 |
+| `split_trial03` | 21,914 | 21,471 | 1,960 | 24,518 (92.6%) | 1.14 | 175 | 8.2 | 330 |
+| `split_trial04` | 22,418 | 21,855 | 1,581 | 24,897 (94.0%) | 1.14 | 171 | 7.8 | 320 |
+| `split_trial05` | 22,250 | 21,715 | 1,735 | 24,743 (93.4%) | 1.14 | 172 | 7.9 | 326 |
+
+The capsule's edge figures, means over the neurons of a brain: before any join, after the joins
+by the labels (`joined`) and after the joins by the capsule's sides, each for the declared rule
+and as the range of the five found rules.
+
+| Brain | % merged edges before | labels, declared | labels, found | sides, declared | sides, found | Edge accuracy before | labels, declared | labels, found | sides, declared | sides, found | ERL before, um | labels, declared | labels, found | sides, declared | sides, found |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 754610 | 4.11 | 20.14 | 17.41 to 20.13 | 30.07 | 33.29 to 36.20 | 73.00 | 59.39 | 59.42 to 62.15 | 51.68 | 49.28 to 51.72 | 2,857 | 3,971 | 3,970 to 4,834 | 4,765 | 4,929 to 5,645 |
+| 754612 | 2.25 | 11.15 | 11.38 to 11.69 | 17.17 | 24.05 to 28.31 | 64.73 | 57.28 | 57.76 to 58.02 | 52.23 | 45.20 to 48.26 | 3,740 | 7,047 | 7,138 to 7,248 | 9,864 | 9,952 to 10,175 |
+| 754613 | 3.97 | 14.40 | 12.52 to 14.43 | 24.87 | 30.81 to 32.89 | 75.91 | 66.39 | 66.70 to 68.57 | 57.06 | 51.07 to 52.88 | 4,757 | 10,720 | 10,845 to 11,369 | 24,459 | 39,219 to 49,939 |
+| 802449 | 2.78 | 12.48 | 12.72 to 14.15 | 18.92 | 32.37 to 38.46 | 77.85 | 70.95 | 70.24 to 71.72 | 66.01 | 51.28 to 56.75 | 1,080 | 4,948 | 4,877 to 6,975 | 11,616 | 18,662 to 26,305 |
+
+* **Joined by the capsule's sides, what is reached is removed.** The joins remove 91.8% to 94.0%
+  of the capsule's splits against the declared rule's 80.9%, within 0.5 points of the share with a
+  kept candidate (92.1% to 94.1%, 81.3%). As a mean of the brains 0.9305 to 0.9440 against 0.8447,
+  where the scores are 0.9286 to 0.9402 against 0.8448. A found rule leaves 1,581 to 2,162 splits
+  where the declared rule leaves 5,065. This is the selection's construction (a join of two sides
+  of a split gives them one name), confirmed by the count; the cost is what it measures.
+* **Its joins make no more new merge sites than the declared rule's.** 168 to 175 against 182,
+  with 2,942 to 3,510 more joins (7.8 to 8.2 a thousand joins against 9.9), and 320 to 330 merges
+  afterwards against 351. Beside the joins by the labels, a found rule makes 6,052 to 6,417 more
+  joins and 41 to 55 more new sites (6.8 to 9.0 a thousand); the declared rule 3,678 more joins
+  and 55 more sites (15.0 a thousand). One reading of that difference, not checked: on the long
+  stretches the declared rule joins at another place than the split (the audit), and the
+  capsule's merge search counts a join that is out of place (the control).
+* **The edge figures get worse the more is joined, for every rule.** Merged edges stand at 2.25%
+  to 4.11% before a join, at 11% to 20% after the joins by the labels, and after the joins by the
+  capsule's sides at 17.17% to 30.07% for the declared rule and at 24.05% to 38.46% for a found
+  rule: higher than the declared rule's for every found rule on every brain. Edge accuracy goes
+  from 64.73 to 77.85 before, to 51.68 to 66.01 for the declared rule and 45.20 to 56.75 for a
+  found rule, lower than the declared rule's in 19 of the 20 pairs of a rule and a brain. ERL
+  rises with every join, to 4,765 to 24,459 um for the declared rule and to 4,929 to 49,939 um for
+  a found rule, higher than the declared rule's in all 20.
+* **Why, as `candidate/` and `evaluation/` read it for the declared rule; not separated here.**
+  The capsule counts as merged every ground-truth edge whose fragment has a merge, so a join
+  hands the merge of one fragment to everything it is joined with. The unedited graph has 262
+  merges and the joins add 168 to 182 sites, while 99% of the joined pairs are named by the second
+  reading of ground truth: the merged share grows with how much is joined, not with joins that
+  are wrong. `evaluation/README.md` measured the same on 841260: edge accuracy never rises with a
+  join, split edges being 0.4% of the edges, and about 2,400 joins raise merged edges from 3.52%
+  to 11.12% without merge cuts and from 0.73% to 2.63% after 1,445 cuts. Whether edge accuracy
+  gains from a found rule's joins once the merges are cut first, the order of that folder's edit
+  plan, was not measured.
+
+### What these do and do not show
+
+* **Shown: the gain of a found rule holds when its candidates are joined, by the capsule's split
+  count and its merge sites.** Not by its edge accuracy, which the merges already in the graph
+  decide once fragments are joined.
+* **Not shown: the joins after the merges are cut.** Both replays join on the unedited graph. The
+  edit plan of `evaluation/` cuts merges first and joins on the cut graph; whether a found rule's
+  further joins then raise edge accuracy is the measurement that would say what the gain is worth
+  to a proofread neuron.
+* **The search brains only.** The rules were searched on these four brains, so all three
+  measurements are of brains the rules were fitted to. The brains that choose and 794495 were not
+  used, and `results/hidden_use.log` has no new line.
+* **Upper estimates, and no policy.** The first replay joins every kept candidate the labels name,
+  the second every kept candidate the capsule's own splits name. They measure what the kept list
+  holds, not what a policy would pick from it, and not the order of the list.
+* **One search a rule.** Two searches of one setting end 0.2 to 0.5 points apart in recall ("The
+  runs side by side"); the differences between the found rules in these tables are of that size
+  or smaller.
+* **The capsule's order of neurons.** Found while the nodes at the sides were written: the capsule
+  loads a brain's neurons in an order that changes from run to run. Two runs on one input give the
+  same splits, the same edge figures and the same number of merges, but on 802449 four merges moved
+  from one neuron to another (5 and 9 in one run, 9 and 5 in the other) and one site lies within
+  40 um of its place instead of at it. By the package's code a fragment that merges two neurons is
+  found from both and keeps the site of the neuron that came first. This folder uses totals; the
+  places of the splits are matched neuron by neuron (`position_audit.py`).
+
 ## What the trials do not show
 
-What is listed for `split_trial01` holds for all five: reaching is not repairing, no search for
-another number of candidates, merge not searched, one model; one setting has been run twice and
-the others once. `split_trial03` and the two runs of 100 programs add what their own sections
-list. `split_trial02` adds:
+What is listed for `split_trial01` holds for all five: reaching is not repairing (measured on
+the search brains on 2026-12-01, section "Where the candidates lie, what the labels say of them,
+and what joining them does"), no search for another number of candidates, merge not searched, one
+model; one setting has been run twice and the others once. `split_trial03` and the two runs of
+100 programs add what their own sections list. `split_trial02` adds:
 
 * **The search has become a search for an order.** Its rule generates twelve times N, and nine of
   ten splits it misses with N kept have a candidate further down its list (3,324 of 3,729 on the

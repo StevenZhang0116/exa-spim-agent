@@ -728,7 +728,16 @@ on that brain. Items 2 to 5 below are what stands between any of these rules and
    `labeled_cache/policy.py`), and the two versions report different merges. A new candidate at a
    site only the capsule counts is labeled 0, so what the discovered stage gains would count
    against a policy. Labeling caches and pools by the capsule is a decision of its own: it needs
-   the user's go-ahead, and every table, receipt and baseline is made again after it.
+   the user's go-ahead, and every table, receipt and baseline is made again after it. Measured for
+   split on 2026-12-01, on the four search brains of the discovery: the five found rules have a
+   kept candidate at 92.1% to 94.1% of the capsule's splits and one labeled 1 at 65.9% to 66.5%,
+   the declared rule at 81.3% and at 64.2%, so five sixths of what a found rule gains is in pairs
+   the labels do not name. The cause is the scope and not the tracing: a label reads the segment
+   of fragments under 100 um that the cache does not hold, and ground truth read on the fragments
+   the cache holds (`join_split_candidates.py --truth graph`) names 99% of the kept candidates at
+   a capsule split, for the declared rule as for the found ones
+   ([candidate/discovery/README.md](../candidate/discovery/README.md), "What the labels say of
+   the splits a rule reaches").
 4. **The pool as an input of a run.** A run reads one declared rule per kind
    (`candidate_pools.json`, `candidate_rules.py`, `harness/candidate_pools.py`); tables, sidecars
    and receipts carry its digests. A discovered family needs a place where its rule is frozen and

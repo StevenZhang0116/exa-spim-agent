@@ -53,8 +53,12 @@ the option, that function runs as it is and the same two rules are then applied 
 graphs it was given, this time keeping each place: ``<out>/split_places.csv`` has one row per
 split with its neuron, kind, position, the length of the unlabeled stretch and the fragments at
 its sides. The run stops unless the rows of every neuron number the splits the capsule counted
-for it. No file of the capsule or of its packages is changed, and its outputs are the same with
-and without the option.
+for it. ``<out>/split_sides.csv`` (since 2026-12-01) says where the sides are: one row per labeled
+ground-truth node at the edge of a split (the labeled neighbours of an unlabeled stretch, the two
+ends of an edge between two labels), with the row of ``split_places.csv`` it belongs to, its
+fragment and its position; ``candidate/discovery/position_audit.py`` measures a candidate's two
+nodes against them. No file of the capsule or of its packages is changed, and its outputs are the
+same with and without the option.
 
 Run on a compute node in the capsule's environment (never in panda), from the repository root:
 
@@ -66,7 +70,7 @@ Outputs, in ``<out>/original/``: ``original_results.csv`` (one row per ground-tr
 ``original_results_overview.txt``, ``original_merge_sites.csv``,
 ``original_fragments_with_merges.zip``, ``original_fragments/`` and the omit-length files;
 ``<out>/run_info.json`` records the inputs, the installed package commits and the counts;
-with ``--split-places``, ``<out>/split_places.csv``.
+with ``--split-places``, ``<out>/split_places.csv`` and ``<out>/split_sides.csv``.
 """
 import argparse
 import importlib.metadata
@@ -108,7 +112,8 @@ def parse_args():
                              "and nothing else (the list an export needs before any fragment exists)")
     parser.add_argument("--split-places", action="store_true",
                         help="Also write <out>/split_places.csv: one row per split the capsule counts, with its "
-                             "position and the fragments at its sides")
+                             "position and the fragments at its sides; and <out>/split_sides.csv: the labeled "
+                             "ground-truth nodes at the edge of each split")
     parser.add_argument("--gt-names", nargs="*", default=None,
                         help="Test only: read just these ground-truth SWC names (without .swc)")
     parser.add_argument("--zip-retries", type=int, default=4)
@@ -128,25 +133,30 @@ def installed_commits():
 def split_places(name, graph):
     """The places the capsule's OmitLengthsMetric counts as splits on one labeled ground-truth graph,
     by its two rules, one row each: the centre in world um, the cable length of the unlabeled stretch
-    (0 for an edge between two labels) and the labels at the sides."""
+    (0 for an edge between two labels) and the labels at the sides. With the rows, per place, the
+    labeled ground-truth nodes at its edge as ``(label, xyz)``: the labeled neighbours of an unlabeled
+    stretch, the two ends of an edge between two labels."""
     import numpy as np
-    rows = []
+    rows, edge_nodes = [], []
     unlabeled, leafs = set(np.where(graph.node_label == "0")[0]), set(graph.leafs())
     for component in graph.connected_components(unlabeled):
         if component & leafs:
             continue                        # a truncation: the stretch reaches an end of the neuron
-        sides = {str(graph.node_label[j]) for i in component for j in graph.neighbors(i) if j not in component}
+        border = sorted({j for i in component for j in graph.neighbors(i) if j not in component})
+        sides = {str(graph.node_label[j]) for j in border}
         centre = np.mean([graph.node_xyz(i) for i in component], axis=0)
         rows.append({"neuron": name, "kind": "stretch", "x_um": centre[0], "y_um": centre[1], "z_um": centre[2],
                      "length_um": graph.cable_length(component), "nodes": len(component),
                      "sides": ";".join(sorted(sides))})
+        edge_nodes.append([(str(graph.node_label[j]), graph.node_xyz(j)) for j in border])
     for i, j in graph.edges():
         label_i, label_j = graph.node_label[i], graph.node_label[j]
         if label_i != "0" and label_j != "0" and label_i != label_j:
             centre = (graph.node_xyz(i) + graph.node_xyz(j)) / 2
             rows.append({"neuron": name, "kind": "edge", "x_um": centre[0], "y_um": centre[1], "z_um": centre[2],
                          "length_um": 0.0, "nodes": 0, "sides": ";".join(sorted((str(label_i), str(label_j))))})
-    return rows
+            edge_nodes.append([(str(label_i), graph.node_xyz(i)), (str(label_j), graph.node_xyz(j))])
+    return rows, edge_nodes
 
 
 def main():
@@ -276,7 +286,7 @@ def main():
         return graphs
     capsule.data_util.load_fragments = load_fragments_and_count
 
-    places = []
+    places, sides = [], []
     if options.split_places:
         # The capsule's split count runs as it is; its two rules are then applied again to the same
         # graphs to keep the places, and the two counts must agree for every neuron.
@@ -286,10 +296,13 @@ def main():
         def count_omits_and_keep_places(self, gt_graphs):
             table = count_omits(self, gt_graphs)
             for name, graph in gt_graphs.items():
-                rows = split_places(name, graph)
+                rows, edge_nodes = split_places(name, graph)
                 if len(rows) != int(table.loc[name, "# Splits"]):
                     raise RuntimeError(f"--split-places: {len(rows)} places for {name}, the capsule counts "
                                        f"{int(table.loc[name, '# Splits'])} splits")
+                for place, nodes in enumerate(edge_nodes, start=len(places)):    # place: the row of split_places.csv
+                    sides.extend({"place": place, "label": label, "x_um": xyz[0], "y_um": xyz[1], "z_um": xyz[2]}
+                                 for label, xyz in nodes)
                 places.extend(rows)
             return table
         package_metrics.OmitLengthsMetric.__call__ = count_omits_and_keep_places
@@ -317,8 +330,10 @@ def main():
         import pandas as pd
         columns = ["neuron", "kind", "x_um", "y_um", "z_um", "length_um", "nodes", "sides"]
         pd.DataFrame(places, columns=columns).to_csv(options.out / "split_places.csv", index=False)
+        pd.DataFrame(sides, columns=["place", "label", "x_um", "y_um", "z_um"]).to_csv(options.out / "split_sides.csv", index=False)
         counts["split_places"] = len(places)
-        print(f"\n--split-places: {len(places)} splits in {options.out}/split_places.csv", flush=True)
+        print(f"\n--split-places: {len(places)} splits in {options.out}/split_places.csv, the {len(sides)} labeled "
+              "ground-truth nodes at their edges in split_sides.csv", flush=True)
 
     info = {
         "date": datetime.now().astimezone().isoformat(timespec="seconds"), "host": socket.gethostname(),
