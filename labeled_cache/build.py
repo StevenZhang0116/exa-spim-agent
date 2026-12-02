@@ -10,6 +10,10 @@ Stages (each skipped when its result exists):
              GT node labels (no cloud reads) and replace the file atomically. Graphs
              and node ids are untouched, so candidate pools keep their hashes.
 
+The GT node labels keep every segment of the dense segmentation; ``fragments_graph`` holds
+only the fragments of at least ``mcl``. For what that means for split labels see "Known
+gaps" in ``markdowns/labeled_dataset_cache.md``.
+
 On request only (``refresh_image_path``), the ``image_path`` stage replaces a stale
 ``img_path`` in the existing pkl files with the configured one and does nothing else.
 

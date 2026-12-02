@@ -62,19 +62,11 @@ difference of that size between runs can be given to the engine, the report or t
 search. Merge has not been searched. The report was extended once more on 2026-12-01 (what each
 class of errors costs of the score, and what a rule won and lost against the rule it was made
 from); no search has been made with it. The five found rules were then measured as section 4
-measures the declared rule, on the four search brains (2026-12-01): their candidates lie where
-the declared rule's do (both nodes within 20 um of the sides of the split they reach for 86% to
-87%, against 84%), but five sixths of the splits they gain are reached by pairs that the labels
-of the evolution runs do not name: a found rule has a candidate labeled 1 at 65.9% to 66.5% of
-the capsule's splits against the declared rule's 64.2%, and joining those candidates removes
-65.9% to 66.5% of the splits against 64.1%, with as many new merge sites. The labels read the
-segment of fragments the cache does not hold; read on the fragments it holds, ground truth names
-99% of the kept candidates at a capsule split, for the declared rule as for the found ones. With
-every kept candidate at a capsule split joined, a found rule removes 91.8% to 94.0% of the
-capsule's splits against the declared rule's 80.9% (the declared rule's candidates labeled 0 at
-a capsule split are joined there for the first time), with 168 to 175 new merge sites against
-182; merged edges rise further than with the declared rule's joins and edge accuracy falls
-further, as section 4 describes: the merges already in the graph spread over what is joined.
+measures the declared rule, on the four search brains (2026-12-01): where their candidates lie,
+what the labels say of them and what joining them does. Joined at every capsule split a found
+rule removes 91.8% to 94.0% of the capsule's splits against the declared rule's 80.9%, but five
+sixths of that gain is in pairs the labels do not name ([discovery/](discovery/README.md), the
+section before its last).
 The declared rules, the pools and every number of this folder are unchanged by it.
 
 **Brains.** Eight: 754610, 754612, 754613, 802449, 789202, 794491, 794493, 841260. 794495 is
@@ -183,7 +175,9 @@ not, so it is drawn again whenever step 5 has been run again.
   `candidate_rules.py`.
 * **Label 1.** Merge: the candidate lies within 20 um of fragment cable of a merge site that the
   cache records (`gt_merge_sites`, label policy `length_v2`). Split: ground truth puts the two
-  segments next to each other on one neuron (`candidate_rules.split_truth`).
+  segments next to each other on one neuron (`candidate_rules.split_truth`). The label counts
+  segments whose fragment the cache graph lacks, the capsule here does not
+  (`markdowns/labeled_dataset_cache.md`, "Known gaps").
 * **Judgeable.** Label 0 or 1 and not empty. Merge: the candidate's segment labels a
   ground-truth node and the candidate is within 150 um of one. Split: both segments label a
   ground-truth node.
@@ -415,16 +409,14 @@ a split:
   794493). The joins below agree with that number: joining the candidates labeled 1 takes 32,486
   off the capsule's count.
 * **At another 17.5% the candidate is labeled 0** (8,893, of which 8,721 are stretches, median
-  53 um against 15 um where the candidate is labeled 1). The two definitions explain it; it was
-  not checked place by place, and was counted on four of the brains on 2026-12-01 (ground truth
-  read on the fragments the cache holds names 99.0% of the candidates at a capsule split,
-  [discovery/](discovery/README.md)): the label calls two segments neighbours when no other
-  labeled segment lies between them on the neuron, and it reads the labels of every segment, also
-  of those whose fragment is under 100 um and not in the cache graph
-  (`candidate_rules.split_truth`); the capsule was given the cache graph only, so the stretch of
-  such a short fragment is unlabeled for it and the two fragments around it are the sides of one
-  split. For the labels such a candidate is no error; by the capsule it joins the two sides of a
-  split.
+  53 um against 15 um where the candidate is labeled 1). The two definitions explain it (counted
+  on four of the brains on 2026-12-01, [discovery/](discovery/README.md)): the label calls two
+  segments neighbours when no other labeled segment lies between them on the neuron, and it reads
+  the labels of every segment, also of those whose fragment is under 100 um and not in the cache
+  graph (`candidate_rules.split_truth`); the capsule was given the cache graph only, so the
+  stretch of such a short fragment is unlabeled for it and the two fragments around it are the
+  sides of one split. For the labels such a candidate is no error; by the capsule it joins the
+  two sides of a split.
 * **36,400 candidates are at a capsule split**, 59% of the 61,830 between two segments the capsule
   evaluated: 26,900 labeled 1, 9,287 labeled 0 and 213 that ground truth cannot judge. Of the
   28,192 candidates labeled 1, 26,900 (95%) are at one and 1,292 are not. A candidate at a split
@@ -750,13 +742,8 @@ segments of a join become one), on the neurons both sides have:
   when the pair is joined was measured only for the candidates labeled 1 (the joins of section 4,
   where the splits removed number the splits with such a candidate within 20 of 32,486). The
   candidates labeled 0 at a capsule split were not joined in this folder's runs, and the reading
-  of why they are labeled 0 was not checked here. Both were measured on 2026-12-01 in
-  [discovery/](discovery/README.md), on four of the eight brains (754610, 754612, 754613,
-  802449): with every candidate at a capsule split joined the capsule counts 5,065 of 26,478
-  splits (80.9% removed, where 81.3% have a candidate), with 182 new merge sites where the joins
-  of the candidates labeled 1 make 127; and ground truth read on the fragments the cache holds
-  names 99.0% of the candidates at a capsule split, where the labels name 75.0%. The other four
-  brains were not measured.
+  of why they are labeled 0 was not checked here. Both were measured on four of the eight brains
+  on 2026-12-01 ([discovery/](discovery/README.md)).
 * **The places are the capsule's, kept by our runner.** `--split-places` applies the two rules of
   the capsule's split count a second time to the graphs that count was made on, and a run stops
   when the two numbers differ for a neuron. It depends on that function of the package

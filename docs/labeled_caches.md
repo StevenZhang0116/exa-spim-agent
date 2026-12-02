@@ -96,6 +96,10 @@ The added fields are:
 See [`markdowns/labeled_dataset_cache.md`](../markdowns/labeled_dataset_cache.md)
 for the complete schema.
 
+The labels keep every segment of the dense segmentation, while the fragment graph holds only the
+fragments of at least `--mcl`. What that means for split labels is under "Known gaps" in the
+schema document; read it before split labels are made, changed or compared with another count.
+
 ### Check that the two sources are one segmentation run
 
 The base stage loads the fragment SWCs (`fragments_path`) and the label stage reads the

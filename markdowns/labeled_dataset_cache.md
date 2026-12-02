@@ -187,6 +187,18 @@ systematic *topological* errors, both already identified in the `_add` cache:
   branch is unaffected (it only needs `gt_node_canonical_label`). Expect
   `mcl10` and `mcl100` caches of the same brain to carry *different* merge-label
   sets, and compare only like-for-like `mcl`.
+- **A split label speaks of the whole segmentation, the fragment graph holds a part of it.**
+  `gt_node_canonical_label` keeps the segment of every GT node, however short its fragment;
+  `fragments_graph` holds only the fragments of at least `mcl`. With mcl100, 8% to 20% of a
+  brain's GT nodes carry a segment the cache has no fragment of. The split truth
+  (`candidate_rules.split_truth`) still counts such a segment as a neighbour, so two fragments of
+  the graph on either side of it are no pair by the labels (label 0), while a tool given the
+  fragment graph alone, such as the capsule run on the cache graph in `candidate/`, counts one
+  split between them. Neither is wrong. Before split labels are made, changed or compared with
+  another count, decide which scope is meant
+  ([proofreader_evolve/TODO.md](../proofreader_evolve/TODO.md), section 9, item 3). Measured on
+  2026-12-01: [candidate/discovery/README.md](../candidate/discovery/README.md), "What the labels
+  say of the splits a rule reaches".
 - **Merge percentages match closely, not byte-exactly.** Since `length_v2` (2026-11-11) the
   geometric walk follows the metric: one GT neuron at a time, the site moved to a nearby
   branching node. Under `length_v1` it pooled all GT neurons in one pass and kept the node

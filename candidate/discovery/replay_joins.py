@@ -1,44 +1,25 @@
 """Join kept split candidates of a found rule, and write the graphs for the capsule.
 
-``candidate/`` put the declared rule's candidates through an edit (``build_capsule_inputs.py``,
-section 4 of ``candidate/README.md``): every candidate labeled 1 joined by an edge between its two
-nodes, and the capsule run on the joined graph. This script does the same with the chosen rule of a
-finished search, so that the two stand side by side. No rule is run: the candidates are the stored
-output of the chosen rule, cut as the score cuts it (the first N of a brain, N being the number the
-declared rule produces).
+The edit ``candidate/`` made with the declared rule's candidates (``build_capsule_inputs.py``),
+made with the chosen rule of a finished search. No rule is run: the candidates are the stored
+output of the chosen rule, cut at N as the score cuts it. Three graphs per rule and brain, each
+with its joins made closest first between the two nodes the rule gave:
 
-* **Label.** A kept candidate is labeled 1 when ground truth puts its two pieces next to each other
-  on one neuron (``join_split_candidates.piece_truth``, the reading ``labels``): the label of the
-  evolution runs, which the search for a rule never read. ``supported`` adds the condition that each
-  piece labels at least 50 um of the neuron's ground truth.
-* **At a capsule split.** A kept candidate is at a capsule split when it pairs two of the segments at
-  the sides of one: what the score of the search counts as reaching, whatever the label.
-* **Joins.** The chosen candidates, closest first, each by an edge between the two nodes the rule
-  gave; a join between two pieces that earlier joins already connect is skipped
-  (``build_capsule_inputs.join``). Three graphs per rule and brain: ``joined`` (all labeled 1) and
-  ``joined_s50`` (the supported ones), as ``candidate/`` made them for the declared rule, and
-  ``joined_at_splits`` (every kept candidate at a capsule split).
-* **The declared rule.** Its graphs ``joined`` and ``joined_s50`` and their capsule runs are those
-  of ``candidate/results/<brain>/`` and are not made again. Before anything is written, the script
-  selects and joins the declared rule's stored candidates by the steps above and stops unless that
-  gives the candidates labeled 1 and the numbers of joins of the stored experiment. Its graph
-  ``joined_at_splits`` is written here like a found rule's (line ``declared``).
-* **Beside the joins**, per rule and brain (``labels.json``): how many kept candidates are labeled
-  1 and how many are at a capsule split; how many of the capsule's splits have a kept candidate
-  labeled 1 at their sides; and the same under the second reading of ground truth, ``graph``, in
-  which a ground-truth node belongs to the nearest piece of its segment within 20 um and to nothing
-  when the cache has no fragment of the segment (``join_split_candidates.py --truth graph``).
-* ``--random-place`` is a control of what the capsule can see: the same joins, each placed between a
-  random node of either fragment instead of the rule's two nodes (``<run>_random_place``, the graph
-  ``joined`` only).
+* ``joined``: every kept candidate labeled 1 (``join_split_candidates.piece_truth``, the reading
+  ``labels``: the label of the evolution runs);
+* ``joined_s50``: those of them with 50 um of the neuron on both pieces;
+* ``joined_at_splits``: every kept candidate that pairs two of the segments at the sides of a
+  capsule split, whatever its label.
 
-Written under ``results/replay/<run>/<brain>/``: ``labels.json`` and, per graph,
-``<graph>/fragments.zip``, ``fragments.json``, ``fragments_joins.csv`` and
-``fragments_connections.txt``. ``replay_brain.sh`` then runs the capsule on each graph.
-``--summarize`` reads every capsule run found there and writes ``results/replay/summary.csv`` and
-``summary.md``.
+The declared rule's ``joined`` and ``joined_s50`` are those of ``candidate/results/<brain>/``; the
+script makes its selection and joins again first and stops unless they are the stored ones.
+``labels.json`` holds, per rule and brain, what the labels and a second reading of ground truth
+(``graph``) say of the kept candidates and of the capsule's splits. ``--random-place`` is a
+control: the same joins between a random node of either fragment.
 
-Search brains only: on the brains that choose and on the test brain this would be a new use of them.
+Written under ``results/replay/<run>/<brain>/``; ``replay_brain.sh`` then runs the capsule on each
+graph, and ``--summarize`` writes ``results/replay/summary.csv`` and ``summary.md``. Search brains
+only. The results are in ``candidate/discovery/README.md``.
 
 Run on a compute node in panda, from the repository root (normally through ``replay_brain.sh``):
 

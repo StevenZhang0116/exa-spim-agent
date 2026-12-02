@@ -1,35 +1,23 @@
 """Where the two nodes of a split candidate lie, measured against the sides of the capsule's splits.
 
-A split rule is scored on pairs of segments: a split is reached when a kept candidate pairs two of
-the segments at its sides, wherever on the two fragments its two nodes are
-(``rule_evaluator.score_split``). Two rules can pair the same segments at places far apart and score
-the same. This script measures the places. No rule is run: it reads the stored candidates of the
-declared rule and of the chosen rule of each run named, and counts with the evaluator's functions.
+A split rule is scored on pairs of segments (``rule_evaluator.score_split``), wherever on the two
+fragments a candidate's nodes are. This script measures where they are. No rule is run: it reads
+the stored candidates of the declared rule and of the chosen rule of each run named.
 
-For every split a rule reaches with its first N candidates, and for the kept candidate that pairs two
-of its sides (node ``a`` on segment A, node ``b`` on segment B):
+For every split a rule reaches with N candidates kept, and for the kept candidate that pairs two
+of its sides: the distance from each of its nodes to its side of the split, the labeled
+ground-truth node at the split's edge in the capsule's labeled graph. The tables give the larger
+of the two; beside it the distance from the middle of the two nodes to the split's centre, the
+measure of ``candidate/README.md``. A split with three or more segments at its sides takes, for
+each measure, the best of the kept candidates that pair two of them.
 
-* the distance from ``a`` to the edge of the split on A's side, and from ``b`` to the edge on B's
-  side. The edge is the labeled ground-truth node next to the split in the capsule's labeled graph:
-  a labeled neighbour of the unlabeled stretch, or an end of the edge between two fragments. A join
-  is as good as its worse node, so the tables give the larger of the two distances;
-* the distance from the middle of the two nodes to the centre of the split, the measure of
-  ``candidate/README.md`` (section 4), kept beside the first for comparison.
+The nodes at the edges come from ``run_capsule_original.py --split-places`` (``split_sides.csv``),
+run once more on a brain's unedited graph into ``results/position/sides/<brain>/``. They are
+matched to the truth table neuron by neuron and stay outside the folder a search may read. The
+search brains by default.
 
-A split with three or more segments at its sides takes, for each measure, the best of the kept
-candidates that pair two of them.
-
-The nodes at the edges are not in a brain's truth tables. ``run_capsule_original.py --split-places``
-writes them (``split_sides.csv``) when the capsule is run once more on the brain's unedited graph,
-into ``results/position/sides/<brain>/``; the places of that run must be those of the truth table,
-neuron by neuron (the order of the neurons changes from one capsule run to the next). The table
-stays outside the folder a search may read, so a search sees what it saw before.
-
-By default the search brains. On the brains that choose and on the test brain this would describe
-finished runs from their stored candidates; their edge nodes have not been written.
-
-Written: ``results/position/audit.csv.gz`` (one row per line, brain and reached split) and
-``results/position/audit.md``. Run on a compute node in panda, from the repository root:
+Written: ``results/position/audit.csv.gz`` and ``audit.md``. Run on a compute node in panda, from
+the repository root:
 
     python candidate/discovery/position_audit.py --runs split_trial01 split_trial02
 """
