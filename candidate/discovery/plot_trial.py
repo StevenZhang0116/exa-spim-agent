@@ -533,9 +533,13 @@ def progress_figure(names, out=None):
         if everything:
             notes[rest].append("under a star: list length")
         if values:                                       # the scale begins far enough under the stars for the notes
-            room = 0.5 + 0.4 * max(len(lines) for lines in notes.values())
-            low = math.floor(declared_test) - 0.5 if near else math.floor(min(values)) - room
-            test.set_ylim(low, math.ceil(max(values)) + 0.9)
+            deep = max(len(lines) for lines in notes.values())       # the lines of the longer note
+            high = math.ceil(max(values)) + 0.9
+            low = math.floor(min(values)) - 0.5 - 0.4 * deep
+            if near:                                     # and, where the declared rule's line is drawn, the notes stand under it
+                share = (0.03 * 72 * tall + 8.4 * deep + 6) / (72 * tall)       # of the panel's height, what the notes take
+                low = min(math.floor(declared_test) - 0.5, (declared_test - share * high) / (1 - share))
+            test.set_ylim(low, high)
         panels = ((test, "b", "Test brain, first $N$", first), (rest, "c", "Test brain, all kept", everything))
         for ax, letter, title, marks in panels:
             for place, record in enumerate(records):

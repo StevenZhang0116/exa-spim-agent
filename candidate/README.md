@@ -41,8 +41,8 @@ run, the roles of the brains) is listed as deferred in
 **The discovery (2026-11-29): [discovery/](discovery/README.md).** A search engine writes
 candidate rules and an evaluator scores them by the capsule, at the number of candidates the
 declared rule produces on each brain; the search sees the four TRAIN brains among the eight, the
-other four choose among its best rules, and 794495 is the test, used once per run. Five trials have
-been run, all for split, with two search engines. The rule of the first reaches 94.4%
+other four choose among its best rules, and 794495 is the test, used once per run. Seven trials:
+five for split with two search engines, two for merge. The first split trial's rule reaches 94.4%
 of the capsule's splits on the test brain against the declared rule's 84.6%, and 92.9% against
 85.8% on the four brains the search never saw, mostly by reaching unlabeled stretches longer than
 the declared rule's 80 um; read the other way, it reaches the declared rule's recall with 46% of
@@ -59,19 +59,22 @@ last two 3.9 to 4.8 times), so part of the gain is the order a rule gives its ca
 splits the second rule misses, nine in ten have a candidate further down its list. The two runs
 of one setting differ by 0.2 to 0.5 points and the other settings have one run each, so no
 difference of that size between runs can be given to the engine, the report or the length of a
-search. No merge search is kept (one of 2026-12-01 found no better rule and was deleted). The
-report was extended once more on 2026-12-01 (what each class of errors costs of the score, and
-what a rule won and lost against the rule it was made from); no split search has been made with
-it. The five found rules were then measured as section 4 measures the declared rule, on the four
-search brains (2026-12-01): where their candidates lie, what the labels say of them and what
-joining them does. Joined at every capsule split a found rule removes 91.8% to 94.0% of the
-capsule's splits against the declared rule's 80.9%, but five sixths of that gain is in pairs the
-labels do not name ([discovery/](discovery/README.md), the section before its last). The same
-day cuts at the declared candidates beside the capsule's merge sites were judged by the capsule
-there, and the definition of a candidate at a capsule merge site was made from them
-(Definitions): the merge figures by the capsule in this file are counted by it since then. The
-declared rules, the pools, the labels and every other number of this folder are unchanged by the
-discovery.
+search. Two merge searches with identical settings followed the merge definition of 2026-12-01
+(below): the rule of one reaches 91.5% of the capsule's merge sites on the test brain against the
+declared rule's 84.1%, and 83.9% against 76.6% on the four brains the search never saw; the rule
+of the other gained on the search brains alone (72.6% on those four). An earlier merge search, by
+the 20 um radius, found nothing and was deleted. The report was extended once more on 2026-12-01
+(what each class of errors costs of the score, and what a rule won and lost against the rule it
+was made from); the two merge searches had it, no split search yet. The five found split rules
+were then measured as section 4 measures the declared rule, on the four search brains
+(2026-12-01): where their candidates lie, what the labels say of them and what joining them does.
+Joined at every capsule split a found rule removes 91.8% to 94.0% of the capsule's splits against
+the declared rule's 80.9%, but five sixths of that gain is in pairs the labels do not name
+([discovery/](discovery/README.md), the section before its last). The same day cuts at the
+declared candidates beside the capsule's merge sites were judged by the capsule there, and the
+definition of a candidate at a capsule merge site was made from them (Definitions): the merge
+figures by the capsule in this file are counted by it since then. The declared rules, the pools,
+the labels and every other number of this folder are unchanged by the discovery.
 
 **Brains.** Eight: 754610, 754612, 754613, 802449, 789202, 794491, 794493, 841260. 794495 is
 left out of this folder's measurement as everywhere (in `discovery/` it is the test brain, by the

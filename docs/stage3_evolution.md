@@ -128,9 +128,9 @@ On 2026-11-29 the user made it the test brain of the candidate-rule search in
 [candidate/discovery/](../candidate/discovery/README.md), outside any evolution run: the rule a
 search chose on other brains is run on it once per search (first on that day, for the split
 trial `split_trial01`, on 2026-11-30 for `split_trial02` and `split_trial03`, and on 2026-12-01 for
-`split_trial04`, `split_trial05` and a merge trial whose results were deleted; setting searches
-side by side on it describes them, and choosing between searches by it would make it a brain that
-chooses).
+`split_trial04`, `split_trial05`, a merge trial whose results were deleted, and the merge trials
+`merge_trial02` and `merge_trial03`; setting searches side by side on it describes them, and
+choosing between searches by it would make it a brain that chooses).
 That folder made its own candidates and capsule run from the brain's cache and changed none of its
 artifacts.
 794495 was used in discovery and detector fitting,
