@@ -14,8 +14,10 @@ in order of the gap, N candidates). In each recall bar stands how many candidate
 with; the numbers count all candidates of the brain, whether the capsule can judge them or not.
 Beside a precision stands the number it is taken over, the candidates the capsule could judge.
 The brains are grouped by their role: the search saw the first group, the second chose the rule,
-the last is the test. Beside a group's name stands the difference of mean recall between the two
-rules, with the interval ``choose_and_test.py`` computed by resampling the ground-truth neurons.
+the last is the test (where the run's rule is not its set's, the group's name says that it was
+tested beside the set's test, ``choose_and_test.py --test-member``). Beside a group's name stands
+the difference of mean recall between the two rules, with the interval ``choose_and_test.py``
+computed by resampling the ground-truth neurons.
 The band under the title says how the rule was found and gives the rule in a sentence. The sentence
 is not generated: it is read from ``rule_in_words.txt`` in the run's folder, written by whoever
 read the chosen rule's code.
@@ -23,7 +25,10 @@ read the chosen rule's code.
 ``budget_figure`` (``figures/<run>_budget.png``). What the rules reach with another number of
 candidates: the mean recall of each group of brains when every brain keeps a share of N, the
 number the declared rule produces on it, with every rule's candidates taken in its own order. The
-axis names N as the number of candidates of the group's brains together.
+axis names N as the number of candidates of the group's brains together. The second line under the
+title says what the search scored the rule with: N candidates kept, or the mean of its recalls at
+the shares of N in the run's ``engine.json`` (``choose_and_test.shares_of``). The test brain is
+named as in the first figure.
 
 ``progress_figure`` (``figures/<kind>_search_progress.png``). How the searches of several runs of
 one kind went, step by step, set the way a paper's figures are (panels a to c, one legend above
@@ -104,6 +109,7 @@ EVERYTHING = "all generated"                             # the line of the chose
 TICK = {"split": "gap order", "merge": None}             # the reference line drawn beside the two rules
 GROUP_WORDS = {"search": "Search brains (the search saw these)", "choice": "Choice brains (never seen by the search)",
                "test": "Test brain (used once, after the choice)"}
+BESIDE_WORDS = "Test brain (once, beside the set's test)"        # where a run's rule is not its set's (choose_and_test.py --test-member)
 MEASURES = {"recall": "Recall: capsule errors reached", "precision": "Precision: kept candidates at a capsule error"}
 UNIT = 0.64                 # inches per row of the comparison
 TICK_WORDS = {"gap order": "the declared family in order of the gap, same number of candidates"}
@@ -119,6 +125,13 @@ def load_run(name):
     references = pd.read_csv(evaluator.RESULTS / f"references_{summary['kind']}.csv", dtype={"brain": str})
     table = pd.concat([references, pd.DataFrame(summary["rows"]).astype({"brain": str})], ignore_index=True)
     return run, summary, table
+
+
+def group_words(summary, group):
+    """A group of brains as a run's two figures name it. A run whose rule is not its set's was
+    tested beside the set's test, and its test brain says so."""
+    beside = group == "test" and summary.get("test", {}).get("beside_the_set")
+    return BESIDE_WORDS if beside else GROUP_WORDS[group]
 
 
 def short(number):
@@ -278,7 +291,7 @@ def comparison_figure(run, summary, table, name, out=None):
         ax.text(0, 1.0 + 0.14 / axes_height, words, transform=ax.transAxes, color=INK, fontsize=11, fontweight="bold")
         if column == 0:
             for at, group in heads:
-                head = ax.text(0, at, GROUP_WORDS[group], color=INK, fontsize=9, fontweight="bold", va="center", ha="left")
+                head = ax.text(0, at, group_words(summary, group), color=INK, fontsize=9, fontweight="bold", va="center", ha="left")
                 difference = summary.get(group)
                 if difference and "difference" in difference:
                     figure.canvas.draw()
@@ -365,13 +378,17 @@ def budget_figure(run, summary, name, out=None):
         ax.get_xticklabels()[2].set_color(INK)
         for side in ax.spines.values():
             side.set_visible(False)
-        ax.text(0, 1.0 + 0.16 / axes_height, GROUP_WORDS[group], transform=ax.transAxes, color=INK, fontsize=10, fontweight="bold")
+        ax.text(0, 1.0 + 0.16 / axes_height, group_words(summary, group), transform=ax.transAxes, color=INK, fontsize=10,
+                fontweight="bold")
     figure.text(0.03, 1 - 0.33 / height, f"Recall of the found {kind} rule by the number of candidates kept", color=INK,
                 fontsize=13.5, fontweight="bold")
     figure.text(0.03, 1 - 0.60 / height, "Mean recall of a group's brains when every brain keeps a share of N, the number of candidates "
                 "the declared rule produces on it. Each rule's candidates are taken in its own order.", color=QUIET, fontsize=9)
-    figure.text(0.03, 1 - 0.79 / height, "A line ends where the rule's output ends. The search scored the found rule with N candidates "
-                "only, so its order before N was never what it was searched for.", color=QUIET, fontsize=9)
+    cuts = ["N" if share == 1 else f"{share:g} N" for share in shares_of(run)]         # what the run's search was scored at
+    scored = ("with N candidates only, so its order before N was never what it was searched for." if cuts == ["N"] else
+              f"by the mean of its recalls with {', '.join(cuts[:-1])} and {cuts[-1]} candidates kept.")
+    figure.text(0.03, 1 - 0.79 / height, f"A line ends where the rule's output ends. The search scored the found rule {scored}",
+                color=QUIET, fontsize=9)
     legend = [("line", DECLARED, f"declared rule (heuristic), {ORDER_WORDS[kind]}"), ("line", colour, "rule found by the search")]
     if TICK[kind]:
         legend.append(("thin", INK, FAMILY_WORDS[TICK[kind]]))

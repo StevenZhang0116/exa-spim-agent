@@ -48,7 +48,8 @@ told after an evaluation says at which of those lengths each of its lines counts
 named above); then three merge searches with all of these and identical settings, as one set with
 its choice and its test (`merge_trial04` to `merge_trial06`). On 2026-12-03: the found rules of
 the set's two other members are tested as well, each once and beside the set's test, and the five
-merge runs stand run by run on the test brain in one figure.
+merge runs stand run by run on the test brain in one figure; then the two figures of a run for
+each run of the set, the figures changed only where a sentence of theirs did not hold for it.
 
 ## The task
 
@@ -592,9 +593,9 @@ chosen the earlier way and are not chosen again). Three things changed in step 4
   sees, the more its best score flatters, so a set's number is the one of the test.
   `--test-member` (2026-12-03, at the user's word) tests the found rule of one other member, once
   and after the set's test, for a comparison run by run with runs that were each tested by
-  themselves. The member's summary and `results/hidden_use.log` say that its test stands beside
-  the set's; the set's rule and result stay those of the run named, and each such test is one
-  more look at the test brain.
+  themselves. The member's summary, `results/hidden_use.log` and the name of the test brain in
+  the member's two figures say that its test stands beside the set's; the set's rule and result
+  stay those of the run named, and each such test is one more look at the test brain.
 
 The chain was rehearsed once on the search brains alone (2026-12-02; in a scratch results folder
 that held no other brain, two of them as the search brains, one in the place of the brains that
@@ -1841,6 +1842,22 @@ merge runs stand run by run in panels b and c of the figure of the section above
 the rule of `merge_trial04` keeps the declared rule's candidates on every brain (below), so it
 has no row of differences with N kept.
 
+Per brain: [merge_trial04](figures/merge_trial04.png), [merge_trial05](figures/merge_trial05.png),
+[merge_trial06](figures/merge_trial06.png); by the number of candidates kept:
+[merge_trial04](figures/merge_trial04_budget.png),
+[merge_trial05](figures/merge_trial05_budget.png),
+[merge_trial06](figures/merge_trial06_budget.png). These are the two figures of a run as the runs
+of the section above have them, drawn on 2026-12-03 from the stored outputs, and they read bar by
+bar and curve by curve beside those: one definition of a site, the same brains, the same N. Two
+things differ. The bars and the difference beside a group's name are with N kept, one of the four
+lengths these searches were scored on (the header of the second figure names the four), and the
+test brain of `merge_trial04` and `merge_trial05` is named as tested beside the set's test. By the
+second figure the three rules have the declared rule's recall with 78%, 58% and 78% of N on the
+search brains, 90%, 70% and 80% on the brains that choose and 70%, 44% and 60% on the test brain
+(the rule of `merge_trial03`: 45%, 59% and 37%). With 0.5 N kept the rule of `merge_trial04`
+reaches 62 sites of the test brain against the declared rule's 65: of the four lengths and three
+groups, the one place where a rule of the set is under the declared rule.
+
 * **All three found a rule, and the three agree.** On the brains that choose they score 0.7030,
   0.7121 and 0.7128, each above the declared rule's 0.6033 with its interval above zero, and none
   reaches less than the declared rule with N kept. The two runs of the setting before are 0.12
@@ -1859,24 +1876,40 @@ has no row of differences with N kept.
   the score of this set, 0.7337 on the brains that choose and 0.8689 on the test brain. That does
   not set one setting above the other: the second run of the earlier setting is below all three
   on the brains that choose (0.6149), and score, report and choice changed together.
-* **The rules, by counts alone.** None of the three was read and written in words, so there is
-  no `rule_in_words.txt` and neither of the two figures of a run. The first N of
-  `merge_trial04`'s list are the declared rule's candidates on every brain, in another order, and
-  it returns as many again (2.0 N). Of the kept candidates of `merge_trial05` 72% to 78% are the
-  declared rule's (it returns 2.6 to 4.6 N a brain), of those of `merge_trial06` 81% (3.0 N). All
-  they return reaches 0.9026, 0.9088 and 0.9676 of the sites of the search brains, 0.8584, 0.8940
-  and 0.9063 on the brains that choose, and 0.9146, 0.9390 and 0.9146 on the test brain. With N
-  kept the three leave 62, 47 and 54 of the 262 sites of the search brains without a candidate,
-  the two rules searched with N kept 44 and 39.
+* **The three rules** (each in full in the band of its figure, and in
+  `results/runs/<run>/rule_in_words.txt` and `chosen_rule.py`). Each keeps the declared rule's
+  candidates, orders them anew and adds further nodes; none thins the two families anew, as the
+  rule of `merge_trial03` did. `merge_trial04`: its first N are the declared rule's candidates on
+  every brain, the branching nodes whose third-longest branch reaches at least 40 um first, the
+  shaft nodes beside a tip of their own segment last; then as many nodes again (2.0 N) from six
+  further lists. `merge_trial05`: the declared candidates in three tiers by the cable on their
+  sides and the lengths of fragment and segment, with every node on a fragment under 150 um of
+  cable or 95 um across sent to the end of the list, so that 72%, 73% and 78% of its kept
+  candidates are the declared rule's on the three groups of brains (its list is 2.6 to 4.6 N a
+  brain). `merge_trial06`: the declared candidates by one key, the logarithm of the segment's
+  length, less for a branching node with a short third arm and for a shaft node; the first half
+  of that list stays in front and a second list is woven into the other half, three of its nodes
+  for every five, so that 81% of its kept candidates are the declared rule's on every brain (its
+  list is 3.0 N). The further nodes are of the same kinds in all three: the branching nodes the
+  declared thinning had removed, shaft nodes at a wider gap from a tip (to 35, 60 and 40 um) and
+  sharp turns of a path, and each has some of its own. The three orders have two things in common:
+  a branching node with a short third branch goes late, and candidates of long segments go early.
+  The first follows the task text's definition of a merge site, as do the short fragments that
+  `merge_trial05` sends to the end ("a merge site needs ~50 um along a neuron plus >100 um away
+  from it", a comment in its program); a reading of the rules, as for `merge_trial03`. All they
+  return reaches 0.9026, 0.9088 and 0.9676 of the sites of the search brains, 0.8584, 0.8940 and
+  0.9063 on the brains that choose, and 0.9146, 0.9390 and 0.9146 on the test brain. With N kept
+  the three leave 62, 47 and 54 of the 262 sites of the search brains without a candidate, the
+  two rules searched with N kept 44 and 39.
 * **The searches.** Best on the search brains after 10, 20, 30 and 40 programs: 0.7106, 0.7155,
   0.7212, 0.7231; 0.7317, 0.7368, 0.7510, 0.7726; and 0.7258, 0.7269, 0.7325, 0.7485 (the
   declared rule 0.6320). 13, 15 and 10 programs set a new best, against 6 in each of the two runs
   before, and 11, 8 and 7 of the 40 repeat an earlier score, against 25 and 26; none failed.
   2 h 8 min, 3 h 43 min and 2 h 36 min; 16.45, 16.30 and 15.48 USD by the engine's accounting.
-* **Not shown**: what each of the three changes is worth; what the three rules do; that the
-  candidates gained are of use downstream. 794495 has now been looked at for ten kept runs and
-  for the deleted `merge_trial01`; setting runs side by side on it describes them and chooses
-  nothing.
+* **Not shown**: what each of the three changes is worth; what each part of a rule is worth (the
+  rules were read, no part was taken out and scored); that the candidates gained are of use
+  downstream. 794495 has now been looked at for ten kept runs and for the deleted
+  `merge_trial01`; setting runs side by side on it describes them and chooses nothing.
 
 ## Where the candidates lie, what the labels say of them, and what joining them does (2026-12-01)
 
