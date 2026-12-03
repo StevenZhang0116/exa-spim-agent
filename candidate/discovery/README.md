@@ -41,7 +41,9 @@ search with its choice and its test, and a second one with the same settings whi
 moved to a node of its own. On 2026-12-02, after those two: the merge score reads a list at four
 lengths (split stays as it is), the rules that go to the choice are those at which a search set a
 new best, the declared rule takes part in the choice, and several runs can be chosen and tested as
-one set ("The task" and "Procedure"); no search has been made with these yet.
+one set ("The task" and "Procedure"); then, by a second plan of that day, what a merge search is
+told after an evaluation says at which of those lengths each of its lines counts (the section
+named above). No search has been made with any of these yet.
 
 ## The task
 
@@ -145,7 +147,7 @@ in random order; for merge, nodes at random.
 | `task_split.md`, `task_merge.md` | the task text of the search, with places for the numbers of the search brains; the parts that speak to one engine's way of working stand between `[[only <engine>]]` and `[[end]]` | yes |
 | `run_search.py` | the search: the task text, the boundary and an engine inside it (`--engine aide` or `shinka`) | yes |
 | `engine_aide.py`, `engine_shinka.py` | one module per engine with the same functions: its configuration, its self-test, the search, and the reading of a run's solutions for `choose_and_test.py` | yes |
-| `shinka_evaluate.py` | the evaluation ShinkaEvolve has made of a program: its source goes to `rule_evaluator`, with the code it was changed from (`original.py`), and the score and the report come back as the two files the engine reads | yes |
+| `shinka_evaluate.py` | the evaluation ShinkaEvolve has made of a program: its source goes to `rule_evaluator`, with the code it was changed from (`original.py`), and the score, a few figures of the evaluation and the report come back in the two files the engine reads | yes |
 | `choose_and_test.py` | for a run, or several runs as one set: the solutions scored again, the choice with the declared rule taking part (the solutions of a stage several at a time, `--jobs`), the test; what the chosen rule and the declared rule each leave without a candidate; the recall of every line with fewer or more candidates than the declared rule's number | yes |
 | `plot_trial.py` | the figures of a run of either kind, from its `summary.json`, `budget_curve.csv` and the chosen rule's stored output (panda; no rule is run): recall and precision per brain and role in three bars, the declared rule, the chosen rule with as many candidates and the chosen rule with all it generates, each with the number of candidates it stands for; and recall by the number of candidates kept. With `--progress`, the searches of several runs of one kind step by step in one figure, read from each engine's own record of its search, so a run needs no choice or test for it. `load_run`, `comparison_figure`, `budget_figure`, `whole_output`, `search_record` and `progress_figure` can be called from other code | yes |
 | `compare_runs.py` | two runs side by side, counted from the stored outputs of their chosen rules (panda; no rule is run): recall per brain and group with an interval of the difference between the runs, what each rule never generates and what it places after the cut, and what the two kept lists share; prints Markdown | yes |
@@ -157,7 +159,7 @@ in random order; for merge, nodes at random.
 | `results/visible/<brain>/`, `results/hidden/<brain>/` | `graph/*.npy` and `truth/` (the capsule's merge sites and splits, the nodes that reach each merge site, the evaluated segments, the declared candidates, `meta.json`) | no (`results/` is ignored) |
 | `results/references_<kind>.csv` | the reference lines, one row per line and brain | no |
 | `results/references/<kind>/<line>/<brain>/` | each reference line's candidates in the order its file returns them (`candidates.npy`); read by `choose_and_test.py` for the recall at other numbers of candidates and, since 2026-12-02, for the declared rule's score in the choice, and by `run_search.py` for the scores of the task text, so they are kept (1.1 GB) | no |
-| `results/runs/<run>/` | `task.md` (the task text as the search read it), `engine.json` (engine, model, start and, from 2026-12-02 on, the shares of N its score is made at), `done.json`; `reached/` (the errors each rule of the search reached on the search brains, for the reports of the rules after it; runs from 2026-12-01 on); of an AIDE run `logs/` (journal, tree), `workspaces/` and `aide.log` (every request and reply); of a ShinkaEvolve run `shinka/` (`initial.py`, the starting program; `results/gen_<n>/` with each program, its evaluation and the model's replies; `results/programs.sqlite`, the archive; `results/evolution_run.log`); from `choose_and_test.py` `chosen_rule.py`, `summary.json`, `summary.md`, `budget_curve.csv` (recall by the share of the declared rule's number of candidates, per group and line) and the chosen rule's candidates (`rescored/step_<n>/`, `choice/step_<n>/`, `test/chosen/`, with the reference lines on the test brain beside them in `test/`); `rule_in_words.txt`, the rule in a sentence for the figure, written by whoever read the code; `against_<run>.md`, the output of `compare_runs.py` with an earlier run, where it was kept | no |
+| `results/runs/<run>/` | `task.md` (the task text as the search read it), `engine.json` (engine, model, start and, from 2026-12-02 on, the shares of N its score is made at), `done.json`; `reached/` (the errors each rule of the search reached on the search brains, for the reports of the rules after it; runs from 2026-12-01 on); of an AIDE run `logs/` (journal, tree), `workspaces/` and `aide.log` (every request and reply); of a ShinkaEvolve run `shinka/` (`initial.py`, the starting program; `results/gen_<n>/` with each program, its evaluation and the model's replies; `results/programs.sqlite`, the engine's database; `results/evolution_run.log`); from `choose_and_test.py` `chosen_rule.py`, `summary.json`, `summary.md`, `budget_curve.csv` (recall by the share of the declared rule's number of candidates, per group and line) and the chosen rule's candidates (`rescored/step_<n>/`, `choice/step_<n>/`, `test/chosen/`, with the reference lines on the test brain beside them in `test/`); `rule_in_words.txt`, the rule in a sentence for the figure, written by whoever read the code; `against_<run>.md`, the output of `compare_runs.py` with an earlier run, where it was kept | no |
 | `results/runs/<run>.log`, `<run>.choose.log`, `<run>.test.log` | the console logs: the search (AIDE: one line per step, counted from 1, while its journal and `choose_and_test.py` count from 0; ShinkaEvolve: the engine's own log, then one line per program with the steps of its record), the choice, the test | no |
 | `results/test_source/794495/` | the test brain's candidates and capsule run | no |
 | `results/position/` | `sides/<brain>/` (the capsule on a search brain's unedited graph once more, with `split_sides.csv`), `audit.csv.gz` and `audit.md` | no |
@@ -184,12 +186,16 @@ are the same for every engine; `run_search.py --engine` chooses who writes the r
 
 | | AIDE (`aide`) | ShinkaEvolve (`shinka`) |
 |---|---|---|
-| The search | a tree: five first drafts, then at each step the best solution so far is improved, or a failed one repaired | an archive of all scored programs, kept as two islands; a step takes one island, samples a parent on it (the better ones more often, the much-used ones less) and changes it; after every ten programs a tenth of each island's programs (at least one, never its best) move to the other |
+| The search | a tree: five first drafts, then at each step the best solution so far is improved, or a failed one repaired | an archive of the best programs by score, at most 40 (the engine's database keeps every program: 42 and 102 rows at the end of the runs of 40 and of 100 programs, the starting program once per island, of which the archive held 40), kept as two islands; a step takes one island and samples a parent among its programs of the archive (weight: a sigmoid of ten times the score's distance from their median, in units of their median deviation, divided by one plus the number of the program's children, so one deviation below the median a program has about a ten-thousandth of the weight it would have at the median) and changes it; after every ten programs a tenth of each island's programs (at least one, never its best) move to the other |
 | What the model writes | a whole solution each time | a patch of the parent (60% of the steps), a rewrite (30%) or a crossover with another program of the archive (10%); these are the engine's defaults |
-| What it is shown | the task text, the code of the solution to improve and a memory of every working solution so far (its plan, a summary of its output written by a second request, its score); an output itself only when a failed solution is repaired | the task text, the parent with its score and the evaluator's report, up to two other programs of the parent's island, and after every ten programs one recommendation from a summary of the whole run written by the same model |
+| What it is shown | the task text, the code of the solution to improve and a memory of every working solution so far (its plan, a summary of its output written by a second request, its score); an output itself only when a failed solution is repaired | the task text, the parent with its score, a few figures of its evaluation and the evaluator's report, up to two other programs of the parent's island that are in the archive, and after every ten programs one recommendation from a summary of the whole run written by the same model |
 | Where it starts | from the task text, which holds the declared rule as an example | from the declared rule, which is the first program of the archive (step 0 of the run) |
 | Who calls the evaluator | the solution itself, as its last line; a second request to the model reads the score from the output | the engine, once per program (`shinka_evaluate.py`); the score is the evaluator's number |
 | Requests to the model | two per step (write, read the output) | one per step, more when a patch does not apply (up to nine); a summary takes one request per program since the last summary and two more |
+| How the model is called | the writing requests without a reasoning setting (the model's default) and with at most 20,000 tokens a reply; the request that reads an output with effort `low` and at most 8,000 tokens | proposals and summaries with adaptive thinking, effort `high` and at most 32,000 tokens a reply |
+
+The engines do not call the model alike (last row), and what that is worth in score has not been
+measured.
 
 `engine_shinka.py` holds the settings that are ours, as constants: two islands with migration (the
 user, 2026-11-29: the engine's default is two islands that exchange nothing, its paper describes
@@ -197,20 +203,29 @@ occasional migration as part of the method, and the run is to stand for the meth
 the values are those of the engine's "small" preset, a rate of 0.1 every ten programs, which moves
 one program of an island while it holds fewer than twenty); one program at a time, proposals and
 evaluations taking turns; reasoning effort `high` and at most 32,000 tokens a reply;
-the summaries every ten programs; the engine's check for near-copies off, because it sends the
-programs to an embedding model of another provider; 25 minutes per evaluation; and a cost limit of
-60 USD after which the engine proposes nothing more (30 USD for `split_trial02`; raised on
-2026-11-30 at the user's word for a run of 100 programs). Two things in that module reach into the
-engine and are tied to its version 0.0.8: the engine starts an evaluation as a new Python, which
-the boundary forbids, so its launcher is replaced by one that forks the search process and calls
-`shinka_evaluate.main` in the child; and the engine is given the score in percent, because it
-shows scores with two decimals.
+the summaries every ten programs; no embedding model, so that no program is sent to a second
+provider; 25 minutes per evaluation; and a cost limit of 60 USD after which the engine proposes
+nothing more (30 USD for `split_trial02`; raised on 2026-11-30 at the user's word for a run of
+100 programs). Two things in that module reach into the engine and are tied to its version 0.0.8:
+the engine starts an evaluation as a new Python, which the boundary forbids, so its launcher is
+replaced by one that forks the search process and calls `shinka_evaluate.main` in the child; and
+the engine is given the score in percent, because it shows scores with two decimals.
+
+The engine's check for near-copies is not part of these runs, and would not be under the engine's
+own settings: beside the embeddings it needs a model that judges (`novelty_llm_models`), which
+neither the engine's defaults nor its three presets name. The embeddings are read by that check
+and by the engine's display alone, so a search is the same without them. Of the presets (`small`:
+one model, 20 programs, as many rewrites as patches, migration; `medium`, the default: four models
+of two providers chosen by a bandit, 50 programs, no migration; `large`: five models, 300
+programs, five islands, migration) our runs have the default's mix of changes, its archive and its
+two islands with the migration of `small`, one model in place of several, 40 or 100 programs, and
+the summaries, for which among the presets only `large` names a model.
 
 What was checked before the engine's first search (2026-11-29): its self-test passes inside the
 boundary (the declared rule alone goes through the engine and comes back with its known score,
 0.8448; one short request reaches the model through the engine's client), `shinka_evaluate.py`
 gives the declared rule and the rule of `split_trial01` exactly their known scores, and
-`choose_and_test.py` reads, scores again and summarises the engine's archive (tried on the
+`choose_and_test.py` reads, scores again and summarises the engine's database (tried on the
 self-test's run with the search brains standing in for the brains that choose).
 
 The rehearsal (`split_dryrun_shinka`, two steps, 9 minutes, 0.87 USD) took proposals through the
@@ -225,8 +240,8 @@ boundary (0.8928 and 0.9006 on the search brains; a rehearsal, not a result). Wh
 * The second program was made from the declared rule on the second island and was shown nothing
   of the first. The rehearsal ran with the engine's default, two islands without migration, under
   which a search of 40 programs is two lineages of about 20 that share only the summaries. The
-  migration chosen after it was checked without a model: on a copy of the rehearsal's archive,
-  filled up to 21 programs with made-up scores through the engine's own database, one program of
+  migration chosen after it was checked without a model: on a copy of the rehearsal's database,
+  filled up to 21 programs with made-up scores through the engine's own code, one program of
   each island moved at program 10 and again at program 20, the best of an island stayed, a program
   moved by changing its island (no copy is made), and the reader of `choose_and_test.py` gave one
   row per step.
@@ -284,8 +299,8 @@ the two countings ever disagree about what the first N reach.
   by brain, the errors a rule reaches that its reference did not and the errors the reference
   reached that it no longer reaches; a change of the score shows only their difference. The
   reference is the rule the search made this one from. ShinkaEvolve leaves the parent's code
-  beside every program (`original.py`; in the three runs made so far it is, white space at its
-  ends aside, the parent's code of the engine's database for all 240 programs), and
+  beside every program (`original.py`; in the five runs made to 2026-12-02 it is, white space at
+  its ends aside, the parent's code of the engine's database for all 320 programs), and
   `shinka_evaluate.py` hands it to the evaluator. AIDE does not say which solution one was made
   from; it improves its best solution (`Agent.search_policy`), so there the reference is the
   best-scoring solution so far and the line begins "against the best solution so far". The errors
@@ -297,11 +312,27 @@ the two countings ever disagree about what the first N reach.
 
 The task texts explain the lines in a section of their own, "The report".
 
-**Since 2026-12-02**, for merge alone: the report ends with a line "score", the mean of the
-recalls with 0.25 N, 0.5 N, N and 2 N kept ("The task"), and the cost of a class is said of the
-mean recall with N kept, which the merge score no longer is. The line "against ..." counts the
-sites reached with N kept, as before, beside the reference's score. The split report is word for
-word what it was.
+**Since 2026-12-02** (the two plans the user approved that day: the score, then what a search is
+told of it), for merge alone, whose score is the mean of the recalls with 0.25 N, 0.5 N, N and
+2 N kept ("The task"): every line says at which length it counts. A brain's line and the line
+"against ..." are marked "with N kept"; the second counts the sites reached with N kept, as
+before, beside the reference's score, so a change of order alone inside the first N shows 0 / 0
+while the score moves, which the task text says. The cost of a class is said of the mean recall
+with N kept, which the merge score no longer is. And the report ends with each brain's score
+beside the four recalls it is the mean of: three quarters of the score are made at lengths other
+than N, and the lines above give those recalls only as the mean of the brains. For the rule of
+`merge_trial03` on the search brains:
+
+```
+score by brain, the mean of its recalls with 0.25 N, 0.5 N, N and 2 N kept (in brackets): brain 754610 0.7639 (0.3889, 0.8333, 0.9074, 0.9259); brain 754612 0.8534 (0.4828, 0.9310, 1.0000, 1.0000); brain 754613 0.8529 (0.4706, 0.9412, 1.0000, 1.0000); brain 802449 0.7623 (0.6667, 0.7407, 0.7901, 0.8519); mean of the brains 0.8082
+```
+
+The task text gives the declared rule's line in the same words. Beside a program's score
+ShinkaEvolve shows a few figures (`shinka_evaluate.py`): each brain's part of the score in
+percent, which is its recall for split and its score for merge, so that the brains' figures
+average to the score shown; the precision and the errors without a candidate, marked "with N
+kept" for merge; and the seconds of the slowest brain. The split report, figures and task text
+are word for word what they were.
 
 **Why the brackets and the line along the list (2026-11-30).** The first two trials were made
 with a report whose last line gave the misses by class and nothing more, and both searches
@@ -405,6 +436,18 @@ passed for both kinds inside the boundary, where the store is written, and `comp
 printed for `split_trial04` and `split_trial05` the file it had printed before. A split report
 is 1,290 to 1,320 characters and about 1,490 with the comparison (1,170 to 1,200 before), a merge
 report 1,000; the comparison and the keeping take 0.05 s.
+
+**Checked on 2026-12-02, on the search brains only and without a request to a model.** With the
+code before the second plan and after it, from the same results (the declared rules of both kinds
+and the rule of `merge_trial03` through the whole path, scoring 0.844833, 0.631995 and 0.808156
+as recorded; once more from stored outputs with no rule run, the rule of `split_trial05` among
+them), the reports, ShinkaEvolve's figures, the task texts and the scores of the reference lines
+were written: every split file is the same bytes, and the merge files differ in the places named
+above alone. The four figures of a merge program average to the score shown, and the declared
+rule's line of the task text is the last line of its report. The self-test of both engines
+passed for both kinds inside the boundary. A merge report is about 1,400 characters and 1,600
+with the comparison (1,100 and 1,300 before), inside the last 2,500 characters that AIDE keeps of
+a long output.
 
 **The first search with the report of 2026-11-30** is `split_trial03` (AIDE with the settings of
 `split_trial01`, 2026-11-30; section "Results: `split_trial03`"). One of its 40 solutions repeats
@@ -1041,7 +1084,8 @@ per program at its end):
 Nine programs scored exactly as an earlier one (5, 15, 21, 23, 25, 27, 28, 30 and 35, four of
 them as program 20). They carried an earlier program's design over to another parent or added
 farther cones, and what they added did not change what the first N candidates reach. The
-engine's check for near-copies was off, and nothing else keeps a program from repeating a score.
+engine's check for near-copies was not in use, as it is not under the engine's own settings
+(section "Engines"), and nothing else keeps a program from repeating a score.
 
 What the model was shown of the brains is the evaluator's report alone (recall per brain, the
 misses by class, the seconds), as in `split_trial01`. With this engine a program cannot print
@@ -1579,8 +1623,9 @@ brain outside the search is not known; it would take running each of them there.
 **What the comparison cannot say.** Four settings have been run: AIDE, ShinkaEvolve with 40
 programs, AIDE with the extended report, and ShinkaEvolve with that report and 100 programs; the
 last twice, the others once. The first two differ in more than the engine: where the search
-starts (the declared rule as the first program, or as an example in the task text), the requests
-(91 against 80), their cost (12.8 against 9.6 USD) and the time (4 h 5 min against 2 h 46 min).
+starts (the declared rule as the first program, or as an example in the task text), the model's
+reasoning (effort `high` against no setting; section "Engines"), the requests (91 against 80),
+their cost (12.8 against 9.6 USD) and the time (4 h 5 min against 2 h 46 min).
 The two AIDE runs differ in the report and ended 0.06 to 0.14 points apart, which is either a
 small spread between runs of this engine or two larger things that cancel; one pair cannot tell.
 The two runs of 100 programs have one setting and ended 0.2 to 0.5 points apart. So a difference

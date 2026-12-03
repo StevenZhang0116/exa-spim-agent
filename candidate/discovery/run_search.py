@@ -52,7 +52,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import rule_evaluator as evaluator  # noqa: E402
-from reference_lines import LINES, line_score  # noqa: E402
+from reference_lines import LINES, line_folder, line_score  # noqa: E402
 
 MODEL = "claude-opus-5-5"
 ENGINES = ("aide", "shinka")
@@ -135,6 +135,10 @@ def task_text(kind, engine, tokens):
     shared = {"<<BRAIN_TABLE>>": "\n".join(rows), "<<DECLARED_SCORE>>": f"{scores['declared']:.4f}",
               "<<REFERENCE_LINES>>": reference, "<<TIME_LIMIT>>": str(evaluator.SEARCH_TIMEOUT_S // 60),
               "<<MISSED>>": "; ".join(f"{name} {lost:,} of {total:,}" for name, (lost, total) in missed.items())}
+    if not at_n:                                         # the declared rule's score brain by brain, as a report words it
+        stored = line_folder(kind, "declared")
+        declared_rows = evaluator.stored_rows(kind, evaluator.SEARCH, lambda brain: stored / brain / "candidates.npy")
+        shared["<<DECLARED_BY_BRAIN>>"] = evaluator.by_brain(kind, declared_rows, scores["declared"])
     for token, value in {**shared, **tokens}.items():
         if token not in text:
             sys.exit(f"task_{kind}.md has no {token} for the engine {engine}")

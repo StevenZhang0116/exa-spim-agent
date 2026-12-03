@@ -83,30 +83,36 @@ Every evaluation gives a short report: a line per brain, then lines for the four
   took.
 [[only shinka]]
 - "against the program this one was made from" sets a program beside the program it was changed
-  from, brain by brain: the merge sites it reaches that the other did not, and the sites the
-  other reached that it no longer reaches. A small change of the score can hide many sites won
-  and as many lost. The program the search started from has no such line.
+  from, brain by brain and with N nodes kept: the merge sites it reaches that the other did not,
+  and the sites the other reached that it no longer reaches. A small change of the score can hide
+  many sites won and as many lost. A change of the order alone inside the first N nodes shows
+  0 / 0 here while the score moves. The program the search started from has no such line.
 [[end]]
 [[only aide]]
 - "against the best solution so far" sets a solution beside the best-scoring solution before it,
-  brain by brain: the merge sites it reaches that the other did not, and the sites the other
-  reached that it no longer reaches. A small change of the score can hide many sites won and as
-  many lost. The first solution has no such line.
+  brain by brain and with N nodes kept: the merge sites it reaches that the other did not, and
+  the sites the other reached that it no longer reaches. A small change of the score can hide
+  many sites won and as many lost. A change of the order alone inside the first N nodes shows
+  0 / 0 here while the score moves. The first solution has no such line.
 [[end]]
 - "still without a candidate" counts the merge sites that none of the first N nodes reaches. The
   two numbers in brackets divide the count: the sites that a node further down your list reaches
   (the right node is in the list, after the first N: a matter of order), and the sites that no
   node of your list reaches (a matter of what the rule generates). Your list is what `propose`
-  returned, as far as it is read. The number after the brackets is what these sites cost of the
-  mean recall with N kept: it would rise by that much if every one of them were reached. The count
-  is summed over the four brains, but that recall is the mean of four recalls, so a site of a
-  brain with few sites costs more than a site of a brain with many (one site is worth
-  1 / (4 x the brain's sites)). The end of the line divides the cost as the brackets divide the
-  count.
+  returned, as far as it is read. A site of the first kind still counts a quarter in the score
+  when a node within the first 2 N reaches it. The number after the brackets is what these sites
+  cost of the mean recall with N kept: it would rise by that much if every one of them were
+  reached. The count is summed over the four brains, but that recall is the mean of four recalls,
+  so a site of a brain with few sites costs more than a site of a brain with many (one site is
+  worth 1 / (4 x the brain's sites)). The end of the line divides the cost as the brackets divide
+  the count.
 - "recall with another number of candidates kept" is the mean recall of the four brains if the
   first 0.25 N, 0.5 N, N, 2 N or 4 N nodes of your list were kept, and with the whole list, whose
-  length is given in N. `SEARCH_SCORE` is the mean of the values at 0.25 N, 0.5 N, N and 2 N, and
-  the line "score" under it repeats that; the value at 4 N and the whole list are for information.
+  length is given in N. `SEARCH_SCORE` is the mean of the values at 0.25 N, 0.5 N, N and 2 N; the
+  value at 4 N and the whole list are for information.
+- "score by brain" gives each brain's score and, in brackets, the four recalls it is the mean of
+  (with 0.25 N, 0.5 N, N and 2 N nodes kept); the line ends with `SEARCH_SCORE`, the mean of the
+  four scores. It shows on which brain and at which length a rule gains or loses.
 
 ## The present rule and the lines to beat
 
@@ -114,7 +120,7 @@ The present rule is a hand-made heuristic with two families of nodes: every bran
 or more), and every node along a path that lies within 20 um of the tip of a fragment of another
 segment; both thinned to one node per 20 um on a segment. Its `SEARCH_SCORE` is <<DECLARED_SCORE>>.
 It returns exactly N nodes, the branch points first and then the nodes at a tip, so its recall
-with 2 N kept is its recall with N kept.
+with 2 N kept is its recall with N kept. Its line "score by brain": <<DECLARED_BY_BRAIN>>.
 
 <<REFERENCE_LINES>>
 
@@ -150,9 +156,11 @@ module is executed inside the closed process, and only what `propose` returns is
 you start from is the present rule.
 
 With a program you are shown its `combined_score`, which is `SEARCH_SCORE` in percent (times 100),
-a few figures of the same evaluation, and the evaluator's report as text feedback (see "The
-report"). A program that fails on a brain (an exception, the time limit, the memory limit) has no
-score, and the report holds the error instead.
+a few figures of the same evaluation (each brain's score in percent, of which `combined_score` is
+the mean; the precision and the number of sites without a candidate, both with N nodes kept; the
+seconds of the slowest brain), and the evaluator's report as text feedback (see "The report"). A
+program that fails on a brain (an exception, the time limit, the memory limit) has no score, and
+the report holds the error instead.
 [[end]]
 [[only aide]]
 ## The program you write
@@ -186,8 +194,8 @@ The metric is the number after `SEARCH_SCORE:` and it is maximized (`lower_is_be
 A run without that line has failed. In your summary repeat the recall of each brain, the line
 "against the best solution so far" with both numbers for every brain, the line "still without a
 candidate" with both numbers in brackets, the cost and the costs at its end, the line "recall
-with another number of candidates kept", and the main finding of any analysis the program
-printed.
+with another number of candidates kept", the line "score by brain" with every number, and the
+main finding of any analysis the program printed.
 
 ## A working example: the present rule
 

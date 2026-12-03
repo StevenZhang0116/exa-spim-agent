@@ -1,12 +1,14 @@
 """ShinkaEvolve as the engine of the rule search (``run_search.py --engine shinka``).
 
-ShinkaEvolve (SakanaAI/ShinkaEvolve, version 0.0.8) evolves one program. It keeps an archive of
-the programs scored so far, spread over a few islands; at each step it samples a parent from the
-archive (the better ones more often, the much-used ones less), shows a model the parent with its
-score and report and one or two other programs of the archive, and asks for a patch, a rewrite or
-a crossover. The new program is scored and joins the archive. Its sampling, prompts and patching
-are used as they are; this module supplies the starting program, the configuration and the
-reading of the result.
+ShinkaEvolve (SakanaAI/ShinkaEvolve, version 0.0.8) evolves one program. It keeps every scored
+program in a database and the best of them, at most 40, in an archive spread over a few islands.
+At each step it samples a parent among one island's programs of the archive (by the score against
+their median, so that a program well below it is practically never taken, and the much-used ones
+less), shows a model the parent with its score and report and one or two other programs of the
+same island and archive, and asks for a patch, a rewrite or a crossover. The new program is scored
+and joins the archive while it has room, afterwards in place of its worst program when it is
+better. Its sampling, prompts and patching are used as they are; this module supplies the starting
+program, the configuration and the reading of the result.
 
 What is ours in a ShinkaEvolve run:
 
@@ -65,7 +67,10 @@ PROGRAMS_AT_A_TIME = 1      # proposals and evaluations in turn; a proposal is s
 MAX_TOKENS = 32000
 EFFORT = "high"             # reasoning effort of the model that writes; the engine's own default would be low
 META_EVERY = 10             # the engine summarises what it has learnt every so many programs, with the same model
-EMBEDDING_MODEL = None      # its check for near-copies needs an embedding model of another provider: off
+# No embedding model: the engine's default is one of another provider, to which every program would be sent. The
+# embeddings are read by its check for near-copies and its display alone, and that check also needs a model that
+# judges (novelty_llm_models), which neither the engine's defaults nor its presets name: the search is the same.
+EMBEDDING_MODEL = None
 EVALUATION_LIMIT_S = evaluator.SEARCH_TIMEOUT_S + 600    # per program, as for the other engine; a brain alone has SEARCH_TIMEOUT_S
 COST_LIMIT_USD = 60.0       # the engine starts no proposal beyond this (40 programs cost 13 USD, 100 programs 37 and 41)
 
@@ -189,7 +194,7 @@ def runner(options, state, programs, summaries=True):
 
 
 def database_settings(**more):
-    """The engine's archive settings of a run; everything not named here is the engine's default."""
+    """The engine's database settings of a run (islands, migration); everything not named here is the engine's default."""
     from shinka.database import DatabaseConfig
 
     return DatabaseConfig(num_islands=ISLANDS, migration_interval=MIGRATION_EVERY, migration_rate=MIGRATION_RATE, **more)
