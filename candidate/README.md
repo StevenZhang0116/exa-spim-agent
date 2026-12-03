@@ -41,8 +41,8 @@ run, the roles of the brains) is listed as deferred in
 **The discovery (2026-11-29): [discovery/](discovery/README.md).** A search engine writes
 candidate rules and an evaluator scores them by the capsule, at the number of candidates the
 declared rule produces on each brain; the search sees the four TRAIN brains among the eight, the
-other four choose among its best rules, and 794495 is the test, used once per run. Seven trials:
-five for split with two search engines, two for merge. The first split trial's rule reaches 94.4%
+other four choose among its best rules, and 794495 is the test, once per run or set. Ten trials:
+five for split with two search engines, five for merge. The first split trial's rule reaches 94.4%
 of the capsule's splits on the test brain against the declared rule's 84.6%, and 92.9% against
 85.8% on the four brains the search never saw, mostly by reaching unlabeled stretches longer than
 the declared rule's 80 um; read the other way, it reaches the declared rule's recall with 46% of
@@ -66,9 +66,13 @@ of the other gained on the search brains alone (72.6% on those four). An earlier
 the 20 um radius, found nothing and was deleted. After those two (2026-12-02) a merge search is
 scored at four lengths of its list, and a run's rule must be better than the declared rule on the
 brains that choose before it is tested ([discovery/](discovery/README.md), "The task" and
-"Procedure"); no search has been made with these yet. The report was extended once more on
-2026-12-01 (what each class of errors costs of the score, and what a rule won and lost against the
-rule it was made from); the two merge searches had it, no split search yet. The five found split
+"Procedure"). Three searches with identical settings were made with these that day, as one set:
+all three found a rule and score alike on those four brains (0.70 to 0.71 by that score against
+the declared rule's 0.60), none reaches the better rule of the two searches before (0.73), and on
+the test brain the set's rule has 0.82 against 0.78 by the score (an interval from zero up) and
+the declared rule's 84.1% with the declared rule's number kept. The report was extended once more
+on 2026-12-01 (what each class of errors costs of the score, and what a rule won and lost against
+the rule it was made from); the merge searches had it, no split search yet. The five found split
 rules were then measured as section 4 measures the declared rule, on the four search brains
 (2026-12-01): where their candidates lie, what the labels say of them and what joining them does.
 Joined at every capsule split a found rule removes 91.8% to 94.0% of the capsule's splits against

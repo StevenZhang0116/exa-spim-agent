@@ -24,9 +24,14 @@ reported. Here, from the code of the solutions, whichever engine wrote them:
 **A set.** Several runs named together (``--run A B C``) are one set: each makes its choice as
 above, the set's rule is the found rule with the highest score on the brains that choose, and
 ``--test`` tests that rule alone, once for the set. Every member's summary names the set and the
-run whose rule it is; a run is in one set at most, and no other run of a set is tested.
+run whose rule it is; a run is in one set at most, and ``--test`` tests no other run of a set.
 The more solutions a choice sees, the more its best score flatters; the test is the number that
 nothing was chosen on.
+
+``--test-member`` (one run) tests the found rule of a member whose set has another run's rule,
+once and after the set's own test: for a comparison run by run with runs that were each tested
+by themselves. The set's rule and result stay those of the run named; the member's summary
+(``test.beside_the_set``) and the log of hidden use say that its test stands beside the set's.
 
 The score is the evaluator's (``rule_evaluator.SCORE_SHARES``): for split the recall with N kept,
 for merge the mean of the recalls with four numbers kept. The tables of recall and the interval
@@ -65,6 +70,7 @@ Run on a compute node in the environment of the search engine, from the reposito
     python -u candidate/discovery/choose_and_test.py --run split_trial01
     python -u candidate/discovery/choose_and_test.py --run split_trial01 --test
     python -u candidate/discovery/choose_and_test.py --run merge_trial04 merge_trial05 merge_trial06 --test
+    python -u candidate/discovery/choose_and_test.py --run merge_trial04 --test-member
 """
 import argparse
 import ctypes
@@ -108,6 +114,8 @@ def parse_args():
     parser.add_argument("--jobs", type=int, default=JOBS, help="solutions evaluated at a time when they are scored again and "
                         "in the choice; 1 for one after another")
     parser.add_argument("--test", action="store_true")
+    parser.add_argument("--test-member", action="store_true", help="one run of a set whose rule is another run's: test its own "
+                        "found rule, once, beside the set's test and after it")
     return parser.parse_args()
 
 
@@ -527,7 +535,9 @@ def choose(options, run, table, kind):
     return summary
 
 
-def test(run, summary):
+def test(run, summary, member=False):
+    """The chosen rule of a run and the reference lines on the test brain, once. ``member``: the run is
+    of a set whose rule is another run's, and its own rule is tested beside the set's test, after it."""
     kind = summary["kind"]
     if "test" in summary:
         sys.exit(f"the rule of {run.name} was tested on {summary['test']['date']}; the test brain is used once per run")
@@ -535,14 +545,19 @@ def test(run, summary):
         sys.exit(f"{run.name} found no rule: on the brains that choose its best solution is not above the declared rule; "
                  "nothing is tested")
     group = summary.get("set")
-    if group and group["rule_of"] != run.name:
+    if member:
+        if not group or group["rule_of"] in (None, run.name):
+            sys.exit(f"{run.name} is not of a set with another run's rule: --test is its test")
+        if "test" not in json.loads((run.parent / group["rule_of"] / "summary.json").read_text()):
+            sys.exit(f"the set's rule, that of {group['rule_of']}, is not tested yet: a member is tested after it")
+    elif group and group["rule_of"] != run.name:
         sys.exit(f"{run.name} is of the set {', '.join(group['runs'])}, which is tested once, by the rule of {group['rule_of']}")
     if tuple(summary.get("score_shares", (1.0,))) != evaluator.SCORE_SHARES[kind]:
         sys.exit(f"{run.name} was chosen with another score than the evaluator's present {kind} score")
     for brain in evaluator.TEST:
         if not (evaluator.brain_folder(brain) / "truth" / "meta.json").exists():
             sys.exit(f"the test brain {brain} is not prepared: bash candidate/discovery/prepare_test_brain.sh {brain}")
-    note_use(run, "test", evaluator.TEST, [summary["chosen_step"]])
+    note_use(run, "test of a member, beside the set's test" if member else "test", evaluator.TEST, [summary["chosen_step"]])
     rows = []
     for line, (name, constants) in LINES[kind].items():
         work = test_folder(run, line)
@@ -559,7 +574,8 @@ def test(run, summary):
         sys.exit(f"the chosen rule failed on the test brain\n{evaluator.report_text(result)}")
     rows += group_rows("chosen", result, evaluator.TEST)
     summary["test"] = {"date": datetime.now().astimezone().isoformat(timespec="seconds"), "score": result["score"],
-                       "recall": result["recall"], **against_declared(kind, evaluator.TEST, work, test_folder(run, "declared"))}
+                       "recall": result["recall"], **({"beside_the_set": True} if member else {}),
+                       **against_declared(kind, evaluator.TEST, work, test_folder(run, "declared"))}
     summary["rows"] += rows
     (run / "summary.json").write_text(json.dumps(summary, indent=2))
     return summary
@@ -588,7 +604,9 @@ def markdown(summary):
     if summary.get("set"):
         members = summary["set"]
         text += [f"One of the set {', '.join(members['runs'])}, which has one rule and one test: "
-                 + (f"the rule of {members['rule_of']}." if members["rule_of"] else "no run of it found a rule."), ""]
+                 + (f"the rule of {members['rule_of']}." if members["rule_of"] else "no run of it found a rule.")
+                 + (f" This run's own rule was tested beside it on {summary['test']['date'][:10]}, for a comparison run by run; "
+                    "the set's result is that of its rule alone." if summary.get("test", {}).get("beside_the_set") else ""), ""]
     text += [f"Recall by the capsule with as many candidates kept as the declared rule produces. Search engine: "
              f"{summary['engine_words']} with {summary.get('model') or 'a language model'}. "
              f"Chosen: {summary['chosen_place']} "
@@ -704,6 +722,8 @@ def main():
         tables[run.name], kinds[run.name] = solutions(run)
         if (run / "summary.json").exists():
             summaries[run.name] = json.loads((run / "summary.json").read_text())
+    if options.test_member and (options.test or len(runs) != 1 or runs[0].name not in summaries):
+        sys.exit("--test-member takes one run that has its choice, without --test")
     if len(runs) > 1:                                    # a set that cannot be one is refused before anything is evaluated
         if len(set(kinds.values())) != 1:
             sys.exit("the runs of a set are of one kind")
@@ -715,7 +735,9 @@ def main():
     if len(runs) > 1:                                    # a set: one rule and one test
         rule_of = as_a_set(runs, summaries)
         tested = evaluator.RESULTS / "runs" / rule_of if rule_of else None
-    if options.test:
+    if options.test_member:
+        summaries[tested.name] = test(tested, summaries[tested.name], member=True)
+    elif options.test:
         if tested is None:
             sys.exit("no run of the set found a rule: nothing is tested")
         summaries[tested.name] = test(tested, summaries[tested.name])
