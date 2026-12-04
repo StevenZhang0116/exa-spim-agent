@@ -160,15 +160,6 @@ def searched_with(run):
     return score_of(json.loads(path.read_text()) if path.exists() else {})
 
 
-def shares_of(run):
-    """The shares of N at which a run's search was scored, for a run that was scored so
-    (``searched_with``); the figures of ``plot_trial.py`` read them."""
-    how, shares = searched_with(run)
-    if how != "shares":
-        sys.exit(f"{run.name} was searched by all a rule returns, not at shares of N")
-    return shares
-
-
 def credit(kind, brain, raw, whole=False):
     """``(credit, truth, length)``: per error of a brain, 1 where the candidates reach it and 0 where
     they do not, with the first N of them kept or, ``whole``, with all of them; and their number in N."""

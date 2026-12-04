@@ -714,8 +714,8 @@ found three rules that score alike on those four brains (0.70 to 0.71 by that sc
 declared rule's 0.60 and the 0.73 of the better rule of the two before); with the declared rule's
 number kept the set's rule reaches 84.1% on 794495, as the declared rule does. Since 2026-12-03 a
 merge rule is scored by the recall of all it returns less a price for the length of its list
-(the discovery README, "The task"); the two trials made with it on 2026-12-03 found rules that
-reach 90.2% and 91.5% of the sites of 794495 against 84.1%, with lists of 1.1 and 1.7 times the
+(the discovery README, "The task"); the four trials made with it on 2026-12-03 found rules that
+reach 90.2% to 95.1% of the sites of 794495 against 84.1%, with lists of 0.8 to 2.4 times the
 declared rule's length. Items 2 to 5 below are what
 stands between any of these rules and a run.
 

@@ -31,7 +31,8 @@ read the chosen rule's code.
 
 ``budget_figure`` (``figures/<run>_budget.png``). What the rules reach with another number of
 candidates: the mean recall of each group of brains when every brain keeps a share of N, the
-number the declared rule produces on it, with every rule's candidates taken in its own order. The
+number the declared rule produces on it, with every rule's candidates taken in its own order (a
+list that ends before N is drawn level from its end to N, and the figure says so). The
 axis names N as the number of candidates of the group's brains together. The second line under the
 title says what the search scored the rule with: N candidates kept, the mean of its recalls at
 the shares of N in the run's ``engine.json``, or all it returns at a price
@@ -54,7 +55,8 @@ a run on an axis of runs, with the first N of its list kept and with all it gene
 of that list under the star), the two on a scale of their own. ``--tested`` names more runs of the
 kind for panels b and c alone, whatever score they were searched with; the runs stand there in
 the order of their numbers, and a band lies behind those searched with another score than the
-figure's. Each panel names the value of N on
+figure's; with more than seven runs there the two panels grow wider, and the figure with them, so
+that a run keeps its room. Each panel names the value of N on
 its brains, from the brains' packs. A search is read from its engine's own record
 (``search_record``), so a run needs no choice or test to be drawn, and an engine needs no code
 here. The scores in panel a are the search's own and only rise along a line. The numbers behind
@@ -66,7 +68,7 @@ Run on a compute node in panda, from the repository root:
     python candidate/discovery/plot_trial.py --run split_trial01
     python candidate/discovery/plot_trial.py --progress split_trial01 split_trial02
     python candidate/discovery/plot_trial.py --progress merge_trial02 merge_trial03 --tested merge_trial04 merge_trial05 merge_trial06
-    python candidate/discovery/plot_trial.py --progress merge_trial07 merge_trial08 --tested merge_trial02 merge_trial03 merge_trial04 merge_trial05 merge_trial06
+    python candidate/discovery/plot_trial.py --progress merge_trial07 merge_trial08 merge_trial09 merge_trial10 --tested merge_trial02 merge_trial03 merge_trial04 merge_trial05 merge_trial06
 
 From other code: ``run, summary, table = load_run(name)``, then either of the first two functions;
 ``progress_figure(names, tested)`` takes the runs' names.
@@ -437,7 +439,9 @@ def budget_figure(run, summary, name, out=None):
     scored = (f"by the recall of all it returns less {value:g} for every N candidates, not by its order." if how == "price" else
               "with N candidates only, so its order before N was never what it was searched for." if cuts == ["N"] else
               f"by the mean of its recalls with {', '.join(cuts[:-1])} and {cuts[-1]} candidates kept.")
-    figure.text(0.03, 1 - 0.79 / height, f"A line ends where the rule's output ends. The search scored the found rule {scored}",
+    # a list that ends before N on every brain of a group is drawn level from its end to N, where its mark stands
+    ends = ", and no sooner than N" if any(summary[group]["budget"]["output"]["chosen"][1] < 1 for group in groups) else ""
+    figure.text(0.03, 1 - 0.79 / height, f"A line ends where the rule's output ends{ends}. The search scored the found rule {scored}",
                 color=QUIET, fontsize=9)
     legend = [("line", DECLARED, f"declared rule (heuristic), {ORDER_WORDS[kind]}"), ("line", colour, "rule found by the search")]
     if TICK[kind]:
@@ -612,10 +616,15 @@ def progress_figure(names, tested=(), out=None):
         legend_rows = math.ceil(len(handles) / columns)
         tall, below, above = 2.35, 0.47, 0.30            # inches: the panels, the room under them, their titles
         height = 0.165 * legend_rows + 0.12 + above + tall + below
-        figure = plt.figure(figsize=(7.0, height))
-        search = figure.add_axes((0.068, below / height, 0.43, tall / height))
-        test = figure.add_axes((0.563, below / height, 0.19, tall / height))
-        rest = figure.add_axes((0.778, below / height, 0.19, tall / height), sharey=test)
+        # a page's width, 7 inches, holds seven runs in a panel of the test brain; with more runs those two panels
+        # grow, and the figure with them, so that a run keeps its room and the numbers at neighbouring stars stay apart
+        page, panel = 7.0, 0.19 * 7.0
+        grow = panel * max(0.0, (len(shown) + 0.2) / 7.2 - 1)
+        width = page + 2 * grow
+        figure = plt.figure(figsize=(width, height))
+        search = figure.add_axes((0.068 * page / width, below / height, 0.43 * page / width, tall / height))
+        test = figure.add_axes((0.563 * page / width, below / height, (panel + grow) / width, tall / height))
+        rest = figure.add_axes(((0.778 * page + grow) / width, below / height, (panel + grow) / width, tall / height), sharey=test)
 
         for record in records:
             rows = record.rows

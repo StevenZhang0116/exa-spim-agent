@@ -41,8 +41,8 @@ run, the roles of the brains) is listed as deferred in
 **The discovery (2026-11-29): [discovery/](discovery/README.md).** A search engine writes
 candidate rules and an evaluator scores them by the capsule, at the number of candidates the
 declared rule produces on each brain; the search sees the four TRAIN brains among the eight, the
-other four choose among its best rules, and 794495 is the test, once per run or set. Twelve trials:
-five for split with two search engines, seven for merge. The first split trial's rule reaches 94.4%
+other four choose among its best rules, and 794495 is the test, once per run or set. Fourteen trials:
+five for split with two search engines, nine for merge. The first split trial's rule reaches 94.4%
 of the capsule's splits on the test brain against the declared rule's 84.6%, and 92.9% against
 85.8% on the four brains the search never saw, mostly by reaching unlabeled stretches longer than
 the declared rule's 80 um; read the other way, it reaches the declared rule's recall with 46% of
@@ -72,11 +72,12 @@ the declared rule's 0.60), none reaches the better rule of the two searches befo
 the test brain the set's rule has 0.82 against 0.78 by the score (an interval from zero up) and
 the declared rule's 84.1% with the declared rule's number kept. Since 2026-12-03 a merge rule is
 scored by the recall of all it returns less a price for the length of its list (the same
-section). Two searches with identical settings were made with it that day, each chosen and
-tested by itself: both found a rule (0.77 and 0.82 by that score on those four brains against
-the declared rule's 0.72), and on the test brain they reach 90.2% and 91.5% of the sites against
-84.1%, with lists of 1.1 and 1.7 times the declared rule's length; two more, of 80 programs,
-were running on 2026-12-04. The report was extended once more on 2026-12-01 (what each
+section). Four searches were made with it that day, identical but for 40 programs in two and 80
+in two, each chosen and tested by itself: all four found a rule (0.76 to 0.84 by that score on
+those four brains against the declared rule's 0.72). Two ended at a list about as long as the
+declared rule's or shorter (0.8 and 1.1 times its length on the test brain, where both reach
+90.2% of the sites against 84.1%) and two at a cover (1.7 and 2.4 times, 91.5% and 95.1%). The
+report was extended once more on 2026-12-01 (what each
 class of errors costs of the score, and what a rule won and lost against the rule it was made
 from); the merge searches had it, no split search yet. The five found split rules were then
 measured as section 4 measures the declared rule, on the four search brains
