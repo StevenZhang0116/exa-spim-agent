@@ -2,17 +2,20 @@
 
 No rule is run here. The figures are drawn from what ``choose_and_test.py`` left in the run's
 folder (``summary.json``, ``budget_curve.csv``, the chosen rule's stored output) and from
-``results/references_<kind>.csv``, for any run of either kind whose search was scored at shares
-of N. A merge search since 2026-12-03 is scored by all a rule returns at a price
-(``rule_evaluator.PRICE``): no figure is made for such a run yet, and every entry here stops for
-one (``scored_at_shares``).
+``results/references_<kind>.csv``, for any run of either kind. A merge search since 2026-12-03
+is scored by all a rule returns at a price (``rule_evaluator.PRICE``), and the summary of such a
+run counts its rule's whole list: its figures are those of any other run, with the first N of
+the list counted here from the stored output and the words changed where they would not hold
+(``price_of``).
 
 ``comparison_figure`` (``figures/<run>.png``). Every brain has three bars: the declared rule with
 all it generates (N candidates), the chosen rule with the first N of its list (what a split
 search is scored on; ``merge_trial04`` to ``06`` were scored on four lengths of the list), and
 the chosen rule with all it generates, to see what more candidates reach. The third is counted
-here from the rule's stored output (``whole_output``). A tick beside the first two marks the
-reference line named in TICK (for split, the declared family in order of the gap, N candidates).
+here from the rule's stored output (``whole_output``); for a run scored by all its rule returns
+the third is what the search scored and stands in the summary, and the second is counted here.
+A tick beside the first two marks the reference line named in TICK (for split, the declared
+family in order of the gap, N candidates).
 In each recall bar stands how many candidates it is reached with; the numbers count all
 candidates of the brain, whether the capsule can judge them or not.
 Beside a precision stands the number it is taken over, the candidates the capsule could judge.
@@ -20,7 +23,8 @@ The brains are grouped by their role: the search saw the first group, the second
 the last is the test (where the run's rule is not its set's, the group's name says that it was
 tested beside the set's test, ``choose_and_test.py --test-member``). Beside a group's name stands
 the difference of mean recall between the two rules, with the interval ``choose_and_test.py``
-computed by resampling the ground-truth neurons.
+computed by resampling the ground-truth neurons (for a run scored by all its rule returns: of the
+whole list, and then the same by the score).
 The band under the title says how the rule was found and gives the rule in a sentence. The sentence
 is not generated: it is read from ``rule_in_words.txt`` in the run's folder, written by whoever
 read the chosen rule's code.
@@ -29,9 +33,9 @@ read the chosen rule's code.
 candidates: the mean recall of each group of brains when every brain keeps a share of N, the
 number the declared rule produces on it, with every rule's candidates taken in its own order. The
 axis names N as the number of candidates of the group's brains together. The second line under the
-title says what the search scored the rule with: N candidates kept, or the mean of its recalls at
-the shares of N in the run's ``engine.json`` (``choose_and_test.shares_of``). The test brain is
-named as in the first figure.
+title says what the search scored the rule with: N candidates kept, the mean of its recalls at
+the shares of N in the run's ``engine.json``, or all it returns at a price
+(``choose_and_test.searched_with``). The test brain is named as in the first figure.
 
 ``progress_figure`` (``figures/<kind>_search_progress.png``). How the searches of several runs of
 one kind went, step by step, set the way a paper's figures are (panels a to c, one legend above
@@ -39,15 +43,18 @@ them, no title or paragraph of explanation in the figure, the face of the other 
 every solution a search wrote at the score the search was given for it (the mean recall of the
 search brains with N candidates kept; for ``merge_trial04`` to ``06`` the mean of the recalls
 with four numbers kept, and those runs have a figure of their own,
-``figures/merge_search_progress_2n.png``), in the order written, the best so far as a line, dashed
-or solid by the engine, and a star at the solution that was chosen. Panels b and c: the test brain,
+``figures/merge_search_progress_2n.png``; for a merge run since 2026-12-03 the recall of all a
+solution returns less the price of their number, in ``figures/merge_search_progress_priced.png``),
+in the order written, the best so far as a line, dashed or solid by the engine, and a star at
+the solution that was chosen. Panels b and c: the test brain,
 where a run has one solution, the chosen one, because the test brain is used once per run or set
 of runs (none when the run found no rule, or when its set has another run's rule and the run was
 not tested beside the set's test; where it was, its star is that of any other run); a star
 a run on an axis of runs, with the first N of its list kept and with all it generates (the length
 of that list under the star), the two on a scale of their own. ``--tested`` names more runs of the
-kind for panels b and c alone, whatever score they were searched with, and a band lies behind
-those searched with another score than the figure's. Each panel names the value of N on
+kind for panels b and c alone, whatever score they were searched with; the runs stand there in
+the order of their numbers, and a band lies behind those searched with another score than the
+figure's. Each panel names the value of N on
 its brains, from the brains' packs. A search is read from its engine's own record
 (``search_record``), so a run needs no choice or test to be drawn, and an engine needs no code
 here. The scores in panel a are the search's own and only rise along a line. The numbers behind
@@ -59,6 +66,7 @@ Run on a compute node in panda, from the repository root:
     python candidate/discovery/plot_trial.py --run split_trial01
     python candidate/discovery/plot_trial.py --progress split_trial01 split_trial02
     python candidate/discovery/plot_trial.py --progress merge_trial02 merge_trial03 --tested merge_trial04 merge_trial05 merge_trial06
+    python candidate/discovery/plot_trial.py --progress merge_trial07 merge_trial08 --tested merge_trial02 merge_trial03 merge_trial04 merge_trial05 merge_trial06
 
 From other code: ``run, summary, table = load_run(name)``, then either of the first two functions;
 ``progress_figure(names, tested)`` takes the runs' names.
@@ -85,17 +93,17 @@ from matplotlib.ticker import MultipleLocator
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import rule_evaluator as evaluator  # noqa: E402
-from choose_and_test import SAME, engine_of, line_folders, searched_with, shares_of, solutions  # noqa: E402
+from choose_and_test import SAME, engine_of, line_folders, score_of, searched_with, solutions  # noqa: E402
 from reference_lines import line_folder  # noqa: E402
 
 INK, QUIET, DECLARED = "#191919", "#666666", "#b4b4b4"
 # The colour of a run among the runs of its kind, taken in the order of their names, so that a run keeps
 # its colour whichever runs are drawn beside it. A fixed order of hues, not cycled: the six of the
-# Okabe-Ito palette that are neither too light nor without hue, then two of Tol's muted scheme.
+# Okabe-Ito palette that are neither too light nor without hue, then three of Tol's muted scheme.
 # Neighbours in the order stay apart under the common colour-vision deficiencies; orange and sky blue are
 # faint on white, and green and pink lie close for a deutan eye, which is why a run is also told by its
 # engine's line and by its place on the axis of runs.
-RUN_COLOURS = ("#0072B2", "#D55E00", "#009E73", "#E69F00", "#CC79A7", "#56B4E9", "#882255", "#44AA99")
+RUN_COLOURS = ("#0072B2", "#D55E00", "#009E73", "#E69F00", "#CC79A7", "#56B4E9", "#882255", "#44AA99", "#999933")
 ENGINE_DASHES = {"AIDE": (0, (3.6, 1.4))}                # the line of an engine's runs; solid for an engine not named here
 BAND = 0.07                 # how dark the band is behind the runs searched with another score than a figure's
 # How the figure of the searches is set, the way a paper's figures are: small type and thin axes with
@@ -120,12 +128,12 @@ FAMILY_WORDS = {"gap order": "the declared family without its limit of two partn
 ORDER_WORDS = {"split": "in order of the gap", "merge": "junctions first, then shaft nodes at a tip"}
 
 
-def scored_at_shares(name):
-    """Stop for a run whose search was scored by all a rule returns (merge since 2026-12-03): the
-    figures here are those of a list read at shares of N, and none is made for such a run yet."""
-    if searched_with(evaluator.RESULTS / "runs" / name)[0] == "price":
-        sys.exit(f"{name} was searched by the recall of all a rule returns less the price of their number: "
-                 "the figures of such a run are not made yet")
+def price_of(record):
+    """The price of N candidates in the score a record names (a run's summary, or what
+    ``searched_with`` gives for its search), when that score is the recall of all a rule returns less
+    a price (merge since 2026-12-03); None for a score read at shares of N."""
+    how, value = record if isinstance(record, tuple) else score_of(record)
+    return value if how == "price" else None
 
 
 def declared_at_shares(kind, shares, brains):
@@ -143,12 +151,17 @@ def declared_at_shares(kind, shares, brains):
 
 def load_run(name):
     """``(run folder, summary, table)`` of a run: the table has one row per line and brain, the
-    reference lines of ``reference_lines.py`` and the rows of the run's summary."""
-    scored_at_shares(name)
+    reference lines of ``reference_lines.py`` and the rows of the run's summary. Where a rule was
+    chosen by all it returns, the summary's rows of it are of its whole list: they are the line
+    EVERYTHING here, and the line "chosen", the first N of its list as in every other run, is
+    counted from its stored output (``whole_output``)."""
     run = evaluator.RESULTS / "runs" / name
     summary = json.loads((run / "summary.json").read_text())
     references = pd.read_csv(evaluator.RESULTS / f"references_{summary['kind']}.csv", dtype={"brain": str})
     table = pd.concat([references, pd.DataFrame(summary["rows"]).astype({"brain": str})], ignore_index=True)
+    if price_of(summary) is not None:
+        table.loc[table["line"] == "chosen", "line"] = EVERYTHING
+        table = pd.concat([table, whole_output(run, summary, whole=False)], ignore_index=True)
     return run, summary, table
 
 
@@ -196,10 +209,11 @@ def legend_row(figure, entries, left, level, height, right=0.97):
         left += indent + width + 0.04
 
 
-def whole_output(run, summary):
+def whole_output(run, summary, whole=True):
     """The chosen rule when everything it generates is kept, one row per brain (the line
     EVERYTHING). Counted here from the rule's stored output with the evaluator's own scoring, the
-    cut moved to the end of the output; no rule is run."""
+    cut moved to the end of the output; no rule is run. Without ``whole`` the cut stays at N: the
+    first N of the rule's list (the line "chosen"), for a run whose summary counts the whole list."""
     kind, rows = summary["kind"], []
     for group, brains in evaluator.GROUPS.items():
         if group not in summary:
@@ -208,9 +222,10 @@ def whole_output(run, summary):
         for brain in brains:
             folder = evaluator.brain_folder(brain)
             truth, raw = evaluator.load_truth(folder, kind), np.load(work / brain / "candidates.npy")
-            truth.kept = len(raw)                        # every candidate of the output counts
+            if whole:
+                truth.kept = len(raw)                    # every candidate of the output counts
             counts, _, _ = evaluator.score(kind, raw, folder, truth)
-            rows.append({"line": EVERYTHING, "brain": brain, **counts})
+            rows.append({"line": EVERYTHING if whole else "chosen", "brain": brain, **counts})
     return pd.DataFrame(rows)
 
 
@@ -225,7 +240,7 @@ def saved(figure, name, suffix, out, dpi=200):
 def comparison_figure(run, summary, table, name, out=None):
     """Recall and precision per brain and role, three bars a brain: the declared rule, the chosen
     rule with as many candidates kept, and the chosen rule with all it generates kept."""
-    kind = summary["kind"]
+    kind, price = summary["kind"], price_of(summary)     # a price: the rule was chosen by all it returns (``load_run``)
     if not (table["line"] == EVERYTHING).any():
         table = pd.concat([table, whole_output(run, summary)], ignore_index=True)
     sentence = textwrap.wrap((run / "rule_in_words.txt").read_text().strip(), 165)
@@ -276,7 +291,7 @@ def comparison_figure(run, summary, table, name, out=None):
     judged = shown["kept_evaluated"].sum() / shown["kept"].sum()
 
     # distances from the top of the figure, in inches
-    band_top, band_height = 1.38, 0.38 + 0.165 * len(sentence)
+    band_top, band_height = 1.38 + (0.19 if price is not None else 0), 0.38 + 0.165 * len(sentence)    # a line more on the score
     legend_at = band_top + band_height + 0.32
     axes_top = legend_at + 0.62 + (LEGEND_ROW if len(legend) > 3 else 0)        # four entries take two rows
     axes_height = UNIT * (lower - upper)
@@ -321,8 +336,12 @@ def comparison_figure(run, summary, table, name, out=None):
                 if difference and "difference" in difference:
                     figure.canvas.draw()
                     edge = ax.transData.inverted().transform(head.get_window_extent().get_points())[1, 0]
-                    ax.text(edge + 2.5, at, f"{100 * difference['difference']:+.1f} points ({100 * difference['low']:+.1f} to "
-                            f"{100 * difference['high']:+.1f})", color=INK, fontsize=9, va="center", ha="left")
+                    gain = (f"{100 * difference['difference']:+.1f} points ({100 * difference['low']:+.1f} to "
+                            f"{100 * difference['high']:+.1f})")
+                    if price is not None:                # chosen by all it returns: then the same by the score, less the price
+                        paid = difference["score_difference"]
+                        gain += f"; by the score {100 * paid['difference']:+.1f} ({100 * paid['low']:+.1f} to {100 * paid['high']:+.1f})"
+                    ax.text(edge + 2.5, at, gain, color=INK, fontsize=9, va="center", ha="left")
     figure.text(0.03, 1 - 0.33 / height, f"A {kind} rule found by a search, beside the declared rule", color=INK,
                 fontsize=13.5, fontweight="bold")
     figure.text(0.03, 1 - 0.60 / height, "Three bars a brain: the declared rule with all it generates (N candidates), the found rule "
@@ -331,8 +350,12 @@ def comparison_figure(run, summary, table, name, out=None):
                 "Errors are those the capsule counts.", color=QUIET, fontsize=9)
     figure.text(0.03, 1 - 0.98 / height, f"Precision is over the candidates the capsule could judge (the number after \"of\"): "
                 f"{judged:.1%} of those kept with N; the others lie on neurons without a tracing.", color=QUIET, fontsize=9)
-    figure.text(0.03, 1 - 1.17 / height, "Beside a group's name: mean recall of the found rule with N candidates minus the declared "
+    compared = "the found rule with N candidates" if price is None else "all the found rule returns"
+    figure.text(0.03, 1 - 1.17 / height, f"Beside a group's name: mean recall of {compared} minus the declared "
                 "rule's, with the 2.5 to 97.5 percentiles over resampled ground-truth neurons.", color=QUIET, fontsize=9)
+    if price is not None:                                # what the second number beside a group's name is
+        figure.text(0.03, 1 - 1.36 / height, f"The search scored the recall of all a rule returns less {price:g} for every N "
+                    "candidates: the second number beside a group's name is by that score.", color=QUIET, fontsize=9)
     low = 1 - (band_top + band_height) / height
     figure.add_artist(Rectangle((0.03, low), 0.94, band_height / height, transform=figure.transFigure, color=band, lw=0))
     figure.add_artist(Rectangle((0.03, low), 0.004, band_height / height, transform=figure.transFigure, color=colour, lw=0))
@@ -341,8 +364,8 @@ def comparison_figure(run, summary, table, name, out=None):
     figure.text(0.042, 1 - (band_top + 0.31) / height, "\n".join(sentence), color=INK, fontsize=8.6, va="top", linespacing=1.35)
     legend_row(figure, legend, 0.14, 1 - legend_at / height, height)
     figure.text(0.03, 0.10 / height, f"Numbers of candidate/discovery/results/runs/{name}/summary.json and "
-                f"results/references_{kind}.csv; the bars of all it generates are counted from the rule's stored output.",
-                color=QUIET, fontsize=8)
+                f"results/references_{kind}.csv; the bars of {'all it generates' if price is None else 'the first N of its list'} "
+                "are counted from the rule's stored output.", color=QUIET, fontsize=8)
     return saved(figure, name, "", out)
 
 
@@ -409,8 +432,10 @@ def budget_figure(run, summary, name, out=None):
                 fontsize=13.5, fontweight="bold")
     figure.text(0.03, 1 - 0.60 / height, "Mean recall of a group's brains when every brain keeps a share of N, the number of candidates "
                 "the declared rule produces on it. Each rule's candidates are taken in its own order.", color=QUIET, fontsize=9)
-    cuts = ["N" if share == 1 else f"{share:g} N" for share in shares_of(run)]         # what the run's search was scored at
-    scored = ("with N candidates only, so its order before N was never what it was searched for." if cuts == ["N"] else
+    how, value = searched_with(run)                      # what the run's search was scored by: a price, or shares of N
+    cuts = [] if how == "price" else ["N" if share == 1 else f"{share:g} N" for share in value]
+    scored = (f"by the recall of all it returns less {value:g} for every N candidates, not by its order." if how == "price" else
+              "with N candidates only, so its order before N was never what it was searched for." if cuts == ["N"] else
               f"by the mean of its recalls with {', '.join(cuts[:-1])} and {cuts[-1]} candidates kept.")
     figure.text(0.03, 1 - 0.79 / height, f"A line ends where the rule's output ends. The search scored the found rule {scored}",
                 color=QUIET, fontsize=9)
@@ -431,12 +456,12 @@ def search_record(name):
     for a program the search started from), ``score`` (the score on the search brains that the
     search was given for it; NaN when it failed), ``best`` (the best score so far), ``new`` (it
     set a new best) and ``again`` (it scored exactly as an earlier solution). With them the run's
-    kind, engine and minutes, the shares of N its score is made at (``shares``) and, once a rule has
+    kind, engine and minutes, the score of its search (``score``: what ``searched_with`` gives, the
+    shares of N it is made at or the price of N candidates) and, once a rule has
     been chosen from the run, the chosen solution's number, its recall with N kept on the brains
     outside the search (``outside``) and what everything it generates reaches there (``whole``: the
     recall, and the length of its list in N). ``beside``: the run's rule is not its set's, and it was
     tested beside the set's test (``choose_and_test.py --test-member``)."""
-    scored_at_shares(name)
     run = evaluator.RESULTS / "runs" / name
     table, kind = solutions(run)
     engine = engine_of(run)
@@ -460,12 +485,13 @@ def search_record(name):
     summary = json.loads((run / "summary.json").read_text()) if (run / "summary.json").exists() else {}
     done = json.loads((run / "done.json").read_text()) if (run / "done.json").exists() else {}
     budgets = {group: summary[group]["budget"] for group in ("choice", "test") if "budget" in summary.get(group, {})}
-    return SimpleNamespace(name=name, kind=kind, engine=engine.WORDS, rows=rows, minutes=done.get("minutes"), shares=shares_of(run),
+    if price_of(summary) is not None:                    # the summary's recall is of all the rule returns: its first N, from its list
+        outside = {group: budget["recall_at"]["chosen"]["1"] for group, budget in budgets.items()}
+    else:                                                # a summary from before the score could be another number has the recall with N kept as its score
+        outside = {group: summary[group].get("recall", summary[group]["score"]) for group in ("choice", "test") if group in summary}
+    return SimpleNamespace(name=name, kind=kind, engine=engine.WORDS, rows=rows, minutes=done.get("minutes"), score=searched_with(run),
                            chosen=number(summary["chosen_step"]) if "chosen_step" in summary else None,
-                           beside=bool(summary.get("test", {}).get("beside_the_set")),
-                           # a summary from before the score could be another number has the recall with N kept as its score
-                           outside={group: summary[group].get("recall", summary[group]["score"])
-                                    for group in ("choice", "test") if group in summary},
+                           beside=bool(summary.get("test", {}).get("beside_the_set")), outside=outside,
                            whole={group: (budget["recall_of_output"]["chosen"], budget["output"]["chosen"][0])
                                   for group, budget in budgets.items()})
 
@@ -480,22 +506,27 @@ def progress_figure(names, tested=(), out=None):
     value of N on its brains. Prints the numbers behind the figure as a table.
 
     The runs of a figure are searched with one score. Where that is not the recall with N kept, panel a
-    is the score, panels b and c stay recall, and the figure has a name of its own
-    (``figures/<kind>_search_progress_<largest share>n.png``), beside that of the runs scored with N kept.
+    is the score, panels b and c stay recall, and the figure has a name of its own, beside that of the
+    runs scored with N kept: ``figures/<kind>_search_progress_<largest share>n.png`` for a score read at
+    several shares of N, ``figures/<kind>_search_progress_priced.png`` for the recall of all a rule
+    returns less a price.
 
     ``tested``: more runs of the kind for panels b and c alone, whatever score they were searched with:
-    their chosen rules on the test brain beside those of ``names``. A band lies behind the runs searched
+    their chosen rules on the test brain beside those of ``names``, all in the order of their numbers. A
+    band lies behind the runs searched
     with another score than the figure's. A run whose rule is not its set's, tested beside the set's
     test, has a star like any other run; the table that is printed says which runs those are."""
     records = [search_record(name) for name in names]
-    shown = records + [search_record(name) for name in tested if name not in names]        # those of panels b and c
+    shown = sorted(records + [search_record(name) for name in tested if name not in names],
+                   key=lambda record: record.name)                                         # those of panels b and c
     kind = records[0].kind
     if any(record.kind != kind for record in shown):
         sys.exit("the runs are not of one kind")
-    shares = records[0].shares
-    if any(record.shares != shares for record in records):
+    score = records[0].score
+    if any(record.score != score for record in records):
         sys.exit("the runs were not searched with one score: draw those of each score in a figure of their own")
-    at_n = shares == (1.0,)
+    at_n, price = score == ("shares", (1.0,)), price_of(score)
+    shares = () if price is not None else score[1]
     known = sorted(path.name for path in (evaluator.RESULTS / "runs").iterdir() if path.is_dir() and path.name.startswith(f"{kind}_"))
     known += [record.name for record in shown if record.name not in known]
     slots = {record.name: known.index(record.name) for record in shown}
@@ -547,7 +578,9 @@ def progress_figure(names, tested=(), out=None):
         return found.group() if found else record.name
 
     (declared, kept), (declared_test, kept_test) = declared_on(evaluator.SEARCH), declared_on(evaluator.TEST)
-    if not at_n:                                         # panel a is the score: the declared rule's, from its stored list
+    if price is not None:                                # panel a is the score: the declared rule returns N on every brain, and pays for N
+        declared -= 100 * price
+    elif not at_n:                                       # panel a is the score: the declared rule's, from its stored list
         declared = 100 * declared_at_shares(kind, shares, evaluator.SEARCH)
     longest = max(int(record.rows["number"].max()) for record in records)
     top = max(100 * record.rows["best"].max() for record in records)
@@ -560,7 +593,7 @@ def progress_figure(names, tested=(), out=None):
 
     bands = []                                           # the places, on the axis of runs, of those searched with another score
     for place, record in enumerate(shown):
-        if record.shares != shares:
+        if record.score != score:
             if bands and bands[-1][1] == place - 1:
                 bands[-1][1] = place
             else:
@@ -597,7 +630,9 @@ def progress_figure(names, tested=(), out=None):
         # the value of N stands over the declared rule's line: N is the number of candidates that rule produces on a brain
         # and, where the score is not the recall with N kept, what it is: the figure has no other words for it
         cuts = ", ".join("$N$" if share == 1 else f"{share:g}$N$" for share in shares)
-        search.annotate(n_words(kept) if at_n else f"score: mean recall of the first {cuts}\n{n_words(kept)}", (1, declared),
+        search.annotate(n_words(kept) if at_n else
+                        f"score: recall of all returned, less {100 * price:g} points per $N$\n{n_words(kept)}" if price is not None else
+                        f"score: mean recall of the first {cuts}\n{n_words(kept)}", (1, declared),
                         xytext=(-3, 3.5), xycoords=("axes fraction", "data"), textcoords="offset points", ha="right", va="bottom",
                         fontsize=6.2, color=QUIET, style="italic", linespacing=1.35)
         search.set_xlim(-0.02 * longest, 1.02 * longest)
@@ -673,12 +708,15 @@ def progress_figure(names, tested=(), out=None):
             mine = written(record)
             marks = [f"{100 * mine['best'].iloc[min(len(mine), count) - 1]:.2f}% after {min(len(mine), count)}"
                      for count in sorted({max(1, len(mine) // 4), max(1, len(mine) // 2), max(1, 3 * len(mine) // 4), len(mine)})]
+            other = (f"the recall of all a rule returns less {price_of(record.score):g} for every N" if price_of(record.score) is not None
+                     else f"the mean recall at {record.score[1]} of N")
             print("; ".join(part for part in words(record) if part)
-                  + ("" if record in records else f" (panels b and c alone; searched by the mean recall at {record.shares} of N)")
+                  + ("" if record in records else f" (panels b and c alone; searched by {other})")
                   + ("; tested beside its set's test" if record.beside else "") + "\n    best so far: " + ", ".join(marks))
             if "test" in record.whole:
                 print(f"    all it generates on the test brain: {100 * record.whole['test'][0]:.2f}% with {record.whole['test'][1]:.2f} N")
-        return saved(figure, kind, "_search_progress" + ("" if at_n else f"_{max(shares):g}n"), out, dpi=300)
+        return saved(figure, kind, "_search_progress" + ("" if at_n else "_priced" if price is not None else f"_{max(shares):g}n"),
+                     out, dpi=300)
 
 
 def main():
