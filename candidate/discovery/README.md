@@ -63,8 +63,10 @@ a search is told after an evaluation", "Procedure"); then two merge searches wit
 a node each, with "the complete process" and the figures (`merge_trial07` and `merge_trial08`),
 and, while those ran, two more of the same setting with 80 programs (`merge_trial09` and
 `merge_trial10`), with their figures once they had ended. On 2026-12-04, by a plan of that day:
-the search brains cut at the nodes of the rule of `merge_trial10` and judged by the capsule (the
-section of those runs).
+the search brains cut at the nodes of the rule of `merge_trial10` and judged by the capsule; and,
+at the user's word, three counts from an evaluation of the results the user had asked for that
+day: where the sites lie that the declared merge rule misses, how the four searches went, and
+what share of a graph N is (all in the section of those runs).
 
 ## The task
 
@@ -2151,7 +2153,20 @@ figure is level from the end of the list to N.
   includes zero. The rules of `merge_trial07` and `merge_trial09` reach 74 of the 82, each with
   all it returns (1.13 and 0.78 N). One site is 0.012 of that brain's recall, and the sites the
   four leave there are not all out of reach of a list: the rule of `merge_trial02` reaches 80 of
-  the 82 with 6.0 N.
+  the 82 with 6.0 N. Read in its own order, which these searches were not scored on, the first
+  0.75 N of the list of `merge_trial10` reaches 0.9004, 0.8478 and 0.9146 of the sites on the
+  three groups, against 0.8708, 0.8039 and 0.9024 for all that `merge_trial09` returns (0.74,
+  0.81 and 0.78 N): at about the short list's length the cover reaches more on each group (one
+  site on the test brain; no interval was made for these).
+* **N is a smaller share of a graph on the brains of the `segment_09` model** (2026-12-04, from
+  the packs' `meta.json` and the runs' summaries). N, the declared rule's number of candidates
+  and the unit of the price, is 1.36% to 1.74% of a graph's nodes on 754610, 754612, 754613,
+  794491 and 794493, and 0.42% to 0.65% on 802449, 789202, 841260 and 794495, whose
+  segmentation is the denoised `segment_09` model and of which the searches saw the first.
+  Those four are the brains on which the list of `merge_trial10` reaches its cap: 2.38 N is
+  1.0% to 1.6% of their nodes and reaches 441 of their 462 sites, and on the other five the
+  list is 1.19 to 1.80 N, 2.1% to 2.5% of the nodes, and reaches all 375. By brain and with all
+  it returns, each of the four rules reaches more sites than the declared rule on all nine.
 * **Beside the earlier merge runs on the test brain** (panels b and c of the figure above; the
   runs behind the band were searched with other scores). With the first N of a list the nine
   rules reach 85.4%, 91.5%, 84.1%, 89.0%, 84.1%, 90.2%, 91.5%, 90.2% and 93.9% of its sites, the
@@ -2159,6 +2174,31 @@ figure is level from the end of the list to N.
   90.2% and 95.1%, from lists of 6.0, 3.8, 2.0, 4.4, 3.0, 1.1, 1.7, 0.8 and 2.4 N. Three of the
   four rules of this section have the shortest lists of the nine, and the fourth reaches the
   most of the nine with its first N. This describes the runs; it chooses nothing.
+* **The sites to win lie on paths with no tip of another segment near** (2026-12-04; the four
+  search brains, from the stored lists of the chosen rules and the table of reach, no rule run;
+  a count made once, its script is not in the repository). A site is at a branch point or on a
+  path, and for a site on a path the nearest tip of another segment to a node in its reach is
+  within 20 um (the gap of the declared rule's nodes at a tip), at 20 to 60 um, or farther.
+  Sites reached by all a rule returns, with the mean length of its list:
+
+  | | at a branch point | on a path, a tip within 20 um | a tip at 20 to 60 um | no tip within 60 um | all |
+  |---|---:|---:|---:|---:|---:|
+  | sites | 134 | 73 | 19 | 36 | 262 |
+  | declared rule | 130 | 68 | 2 | 0 | 200 |
+  | `merge_trial09`, 0.74 N | 134 | 69 | 6 | 7 | 216 |
+  | `merge_trial07`, 1.03 N | 134 | 70 | 8 | 7 | 219 |
+  | `merge_trial08`, 1.65 N | 134 | 72 | 11 | 13 | 230 |
+  | `merge_trial10`, 1.86 N | 134 | 73 | 17 | 35 | 259 |
+  | for comparison: `merge_trial03`, 2.78 N | 134 | 72 | 14 | 15 | 235 |
+
+  Of the 62 sites the declared rule misses, 53 are on a path with no tip within 20 um: there
+  are 55 such sites, 41 of them in 802449, and the declared rule reaches 2. Every found rule of
+  the table reaches all the branch points, and the four of this section differ in those 55, of
+  which they reach 13, 15, 24 and 52 in the table's order. `merge_trial10` does it with nodes
+  along the paths: 52% of what it returns on these brains are path nodes with no tip of another
+  segment within 60 um, and 27% path nodes with one at 20 to 60 um. It loses none of the
+  declared rule's 200 sites, nor do `merge_trial07` and `merge_trial09`; `merge_trial08` loses
+  one.
 * **Cut at the nodes of `merge_trial10`, the merges are gone** (2026-12-04, a plan the user
   approved; `replay_cuts.py --run merge_trial10`, on the four search brains, no rule run). The
   score counts a site as reached by the nodes of a table that was measured with cuts at the
@@ -2192,6 +2232,18 @@ figure is level from the end of the list to N.
   them (57 and 76). On the brains that choose the two runs of 80 are 0.08 apart and the two of
   40 are 0.05 apart, each pair with one rule of each kind, so these four runs do not say what
   the longer search is worth.
+* **After its first ten programs a search mostly shortened its list** (2026-12-04, from the
+  engine's record of every program on the search brains; the best program so far by the
+  score). After ten programs the best of `merge_trial10` reached 99.85% of the sites with
+  2.38 N, and the seventy that followed took the list to 1.86 N at 99.54%. In `merge_trial09`
+  the best after ten had 87.08% with 0.93 N and the best of the search 86.93% with 0.68 N (the
+  chosen program 57: 87.08%, 0.74 N). `merge_trial08` went from 93.52% with 2.03 N to 94.44%
+  with 1.65 N, and `merge_trial07` from 85.15% with 1.17 N to 88.41% with 0.89 N in the best of
+  its search (the chosen program 31: 88.87%, 1.03 N). So what followed the first ten programs
+  took about a fifth to a quarter off each list, and moved the recall by less than a point but
+  for `merge_trial07`, whose 3.3 points were there by its program 14. The two that cover had a
+  list of 1.4 N or more by their eighth and their first program, and no program of the other
+  two ever returned one: by its tenth program each search had the kind of list it ended with.
 * **The searches.** Best on the search brains after 10, 20, 30 and 40 programs of
   `merge_trial07` and `merge_trial08`: 0.7928, 0.8253, 0.8256, 0.8396; and 0.8339, 0.8604,
   0.8604, 0.8620 (the declared rule 0.7666). 12, 7, 21 and 26 programs set a new best, and 7, 6,
@@ -2201,8 +2253,8 @@ figure is level from the end of the list to N.
   2 h 3 min, 3 h 8 min, 3 h 55 min and 6 h 22 min; 12.00, 16.00, 26.26 and 34.35 USD by the
   engine's accounting.
 * **Not shown**: what the score, the report and the price are each worth (one price was used,
-  0.05, and score and report changed together); what each part of a rule is worth; which of the
-  two kinds a search ends at, and why; the same cuts at the nodes of the three other rules, or
+  0.05, and score and report changed together); what each part of a rule is worth; why a search
+  takes to the one kind or the other; the same cuts at the nodes of the three other rules, or
   on a brain outside the search; that the candidates gained are of use to a policy, for which a
   cover of 1.7 to 1.9 N with half the declared rule's precision (0.8% against 1.6% of the judged
   candidates on the brains that choose, for both covers) is a harder list to rank. 794495 has
