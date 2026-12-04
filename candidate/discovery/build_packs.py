@@ -11,8 +11,8 @@ load in seconds:
   ``candidate/merge_reach.py``), ``evaluated_segments.txt`` (the segments the capsule evaluated),
   ``declared_merge.npy`` and ``declared_split.npy`` (the candidates of the declared rules, as
   ``enumerate_candidates.py`` stored them) and ``meta.json`` (how many candidates the declared
-  rule produces, which is the number a rule's candidates are cut at, what it reaches, and what
-  the folder was made from).
+  rule produces, N: the number a split rule's candidates are cut at and the unit the length of a
+  merge rule's list is priced in; what it reaches, and what the folder was made from).
 
 Everything is read from the brain's cache and from its folder of ``candidate/results/`` (steps 1,
 2 and 4 of ``candidate/README.md``); nothing is enumerated or evaluated again. The search brains

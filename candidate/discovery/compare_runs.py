@@ -20,6 +20,10 @@ have:
 On the brains that choose and on the test brain this describes two finished runs. Choosing
 between runs by it would make those brains part of a search.
 
+The runs are those whose rule was chosen with N kept or at shares of N. A merge run since
+2026-12-03 is chosen by all its rule returns (``rule_evaluator.PRICE``), its summary counts the
+whole list, and the script stops for one: that comparison is not made yet.
+
 Run on a compute node in panda, from the repository root (prints Markdown):
 
     python candidate/discovery/compare_runs.py split_trial01 split_trial02
@@ -34,7 +38,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import rule_evaluator as evaluator  # noqa: E402
-from choose_and_test import DRAWS, GROUP_WORDS, WORK  # noqa: E402
+from choose_and_test import DRAWS, GROUP_WORDS, WORK, score_of  # noqa: E402
 
 SAME = 1e-9                 # a difference to the declared rule computed here and the one in a run's summary
 
@@ -47,6 +51,10 @@ def compare(first, second):
     kind = summaries[first]["kind"]
     if summaries[second]["kind"] != kind:
         sys.exit("the two runs are not of one kind")
+    for name, summary in summaries.items():              # a summary's counts are then those of a whole list, not of its first N
+        if score_of(summary)[0] == "price":
+            sys.exit(f"{name} was chosen by the recall of all a rule returns less the price of their number (merge since "
+                     "2026-12-03): the comparison here is of rules with N candidates kept and is not made for such a run yet")
     lines = ("declared", *names)
     chosen = {name: {row["brain"]: row for row in summary["rows"] if row["line"] == "chosen"} for name, summary in summaries.items()}
     out = {"kind": kind, "runs": list(names), "groups": {},

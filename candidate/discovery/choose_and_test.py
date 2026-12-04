@@ -12,8 +12,10 @@ reported. Here, from the code of the solutions, whichever engine wrote them:
    new score is the one used.
 2. **Chosen.** They are run on the four brains that choose, which the search never saw. The
    declared rule takes part, from its stored candidates: the run's rule is the solution with the
-   highest score there among those that reach no less than the declared rule with N candidates
-   kept, and the run has found a rule when that solution also scores above the declared rule.
+   highest score there among those that reach no less than the declared rule with the candidates
+   that are kept (the first N; for merge all a rule returns, so that a shorter list that reaches
+   less does not win by its price), and the run has found a rule when that solution also scores
+   above the declared rule.
    When it has not, the summary says so first, the best-scoring solution is kept for the record
    and nothing is tested. The chosen solution's recall is set beside the reference lines of
    ``reference_lines.py``, with an interval of the difference to the declared rule (the
@@ -33,11 +35,13 @@ once and after the set's own test: for a comparison run by run with runs that we
 by themselves. The set's rule and result stay those of the run named; the member's summary
 (``test.beside_the_set``) and the log of hidden use say that its test stands beside the set's.
 
-The score is the evaluator's (``rule_evaluator.SCORE_SHARES``): for split the recall with N kept,
-for merge the mean of the recalls with four numbers kept. The tables of recall and the interval
-are with N kept for both kinds; where the score is another number the summary gives it as well,
-with an interval of its own. A run is chosen with the score it was searched with (the shares of N
-in its ``engine.json``; a run without them was scored with N kept).
+The score is the evaluator's: for split the recall with N kept, for merge the recall of all a
+rule returns less the price of their number (``rule_evaluator.PRICE``). The tables of recall and
+the interval are of the candidates that are kept, the first N or all of them; where the score is
+another number the summary gives it as well, with an interval of its own. A run is chosen with
+the score it was searched with (``searched_with``: the entry of its ``engine.json``), and one
+searched with another score than the evaluator's present one is refused. ``markdown`` still
+writes the summaries of the runs chosen with the earlier merge scores as they were written.
 
 For each group of brains the summary also says what the chosen rule and the declared rule leave
 without a candidate by class of error, how many kept candidates the two share and, for split, how
@@ -48,7 +52,8 @@ stored output of every line is in the line's own order of priority, so its recal
 read from it and no rule is run: the recall of each line at shares of the declared rule's number
 (``budget_curve.csv``), and the share at which the chosen rule reaches the declared rule's recall.
 A split rule was searched for the cut at the declared rule's number only, so its order before
-that cut was never what the search was scored on; a merge rule is scored on four cuts.
+that cut was never what the search was scored on; the order of a merge rule's list is not scored
+at all, and what is read along it describes the list.
 
 Written to the run's folder: ``chosen_rule.py``, ``summary.json``, ``summary.md`` and
 ``budget_curve.csv``. Every run of a search's rules on the brains that choose and on the test
@@ -139,35 +144,51 @@ def note_use(run, what, brains, steps):
                   f"brains {','.join(brains)}\tsolutions of steps {','.join(map(str, steps))}\n")
 
 
-def shares_of(run):
-    """The shares of N a run's search was scored at (``engine.json``; a run from before the entry was
-    scored with N kept)."""
+def score_of(record):
+    """The score a record names (a run's ``engine.json``, or a summary): ``("price", p)``, the recall
+    of all a rule returns less p for every N candidates, or ``("shares", shares)``, the mean of the
+    recalls with those shares of N kept. A record from before the entry was scored with N kept."""
+    if "score" in record:
+        return "price", float(record["score"]["price"])
+    return "shares", tuple(record.get("score_shares", (1.0,)))
+
+
+def searched_with(run):
+    """The score a run's search had (``score_of`` its ``engine.json``; a run from before engines could
+    be chosen has no such file and was scored with N kept)."""
     path = run / "engine.json"
-    return tuple((json.loads(path.read_text()) if path.exists() else {}).get("score_shares", (1.0,)))
+    return score_of(json.loads(path.read_text()) if path.exists() else {})
 
 
-def credit(kind, brain, raw, shares):
-    """``(credit, truth)``: per error of a brain, the share of ``shares`` of N at which the candidates
-    reach it. With N alone that is 1 for an error reached and 0 for one that is not."""
+def shares_of(run):
+    """The shares of N at which a run's search was scored, for a run that was scored so
+    (``searched_with``); the figures of ``plot_trial.py`` read them."""
+    how, shares = searched_with(run)
+    if how != "shares":
+        sys.exit(f"{run.name} was searched by all a rule returns, not at shares of N")
+    return shares
+
+
+def credit(kind, brain, raw, whole=False):
+    """``(credit, truth, length)``: per error of a brain, 1 where the candidates reach it and 0 where
+    they do not, with the first N of them kept or, ``whole``, with all of them; and their number in N."""
     folder = evaluator.brain_folder(brain)
     truth = evaluator.load_truth(folder, kind)
-    rank, _ = evaluator.first_reach(kind, raw, folder, truth)
-    return np.mean([rank <= np.floor(share * truth.kept + 1e-9) for share in shares], axis=0), truth
+    rank, size = evaluator.first_reach(kind, raw, folder, truth)
+    return (np.isfinite(rank) if whole else rank <= truth.kept).astype(float), truth, size / truth.kept
 
 
-def difference(kind, brains, work, shares=(1.0,), declared_in=None):
+def difference(kind, brains, work, whole=False):
     """Mean recall of the rule in ``work`` minus that of the declared rule over ``brains``, with the
     2.5 and 97.5 percentiles of the difference when each brain's ground-truth neurons are resampled.
-    With other ``shares`` of N than N alone, the same for the mean of the recalls at those shares;
-    the order of the declared rule's list then counts, and ``declared_in`` is the folder that holds
-    it as its rule file returns it (``<brain>/candidates.npy``). Without one the candidates of the
-    brain's pack are read: the same candidates, in another order."""
-    rng, per_brain = np.random.default_rng(0), []
+    The rule's recall is that of its first N candidates or, ``whole``, of all it returns; ``length``
+    is then the mean number of its candidates, in N. The declared rule returns N on every brain."""
+    rng, per_brain, lengths = np.random.default_rng(0), [], []
     for brain in brains:
         folder = evaluator.brain_folder(brain)
-        mine, truth = credit(kind, brain, np.load(work / brain / "candidates.npy"), shares)
-        stored = declared_in / brain / "candidates.npy" if declared_in else folder / "truth" / f"declared_{kind}.npy"
-        declared, _ = credit(kind, brain, np.load(stored), shares)
+        mine, truth, length = credit(kind, brain, np.load(work / brain / "candidates.npy"), whole)
+        declared, _, _ = credit(kind, brain, np.load(folder / "truth" / f"declared_{kind}.npy"))
+        lengths.append(length)
         neurons, index = np.unique(truth.errors["neuron"].to_numpy(), return_inverse=True)
         per_brain.append(np.stack([np.bincount(index, minlength=len(neurons)),
                                    np.bincount(index, weights=mine, minlength=len(neurons)),
@@ -178,16 +199,19 @@ def difference(kind, brains, work, shares=(1.0,), declared_in=None):
     observed = mean_difference([np.arange(table.shape[1]) for table in per_brain])
     draws = [mean_difference([rng.integers(0, table.shape[1], table.shape[1]) for table in per_brain]) for _ in range(DRAWS)]
     return {"difference": observed, "low": float(np.percentile(draws, 2.5)), "high": float(np.percentile(draws, 97.5)),
-            "neurons": int(sum(table.shape[1] for table in per_brain))}
+            "neurons": int(sum(table.shape[1] for table in per_brain)), **({"length": float(np.mean(lengths))} if whole else {})}
 
 
-def against_declared(kind, brains, work, declared_in):
-    """The rule in ``work`` against the declared rule on ``brains``: ``difference`` with N kept and, for a
-    kind whose score is another number, the same for the score (``score_difference``), the declared
-    rule's list read from ``declared_in``."""
-    out = difference(kind, brains, work)
-    if evaluator.SCORE_SHARES[kind] != (1.0,):
-        out["score_difference"] = difference(kind, brains, work, evaluator.SCORE_SHARES[kind], declared_in)
+def against_declared(kind, brains, work):
+    """The rule in ``work`` against the declared rule on ``brains``. A kind scored with N kept:
+    ``difference``. A kind scored by all a rule returns: ``difference`` of the whole list and, as
+    ``score_difference``, the same less the price of what the rule returns beyond the declared rule's
+    N. A list's length does not change when neurons are resampled, so the interval moves with it."""
+    if kind not in evaluator.PRICE:
+        return difference(kind, brains, work)
+    out = difference(kind, brains, work, whole=True)
+    paid = evaluator.PRICE[kind] * (out["length"] - 1.0)
+    out["score_difference"] = {**{key: out[key] - paid for key in ("difference", "low", "high")}, "neurons": out["neurons"]}
     return out
 
 
@@ -201,10 +225,11 @@ def node_distance(raw, arrays, kept):
     return np.linalg.norm(arrays["xyz"][rows[:, 0]].astype(float) - arrays["xyz"][rows[:, 1]].astype(float), axis=1)
 
 
-def described(kind, brains, work):
+def described(kind, brains, work, whole=False):
     """How the rule in ``work`` and the declared rule differ on ``brains`` beyond recall: the errors
     each leaves without a candidate by class, how many kept candidates the two share and, for split,
-    the distance between the two nodes of a kept candidate (median, 90th and 99th percentile, um)."""
+    the distance between the two nodes of a kept candidate (median, 90th and 99th percentile, um).
+    The rule's kept candidates are its first N or, ``whole``, all it returns."""
     missed, distance, kept, shared, errors = {"chosen": {}, "declared": {}}, {"chosen": [], "declared": []}, 0, 0, 0
     for brain in brains:
         folder = evaluator.brain_folder(brain)
@@ -214,7 +239,7 @@ def described(kind, brains, work):
         sets = {}
         for name, path in (("chosen", work / brain / "candidates.npy"), ("declared", folder / "truth" / f"declared_{kind}.npy")):
             raw = np.load(path)
-            _, reached, mine = evaluator.score(kind, raw, folder, truth, arrays)
+            _, reached, mine = evaluator.score(kind, raw, folder, truth, arrays, whole and name == "chosen")
             for label, (lost, total) in evaluator.missed_by_class(kind, truth, reached).items():
                 before = missed[name].get(label, (0, 0))
                 missed[name][label] = (before[0] + lost, before[1] + total)
@@ -312,11 +337,11 @@ def kept_at(budget, share):
 def describe_groups(run, summary):
     """Give every group of the summary its ``described`` and its ``by_budget``, computed each time from
     the stored candidates, and write the recall by the share of N kept as ``budget_curve.csv``."""
-    curves = []
+    curves, whole = [], score_of(summary)[0] == "price"  # a rule chosen by all it returns is described by all of it
     for name in WORK:
         if name in summary:
             folders = line_folders(run, summary, name)
-            summary[name].update(described(summary["kind"], evaluator.GROUPS[name], folders["chosen"]))
+            summary[name].update(described(summary["kind"], evaluator.GROUPS[name], folders["chosen"], whole))
             summary[name]["budget"], table = by_budget(summary["kind"], evaluator.GROUPS[name], folders)
             curves.append(table.assign(group=name))
     (run / "summary.json").write_text(json.dumps(summary, indent=2))
@@ -417,10 +442,11 @@ def new_bests(table, most):
 def chosen_of(entries, declared):
     """``(the entry chosen, whether a rule is found)`` among the solutions that ran on the brains that
     choose. An entry holds ``step``, ``choice`` (its score there) and ``choice_recall`` (its mean recall
-    there with N kept); ``declared`` is the declared rule's ``(score, recall)`` there. The rule is the
-    highest-scoring solution among those that reach no less than the declared rule with N kept, the
-    earlier of two that score alike, and it is found when it also scores above the declared rule.
-    When no solution is level with the declared rule at N, the highest-scoring one is the entry."""
+    there with the candidates that are kept: the first N, or for a kind scored by all a rule returns
+    all of them); ``declared`` is the declared rule's ``(score, recall)`` there. The rule is the
+    highest-scoring solution among those that reach no less than the declared rule, the earlier of
+    two that score alike, and it is found when it also scores above the declared rule. When no
+    solution reaches as much as the declared rule, the highest-scoring one is the entry."""
     level = [entry for entry in entries if entry["choice_recall"] >= declared[1] - SAME]
     chosen = max(level or entries, key=lambda entry: (entry["choice"], -entry["step"]))
     return chosen, bool(level) and chosen["choice"] > declared[0] + SAME
@@ -459,9 +485,9 @@ def as_a_set(runs, summaries):
 
 
 def choose(options, run, table, kind):
-    if shares_of(run) != evaluator.SCORE_SHARES[kind]:
-        sys.exit(f"{run.name} was searched with another score than the evaluator's present {kind} score (shares of N "
-                 f"{shares_of(run)}, now {evaluator.SCORE_SHARES[kind]}): its recorded scores are not this score's")
+    if searched_with(run) != score_of(evaluator.score_entry(kind)):
+        sys.exit(f"{run.name} was searched with another score than the evaluator's present {kind} score "
+                 f"({searched_with(run)}, now {score_of(evaluator.score_entry(kind))}): its recorded scores are not this score's")
     steps = new_bests(table, options.top)
     if not steps:
         sys.exit("the run has no working solution")
@@ -517,16 +543,16 @@ def choose(options, run, table, kind):
         "search_minutes": done["done.json"].get("minutes"),
         "solutions": int(len(table)), "failed": int(table["failed"].sum()),
         "jobs": options.jobs, "again_by_itself": alone,
-        "score_shares": list(evaluator.SCORE_SHARES[kind]),
+        **evaluator.score_entry(kind),
         "found": found, "declared_on_choice": {"score": declared[0], "recall": declared[1]},
         "rescored": [{key: entry[key] for key in ("step", "recorded", "search", "same")} for entry in rescored],
         "finalists": [{key: entry[key] for key in ("step", "search", "choice", "choice_recall")} for entry in finalists],
         "chosen_step": chosen["step"],
         "chosen_plan": table.loc[table["step"] == chosen["step"], "plan"].iloc[0],
         "search": {"score": chosen["search"], "recall": chosen["result"]["recall"], **against_declared(
-            kind, evaluator.SEARCH, run / WORK["search"].format(step=chosen["step"]), line_folder(kind, "declared"))},
+            kind, evaluator.SEARCH, run / WORK["search"].format(step=chosen["step"]))},
         "choice": {"score": chosen["choice"], "recall": chosen["choice_recall"], **against_declared(
-            kind, evaluator.CHOICE, run / WORK["choice"].format(step=chosen["step"]), line_folder(kind, "declared"))},
+            kind, evaluator.CHOICE, run / WORK["choice"].format(step=chosen["step"]))},
         "rows": rows}
     (run / "summary.json").write_text(json.dumps(summary, indent=2))
     for folder in [*(run / "rescored").iterdir(), *(run / "choice").iterdir()]:      # keep the chosen rule's candidates only
@@ -552,7 +578,7 @@ def test(run, summary, member=False):
             sys.exit(f"the set's rule, that of {group['rule_of']}, is not tested yet: a member is tested after it")
     elif group and group["rule_of"] != run.name:
         sys.exit(f"{run.name} is of the set {', '.join(group['runs'])}, which is tested once, by the rule of {group['rule_of']}")
-    if tuple(summary.get("score_shares", (1.0,))) != evaluator.SCORE_SHARES[kind]:
+    if score_of(summary) != score_of(evaluator.score_entry(kind)):
         sys.exit(f"{run.name} was chosen with another score than the evaluator's present {kind} score")
     for brain in evaluator.TEST:
         if not (evaluator.brain_folder(brain) / "truth" / "meta.json").exists():
@@ -562,7 +588,7 @@ def test(run, summary, member=False):
     for line, (name, constants) in LINES[kind].items():
         work = test_folder(run, line)
         result = evaluator.evaluate(with_constants((RULES / name).read_text(), constants), kind, evaluator.TEST, work,
-                                    memory_gb=MEMORY_GB)
+                                    memory_gb=MEMORY_GB, at_n=True)      # a reference line is N candidates
         if result["score"] is None:
             sys.exit(f"{line} failed on the test brain\n{evaluator.report_text(result)}")
         if line == "declared" and not all(same_as_stored(kind, brain, work)[0] for brain in evaluator.TEST):
@@ -575,7 +601,7 @@ def test(run, summary, member=False):
     rows += group_rows("chosen", result, evaluator.TEST)
     summary["test"] = {"date": datetime.now().astimezone().isoformat(timespec="seconds"), "score": result["score"],
                        "recall": result["recall"], **({"beside_the_set": True} if member else {}),
-                       **against_declared(kind, evaluator.TEST, work, test_folder(run, "declared"))}
+                       **against_declared(kind, evaluator.TEST, work)}
     summary["rows"] += rows
     (run / "summary.json").write_text(json.dumps(summary, indent=2))
     return summary
@@ -589,17 +615,21 @@ def markdown(summary):
     group = {brain: name for name, members in evaluator.GROUPS.items() for brain in members}
     rows["group"] = rows["brain"].map(group)
     lines_in_order = list(dict.fromkeys(rows["line"]))
-    shares = tuple(summary.get("score_shares", (1.0,)))
+    how, value = score_of(summary)                       # the score the run was chosen with
+    priced = how == "price"                              # the recall of all a rule returns less ``price`` for every N candidates
+    shares, price = (() if priced else value), (value if priced else None)
     at_n = shares == (1.0,)                              # the run's score is the recall with N kept
     cuts = ["N" if share == 1 else f"{share:g} N" for share in shares]
+    kept_words = "with all they return" if priced else "with N kept"
     text = [f"# {summary['run']}: the chosen {kind} rule against the reference lines", ""]
     if "found" in summary:                               # a summary from before the declared rule took part has no verdict
         theirs, ours = summary["declared_on_choice"], summary["choice"]
         text += [("**A rule is found.**" if summary["found"] else "**No rule is found.**")
                  + f" On the brains that choose the chosen solution scores {ours['score']:.4f} and the declared rule "
-                 f"{theirs['score']:.4f}" + ("" if at_n else f"; with N kept they reach {ours['recall']:.4f} and "
+                 f"{theirs['score']:.4f}" + ("" if at_n else f"; {kept_words} they reach {ours['recall']:.4f} and "
                                              f"{theirs['recall']:.4f}")
-                 + ". A rule is found when it scores above the declared rule" + ("" if at_n else " and reaches no less with N kept")
+                 + ". A rule is found when it scores above the declared rule"
+                 + ("" if at_n else " and reaches no less" if priced else " and reaches no less with N kept")
                  + f"; {len(summary['finalists'])} solutions of the search went to the choice.", ""]
     if summary.get("set"):
         members = summary["set"]
@@ -607,8 +637,9 @@ def markdown(summary):
                  + (f"the rule of {members['rule_of']}." if members["rule_of"] else "no run of it found a rule.")
                  + (f" This run's own rule was tested beside it on {summary['test']['date'][:10]}, for a comparison run by run; "
                     "the set's result is that of its rule alone." if summary.get("test", {}).get("beside_the_set") else ""), ""]
-    text += [f"Recall by the capsule with as many candidates kept as the declared rule produces. Search engine: "
-             f"{summary['engine_words']} with {summary.get('model') or 'a language model'}. "
+    text += [("Recall by the capsule of all a rule returns; a reference line is N candidates, as many as the declared rule produces. "
+              if priced else "Recall by the capsule with as many candidates kept as the declared rule produces. ")
+             + f"Search engine: {summary['engine_words']} with {summary.get('model') or 'a language model'}. "
              f"Chosen: {summary['chosen_place']} "
              f"(step {summary['chosen_step']} of the search's record, which counts from 0; "
              f"{summary['failed']} solutions failed).", "",
@@ -618,25 +649,37 @@ def markdown(summary):
         cells = [f"{means.loc[line, name]:.4f}" if name in means.columns and pd.notna(means.loc[line, name]) else ""
                  for name in ("search", "choice", "test")]
         text.append(f"| {line} | " + " | ".join(cells) + " |")
-    if not at_n:                                         # the score, from the recalls by the share of N kept (by_budget)
-        text += ["", f"The score, by which the search went and the rule was chosen: the mean of the recalls with "
-                 f"{', '.join(cuts[:-1])} and {cuts[-1]} kept.", "",
+    if priced or not at_n:                               # the score, from what by_budget read of the stored candidates
+        text += ["", (f"The score, by which the search went and the rule was chosen: the recall of all a rule returns less {price:g} "
+                      "for every N candidates it returns. A reference line returns N." if priced else
+                      f"The score, by which the search went and the rule was chosen: the mean of the recalls with "
+                      f"{', '.join(cuts[:-1])} and {cuts[-1]} kept."), "",
                  "| Line | search brains (mean) | brains that choose (mean) | test brain |", "|---|---|---|---|"]
         for line in lines_in_order:
             cells = []
             for name in ("search", "choice", "test"):
-                curve = summary.get(name, {}).get("budget", {}).get("recall_at", {}).get(line)
-                value = None if curve is None else float(np.mean([curve[f"{share:g}"] for share in shares]))
+                budget = summary.get(name, {}).get("budget", {})
+                curve = budget.get("recall_at", {}).get(line)
+                if curve is None:
+                    value = None
+                elif priced:                             # the chosen rule with all it returns, a reference line with its first N
+                    most = float("inf") if line == "chosen" else 1.0
+                    length = np.mean([min(budget["generated"][line][brain] / number, most) for brain, number in budget["candidates"].items()])
+                    value = float((budget["recall_of_output"][line] if line == "chosen" else curve["1"]) - price * length)
+                else:
+                    value = float(np.mean([curve[f"{share:g}"] for share in shares]))
                 if value is not None and line == "chosen" and abs(value - summary[name]["score"]) > 1e-9:
                     sys.exit(f"{name}: the chosen rule's score by its stored candidates is not the score of its evaluation")
                 cells.append("" if value is None else f"{value:.4f}")
             text.append(f"| {line} | " + " | ".join(cells) + " |")
-    text += ["", "| Brain | group | " + " | ".join(lines_in_order) + " | candidates kept | of them judged, declared | of them judged, chosen "
+    text += ["", "| Brain | group | " + " | ".join(lines_in_order) + " | candidates kept" + (", declared / chosen" if priced else "")
+             + " | of them judged, declared | of them judged, chosen "
              "| precision, declared | precision, chosen |", "|---|---|" + "---|" * (len(lines_in_order) + 5)]
     for brain in dict.fromkeys(rows["brain"]):
         mine = rows[rows["brain"] == brain].set_index("line")
         cells = [f"{mine.loc[line, 'recall']:.4f}" if line in mine.index else "" for line in lines_in_order]
-        kept = f"{int(mine['kept'].max()):,}"
+        kept = (" / ".join(f"{int(mine.loc[line, 'kept']):,}" for line in ("declared", "chosen") if line in mine.index) if priced
+                else f"{int(mine['kept'].max()):,}")
         text.append(f"| {brain} | {group[brain]} | " + " | ".join(cells) + f" | {kept} | "
                     + " | ".join(f"{int(mine.loc[line, 'kept_evaluated']):,}" if line in mine.index else "" for line in ("declared", "chosen"))
                     + " | "
@@ -693,8 +736,10 @@ def markdown(summary):
                         + "; the share of N at which it has reached as many errors as the declared rule, per brain: "
                         + ", ".join(f"{brain} " + ("never" if share is None else f"{share:.0%}")
                                     for brain, share in budget["needed"].items()))
-        text += ["", "What the chosen rule generates in all, before the evaluator keeps the first N of it (N is what the declared "
-                 "rule generates; \"over\" where the evaluator read only the first rows of the output):", "",
+        text += ["", ("What the chosen rule returns, all of which is kept (N is what the declared rule generates; \"over\" where the "
+                      "evaluator read only the first rows of the output):" if priced else
+                      "What the chosen rule generates in all, before the evaluator keeps the first N of it (N is what the declared "
+                      "rule generates; \"over\" where the evaluator read only the first rows of the output):"), "",
                  "| Brain | group | N | the chosen rule generates | times N |", "|---|---|---|---|---|"]
         for name, part in parts.items():
             budget = part["budget"]
@@ -707,7 +752,8 @@ def markdown(summary):
             budget = part["budget"]
             made = sum(budget["generated"]["chosen"].values())
             text.append(f"* {GROUP_WORDS[name]}: the chosen rule generates {made:,} candidates in all, {made / kept_at(budget, 1.0):.2f} "
-                        f"times the {kept_at(budget, 1.0):,} that are kept; all of them reach {budget['recall_of_output']['chosen']:.4f} "
+                        + (f"times the declared rule's {kept_at(budget, 1.0):,}" if priced else f"times the {kept_at(budget, 1.0):,} that are kept")
+                        + f"; all of them reach {budget['recall_of_output']['chosen']:.4f} "
                         f"(mean recall of the brains), the first N of them {budget['recall_at']['chosen']['1']:.4f}")
     return "\n".join(text) + "\n"
 

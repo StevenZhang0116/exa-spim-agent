@@ -329,9 +329,10 @@ older than the cache makes `plot_merge_blind_sites.py` stop with "the census pre
   `reference_lines.py --kind <kind>` (the table and the lines' kept candidates,
   `results/references/<kind>/`), and `candidate/plot_capsule_errors.py` (2026-12-02: the
   capsule's errors and the traced neurons per brain by role, `candidate/figures/capsule_errors.png`,
-  drawn from the truth tables and in Git). The number of candidates the declared rule produces, at
-  which every rule is compared, changes with the cache, so a finished search's figures for that
-  brain (`results/runs/<run>/summary.json`) no longer compare
+  drawn from the truth tables and in Git). The number of candidates the declared rule produces, by
+  which every rule is measured (the cut of a list or, for merge since 2026-12-03, the unit its
+  length is priced in), changes with the cache, so a finished search's figures for that brain
+  (`results/runs/<run>/summary.json`) no longer compare
   ([candidate/discovery/README.md](../candidate/discovery/README.md)). A run's `reached/` (the
   errors its rules reached, kept by their row in a brain's truth table for the evaluator's report)
   belongs to the packs the run was made with in the same way. So do that folder's

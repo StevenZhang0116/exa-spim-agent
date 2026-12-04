@@ -706,14 +706,16 @@ found rules that reach 96.0% and 95.6% there; two runs of one setting thus diffe
 on that brain. Two merge trials followed on 2026-12-01, with identical settings and the merge
 score of that day: one rule reaches 91.5% of the capsule's merge sites there against the declared
 rule's 84.1%, the other 85.4%, and on the four brains that choose among a search's rules the two
-have 83.9% and 72.6% against 76.6%: two runs of one setting differ by 11 points there. Since
-2026-12-02 a merge search is scored at four lengths of its list, up to twice the declared rule's
-number, and a rule is tested only when it is better than the declared rule on the brains that
-choose. A set of three trials made with these on 2026-12-02 found three rules that score alike on
-those four brains (0.70 to 0.71 by that score against the declared rule's 0.60 and the 0.73 of
-the better rule of the two before); with the declared rule's number kept the set's rule reaches
-84.1% on 794495, as the declared rule does. Items 2 to 5 below are what stands between any of
-these rules and a run.
+have 83.9% and 72.6% against 76.6%: two runs of one setting differ by 11 points there. From
+2026-12-02 to 2026-12-03 a merge search was scored at four lengths of its list, up to twice the
+declared rule's number, and since 2026-12-02 a rule is tested only when it is better than the
+declared rule on the brains that choose. A set of three trials made with these on 2026-12-02
+found three rules that score alike on those four brains (0.70 to 0.71 by that score against the
+declared rule's 0.60 and the 0.73 of the better rule of the two before); with the declared rule's
+number kept the set's rule reaches 84.1% on 794495, as the declared rule does. Since 2026-12-03 a
+merge rule is scored by the recall of all it returns less a price for the length of its list
+(the discovery README, "The task"); no search has been made with it. Items 2 to 5 below are what
+stands between any of these rules and a run.
 
 1. **Keeping the two stages apart.** Proposed on 2026-11-28 and not adopted: the candidate stage
    answers where errors are that no candidate names, and the policy answers which of the named

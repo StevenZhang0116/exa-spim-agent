@@ -64,7 +64,7 @@ REFERENCE_WORDS = {
     "gap order": "every segment within 80 um of a tip, without the limit of 2 partner segments, in order of the gap "
                  "(the shortest first)",
     "random order": "the same pairs in random order",
-    "random nodes": "nodes of the graph at random",
+    "random nodes": "N nodes of the graph at random",
 }
 
 
@@ -128,17 +128,17 @@ def task_text(kind, engine, tokens):
         sys.exit("results/references_<kind>.csv is not of the present packs: run reference_lines.py again")
     scores = {line: line_score(kind, line, evaluator.SEARCH)[0] for line in LINES[kind]}    # from the lines' stored candidates
     lines = [f"- {REFERENCE_WORDS[line]}: {scores[line]:.4f}" for line in LINES[kind] if line != "declared"]
-    at_n = evaluator.SCORE_SHARES[kind] == (1.0,)
-    reference = ("For comparison, " + ("with the same number of candidates kept" if at_n else "by the same score") + ":\n\n"
+    priced = kind in evaluator.PRICE                     # scored by all a rule returns, not with N kept
+    reference = ("For comparison, " + ("by the same score" if priced else "with the same number of candidates kept") + ":\n\n"
                  + "\n".join(lines) + "\n\nA rule is of interest only if it beats the present rule and these lines.")
     text = for_engine((HERE / f"task_{kind}.md").read_text(), engine)
     shared = {"<<BRAIN_TABLE>>": "\n".join(rows), "<<DECLARED_SCORE>>": f"{scores['declared']:.4f}",
               "<<REFERENCE_LINES>>": reference, "<<TIME_LIMIT>>": str(evaluator.SEARCH_TIMEOUT_S // 60),
               "<<MISSED>>": "; ".join(f"{name} {lost:,} of {total:,}" for name, (lost, total) in missed.items())}
-    if not at_n:                                         # the declared rule's score brain by brain, as a report words it
+    if priced:                                           # the declared rule brain by brain: its recall, and its score with the price of N
         stored = line_folder(kind, "declared")
-        declared_rows = evaluator.stored_rows(kind, evaluator.SEARCH, lambda brain: stored / brain / "candidates.npy")
-        shared["<<DECLARED_BY_BRAIN>>"] = evaluator.by_brain(kind, declared_rows, scores["declared"])
+        shared["<<DECLARED_BY_BRAIN>>"] = evaluator.by_brain(
+            evaluator.stored_rows(kind, evaluator.SEARCH, lambda brain: stored / brain / "candidates.npy"))
     for token, value in {**shared, **tokens}.items():
         if token not in text:
             sys.exit(f"task_{kind}.md has no {token} for the engine {engine}")
@@ -207,7 +207,7 @@ def main():
     (run / "task.md").write_text(task)
     (run / "engine.json").write_text(json.dumps({
         "name": name, "kind": options.kind, "engine": options.engine, "model": options.model,
-        "score_shares": list(evaluator.SCORE_SHARES[options.kind]),      # of N: what the search is scored at
+        **evaluator.score_entry(options.kind),               # the score the search has: with N kept, or by all a rule returns at a price
         "started": datetime.now().astimezone().isoformat(timespec="seconds")}, indent=2))
     os.environ["CANDIDATE_VISIBLE"] = str(evaluator.RESULTS / "visible")
     (run / "reached").mkdir(exist_ok=True)               # what each rule of the search reached, for the report of the rules after it

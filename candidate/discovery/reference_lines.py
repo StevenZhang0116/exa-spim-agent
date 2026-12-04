@@ -12,6 +12,10 @@ Per kind, on the search brains and the brains that choose (the test brain is not
 * split, ``random order``: the same pairs in random order, cut at the same number.
 * merge, ``random nodes``: nodes of the graph at random, as many as the declared rule produces.
 
+A line is N candidates, N being the declared rule's number on a brain: the evaluator reads the
+first N of a line's list for either kind (``at_n``), also for merge, where a rule of a search is
+scored by all it returns.
+
 The two other split lines are the declared rule's file with other constants, so there is one
 implementation of the family. Written: ``results/references_<kind>.csv``, one row per line and
 brain, and every line's candidates in the order its file returns them,
@@ -49,10 +53,11 @@ def line_folder(kind, line):
 
 def line_score(kind, line, brains):
     """``(score, mean recall with N kept)`` of a line on brains, from its stored candidates, which are
-    in the order the line's file returned them; no rule is run. For the line ``declared`` this is
-    the declared rule's score wherever a score reads the order of a list."""
+    in the order the line's file returned them; no rule is run. A line is N candidates, so the first
+    N of its list are read for either kind (``at_n``). For the line ``declared`` this is the declared
+    rule's score."""
     folder = line_folder(kind, line)
-    return evaluator.stored_score(kind, brains, lambda brain: folder / brain / "candidates.npy")
+    return evaluator.stored_score(kind, brains, lambda brain: folder / brain / "candidates.npy", at_n=True)
 
 
 def with_constants(source, constants):
@@ -85,7 +90,7 @@ def main():
     rows = []
     for line, (name, constants) in LINES[options.kind].items():
         work = line_folder(options.kind, line)
-        result = evaluator.evaluate(with_constants((RULES / name).read_text(), constants), options.kind, brains, work)
+        result = evaluator.evaluate(with_constants((RULES / name).read_text(), constants), options.kind, brains, work, at_n=True)
         if result["score"] is None:
             sys.exit(f"{line}: the rule failed\n{evaluator.report_text(result)}")
         for brain, counts in result["brains"].items():

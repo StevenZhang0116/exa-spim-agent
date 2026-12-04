@@ -11,42 +11,46 @@ one brain and returns its candidates in order of priority, the most important fi
 a node that takes no part), ``degree`` (N), ``edges`` (E x 2, node indices) and ``fragment`` (N,
 the fragment a node belongs to; a segment has one or more fragments).
 
-The evaluator keeps the first N candidates of a brain, N being the number the declared rule
-produces on that brain, so a rule is compared with the declared rule at the same number of
-candidates. By the capsule (the standard of ``candidate/``):
+N is the number of candidates the declared rule produces on a brain. By the capsule (the standard
+of ``candidate/``):
 
 * a split is reached when a kept candidate pairs two of the segments at its sides;
 * a merge site is reached when a kept candidate is one of the nodes at which a cut removes the
   site's merge (``truth/merge_reach.csv``: within 12 um of path of a site that is a branch point,
   within 50 um along the unbranched path of any other site; ``candidate/merge_reach.py``).
 
-Recall is the share of the capsule's errors that are reached. A brain's score is the mean of its
-recalls with the shares of N kept that ``SCORE_SHARES`` names for the kind, and the score of a rule
-is the mean of the brains' scores. For split that is the recall with N kept. For merge it is the
-mean of the recalls with 0.25 N, 0.5 N, N and 2 N kept (since 2026-12-02): a site counts in full
-when it is reached within the first quarter of N and not at all after 2 N, so the order of a list
-counts and what it holds beyond N earns a quarter. Precision is the share of the kept candidates
-the capsule could judge (merge: on segments it evaluated; split: between two such segments) that
-are at one of its errors, with N kept.
+Recall is the share of the capsule's errors that are reached, and the score of a rule is the mean
+of the brains' scores. The two kinds are scored in two ways:
 
-Beside the score a report says where the errors that stay without a candidate stand in the rule's
-list: reached by a candidate after the first N, which is a matter of the rule's order, or by none
-of the list, which is a matter of what the rule generates; and what recall another number of kept
-candidates would give. Both are read from the rows the evaluator has in any case (``first_reach``,
-``along_list``). The split score is not made of them; the merge score is the mean of four of those
-recalls, and a merge report ends with each brain's score beside the four recalls it is the mean of
-(``by_brain``).
+* split: the evaluator keeps the first N candidates of a brain, so a rule is compared with the
+  declared rule at the same number of candidates, and a brain's score is its recall with N kept;
+* merge (``PRICE``; the user, 2026-12-03): every candidate a rule returns is kept, and a brain's
+  score is the recall of them all less 0.05 for every N of them. A rule chooses how many
+  candidates it returns and their order is not scored; the declared rule returns N and pays 0.05.
+  Merge was scored as split is until 2026-12-02, and by the mean of the recalls with 0.25 N,
+  0.5 N, N and 2 N kept from then to 2026-12-03; a run's ``engine.json`` names the score its
+  search had.
 
-The report also says what each class of errors costs of the mean recall with N kept, which for
-split is the score. The errors of a class are summed over the brains, but that recall is the mean
-of the brains' recalls, so an error of a brain with few errors weighs more than an error of a
-brain with many; a class's cost is the mean over the brains of its misses on a brain divided by
-the brain's errors, and the costs of the classes add up to one minus that recall. Inside a search
-a report sets a rule beside the rule it was made from, brain by brain: the errors it newly reaches
-with N kept and those it no longer reaches, which a change of the score does not show. For that
-the errors each rule reached are kept in a folder of the run (``CANDIDATE_REACHED``, set by
-``run_search.py``) under the hash of the rule's source; an evaluation outside a search has no
-such folder and no such line.
+Precision is the share of the kept candidates the capsule could judge (merge: on segments it
+evaluated; split: between two such segments) that are at one of its errors.
+
+Beside the score a split report says where the errors that stay without a candidate stand in the
+rule's list: reached by a candidate after the first N, which is a matter of the rule's order, or
+by none of the list, which is a matter of what the rule generates; and what recall another number
+of kept candidates would give. A merge report says what recall and what score the list would have
+if it ended earlier, which shows whether its tail is worth its price. Both are read from the rows
+the evaluator has in any case (``first_reach``, ``along_list``).
+
+The report also says what each class of errors costs of the mean recall of the kept candidates,
+which for split is the score. The errors of a class are summed over the brains, but that recall
+is the mean of the brains' recalls, so an error of a brain with few errors weighs more than an
+error of a brain with many; a class's cost is the mean over the brains of its misses on a brain
+divided by the brain's errors, and the costs of the classes add up to one minus that recall.
+Inside a search a report sets a rule beside the rule it was made from, brain by brain: the errors
+it newly reaches and those it no longer reaches, counted over the kept candidates, which a change
+of the score does not show. For that the errors each rule reached are kept in a folder of the run
+(``CANDIDATE_REACHED``, set by ``run_search.py``) under the hash of the rule's source; an
+evaluation outside a search has no such folder and no such line.
 
 A rule never sees what it is scored against. Each brain is run in a process of its own that loads
 the graph, then closes itself in with the repository's sandbox (no other file readable, no
@@ -91,15 +95,24 @@ CHOICE = ("789202", "794491", "794493", "841260")
 TEST = ("794495",)
 GROUPS = {"search": SEARCH, "choice": CHOICE, "test": TEST}
 
-ROWS_PER_KEPT = 20          # rows of a rule that are read: this many times the number that is kept
+ROWS_PER_KEPT = 20          # rows of a rule that are read: this many times N
 TIMEOUT_S = 3600            # per brain
 SEARCH_TIMEOUT_S = 900      # per brain inside the search, where the brains are the four smaller ones
 MEMORY_GB = 48              # per brain
 LENGTH_BINS_UM = (0, 50, 100, 200, float("inf"))
 SHARES = (0.25, 0.5, 1.0, 2.0, 4.0)    # of N: the numbers of candidates kept at which a report gives the recall, beside the whole list
-# of N, per kind: the numbers kept whose recalls make a brain's score, their mean (each is one of SHARES). Split is
-# scored with N kept. Merge was too until 2026-12-02 (merge_trial02 and 03); a run's engine.json names its shares
-SCORE_SHARES = {"split": (1.0,), "merge": (0.25, 0.5, 1.0, 2.0)}
+# The kinds that are scored by all a rule returns, with the price of N candidates: a brain's score is the recall of
+# the whole list less this much for every N candidates in it (merge since 2026-12-03: a rule chooses how many it
+# returns, and their order is not scored). A kind not named here is scored by the recall with N kept (split). Merge
+# was too until 2026-12-02 (merge_trial02 and 03), and by the mean of its recalls with 0.25 N, 0.5 N, N and 2 N kept
+# after that (merge_trial04 to 06); a run's engine.json names the score its search had (score_entry)
+PRICE = {"merge": 0.05}
+
+
+def score_entry(kind):
+    """How a record (a run's ``engine.json``, a summary) names the present score of a kind: the price
+    of N candidates, or the shares of N at which the recall is read, which is N alone."""
+    return {"score": {"price": PRICE[kind]}} if kind in PRICE else {"score_shares": [1.0]}
 
 
 def brain_folder(brain, visible=None):
@@ -274,12 +287,13 @@ def score_merge(nodes, truth, segment):
             "at_error": int(np.isin(nodes, node).sum())}, reached
 
 
-def score(kind, raw, folder, truth=None, arrays=None):
-    """Score a brain's raw candidates. ``arrays`` may hold the brain's ``segment``."""
+def score(kind, raw, folder, truth=None, arrays=None, whole=False):
+    """Score a brain's raw candidates: the first N of them, or all of them (``whole``). ``arrays`` may
+    hold the brain's ``segment``."""
     truth = truth or load_truth(folder, kind)
     arrays = arrays or {}
     segment = arrays["segment"] if "segment" in arrays else np.load(Path(folder) / "graph" / "segment.npy")
-    kept = kept_candidates(kind, raw, segment, truth.kept)
+    kept = kept_candidates(kind, raw, segment, None if whole else truth.kept)
     if kind == "split":
         counts, reached = score_split(kept, truth)
     else:
@@ -322,15 +336,17 @@ def first_reach(kind, raw, folder, truth=None, arrays=None):
     return rank, len(kept)
 
 
-def along_list(kind, raw, folder, truth, reached, arrays=None):
+def along_list(kind, raw, folder, truth, reached, arrays=None, whole=False):
     """Where a brain's errors stand in a rule's list, for the report. ``(numbers, listed)``:
-    ``numbers`` holds ``limit``, the number N that is kept, ``listed``, the candidates the list holds,
-    and ``recall_at``, the recall with SHARES of N kept and with the whole list (``"all"``);
+    ``numbers`` holds ``limit``, the number N, ``listed``, the candidates the list holds, and
+    ``recall_at``, the recall with SHARES of N kept and with the whole list (``"all"``);
     ``listed[i]`` says whether any candidate of the list reaches error ``i``. ``reached`` is what
-    ``score`` reached with N kept; the places of ``first_reach`` must give the same errors."""
+    ``score`` reached with N kept or, ``whole``, with all of the list; the places of ``first_reach``
+    must give the same errors."""
     rank, size = first_reach(kind, raw, folder, truth, arrays)
-    if not np.array_equal(rank <= truth.kept, reached):
-        raise RuntimeError(f"brain {Path(folder).name}: first_reach and score do not reach the same errors with N candidates kept")
+    if not np.array_equal(np.isfinite(rank) if whole else rank <= truth.kept, reached):
+        raise RuntimeError(f"brain {Path(folder).name}: first_reach and score do not reach the same errors with "
+                           f"{'all' if whole else 'N'} candidates kept")
 
     def share_reached(hit):
         return float(hit.mean()) if len(hit) else float("nan")
@@ -339,41 +355,56 @@ def along_list(kind, raw, folder, truth, reached, arrays=None):
     return {"limit": int(truth.kept), "listed": int(size), "recall_at": recall}, np.isfinite(rank)
 
 
-def brain_score(kind, recall_at):
-    """A brain's score: the mean of its recalls with the kind's SCORE_SHARES of N kept (``recall_at`` of ``along_list``)."""
-    return float(np.mean([recall_at[f"{share:g}"] for share in SCORE_SHARES[kind]]))
+def brain_score(kind, places, at_n=False):
+    """A brain's score from where its errors stand in a rule's list (``places``: the numbers of
+    ``along_list``). A kind of PRICE: the recall of the whole list less the price of its length in N;
+    with ``at_n``, of its first N, as a reference line is read. Any other kind: the recall with N kept."""
+    if kind not in PRICE:
+        return float(places["recall_at"]["1"])
+    length = places["listed"] / places["limit"]
+    if at_n:
+        return float(places["recall_at"]["1"] - PRICE[kind] * min(length, 1.0))
+    return float(places["recall_at"]["all"] - PRICE[kind] * length)
 
 
-def by_brain(kind, rows, mean):
-    """A score made at several shares of N, brain by brain: each brain's score and, in brackets, the
-    recalls it is the mean of, then the mean of the brains. ``rows`` is ``{brain: {"score",
-    "recall_at"}}``. The end of a report, and the declared rule's line in the task text."""
-    def recalls(row):
-        return ", ".join(f"{row['recall_at'][format(share, 'g')]:.4f}" for share in SCORE_SHARES[kind])
-    brains = "; ".join(f"brain {brain} {row['score']:.4f} ({recalls(row)})" for brain, row in rows.items())
-    return f"{brains}; mean of the brains {mean:.4f}"
+def ended_at(kind, places):
+    """For a kind of PRICE: a brain's score if its list had ended after each of SHARES of N, and as it
+    is (``"all"``), keyed as ``recall_at``. A list shorter than a share counts with all of it."""
+    length = places["listed"] / places["limit"]
+    return {key: float(recall - PRICE[kind] * (length if key == "all" else min(float(key), length)))
+            for key, recall in places["recall_at"].items()}
 
 
-def stored_rows(kind, brains, candidates):
-    """``{brain: {"score", "recall", "recall_at"}}`` of candidates that are stored: no rule is run.
-    ``candidates(brain)`` is the file of a brain's candidates in the order their rule returned them.
-    The order counts for a score made at several shares of N: the declared rule's list is then the
-    one its rule file returns (the reference line ``declared``, ``reference_lines.line_score``); a
-    pack's ``truth/declared_<kind>.npy`` holds the same candidates in another order."""
+def by_brain(rows):
+    """A rule that is scored by all it returns, brain by brain and then the mean of the brains: the
+    recall and the score. ``rows`` is ``{brain: {"recall", "score"}}`` (``stored_rows``). The declared
+    rule's line in the task text."""
+    brains = "; ".join(f"brain {brain} recall {row['recall']:.4f}, score {row['score']:.4f}" for brain, row in rows.items())
+    return (f"{brains}; mean of the brains recall {np.mean([row['recall'] for row in rows.values()]):.4f}, "
+            f"score {np.mean([row['score'] for row in rows.values()]):.4f}")
+
+
+def stored_rows(kind, brains, candidates, at_n=False):
+    """``{brain: {"score", "recall"}}`` of candidates that are stored: no rule is run.
+    ``candidates(brain)`` is the file of a brain's candidates. They are scored as ``evaluate`` scores
+    a rule: all of them for a kind of PRICE, and their first N for any other kind or with ``at_n``.
+    The first N of a list depend on its order, so a reference line is read from the list its file
+    returned (``reference_lines.line_score``)."""
+    whole = kind in PRICE and not at_n
     rows = {}
     for brain in brains:
         folder = brain_folder(brain)
         truth, arrays = load_truth(folder, kind), {"segment": np.load(folder / "graph" / "segment.npy")}
         raw = np.load(candidates(brain))
-        counts, reached, _ = score(kind, raw, folder, truth, arrays)
-        recall_at = along_list(kind, raw, folder, truth, reached, arrays)[0]["recall_at"]
-        rows[brain] = {"score": brain_score(kind, recall_at), "recall": counts["recall"], "recall_at": recall_at}
+        counts, reached, _ = score(kind, raw, folder, truth, arrays, whole)
+        places = along_list(kind, raw, folder, truth, reached, arrays, whole)[0]
+        rows[brain] = {"score": brain_score(kind, places, at_n), "recall": counts["recall"]}
     return rows
 
 
-def stored_score(kind, brains, candidates):
-    """``(score, mean recall with N kept)`` on brains of candidates that are stored (``stored_rows``)."""
-    rows = list(stored_rows(kind, brains, candidates).values())
+def stored_score(kind, brains, candidates, at_n=False):
+    """``(score, mean recall of the kept candidates)`` on brains of candidates that are stored (``stored_rows``)."""
+    rows = list(stored_rows(kind, brains, candidates, at_n).values())
     return float(np.mean([row["score"] for row in rows])), float(np.mean([row["recall"] for row in rows]))
 
 
@@ -446,20 +477,27 @@ def compared(store, source, made_from, score, masks):
         return None
 
 
-def evaluate(source, kind, brains, work, visible=None, timeout_s=TIMEOUT_S, memory_gb=MEMORY_GB, store=None, made_from=None):
-    """Run a rule's source on brains and score it. Returns ``{"score", "recall": the mean recall of
-    the brains with N kept, "brains": {brain: counts or {"error"}}, "missed": {class: [missed, all]},
-    "unlisted": {class: missed by the whole list}, "along": {share of N or "all": mean recall of the
-    brains}, "cost": {class: what its misses cost of ``recall``}, "cost_unlisted": {class: the part
-    of that cost the whole list misses}, "against"}``. The score is the mean of the brains' scores
-    (``brain_score``; for split it is ``recall``). It is None when the rule failed on a brain, and
-    so are ``recall``, ``along`` and the costs; ``missed`` and ``unlisted`` then count the brains it
-    ran on.
+def evaluate(source, kind, brains, work, visible=None, timeout_s=TIMEOUT_S, memory_gb=MEMORY_GB, store=None, made_from=None,
+             at_n=False):
+    """Run a rule's source on brains and score it. Returns ``{"score", "whole": every candidate the
+    rule returns is kept, "recall": the mean recall of the brains with the kept candidates, "brains":
+    {brain: counts or {"error"}}, "missed": {class: [missed, all]}, "unlisted": {class: missed by
+    the whole list}, "along": {share of N or "all": mean recall of the brains}, "ended": {the same
+    keys: the mean score of the brains if the list ended there; None unless ``whole``}, "cost":
+    {class: what its misses cost of ``recall``}, "cost_unlisted": {class: the part of that cost the
+    whole list misses}, "against"}``. The score is the mean of the brains' scores (``brain_score``;
+    for split it is ``recall``). It is None when the rule failed on a brain, and so are ``recall``,
+    ``along``, ``ended`` and the costs; ``missed`` and ``unlisted`` then count the brains it ran on.
+
+    A kind of PRICE is scored by all a rule returns: its counts, its recall and what it misses are
+    those of the whole list. ``at_n`` keeps the first N of such a list instead and prices no more
+    than them: a reference line is N candidates by its definition.
 
     ``store`` is a folder that keeps what the rules of a search reached. With it the rule is set
     beside the rule of ``made_from`` (a source; without one, beside the best-scoring rule of the
     store) and is kept there itself: ``against`` is what ``compared`` returns. Without a store, or
     when the rule failed on a brain, ``against`` is None and nothing is kept."""
+    whole = kind in PRICE and not at_n
     folders = {brain: brain_folder(brain, visible) for brain in brains}
     done = run_rule(source, kind, folders, work, timeout_s, memory_gb)
     report, missed, unlisted, masks, cost, cost_unlisted = {}, {}, {}, {}, {}, {}
@@ -471,10 +509,12 @@ def evaluate(source, kind, brains, work, visible=None, timeout_s=TIMEOUT_S, memo
         truth = load_truth(folders[brain], kind)
         raw = np.load(out / "candidates.npy")
         arrays = {"segment": np.load(folders[brain] / "graph" / "segment.npy")}
-        counts, reached, _ = score(kind, raw, folders[brain], truth, arrays)
-        places, listed = along_list(kind, raw, folders[brain], truth, reached, arrays)
+        counts, reached, _ = score(kind, raw, folders[brain], truth, arrays, whole)
+        places, listed = along_list(kind, raw, folders[brain], truth, reached, arrays, whole)
         counts.update(places)
-        counts["score"] = brain_score(kind, places["recall_at"])
+        counts["score"] = brain_score(kind, places, at_n)
+        if whole:
+            counts["score_at"] = ended_at(kind, places)
         counts["seconds"] = float((out / "seconds.txt").read_text())
         counts["declared_recall"] = truth.meta["declared_recall"][kind]
         report[brain] = counts
@@ -490,37 +530,52 @@ def evaluate(source, kind, brains, work, visible=None, timeout_s=TIMEOUT_S, memo
     failed = [brain for brain in brains if "error" in report[brain]]
     recall = None if failed else float(np.mean([report[brain]["recall"] for brain in brains]))
     mean = None if failed else float(np.mean([report[brain]["score"] for brain in brains]))
-    along = None if failed else {key: float(np.mean([report[brain]["recall_at"][key] for brain in brains]))
-                                 for key in (*(f"{share:g}" for share in SHARES), "all")}
+    keys = (*(f"{share:g}" for share in SHARES), "all")
+    along = None if failed else {key: float(np.mean([report[brain]["recall_at"][key] for brain in brains])) for key in keys}
+    ended = None if failed or not whole else {key: float(np.mean([report[brain]["score_at"][key] for brain in brains]))
+                                              for key in keys}
     if failed:
         cost = cost_unlisted = None
     elif abs(sum(cost.values()) - (1.0 - recall)) > 1e-9:
-        raise RuntimeError("the costs of the classes do not add up to one minus the recall with N kept: "
+        raise RuntimeError("the costs of the classes do not add up to one minus the recall of the kept candidates: "
                            "an error is in no class or in two")
     masks = {brain: masks[brain] for brain in brains if brain in masks}      # in the order asked for, not the order the brains ended in
     against = compared(store, source, made_from, mean, masks) if store and not failed else None
-    return {"kind": kind, "score": mean, "recall": recall, "brains": {brain: report[brain] for brain in brains}, "missed": missed,
-            "unlisted": unlisted, "along": along, "cost": cost, "cost_unlisted": cost_unlisted, "against": against}
+    return {"kind": kind, "score": mean, "whole": whole, "recall": recall, "brains": {brain: report[brain] for brain in brains},
+            "missed": missed, "unlisted": unlisted, "along": along, "ended": ended, "cost": cost, "cost_unlisted": cost_unlisted,
+            "against": against}
 
 
 def report_text(result):
     """The report of an evaluation in a few lines; the search engine reads the end of a solution's output."""
     kind, lines = result["kind"], []
-    at_n = SCORE_SHARES[kind] == (1.0,)                  # the score is the recall with N kept
-    with_n = "" if at_n else " with N kept"              # said of a line where the score is made at other numbers kept as well
+    whole = bool(result.get("whole"))                    # scored by all the rule returns: nothing is cut, and the length is priced
+    at_n = kind not in PRICE                             # the score is the recall with N kept
+    with_n = "" if at_n or whole else " with N kept"     # said where a kind scored by all a rule returns is read at N (a reference line)
     name = "capsule splits" if kind == "split" else "capsule merge sites"
     for brain, row in result["brains"].items():
         if "error" in row:
             lines.append(f"brain {brain}: FAILED\n{row['error'].strip()}")
-            continue
-        lines.append(f"brain {brain}{',' if with_n else ''}{with_n}: {row['reached']:,} of {row['errors']:,} {name} reached, "
-                     f"recall {row['recall']:.4f} (declared rule {row['declared_recall']:.4f}); {row['kept']:,} candidates kept "
-                     f"of {row['returned']:,} returned; precision {row['precision']:.4f}; {row['seconds']:.0f} s")
+        elif whole:
+            lines.append(f"brain {brain}: {row['kept']:,} candidates returned, {row['kept'] / row['limit']:.2f} N; "
+                         f"{row['reached']:,} of {row['errors']:,} {name} reached, recall {row['recall']:.4f} "
+                         f"(declared rule {row['declared_recall']:.4f}); score {row['score']:.4f} "
+                         f"(declared rule {row['declared_recall'] - PRICE[kind]:.4f}); precision {row['precision']:.4f}; "
+                         f"{row['seconds']:.0f} s")
+        else:
+            lines.append(f"brain {brain}{',' if with_n else ''}{with_n}: {row['reached']:,} of {row['errors']:,} {name} reached, "
+                         f"recall {row['recall']:.4f} (declared rule {row['declared_recall']:.4f}); {row['kept']:,} candidates kept "
+                         f"of {row['returned']:,} returned; precision {row['precision']:.4f}; {row['seconds']:.0f} s")
     against = result.get("against")
     if against:
         lines.append(f"against {against['words']} (score {against['score']:.6f}), errors newly reached / no longer reached{with_n}: "
                      + "; ".join(f"brain {brain} {won:,} / {lost:,}" for brain, (won, lost) in against["brains"].items()))
-    if result["missed"]:
+    if result["missed"] and whole:                       # all of the list is kept: an error without a candidate is in none of it
+        cost = result.get("cost")
+        lines.append("still without a candidate, all brains" + (", with what each class costs of the mean recall" if cost else "") + ": "
+                     + "; ".join(f"{name} {lost:,} of {total:,}" + (f", {cost[name]:.4f}" if cost else "")
+                                 for name, (lost, total) in result["missed"].items()))
+    elif result["missed"]:
         unlisted, cost = result["unlisted"], result.get("cost")
         parts = [f"{name} {lost:,} of {total:,} ({lost - unlisted[name]:,} / {unlisted[name]:,})" + (f", {cost[name]:.4f}" if cost else "")
                  for name, (lost, total) in result["missed"].items()]
@@ -534,13 +589,18 @@ def report_text(result):
         along = result["along"]
         sizes = [row["listed"] / row["limit"] for row in result["brains"].values()]
         length = f"{min(sizes):.2f} N" if max(sizes) - min(sizes) < 0.005 else f"{min(sizes):.2f} to {max(sizes):.2f} N"
-        cuts = "; ".join(("N" if share == 1 else f"{share:g} N") + f" {along[format(share, 'g')]:.4f}" for share in SHARES)
-        lines.append(f"recall with another number of candidates kept, mean of the brains: {cuts}; "
-                     f"the whole list {along['all']:.4f} ({length})")
-        if not at_n:
-            kept = ["N" if share == 1 else f"{share:g} N" for share in SCORE_SHARES[kind]]
-            lines.append(f"score by brain, the mean of its recalls with {', '.join(kept[:-1])} and {kept[-1]} kept (in brackets): "
-                         + by_brain(kind, result["brains"], result["score"]))
+        if whole:                                        # what the list would reach and score if it ended earlier, then what it does
+            ended = result["ended"]
+            cuts = "; ".join(("N" if share == 1 else f"{share:g} N") + f" {along[format(share, 'g')]:.4f} / "
+                             f"{ended[format(share, 'g')]:.4f}" for share in SHARES)
+            lines.append(f"if the list ended earlier, mean of the brains, recall / score: {cuts}; "
+                         f"the whole list {along['all']:.4f} / {ended['all']:.4f} ({length})")
+            lines.append(f"score: mean recall {result['recall']:.4f} less {PRICE[kind]:g} x {float(np.mean(sizes)):.2f} N returned "
+                         f"(mean of the brains) = {result['score']:.4f}")
+        else:
+            cuts = "; ".join(("N" if share == 1 else f"{share:g} N") + f" {along[format(share, 'g')]:.4f}" for share in SHARES)
+            lines.append(f"recall with another number of candidates kept, mean of the brains: {cuts}; "
+                         f"the whole list {along['all']:.4f} ({length})")
     return "\n".join(lines)
 
 
