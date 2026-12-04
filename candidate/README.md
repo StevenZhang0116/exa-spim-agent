@@ -811,8 +811,11 @@ segments of a join become one), on the neurons both sides have:
   the capsule run again: of the 200 sites where it counts the cut's node the merge was gone at
   195, and of the 19 where it does not at 9 ([discovery/](discovery/README.md)). So it leaves out
   some cuts that work: 50 to 63 um along the path, and on the straying arm beside a branch point,
-  which takes ground truth to tell from the other arms. A candidate that is not at a site is not
-  thereby shown to be no merge:
+  which takes ground truth to tell from the other arms. Cut at the nodes of a rule that a search
+  had found (2026-12-04, the same four brains), the merge was gone at 255 of the 259 sites that
+  rule reaches, and at 58 of the 59 among them that the present rule does not reach
+  ([discovery/](discovery/README.md), the section of `merge_trial07` to `merge_trial10`). A
+  candidate that is not at a site is not thereby shown to be no merge:
   the capsule reports a site where a fragment leaves a traced neuron and reads only segments under
   ground truth. Of the 43,354 candidates on evaluated segments 2,572 are outside what the labels'
   ground truth can judge (farther than 150 um from a ground-truth node, or on a segment only the

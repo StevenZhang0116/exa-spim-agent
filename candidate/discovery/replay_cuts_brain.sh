@@ -9,11 +9,22 @@
 # (never mix the two), side by side with four threads each. After a run only its small files stay:
 # the capsule's fragment archives and the cut graph are deleted, and the same command writes them
 # again. Afterwards, for all brains: python candidate/discovery/replay_cuts.py --summarize
+#
+# With the name of a merge run as a second argument the cuts are made at nodes of that run's chosen
+# rule (replay_cuts.py --run), on the graphs won and kept, under results/replay_cuts/<run>/:
+#
+#     bash candidate/discovery/replay_cuts_brain.sh 754613 merge_trial10 \
+#         > candidate/discovery/results/logs/replay_cuts_merge_trial10_754613.log 2>&1
+#
+# and afterwards: python candidate/discovery/replay_cuts.py --summarize --run merge_trial10
 set -euo pipefail
 
 BRAIN=$1
+RUN=${2:-}
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-OUT=$REPO/candidate/discovery/results/replay_cuts/$BRAIN
+OUT=$REPO/candidate/discovery/results/replay_cuts/${RUN:+$RUN/}$BRAIN
+GRAPHS="at_site near"
+if [ -n "$RUN" ]; then GRAPHS="won kept"; fi
 PANDA=${PANDA_PYTHON:-/home/zihan.zhang/.conda/envs/panda/bin/python}
 CAPSULE=${CAPSULE_PYTHON:-/allen/programs/mindscope/workgroups/auto-model/zihan.zhang/exaspim-agent/conda_envs/arborist_eval/bin/python}
 # The capsule's Python must not see ~/.local; a few numerical threads per run, so that runs can go side by side.
@@ -21,7 +32,7 @@ export PYTHONNOUSERSITE=1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREA
 
 cd "$REPO"
 printf '\n===== %s  %s  the cut graphs =====\n' "$BRAIN" "$(date '+%F %T')"
-"$PANDA" -u candidate/discovery/replay_cuts.py --brain "$BRAIN"
+"$PANDA" -u candidate/discovery/replay_cuts.py --brain "$BRAIN" ${RUN:+--run "$RUN"}
 
 judge() {       # the capsule on one cut graph; its console goes to capsule.log beside the graph
     local graph=$OUT/$1
@@ -38,7 +49,7 @@ judge() {       # the capsule on one cut graph; its console goes to capsule.log 
 
 printf '\n===== %s  %s  the capsule on each graph =====\n' "$BRAIN" "$(date '+%F %T')"
 PIDS=()
-for name in at_site near; do
+for name in $GRAPHS; do
     judge "$name" &
     PIDS+=($!)
 done

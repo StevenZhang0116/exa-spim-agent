@@ -62,7 +62,9 @@ every N candidates, and what a merge search is told and the choice follow it ("T
 a search is told after an evaluation", "Procedure"); then two merge searches with that score on
 a node each, with "the complete process" and the figures (`merge_trial07` and `merge_trial08`),
 and, while those ran, two more of the same setting with 80 programs (`merge_trial09` and
-`merge_trial10`), with their figures once they had ended.
+`merge_trial10`), with their figures once they had ended. On 2026-12-04, by a plan of that day:
+the search brains cut at the nodes of the rule of `merge_trial10` and judged by the capsule (the
+section of those runs).
 
 ## The task
 
@@ -203,7 +205,7 @@ all it returns; the declared rule returns exactly N.
 | `compare_runs.py` | two runs side by side, counted from the stored outputs of their chosen rules (panda; no rule is run): recall per brain and group with an interval of the difference between the runs, what each rule never generates and what it places after the cut, and what the two kept lists share; prints Markdown. Not made yet for a run searched with the merge score of 2026-12-03 (it says so and stops) | yes |
 | `position_audit.py` | where the two nodes of a split candidate lie, for the declared rule and the chosen rules, from their stored candidates on the search brains (panda; no rule is run) | yes |
 | `replay_joins.py`, `replay_brain.sh` | kept candidates joined on the cache graph of a search brain and judged by the capsule, with what two readings of ground truth say of them; `replay_joins.py --summarize` writes the tables (panda, and the capsule's environment for its runs; no rule is run) | yes |
-| `replay_cuts.py`, `replay_cuts_brain.sh` | the cache graph of a search brain cut at the declared merge candidate nearest to each capsule merge site and judged by the capsule: does a cut beside a site remove the merge; `replay_cuts.py --summarize` writes the tables (panda, and the capsule's environment for its runs; no rule is run) | yes |
+| `replay_cuts.py`, `replay_cuts_brain.sh` | the cache graph of a search brain cut at the declared merge candidate nearest to each capsule merge site and judged by the capsule: does a cut beside a site remove the merge; `replay_cuts.py --summarize` writes the tables (panda, and the capsule's environment for its runs; no rule is run). With `--run <run>` (the shell script's second argument) the cuts are made at nodes of that run's chosen merge rule, from its stored list, at every site the list reaches | yes |
 | `prepare_test_brain.sh` | the test brain through steps 1 to 4 of `candidate/`, written under this folder | yes |
 | `figures/<run>.png`, `figures/<run>_budget.png`, `figures/<kind>_search_progress.png` | the figures of `plot_trial.py`, shown in the results; the last is set as a paper's figure, and merge runs scored at four lengths have one of their own beside it (`merge_search_progress_2n.png`), as have those scored by all a rule returns (`merge_search_progress_priced.png`) | yes |
 | `../figures/search_workflow.png` | the workflow of this folder as a picture: the search, the choice, the test and the two scores (2026-12-03; drawn by hand as an SVG that is not kept in the repository) | yes |
@@ -215,7 +217,7 @@ all it returns; the declared rule returns exactly N.
 | `results/test_source/794495/` | the test brain's candidates and capsule run | no |
 | `results/position/` | `sides/<brain>/` (the capsule on a search brain's unedited graph once more, with `split_sides.csv`), `audit.csv.gz` and `audit.md` | no |
 | `results/replay/` | per line and search brain `labels.json` and, per joined graph, its joins and the capsule's results; `summary.csv` and `summary.md`. The declared rule's `joined` and `joined_s50` are those of `candidate/results/` | no |
-| `results/replay_cuts/` | per search brain `sites.csv` (every capsule merge site with the cut made for it) and, per cut graph, its record and the capsule's results; `summary.csv` and `summary.md` | no |
+| `results/replay_cuts/` | per search brain `sites.csv` (every capsule merge site with the cut made for it) and, per cut graph, its record and the capsule's results; `summary.csv` and `summary.md`; under `<run>/` the same for the cuts at the nodes of a run's rule | no |
 | `results/work/` | working folders of the evaluator's command line (`rule_evaluator.py --rule ...`); made by a call, safe to delete | no |
 | `results/logs/` | the console logs of `build_packs.py` per brain, of `reference_lines.py` and of `prepare_test_brain.sh`; of the audit and the replays (steps 7 to 9); of the merge runs, the chains that ran a search, a choice and a test one after the other (`<run>.chain.log`; for the set `merge_trial04_06.chain.log`, its `.choice_chain*.log` and `merge_trial04_05.member_tests.log`) and the engine's self-test on the node of a search (`<run>.selftest.log`) | no |
 | `results/hidden_use.log` | every run of a search's rules on the brains that choose and on the test brain | no |
@@ -655,6 +657,14 @@ for b in 754610 754612 754613 802449; do
     bash candidate/discovery/replay_cuts_brain.sh $b > $LOGS/replay_cuts_$b.log 2>&1
 done
 $PANDA candidate/discovery/replay_cuts.py --summarize
+#    The same at the nodes of a found merge rule, from its stored list: every site the list
+#    reaches, cut at the node of the list that reaches it from farthest along the path (the four
+#    brains side by side 20 minutes)
+for b in 754610 754612 754613 802449; do
+    bash candidate/discovery/replay_cuts_brain.sh $b merge_trial10 \
+        > $LOGS/replay_cuts_merge_trial10_$b.log 2>&1
+done
+$PANDA candidate/discovery/replay_cuts.py --summarize --run merge_trial10
 ```
 
 The search needs its engine's environment. Step 4 runs in either engine's environment for a run of
@@ -823,7 +833,8 @@ archives after each run. The four brains side by side took 28 minutes for the 38
 label graphs and 23 minutes for the 24 runs of `joined_at_splits`. The control is one more run:
 `bash candidate/discovery/replay_brain.sh --random-place 754610 split_trial04`. Step 9 writes two
 cut graphs a brain and runs the capsule on both at once; the four brains side by side took 17
-minutes.
+minutes, and 20 for the cuts at the nodes of `merge_trial10`, whose results are kept apart from
+the first in `results/replay_cuts/merge_trial10/`.
 
 ## Results: `split_trial01`, the split trial of 2026-11-29
 
@@ -1847,7 +1858,10 @@ The same cuts by this score:
   either; telling the arms apart takes ground truth.
 * **Not shown**: the 43 sites without a declared candidate within 150 um; a cut on the stray side
   of a site (6 of the 38 cuts beside sites, 5 of them removed the merge); any brain outside the
-  search, where the definition is applied without having been tested.
+  search, where the definition is applied without having been tested. On 2026-12-04 cuts were
+  made at the nodes of a found rule, which lie within reach of 59 of the 62 sites the declared
+  rule misses, for 19 of them off the neuron (section "Results: `merge_trial07` to
+  `merge_trial10`": 58 of the 59 merges are gone).
 
 ## Results: `merge_trial02` and `merge_trial03`, two merge trials with identical settings (2026-12-01 and 12-02)
 
@@ -1925,7 +1939,8 @@ are in the next section.
   accounting.
 * **Not shown**: that the candidates gained are of use downstream. No cut was made at them: that
   a cut there removes the merge was measured for the declared rule's candidates on the search
-  brains. Nor what the labels say of them; a third run of this setting or a longer search. A
+  brains (and on 2026-12-04 for the nodes of `merge_trial10`, in its section). Nor what the labels
+  say of them; a third run of this setting or a longer search. A
   search scored at other numbers of candidates followed (the next section). With these two runs
   794495 had been the test brain of seven kept runs and of the deleted `merge_trial01`.
 
@@ -2144,6 +2159,33 @@ figure is level from the end of the list to N.
   90.2% and 95.1%, from lists of 6.0, 3.8, 2.0, 4.4, 3.0, 1.1, 1.7, 0.8 and 2.4 N. Three of the
   four rules of this section have the shortest lists of the nine, and the fourth reaches the
   most of the nine with its first N. This describes the runs; it chooses nothing.
+* **Cut at the nodes of `merge_trial10`, the merges are gone** (2026-12-04, a plan the user
+  approved; `replay_cuts.py --run merge_trial10`, on the four search brains, no rule run). The
+  score counts a site as reached by the nodes of a table that was measured with cuts at the
+  declared rule's candidates ("What a cut beside a merge site does"), so none of the 62 sites the
+  declared rule misses there had been cut at a node within reach, and the gain of a found rule
+  lies on those. Each of the 259 sites that the stored list of this rule reaches on the four
+  brains was cut once, at the node of the list that reaches it from farthest along the path, the
+  59 sites the declared rule does not reach on one graph and the 200 it reaches too on another,
+  and the capsule was run on both:
+
+  | Sites | Sites cut | Merge gone | Found at another node | Still found |
+  |---|---:|---:|---:|---:|
+  | the declared rule does not reach | 59 | 58 | 0 | 1 |
+  | the declared rule reaches too | 200 | 197 | 3 | 0 |
+  | for comparison: the 200, cut at the nearest declared candidate (2026-12-01) | 200 | 195 | 4 | 1 |
+
+  Of the 59, 55 lie on a path: the cut was 25 to 50 um along it for 24 (23 gone) and off the
+  neuron for 18 (17 gone), and the one merge that stays was cut 45 um along its path, 34 um from
+  the neuron. The three found at another node are branch points of 754613. A graph left the
+  sites it was not cut for as they were (264 of 265 still found, one at another node), so a merge
+  is not gone by a cut made for another site. The 59 cuts take the merges of the four brains from
+  262 to 204 and add 33 splits, the 199 cuts of the other graph take them to 66 and add 276, and
+  merged edges fall and edge accuracy rises on every brain with either. On 802449 the 41 cuts at
+  sites the declared rule misses lower the merged edges as far as the 118 at the sites it
+  reaches (from 2.78% to 1.76% and to 1.82%). So of the 259 sites this rule's recall counts on
+  the search brains, a cut at its own nodes removes the merge of 255; tables in
+  `results/replay_cuts/merge_trial10/summary.md`.
 * **80 programs against 40.** Best on the search brains after 20, 40, 60 and 80 programs: 0.8269,
   0.8320, 0.8340, 0.8351 in `merge_trial09` and 0.8825, 0.8879, 0.8916, 0.9024 in
   `merge_trial10`. The second forty added 0.003 and 0.014, and both chosen programs are among
@@ -2160,7 +2202,8 @@ figure is level from the end of the list to N.
   engine's accounting.
 * **Not shown**: what the score, the report and the price are each worth (one price was used,
   0.05, and score and report changed together); what each part of a rule is worth; which of the
-  two kinds a search ends at, and why; that the candidates gained are of use downstream, where a
+  two kinds a search ends at, and why; the same cuts at the nodes of the three other rules, or
+  on a brain outside the search; that the candidates gained are of use to a policy, for which a
   cover of 1.7 to 1.9 N with half the declared rule's precision (0.8% against 1.6% of the judged
   candidates on the brains that choose, for both covers) is a harder list to rank. 794495 has
   now been looked at for fourteen kept runs and for the deleted `merge_trial01`.

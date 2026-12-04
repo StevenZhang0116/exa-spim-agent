@@ -18,10 +18,24 @@ how many merges the capsule no longer finds, and the same cuts by what the score
 (``candidate/merge_reach.py``, the criterion that was made from this measurement). No rule is run
 and no label is read. Search brains only.
 
+With ``--run <run>`` the cuts are made at nodes of that run's chosen merge rule instead, taken
+from its stored list on the brain (``results/runs/<run>/rescored/``): every site the list reaches
+by the score is cut once, at the node of the list that reaches it from farthest along the path,
+on one of two graphs:
+
+* ``won``: the sites the declared rule's candidates do not reach by the score;
+* ``kept``: the sites they reach too.
+
+This asks of a found rule what the measurement above asked of the declared rule: is a merge gone
+after a cut at a node that the score counts as reaching it. Everything of such a replay is
+written under ``results/replay_cuts/<run>/``.
+
 Run on a compute node in panda, from the repository root (normally through the shell script):
 
     python -u candidate/discovery/replay_cuts.py --brain 754613
     python candidate/discovery/replay_cuts.py --summarize
+    python -u candidate/discovery/replay_cuts.py --brain 754613 --run merge_trial10
+    python candidate/discovery/replay_cuts.py --summarize --run merge_trial10
 """
 import argparse
 import heapq
@@ -47,13 +61,16 @@ from plot_merge_policy_cuts import totals  # noqa: E402
 OUT = evaluator.RESULTS / "replay_cuts"
 GRAPHS = {"at_site": "the sites with a declared candidate within 20 um, cut at the nearest",
           "near": "the other sites, cut at the nearest declared candidate of their segment"}
-EUCLIDEAN_UM = 20.0         # the radius of the score until 2026-12-01; it divides the sites between the two graphs
+RUN_GRAPHS = {"won": "the sites the declared rule does not reach by the score, cut at a node of the run's rule",
+              "kept": "the sites the declared rule reaches too, cut at a node of the run's rule"}      # with --run
+EUCLIDEAN_UM = 20.0         # the radius of the score until 2026-12-01; it divides the sites between at_site and near
 NEAR_UM = 150.0             # how far from a site a declared candidate is still cut
 PATH_LIMIT_UM = 1000.0      # the path from a site to its cut is followed this far along the fragment
 ON_NEURON_UM = 10.0         # the capsule's distance within which a fragment node is on the neuron
 SAME_PLACE_UM = 20.0        # a site of the cut graph within this distance, one to one: the merge is still found
 MOVED_UM = 60.0             # another site of the segment within this distance: still found, at another node
 BINS = ((0.0, 20.0), (20.0, 50.0), (50.0, 100.0), (100.0, NEAR_UM))
+PATH_BINS = ((0.0, 12.0), (12.0, 25.0), (25.0, 50.0))      # with --run: um of path from a site on a path to its cut
 STATES = ("gone", "found at another node", "still found")
 
 
@@ -61,9 +78,13 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--brain", choices=evaluator.SEARCH)
     parser.add_argument("--summarize", action="store_true", help="write summary.csv and summary.md from the capsule runs")
+    parser.add_argument("--run", help="cut at nodes of this run's chosen merge rule (its stored list on the search brains) in "
+                                      "place of the declared candidates; written under results/replay_cuts/<run>/")
     options = parser.parse_args()
     if options.summarize == bool(options.brain):
         parser.error("either --summarize or --brain")
+    if options.run and not (evaluator.RESULTS / "runs" / options.run / "summary.json").exists():
+        parser.error(f"no summary.json of a run {options.run}")
     return options
 
 
@@ -82,6 +103,32 @@ def path_um(graph, xyz, start, goal, limit):
                 best[other] = further
                 heapq.heappush(heap, (further, other))
     return np.inf
+
+
+def rule_cuts(run, brain, folder, truth, segment):
+    """The cuts of ``--run`` on a brain: ``(cuts, own, declared)``. ``cuts``: ``{site: (node, um of
+    path)}``, for every site the stored list of the run's chosen rule reaches by the score the node
+    of the list that reaches it from farthest along the path, the hardest cut the score counts.
+    ``own``: the node of each site in the table of reach. ``declared``: whether the declared rule's
+    candidates reach each site by the score."""
+    summary = json.loads((evaluator.RESULTS / "runs" / run / "summary.json").read_text())
+    if summary["kind"] != "merge":
+        sys.exit(f"{run} is not a merge run")
+    raw = np.load(evaluator.RESULTS / "runs" / run / "rescored" / f"step_{summary['chosen_step']}" / brain / "candidates.npy")
+    arrays = {"segment": segment}
+    reached, listed = evaluator.score("merge", raw, folder, truth, arrays, whole=True)[1:]
+    reach = pd.read_csv(folder / "truth" / "merge_reach.csv", usecols=["site", "node_id", "path_um"])
+    at_site = reach[reach["path_um"] == 0.0]
+    own = dict(zip(at_site["site"].tolist(), at_site["node_id"].tolist()))
+    if len(at_site) != len(truth.errors) or len(own) != len(truth.errors):
+        sys.exit(f"{brain}: the table of reach does not hold one node of each site")
+    reach = reach[np.isin(reach["node_id"].to_numpy(), listed)]
+    farthest = reach.loc[reach.groupby("site")["path_um"].idxmax()]
+    cuts = {int(site): (int(node), float(length)) for site, node, length in farthest.itertuples(index=False)}
+    if sorted(cuts) != np.flatnonzero(reached).tolist():
+        sys.exit(f"{brain}: the sites with a node of {run} in reach are not the sites the score counts for it")
+    declared = evaluator.score("merge", np.load(folder / "truth" / "declared_merge.npy"), folder, truth, arrays)[1]
+    return cuts, own, declared
 
 
 def build(options):
@@ -105,6 +152,9 @@ def build(options):
     added = stored[next(name for name in stored.columns if name.startswith("Added Cable Length"))].to_numpy(dtype=float)
     families = pd.read_csv(source / "merge_candidates.csv.gz", usecols=["node_id", "candidate_family"])
     family = dict(zip(families["node_id"].tolist(), families["candidate_family"].tolist()))
+    rule = None                                                 # with --run: the cuts are at nodes of the run's rule
+    if options.run:
+        rule, own, declared = rule_cuts(options.run, brain, folder, truth, segment)
 
     # The site's neuron in the cache's ground truth: how far the cut's node lies from it. (The capsule
     # measures to the neuron's nodes that carry the fragment's label; this is every node of the neuron.)
@@ -135,23 +185,37 @@ def build(options):
                "site_node": at, "site_degree": int(degree[at]), "fragment": int(component_of[at]),
                "reached": False, "graph": "", "cut_node": -1}      # reached: a declared candidate within 20 um
         mine = kept[kept_segment == site.segment_id]
+        cut = along = None
         if len(mine):
             distance = np.linalg.norm(xyz[mine] - position[index], axis=1)
-            cut, gap = int(mine[distance.argmin()]), float(distance.min())
-            row["reached"] = gap <= EUCLIDEAN_UM
-            if gap <= NEAR_UM:
-                row.update({"graph": "at_site" if row["reached"] else "near", "cut_node": cut, "cut_family": family.get(cut, ""),
-                            "cut_degree": int(degree[cut]), "cut_um": gap,
-                            "cut_path_um": path_um(graph, xyz, at, cut, PATH_LIMIT_UM),
-                            "cut_to_neuron_um": to_neuron(site.neuron, xyz[cut]),
-                            "site_to_neuron_um": to_neuron(site.neuron, xyz[at])})
+            row["reached"] = float(distance.min()) <= EUCLIDEAN_UM
+            if rule is None and distance.min() <= NEAR_UM:
+                cut, gap, name = int(mine[distance.argmin()]), float(distance.min()), "at_site" if row["reached"] else "near"
+        if rule is not None:
+            if own[index] != at:
+                sys.exit(f"{brain}, site {index}: its node here is not its node in the table of reach")
+            if index in rule:
+                (cut, along), name = rule[index], "kept" if declared[index] else "won"
+                gap = float(np.linalg.norm(xyz[cut] - position[index]))
+        if cut is not None:
+            row.update({"graph": name, "cut_node": cut, "cut_family": family.get(cut, ""),
+                        "cut_degree": int(degree[cut]), "cut_um": gap,
+                        "cut_path_um": path_um(graph, xyz, at, cut, PATH_LIMIT_UM) if along is None else along,
+                        "cut_to_neuron_um": to_neuron(site.neuron, xyz[cut]),
+                        "site_to_neuron_um": to_neuron(site.neuron, xyz[at])})
         rows.append(row)
     table = pd.DataFrame(rows)
-    print(f"{brain}: {len(table)} capsule merge sites, {int(table['reached'].sum())} with a declared candidate within "
-          f"{EUCLIDEAN_UM:g} um; cut at the nearest declared "
-          f"candidate: {int((table['graph'] == 'at_site').sum())} of those, {int((table['graph'] == 'near').sum())} other "
-          f"sites with one within {NEAR_UM:g} um; {int((table['graph'] == '').sum())} sites not cut; "
-          f"{int(table['neuron'].map(lambda name: name not in named).sum())} sites of a neuron the cache does not name", flush=True)
+    if rule is None:
+        print(f"{brain}: {len(table)} capsule merge sites, {int(table['reached'].sum())} with a declared candidate within "
+              f"{EUCLIDEAN_UM:g} um; cut at the nearest declared "
+              f"candidate: {int((table['graph'] == 'at_site').sum())} of those, {int((table['graph'] == 'near').sum())} other "
+              f"sites with one within {NEAR_UM:g} um; {int((table['graph'] == '').sum())} sites not cut; "
+              f"{int(table['neuron'].map(lambda name: name not in named).sum())} sites of a neuron the cache does not name", flush=True)
+    else:
+        print(f"{brain}: {len(table)} capsule merge sites; cut at a node of the rule of {options.run}: "
+              f"{int((table['graph'] == 'won').sum())} sites the declared rule does not reach by the score, "
+              f"{int((table['graph'] == 'kept').sum())} it reaches too; {int((table['graph'] == '').sum())} sites not cut; "
+              f"{int(table['neuron'].map(lambda name: name not in named).sum())} sites of a neuron the cache does not name", flush=True)
 
     wanted = read_segments(source / "capsule_segments/segments_under_gt.txt")
     whole = (graph.number_of_nodes(), graph.number_of_edges())
@@ -223,7 +287,7 @@ def judged(brain):
     return rows, effects
 
 
-def summarize():
+def summarize(run=None):
     rows, effects = [], []
     for brain in evaluator.SEARCH:
         if (OUT / brain / "sites.csv").exists():
@@ -234,13 +298,73 @@ def summarize():
         sys.exit(f"no capsule run under {OUT}")
     table, effects = pd.DataFrame(rows).drop(columns="Index"), pd.DataFrame(effects)
     table.to_csv(OUT / "summary.csv", index=False)
-    text = markdown(table, effects)
+    text = markdown_run(table, effects, run) if run else markdown(table, effects)
     (OUT / "summary.md").write_text(text)
     print(text)
 
 
 def counted(part):
     return " | ".join(f"{int((part['state'] == state).sum())}" for state in STATES)
+
+
+def graph_tables(table, effects):
+    """The lines of two tables that every replay has: the sites a graph was not cut for, and what
+    the cuts of each graph did to a brain."""
+    text = ["", "## The sites that were not cut on a graph", "",
+            "| Graph | Sites not cut there | " + " | ".join(STATES) + " |", "|---|---:|---:|---:|---:|"]
+    for name in GRAPHS:
+        part = table[(table["judged_on"] == name) & ~table["cut_here"]]
+        if len(part):
+            text.append(f"| {name} | {len(part)} | {counted(part)} |")
+    text += ["", "## Per brain", "",
+             "| Graph | Brain | Cuts | Merges before | after | Sites of the cut graph at no earlier site | Splits before | after "
+             "| % merged edges before | after | Edge accuracy before | after |", "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    for row in effects.sort_values(["judged_on", "brain"]).itertuples():
+        text.append(f"| {row.judged_on} | {row.brain} | {row.cuts} | {row.merges_before} | {row.merges} | {row.sites_new} "
+                    f"| {row.splits_before:,} | {row.splits:,} | {row.merged_edges_pct_before:.2f} | {row.merged_edges_pct:.2f} "
+                    f"| {row.edge_accuracy_before:.2f} | {row.edge_accuracy:.2f} |")
+    return text
+
+
+def markdown_run(table, effects, run):
+    """The summary of a replay at the nodes of a run's rule (``--run``)."""
+    cut = table[table["cut_here"]]
+    if not cut["counted"].all() or (cut["reached_by_the_score"] != (cut["judged_on"] == "kept")).any():
+        sys.exit(f"{run}: a cut is not at a node that reaches its site by the score, or it stands on the wrong graph")
+    brains = ", ".join(dict.fromkeys(table["brain"]))
+    sites = table[table["judged_on"] == next(iter(GRAPHS))]
+    path, neuron, on_a_path = cut["cut_path_um"].astype(float), cut["cut_to_neuron_um"].astype(float), cut["site_degree"] < 3
+    text = [f"# Capsule merge sites after a cut at a node of the rule of {run}", "",
+            f"Brains: {brains}. Every site that the stored list of the run's chosen rule reaches by the score "
+            "(`candidate/merge_reach.py`) is cut once, at the node of the list that reaches it from farthest along the path: on "
+            "`won` the sites the declared rule's candidates do not reach by the score, on `kept` those they reach too. A cut "
+            f"removes the nodes within {ARBORIST_RADIUS_UM:g} um of path around its node (`remove`). A site is `still found` when "
+            f"the capsule finds a site within {SAME_PLACE_UM:g} um on the cut graph (one to one), `found at another node` when it "
+            f"finds another site of the segment within {MOVED_UM:g} um, and `gone` otherwise. `on the neuron`: the cut's node lies "
+            f"within {ON_NEURON_UM:g} um of the site's neuron in the cache's ground truth.", "",
+            f"Of the {len(sites)} sites the rule's list reaches {len(cut)} by the score and the declared rule's candidates "
+            f"{int(sites['reached_by_the_score'].sum())}.", "",
+            "| Graph | Sites | Sites cut | " + " | ".join(STATES) + " |", "|---|---|---:|---:|---:|---:|"]
+    for name in GRAPHS:
+        mine = cut["judged_on"] == name
+        groups = [("all", mine), ("at a branch point", mine & ~on_a_path)]
+        groups += [(f"on a path, cut {low:g} to {high:g} um along it", mine & on_a_path & (path <= high) & ((path > low) if low else True))
+                   for low, high in PATH_BINS]
+        groups += [("on a path, cut on the neuron", mine & on_a_path & (neuron <= ON_NEURON_UM)),
+                   ("on a path, cut off the neuron", mine & on_a_path & (neuron > ON_NEURON_UM))]
+        text += [f"| {name} | {words} | {int(chosen.sum())} | {counted(cut[chosen])} |" for words, chosen in groups if chosen.any()]
+    text += graph_tables(table, effects)
+    left = cut[cut["state"] != "gone"].sort_values(["judged_on", "brain", "site"])
+    if len(left):
+        text += ["", "## The cut sites whose merge is not gone", "",
+                 "| Graph | Brain | Site | Site's node | Cut along the path, um | Cut's node from the neuron, um | Cut at "
+                 "| Cuts on the fragment | Merge |", "|---|---|---:|---|---:|---:|---|---:|---|"]
+        for row in left.itertuples():
+            family = row.cut_family if isinstance(row.cut_family, str) else "no declared candidate"
+            text.append(f"| {row.judged_on} | {row.brain} | {row.site} | degree {int(row.site_degree)} | {float(row.cut_path_um):.0f} "
+                        f"| {float(row.cut_to_neuron_um):.0f} | {family} (degree {int(row.cut_degree)}) "
+                        f"| {int(row.cuts_on_fragment)} | {row.state} |")
+    return "\n".join(text) + "\n"
 
 
 def markdown(table, effects):
@@ -283,19 +407,7 @@ def markdown(table, effects):
                               ("at a branching node", near["cut_degree"] >= 3), ("at a shaft node", near["cut_degree"] == 2)):
             if chosen.any():
                 text.append(f"| {words} | {int(chosen.sum())} | {counted(near[chosen])} |")
-    text += ["", "## The sites that were not cut on a graph", "",
-             "| Graph | Sites not cut there | " + " | ".join(STATES) + " |", "|---|---:|---:|---:|---:|"]
-    for name in GRAPHS:
-        part = table[(table["judged_on"] == name) & ~table["cut_here"]]
-        if len(part):
-            text.append(f"| {name} | {len(part)} | {counted(part)} |")
-    text += ["", "## Per brain", "",
-             "| Graph | Brain | Cuts | Merges before | after | Sites of the cut graph at no earlier site | Splits before | after "
-             "| % merged edges before | after | Edge accuracy before | after |", "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
-    for row in effects.sort_values(["judged_on", "brain"]).itertuples():
-        text.append(f"| {row.judged_on} | {row.brain} | {row.cuts} | {row.merges_before} | {row.merges} | {row.sites_new} "
-                    f"| {row.splits_before:,} | {row.splits:,} | {row.merged_edges_pct_before:.2f} | {row.merged_edges_pct:.2f} "
-                    f"| {row.edge_accuracy_before:.2f} | {row.edge_accuracy:.2f} |")
+    text += graph_tables(table, effects)
     if len(near):
         text += ["", "## The sites cut on `near`, one by one", "",
                  "| Brain | Site | Cable the merge adds, um | Cut from the site, um | along the fragment, um | Cut's node from the neuron, um "
@@ -308,9 +420,12 @@ def markdown(table, effects):
 
 
 def main():
+    global OUT, GRAPHS
     options = parse_args()
+    if options.run:                                 # the same steps at a rule's nodes, in a folder of the run
+        OUT, GRAPHS = OUT / options.run, RUN_GRAPHS
     if options.summarize:
-        summarize()
+        summarize(options.run)
     else:
         build(options)
 
