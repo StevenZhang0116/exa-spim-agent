@@ -213,7 +213,7 @@ all it returns; the declared rule returns exactly N.
 | `task_split.md`, `task_merge.md` | the task text of the search, with places for the numbers of the search brains; the parts that speak to one engine's way of working stand between `[[only <engine>]]` and `[[end]]` | yes |
 | `run_search.py` | the search: the task text, the boundary and an engine inside it (`--engine aide` or `shinka`); `--findings <file>` puts the file's text into the task text as a section before "Limits" (2026-12-04, "An exploration before a search") | yes |
 | `run_autodiscovery.py`, `explore_merge.md` | AutoDiscovery on the four search brains inside the boundary of a search, and the description it is given of them, which stands around four sections of the task text (2026-12-04, "An exploration before a search"; its own environment) | yes |
-| `findings_merge.md` | the section `--findings` would add to the task text of a merge search: the 36 families of nodes the exploration `merge_explore01` tested, those that pay first, with our own measurement of each on the search brains (2026-12-05; a draft, not used by a search until the user agrees to its text) | yes |
+| `findings_merge.md` | the section `--findings` would add to the task text of a merge search: the 36 families of nodes the exploration `merge_explore01` tested, in the order of its experiments, each setting with our own measurement of it on the search brains and no verdict (2026-12-05; a draft, not used by a search until the user agrees to its text) | yes |
 | `engine_aide.py`, `engine_shinka.py` | one module per engine with the same functions: its configuration, its self-test, the search, and the reading of a run's solutions for `choose_and_test.py` | yes |
 | `shinka_evaluate.py` | the evaluation ShinkaEvolve has made of a program: its source goes to `rule_evaluator`, with the code it was changed from (`original.py`), and the score, a few figures of the evaluation and the report come back in the two files the engine reads | yes |
 | `choose_and_test.py` | for a run, or several runs as one set: the solutions scored again, the choice with the declared rule taking part (the solutions of a stage several at a time, `--jobs`), the test (`--test`; `--test-member` for one further member of a set, beside the set's test); what the chosen rule and the declared rule each leave without a candidate; the recall of every line with fewer or more candidates than the declared rule's number | yes |
@@ -235,7 +235,7 @@ all it returns; the declared rule returns exactly N.
 | `results/replay/` | per line and search brain `labels.json` and, per joined graph, its joins and the capsule's results; `summary.csv` and `summary.md`. The declared rule's `joined` and `joined_s50` are those of `candidate/results/` | no |
 | `results/replay_cuts/` | per search brain `sites.csv` (every capsule merge site with the cut made for it) and, per cut graph, its record and the capsule's results; `summary.csv` and `summary.md`; under `<run>/` the same for the cuts at the nodes of a run's rule | no |
 | `results/work/` | working folders of the evaluator's command line (`rule_evaluator.py --rule ...`); made by a call, safe to delete | no |
-| `results/autodiscovery/<run>/` | a run of `run_autodiscovery.py`: `datalib/` (the description as `README.md` and a link to each search brain), `out/` (AutoDiscovery's records), `work/`, `tmp/`, `home/`, and for `merge_explore01` `audit/` (our measurement of its families: `audit.md`, the ranked table `audit_rank.md`, `audit_by_brain.csv` and the code that makes and checks them); `selftest/` is made by its self-test and safe to delete | no |
+| `results/autodiscovery/<run>/` | a run of `run_autodiscovery.py`: `datalib/` (the description as `README.md` and a link to each search brain), `out/` (AutoDiscovery's records), `work/`, `tmp/`, `home/`, and for `merge_explore01` `audit/` (our measurement of its families: `audit.md`, the listing `audit_listing.md` from which `findings_merge.md` is made, a ranking of our own `audit_rank.md`, `audit_by_brain.csv` and the code that makes and checks them); `selftest/` is made by its self-test and safe to delete | no |
 | `results/logs/` | the console logs of `build_packs.py` per brain, of `reference_lines.py` and of `prepare_test_brain.sh`; of the audit and the replays (steps 7 to 9); of the merge runs, the chains that ran a search, a choice and a test one after the other (`<run>.chain.log`; for the set `merge_trial04_06.chain.log`, its `.choice_chain*.log` and `merge_trial04_05.member_tests.log`) and the engine's self-test on the node of a search (`<run>.selftest.log`) | no |
 | `results/hidden_use.log` | every run of a search's rules on the brains that choose and on the test brain | no |
 
@@ -631,21 +631,22 @@ for merge first:
 1. `run_autodiscovery.py --kind merge` gives it the four search brains (graph arrays and truth
    tables) with a description, `explore_merge.md` around four sections of the task text, inside
    the boundary of "What keeps the numbers honest".
-2. Every family an experiment set out to test, and every other one reported to gain, is brought
-   to the form of a family of nodes defined from the graph alone and is measured again by our
-   own code on the four search brains: its nodes in N, the merge sites it reaches, and those of
-   them the declared rule does not reach. A family pays when it pays the price of the merge
-   score on at least two of the four brains (more than 0.05 of recall for every N nodes; for
-   nodes to drop, less than 0.05 lost for every N) and on their mean. What stands for a family
-   and where it stands follow one rule and no pick (the user, 2026-12-05: what the exploration
-   hands on rests on the exploration alone, not on what an earlier search found); nothing known
-   of the other brains takes part.
+2. Every family an experiment set out to test, and further ones that its analysis names, is
+   brought to the form of a family of nodes defined from the graph alone and is measured again
+   by our own code on the four search brains: its nodes in N, the merge sites it reaches, and
+   those of them the declared rule does not reach. Nothing known of the other brains takes
+   part.
 3. The families become `findings_merge.md`, which `run_search.py --findings` puts into the task
-   text as a section before "Limits". The plan had at most five kept families; the draft lists
-   all that were tested, those that pay first (to keep the cap is the user's choice: the first
-   five of that order). Engines, evaluator, choice and test are unchanged, and without the
-   option the task text is the same to the byte (the four task texts, checked on 2026-12-04
-   after the change; the self-test of both engines passed for both kinds then).
+   text as a section before "Limits". The section reports and does not judge, by two words of
+   the user on 2026-12-05. The first: what the exploration hands on rests on the exploration
+   alone, not on what an earlier search found. The second, when a first draft ranked the
+   families by whether they pay the price of the score: "should the autodiscovery just inform
+   the results and let the later on agent to decide?", and a plan for that approved the same
+   day. So it lists every family with its settings and their figures in the order of the
+   experiments, and says neither what gained nor what to use (the plan of 2026-12-04 had at
+   most five kept families). Engines, evaluator, choice and test are unchanged, and without
+   the option the task text is the same to the byte (the four task texts, checked on
+   2026-12-04 after the change; the self-test of both engines passed for both kinds then).
 4. Two searches with the section (ShinkaEvolve, 40 programs) are set beside `merge_trial07` and
    `merge_trial08`, which read the same task text without it.
 
@@ -666,45 +667,38 @@ and nothing has been told to a search.
   cannot be dropped for a short arm. Three pieces of analysis code failed and were written
   again by its agents; none met the boundary.
 * **The audit** (2026-12-05; `results/autodiscovery/merge_explore01/audit/`: the account in
-  `audit.md`, the ranked table `audit_rank.md`, by brain `audit_by_brain.csv`, the code beside
+  `audit.md`, the listing `audit_listing.md`, by brain `audit_by_brain.csv`, the code beside
   them). The 30 experiments hold 36 quantities (a family of nodes with its constants left
   open). Sixty-three settings of them were built again from the graph arrays by code of our
-  own and measured with the truth tables of the four search brains: the setting a hypothesis
-  fixed beforehand, the best by the experiment's own figures, and any further one its analysis
-  reports to gain. No rule was run and no other brain opened. AutoDiscovery judges a
-  hypothesis by the criteria it stated (a size, a multiple of what random nodes reach); the
-  audit asks one thing, whether the family pays the price of the score, so a quantity can
-  fail there and pay here.
+  own and measured with the truth tables of the four search brains: the 32 that a hypothesis
+  or its plan fixed before its experiment was run, and 31 from what the experiments found.
+  No rule was run and no other brain opened.
   * Against AutoDiscovery's own figures: the mean change of score has its direction for every
     setting it gives one for. Of eighteen families set beside the node counts its outputs
     print, fourteen have them to the node, two within 0.3%, and two that its code thins in a
     random order are 2 to 10% larger. Its counts of new or lost sites are met exactly but for
-    three settings (by one or two sites); three means differ by more than 0.003, all of
-    families that do not pay.
-  * The rule: a quantity pays when one of its settings pays on at least two brains and on
-    their mean, and then stands at the paying setting that gains most; a quantity that does
-    not pay stands at the setting its hypothesis fixed; both groups are in the order of that
-    gain. What the rule leaves out (thresholds from a fine grid over the truth, families built
-    to compare with, lesser settings) is named in `audit.md`.
-  * Result: 22 quantities pay (14 families to add, 8 to leave out) and 14 do not. The first
-    five, each alone beside the declared rule (0.7666): the elbow of an unbranched run of at
-    least 300 um with the elbows of the two parts it divides the run into (+0.0589; 4, 2, 2
-    and 9 sites the declared rule misses; 0.31 to 0.58 N), the course of a path turning by
-    more than 30 degrees over 100 um (+0.0558; 2, 2, 2, 13; 0.38 to 0.43 N), a sharp turn over
-    8 um (+0.0398; 6, 3, 2, 8; 0.38 to 1.59 N), a change of straightness over 60 um (+0.0364;
-    4, 2, 0, 11; 0.29 to 0.37 N) and the end of a stretch beside another segment (+0.0221;
-    3, 1, 0, 1; 0.03 to 0.05 N). The first family to leave out is sixth: the declared rule's
-    nodes on fragments whose bounding box has a diagonal under 150 um (+0.0189, no site lost,
-    0.35 to 0.44 N).
-  * Two quantities stand at a setting that no analysis names. The analysis of node_2_2 gives
-    no means and calls the sharp turn failed (on three brains no better than as many random
-    nodes of the evaluated segments), while that cell of its table pays on all four brains
-    (+0.0385 by its figures, +0.0398 measured); at the setting of its hypothesis (12 um, 60
-    degrees) the quantity gains 0.0066, and 0.0001 as node_3_1 walks it. The record of
-    node_3_2 cuts its table by brain and holds no mean; its analysis names the single elbow
-    of runs of at least 150 um and of 300 um as the useful families (+0.0498 and +0.0428
-    measured), and its summary counts the elbow with its two parts as paying on four brains
-    as well, which measured again gains most.
+    three settings (by one or two sites); three means differ by more than 0.003.
+  * The listing, from which the section is made (`audit_rank.py --listing`): the 36
+    quantities in the order AutoDiscovery made its experiments, a quantity at the first
+    experiment that set out to test it, and under each its settings, the 32 fixed beforehand
+    and 28 that an analysis names in its own words (`audit.md` has the sentence of each).
+    Three of the 63 are not listed: cells of an experiment's table that no analysis names
+    (the elbow of a run with those of its two parts, the sharp turn over 8 um at 45 degrees,
+    the end of a stretch with shares 0.7 and 0.3). Not every setting an analysis mentions was
+    measured (`audit.md`, "What the ranking leaves out").
+  * A reading of our own, in no text a search reads (`audit_rank.md`). By the price of the
+    merge score (a setting pays when it gains more than 0.05 of recall for every N nodes it
+    adds, or loses less than that for every N it drops, on at least two of the four brains
+    and on their mean) 22 quantities pay at one of their settings, 14 beside the declared
+    rule and 8 of its own nodes, and 14 do not. The largest gains, each family alone beside
+    the declared rule (0.7666): the elbow of a run (+0.0589 with the elbows of its two parts,
+    +0.0498 without), the course of a path turning over 100 um (+0.0558), a sharp turn over
+    8 um (+0.0398), a change of straightness over 60 um (+0.0364) and the end of a stretch
+    beside another segment (+0.0221); of the rule's own nodes, those on fragments whose
+    bounding box has a diagonal under 150 um (+0.0189, no site lost). The five stand at the
+    places 7, 36, 6, 33 and 8 of the listing. AutoDiscovery judges a hypothesis by the
+    criteria it stated (a size, a multiple of what random nodes reach), so a quantity can
+    fail there and pay here; the sharp turn and the change of straightness do.
   * A look of our own at families together, made by hand in the first round and in no text a
     search reads (`audit.md`): the turning, the elbow and the change of straightness reach
     largely the same new sites; the declared rule less two families and with the turning and
@@ -712,14 +706,20 @@ and nothing has been told to a search.
     1.17 N, where the chosen rules of `merge_trial07` to `merge_trial10` score 0.8374, 0.8620,
     0.8340 and 0.9024. That is a figure of the brains the families were found on, no
     measurement of a rule.
-* **The draft of the section** (`findings_merge.md`, 11,093 characters): all 36 quantities,
-  each a family with its constants and its figures by brain, the 22 that pay first, after an
-  introduction and a legend of terms. `check_findings.py` holds it to the ranked table (the
-  figures, the order, a phrase of each definition). With it the task text of a merge search by
-  ShinkaEvolve has 19,755 characters in place of 8,661 and differs by that section alone
-  (`task_with_findings.py`); the introduction with the first five items is 4,536 characters.
-  It departs from the plan the user approved in listing every family, the ones that do not pay
-  too, in place of at most five kept ones, and in its compact figures with a legend.
+* **The draft of the section** (`findings_merge.md`, 12,925 characters): after an introduction
+  and a legend of terms the 36 quantities in the order of the experiments, 23 measured beside
+  the declared rule and 13 as parts of its own nodes. Each is a family of nodes in words with
+  a line for each of its settings, 60 in all: "before" or "after", the constants, and by
+  brain the nodes in N and the sites new or lost. It holds no change of score, no order by
+  gain and none of AutoDiscovery's verdicts. `check_findings.py` holds it to the listing (the
+  order, each line's source, constants and figures, a phrase of each definition, no change of
+  score, no word of a verdict, none of the three settings left out); it refused six altered
+  copies (a changed figure, two items exchanged, a change of score, a wrong source, a setting
+  not listed, a word of a verdict). With the section the task text of a merge search by
+  ShinkaEvolve has 21,587 characters in place of 8,661 and differs by that section alone
+  (`task_with_findings.py`). The draft in commit `83c1471` was the ranking as text (the 22
+  that pay first, each at the setting that gained most, with its change of score); the
+  user's second word replaced it.
 
 * **What AutoDiscovery is given.** The description is 6,144 characters of the 8,000 it reads of
   one. It shows the description whole in its first experiment only, a fixed one that loads the
