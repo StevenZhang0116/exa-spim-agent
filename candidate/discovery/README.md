@@ -26,7 +26,10 @@ settings but for 80 programs in the last two), searched by the merge score since
 rule returns at a price for the length of its list ("The task"), each chosen and tested by itself
 (their section).
 
-![The search on four brains, the choice on four others and the test on 794495, with the two scores](../figures/search_workflow.png)
+![The search on four brains, with the optional exploration before it whose findings the engine's model may use or not, the choice on four others and the test on 794495, with the two scores](../figures/search_workflow.png)
+
+The dashed part of the picture is optional, and no trial reported below has used it ("An
+exploration before a search").
 
 Decisions of the user (2026-11-28 and 2026-11-29): the search and its evaluation use the caches
 only and the capsule as the standard, as in `candidate/`; what a discovered pool would mean for
@@ -66,7 +69,10 @@ and, while those ran, two more of the same setting with 80 programs (`merge_tria
 the search brains cut at the nodes of the rule of `merge_trial10` and judged by the capsule; and,
 at the user's word, three counts from an evaluation of the results the user had asked for that
 day: where the sites lie that the declared merge rule misses, how the four searches went, and
-what share of a graph N is (all in the section of those runs).
+what share of a graph N is (all in the section of those runs). By a second plan of that day an
+exploration of the search brains with AutoDiscovery, in front of a search, was built and tried
+with three experiments, and on 2026-12-05 made with 30 and audited; the searches that are to
+read its findings are not made ("An exploration before a search").
 
 ## The task
 
@@ -181,6 +187,12 @@ all it returns; the declared rule returns exactly N.
   the whole process in with the same Landlock boundary: readable are the Python environment, the
   folder of the search brains, the evaluator and the sandbox module; writable is the run's folder.
   No program can be executed inside it, so an engine and what it starts are forks of one process.
+* **Nor can an exploration.** `run_autodiscovery.py` closes itself in with the same boundary
+  before AutoDiscovery starts: readable are its environment and the folder of the search brains,
+  writable is its run's folder. One thing more is allowed there, because AutoDiscovery runs
+  analysis code in a new interpreter: the environment's own Python may be started, and it starts
+  inside the boundary. What an exploration finds is measured again by our own code before a
+  search is told of it ("An exploration before a search").
 * **No score of the engine is reported.** AIDE records for each solution a number that a model
   read from the solution's output; ShinkaEvolve records the number our evaluator gave it.
   Whichever engine made the run, `choose_and_test.py` scores the solutions again from their code,
@@ -199,7 +211,9 @@ all it returns; the declared rule returns exactly N.
 | `rules/declared_split.py`, `rules/declared_merge.py`, `rules/random_merge.py` | the declared rules and chance as rule files; the declared ones are the working example of the task text | yes |
 | `reference_lines.py` | the reference lines of a kind on the search brains and the brains that choose; keeps each line's candidates in the line's order; `line_score` reads a line's score from them without running a rule | yes |
 | `task_split.md`, `task_merge.md` | the task text of the search, with places for the numbers of the search brains; the parts that speak to one engine's way of working stand between `[[only <engine>]]` and `[[end]]` | yes |
-| `run_search.py` | the search: the task text, the boundary and an engine inside it (`--engine aide` or `shinka`) | yes |
+| `run_search.py` | the search: the task text, the boundary and an engine inside it (`--engine aide` or `shinka`); `--findings <file>` puts the file's text into the task text as a section before "Limits" (2026-12-04, "An exploration before a search") | yes |
+| `run_autodiscovery.py`, `explore_merge.md` | AutoDiscovery on the four search brains inside the boundary of a search, and the description it is given of them, which stands around four sections of the task text (2026-12-04, "An exploration before a search"; its own environment) | yes |
+| `findings_merge.md` | the section `--findings` would add to the task text of a merge search: the 36 families of nodes the exploration `merge_explore01` tested, those that pay first, with our own measurement of each on the search brains (2026-12-05; a draft, not used by a search until the user agrees to its text) | yes |
 | `engine_aide.py`, `engine_shinka.py` | one module per engine with the same functions: its configuration, its self-test, the search, and the reading of a run's solutions for `choose_and_test.py` | yes |
 | `shinka_evaluate.py` | the evaluation ShinkaEvolve has made of a program: its source goes to `rule_evaluator`, with the code it was changed from (`original.py`), and the score, a few figures of the evaluation and the report come back in the two files the engine reads | yes |
 | `choose_and_test.py` | for a run, or several runs as one set: the solutions scored again, the choice with the declared rule taking part (the solutions of a stage several at a time, `--jobs`), the test (`--test`; `--test-member` for one further member of a set, beside the set's test); what the chosen rule and the declared rule each leave without a candidate; the recall of every line with fewer or more candidates than the declared rule's number | yes |
@@ -210,7 +224,7 @@ all it returns; the declared rule returns exactly N.
 | `replay_cuts.py`, `replay_cuts_brain.sh` | the cache graph of a search brain cut at the declared merge candidate nearest to each capsule merge site and judged by the capsule: does a cut beside a site remove the merge; `replay_cuts.py --summarize` writes the tables (panda, and the capsule's environment for its runs; no rule is run). With `--run <run>` (the shell script's second argument) the cuts are made at nodes of that run's chosen merge rule, from its stored list, at every site the list reaches | yes |
 | `prepare_test_brain.sh` | the test brain through steps 1 to 4 of `candidate/`, written under this folder | yes |
 | `figures/<run>.png`, `figures/<run>_budget.png`, `figures/<kind>_search_progress.png` | the figures of `plot_trial.py`, shown in the results; the last is set as a paper's figure, and merge runs scored at four lengths have one of their own beside it (`merge_search_progress_2n.png`), as have those scored by all a rule returns (`merge_search_progress_priced.png`) | yes |
-| `../figures/search_workflow.png` | the workflow of this folder as a picture: the search, the choice, the test and the two scores (2026-12-03; drawn by hand as an SVG that is not kept in the repository) | yes |
+| `../figures/search_workflow.png` | the workflow of this folder as a picture: the search, the optional exploration before it (dashed, added 2026-12-05), the choice, the test and the two scores (2026-12-03; drawn by hand as an SVG that is not kept in the repository) | yes |
 | `results/visible/<brain>/`, `results/hidden/<brain>/` | `graph/*.npy` and `truth/` (the capsule's merge sites and splits, the nodes that reach each merge site, the evaluated segments, the declared candidates, `meta.json`) | no (`results/` is ignored) |
 | `results/references_<kind>.csv` | the reference lines, one row per line and brain | no |
 | `results/references/<kind>/<line>/<brain>/` | each reference line's candidates in the order its file returns them (`candidates.npy`); read by `choose_and_test.py` for the recall at other numbers of candidates and, since 2026-12-02, for the declared rule's score in the choice, and by `run_search.py` for the scores of the task text, so they are kept (1.1 GB) | no |
@@ -221,6 +235,7 @@ all it returns; the declared rule returns exactly N.
 | `results/replay/` | per line and search brain `labels.json` and, per joined graph, its joins and the capsule's results; `summary.csv` and `summary.md`. The declared rule's `joined` and `joined_s50` are those of `candidate/results/` | no |
 | `results/replay_cuts/` | per search brain `sites.csv` (every capsule merge site with the cut made for it) and, per cut graph, its record and the capsule's results; `summary.csv` and `summary.md`; under `<run>/` the same for the cuts at the nodes of a run's rule | no |
 | `results/work/` | working folders of the evaluator's command line (`rule_evaluator.py --rule ...`); made by a call, safe to delete | no |
+| `results/autodiscovery/<run>/` | a run of `run_autodiscovery.py`: `datalib/` (the description as `README.md` and a link to each search brain), `out/` (AutoDiscovery's records), `work/`, `tmp/`, `home/`, and for `merge_explore01` `audit/` (our measurement of its families: `audit.md`, the ranked table `audit_rank.md`, `audit_by_brain.csv` and the code that makes and checks them); `selftest/` is made by its self-test and safe to delete | no |
 | `results/logs/` | the console logs of `build_packs.py` per brain, of `reference_lines.py` and of `prepare_test_brain.sh`; of the audit and the replays (steps 7 to 9); of the merge runs, the chains that ran a search, a choice and a test one after the other (`<run>.chain.log`; for the set `merge_trial04_06.chain.log`, its `.choice_chain*.log` and `merge_trial04_05.member_tests.log`) and the engine's self-test on the node of a search (`<run>.selftest.log`) | no |
 | `results/hidden_use.log` | every run of a search's rules on the brains that choose and on the test brain | no |
 
@@ -232,7 +247,11 @@ panda's versions; the modules AIDE imports). The PyPI release 0.2.2 cannot use C
 forces a tool call and expects a reply of one block); the repository's version can.
 ShinkaEvolve has its own: `.../conda_envs/shinka_candidate` (Python 3.11; `shinka-evolve` 0.0.8
 from PyPI with its dependencies; numpy, scipy, pandas and networkx at panda's versions; 3.0 GB).
-Both are used with `PYTHONNOUSERSITE=1`.
+AutoDiscovery has its own as well: `.../conda_envs/autodiscovery_candidate` (Python 3.12, which it
+requires; `asta-autodiscovery` 2.0.1 from PyPI with its dependencies; the same four packages at
+panda's versions; 3.5 GB; `conda create -p <env> python=3.12 pip`, then one `pip install` of the
+five, recorded with the installed versions in `conda_envs/autodiscovery_candidate.create.log`).
+All three are used with `PYTHONNOUSERSITE=1`.
 
 ## Engines
 
@@ -598,6 +617,136 @@ runs of one setting differ by 0.2 to 0.5 points, the two merge runs of
 2026-12-01 by 4 to 11, the three of 2026-12-02 by 1 to 5 by their score, and of those of
 2026-12-03 the two with 40 programs by 1 to 5 by theirs and the two with 80 by 3 to 8, so what
 a change of the report is worth will not show in one run.
+
+## An exploration before a search (2026-12-04 and 12-05; explored and audited, no search yet)
+
+The model that writes rules never looks at the data: it reads the task text and the numbers of
+the report. AutoDiscovery (allenai/asta-autodiscovery, v2.0.1, read on 2026-12-04) works the
+other way: its agents propose hypotheses, write analysis code, run it on the data and read the
+output. It writes no rule and has no place for an outside score (its search follows how much an
+experiment changes a model's belief, and a model reviews each experiment), so it is no third
+engine. By a plan the user approved on 2026-12-04 it is tried as a stage in front of a search,
+for merge first:
+
+1. `run_autodiscovery.py --kind merge` gives it the four search brains (graph arrays and truth
+   tables) with a description, `explore_merge.md` around four sections of the task text, inside
+   the boundary of "What keeps the numbers honest".
+2. Every family an experiment set out to test, and every other one reported to gain, is brought
+   to the form of a family of nodes defined from the graph alone and is measured again by our
+   own code on the four search brains: its nodes in N, the merge sites it reaches, and those of
+   them the declared rule does not reach. A family pays when it pays the price of the merge
+   score on at least two of the four brains (more than 0.05 of recall for every N nodes; for
+   nodes to drop, less than 0.05 lost for every N) and on their mean. What stands for a family
+   and where it stands follow one rule and no pick (the user, 2026-12-05: what the exploration
+   hands on rests on the exploration alone, not on what an earlier search found); nothing known
+   of the other brains takes part.
+3. The families become `findings_merge.md`, which `run_search.py --findings` puts into the task
+   text as a section before "Limits". The plan had at most five kept families; the draft lists
+   all that were tested, those that pay first (to keep the cap is the user's choice: the first
+   five of that order). Engines, evaluator, choice and test are unchanged, and without the
+   option the task text is the same to the byte (the four task texts, checked on 2026-12-04
+   after the change; the self-test of both engines passed for both kinds then).
+4. Two searches with the section (ShinkaEvolve, 40 programs) are set beside `merge_trial07` and
+   `merge_trial08`, which read the same task text without it.
+
+State on 2026-12-05: built, tried with three experiments
+(`results/autodiscovery/merge_explore_trial`), explored with 30 (`merge_explore01`) and audited.
+`findings_merge.md` is a draft the user has not yet agreed to; the two searches are not made,
+and nothing has been told to a search.
+
+* **The exploration** (`merge_explore01`, a batch job of 4 cores on n242) took 130 minutes and
+  461 requests (4,134,658 input and 968,463 output tokens, 35.91 USD at 4 and 20 USD a million;
+  AutoDiscovery records tokens and no cost, the prices are those of litellm's packaged table).
+  Thirty experiments followed the loading experiment, and its reviewer passed all of them. By
+  its own verdicts two hypotheses held as stated beforehand (dropping the declared rule's nodes
+  on fragments of under 150 um of length, or of diameter, loses no site) and 28 failed at least
+  one of their stated criteria, most of them cleanly: crossings and contacts with another
+  segment, crowding, long edges, edges along z, block boundaries, tips that point at a shaft
+  and sharp local kinks do not tell the missed sites from other places, and a branch point
+  cannot be dropped for a short arm. Three pieces of analysis code failed and were written
+  again by its agents; none met the boundary.
+* **The audit** (2026-12-05; `results/autodiscovery/merge_explore01/audit/`: the account in
+  `audit.md`, the ranked table `audit_rank.md`, by brain `audit_by_brain.csv`, the code beside
+  them). The 30 experiments hold 36 quantities (a family of nodes with its constants left
+  open). Sixty-three settings of them were built again from the graph arrays by code of our
+  own and measured with the truth tables of the four search brains: the setting a hypothesis
+  fixed beforehand, the best by the experiment's own figures, and any further one its analysis
+  reports to gain. No rule was run and no other brain opened. AutoDiscovery judges a
+  hypothesis by the criteria it stated (a size, a multiple of what random nodes reach); the
+  audit asks one thing, whether the family pays the price of the score, so a quantity can
+  fail there and pay here.
+  * Against AutoDiscovery's own figures: the mean change of score has its direction for every
+    setting it gives one for. Of eighteen families set beside the node counts its outputs
+    print, fourteen have them to the node, two within 0.3%, and two that its code thins in a
+    random order are 2 to 10% larger. Its counts of new or lost sites are met exactly but for
+    three settings (by one or two sites); three means differ by more than 0.003, all of
+    families that do not pay.
+  * The rule: a quantity pays when one of its settings pays on at least two brains and on
+    their mean, and then stands at the paying setting that gains most; a quantity that does
+    not pay stands at the setting its hypothesis fixed; both groups are in the order of that
+    gain. What the rule leaves out (thresholds from a fine grid over the truth, families built
+    to compare with, lesser settings) is named in `audit.md`.
+  * Result: 22 quantities pay (14 families to add, 8 to leave out) and 14 do not. The first
+    five, each alone beside the declared rule (0.7666): the elbow of an unbranched run of at
+    least 300 um with the elbows of the two parts it divides the run into (+0.0589; 4, 2, 2
+    and 9 sites the declared rule misses; 0.31 to 0.58 N), the course of a path turning by
+    more than 30 degrees over 100 um (+0.0558; 2, 2, 2, 13; 0.38 to 0.43 N), a sharp turn over
+    8 um (+0.0398; 6, 3, 2, 8; 0.38 to 1.59 N), a change of straightness over 60 um (+0.0364;
+    4, 2, 0, 11; 0.29 to 0.37 N) and the end of a stretch beside another segment (+0.0221;
+    3, 1, 0, 1; 0.03 to 0.05 N). The first family to leave out is sixth: the declared rule's
+    nodes on fragments whose bounding box has a diagonal under 150 um (+0.0189, no site lost,
+    0.35 to 0.44 N).
+  * Two quantities stand at a setting that no analysis names. The analysis of node_2_2 gives
+    no means and calls the sharp turn failed (on three brains no better than as many random
+    nodes of the evaluated segments), while that cell of its table pays on all four brains
+    (+0.0385 by its figures, +0.0398 measured); at the setting of its hypothesis (12 um, 60
+    degrees) the quantity gains 0.0066, and 0.0001 as node_3_1 walks it. The record of
+    node_3_2 cuts its table by brain and holds no mean; its analysis names the single elbow
+    of runs of at least 150 um and of 300 um as the useful families (+0.0498 and +0.0428
+    measured), and its summary counts the elbow with its two parts as paying on four brains
+    as well, which measured again gains most.
+  * A look of our own at families together, made by hand in the first round and in no text a
+    search reads (`audit.md`): the turning, the elbow and the change of straightness reach
+    largely the same new sites; the declared rule less two families and with the turning and
+    the elbow of runs of at least 300 um scores 0.8458 on the search brains at 1.03 to
+    1.17 N, where the chosen rules of `merge_trial07` to `merge_trial10` score 0.8374, 0.8620,
+    0.8340 and 0.9024. That is a figure of the brains the families were found on, no
+    measurement of a rule.
+* **The draft of the section** (`findings_merge.md`, 11,093 characters): all 36 quantities,
+  each a family with its constants and its figures by brain, the 22 that pay first, after an
+  introduction and a legend of terms. `check_findings.py` holds it to the ranked table (the
+  figures, the order, a phrase of each definition). With it the task text of a merge search by
+  ShinkaEvolve has 19,755 characters in place of 8,661 and differs by that section alone
+  (`task_with_findings.py`); the introduction with the first five items is 4,536 characters.
+  It departs from the plan the user approved in listing every family, the ones that do not pay
+  too, in place of at most five kept ones, and in its compact figures with a legend.
+
+* **What AutoDiscovery is given.** The description is 6,144 characters of the 8,000 it reads of
+  one. It shows the description whole in its first experiment only, a fixed one that loads the
+  data; the one sentence of intent (`INTENT` in `run_autodiscovery.py`) goes into every request
+  for new hypotheses.
+* **The self-test** (`--self-test`, no request to a model) passes in AutoDiscovery's environment:
+  inside the boundary its own runner of analysis code reads an array of a search brain and
+  cannot open a brain that chooses, and no other program starts.
+* **The trial** took 15 minutes and 52 requests (464,379 input and 109,962 output tokens, about
+  4.1 USD at 4 and 20 USD a million): the loading experiment and three experiments, two at a
+  time, each a hypothesis with thresholds stated beforehand, code, its output, an analysis and a
+  review (`out/mcts_node_*.json`, `out/mcts_nodes.csv`, an HTML report in `out/report/`). The
+  loading experiment counted again from the files what the description states (the declared
+  rule's 41 of 54, 26 of 29, 15 of 17 and 118 of 162 sites, score 0.7666). The three, by
+  AutoDiscovery's own figures (the second and the third hold in the audit above): edges longer
+  than 12 um reach no site the declared rule misses (a quantity that fails); branch points
+  whose second arm is under 40 um cannot be dropped without losing sites on 802449 (under
+  30 um: none lost, +0.002 of score); dropping the declared rule's nodes on fragments of under
+  150 um of path loses no site and shortens the list by 24% to 31% (+0.0135 of score).
+* **What left the node besides the requests to the model.** In the trial one piece of analysis
+  code asked pip for numba: pip fetched it from the package index into the run's folder and
+  could not install it, the environment being read-only inside the boundary; the code was then
+  written without it. The launcher has set `PIP_NO_INDEX` since, and in the exploration the one
+  such request ended at once. A token counter (tiktoken) fetches its vocabulary file once a
+  run, from `openaipublic.blob.core.windows.net`, into the run's `tmp/`; that still happens.
+  Neither request carries anything of ours. litellm's fetch of a price table is switched off
+  (`LITELLM_LOCAL_MODEL_COST_MAP`).
 
 ## Procedure
 

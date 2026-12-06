@@ -43,7 +43,9 @@ def gpu_device_paths():
     return sorted(str(path) for path in Path('/dev').glob('nvidia*') if path.is_char_device())
 
 
-def restrict_filesystem(read_paths, write_paths, device_paths=()):
+def restrict_filesystem(read_paths, write_paths, device_paths=(), execute_paths=()):
+    """``execute_paths`` (2026-12-04) are programs the process may also start; no model worker
+    passes any, so nothing can be executed inside a worker's boundary."""
     if platform.machine() not in ('x86_64', 'aarch64') or sys.platform != 'linux':
         raise RuntimeError('Agent model workers require Linux x86_64/aarch64 with Landlock')
     # Some Python builds omit O_PATH even when the running kernel supports it.
@@ -73,13 +75,16 @@ def restrict_filesystem(read_paths, write_paths, device_paths=()):
     write = read | (1 << 1) | (1 << 4) | (1 << 5) | (1 << 7) | (1 << 8) | (1 << 13) | (1 << 14)
     # A device is opened read-write and driven by ioctl (IOCTL_DEV, handled from ABI 5).
     device = (1 << 1) | (1 << 2) | ((1 << 15) if abi >= 5 else 0)
+    execute = read | (1 << 0)  # EXECUTE, for the paths a caller names and no others.
     try:
-        for paths, permissions in ((read_paths, read), (write_paths, write), (device_paths, device)):
+        for paths, permissions in ((read_paths, read), (write_paths, write), (device_paths, device),
+                                   (execute_paths, execute)):
             for raw in paths:
                 path = Path(raw).resolve()
                 if not path.exists():
                     continue
-                allowed = permissions if path.is_dir() else permissions & ((1 << 1) | (1 << 2) | (1 << 14) | (1 << 15))
+                allowed = permissions if path.is_dir() else permissions & (
+                    (1 << 0) | (1 << 1) | (1 << 2) | (1 << 14) | (1 << 15))
                 target = os.open(path, path_flags)
                 try:
                     rule = PathRule(allowed, target)

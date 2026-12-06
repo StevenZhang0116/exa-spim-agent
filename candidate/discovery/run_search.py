@@ -33,8 +33,13 @@ number after the highest one in ``results/runs``.
 
 ``--self-test`` checks the boundary, the evaluator inside it and the engine's own start, and makes
 no search; with ``--api`` it also sends short requests to the model.
+
+``--findings <file>`` puts the file's text into the task text as a section of its own, before
+"Limits": what an analysis of the search brains found before the search (``run_autodiscovery.py``),
+checked by our own code. Without it the task text is the same to the byte.
 """
 import argparse
+import hashlib
 import importlib
 import json
 import os
@@ -76,6 +81,8 @@ def parse_args():
                         "the next number; selftest for --self-test)")
     parser.add_argument("--steps", type=int, default=40, help="the number of solutions the engine writes and has scored")
     parser.add_argument("--model", default=MODEL, help="the model that writes the solutions")
+    parser.add_argument("--findings", type=Path, default=None, help="a text file that becomes a section of the task text, "
+                        "before Limits (what an analysis of the search brains found)")
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--api", action="store_true", help="with --self-test: short requests to the model")
     return parser.parse_args()
@@ -149,6 +156,17 @@ def task_text(kind, engine, tokens):
     return text
 
 
+def with_findings(task, path):
+    """The task text with the text of ``path`` as a section before "Limits", and what the run's
+    ``engine.json`` says of it."""
+    section = path.read_text().strip()
+    head, mark, rest = task.partition("\n## Limits\n")
+    if not mark or not section.startswith("## "):
+        sys.exit(f"{path} must begin with a heading (## ...), and the task text must have a section Limits")
+    return head + "\n" + section + "\n" + mark + rest, {"findings": {
+        "file": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}}
+
+
 def close_in(run):
     """From here on the process and its children read the environment, the search brains and the
     modules they need, write the run's folder, and nothing else."""
@@ -203,11 +221,14 @@ def main():
     if ((run / "engine.json").exists() or (run / "logs").exists()) and not options.self_test:
         sys.exit(f"{run} holds a run already; give another --name")
     (run / "tmp").mkdir(parents=True, exist_ok=True)
-    task = task_text(options.kind, options.engine, engine.task_tokens(options.kind))
+    task, findings = task_text(options.kind, options.engine, engine.task_tokens(options.kind)), {}
+    if options.findings:
+        task, findings = with_findings(task, options.findings)
     (run / "task.md").write_text(task)
     (run / "engine.json").write_text(json.dumps({
         "name": name, "kind": options.kind, "engine": options.engine, "model": options.model,
         **evaluator.score_entry(options.kind),               # the score the search has: with N kept, or by all a rule returns at a price
+        **findings,                                          # the section an analysis of the search brains added to the task text
         "started": datetime.now().astimezone().isoformat(timespec="seconds")}, indent=2))
     os.environ["CANDIDATE_VISIBLE"] = str(evaluator.RESULTS / "visible")
     (run / "reached").mkdir(exist_ok=True)               # what each rule of the search reached, for the report of the rules after it

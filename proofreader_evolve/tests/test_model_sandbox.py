@@ -1,12 +1,18 @@
-"""Landlock bootstrap regressions using mocked OS calls, without installing a sandbox."""
+"""Landlock bootstrap regressions using mocked OS calls, without installing a sandbox; and the
+execute right in a forked child that does install one."""
 from contextlib import ExitStack
+import ctypes
+import os
 from pathlib import Path
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, call, patch
 
 from proofreader_evolve.harness import model_sandbox
+
+LOADER = '/lib64/ld-linux-x86-64.so.2'  # the program loader an x86_64 interpreter names
 
 
 class LandlockBootstrapTests(unittest.TestCase):
@@ -72,3 +78,46 @@ class LandlockBootstrapTests(unittest.TestCase):
         with self.assertRaisesRegex(OSError, 'Landlock enforcement failed'):
             model_sandbox.restrict_filesystem([self.root], [])
         self.assertEqual(self.os.close.call_args_list, [call(102), call(101)])
+
+    def allowed(self):
+        """The access mask of every path rule handed to the kernel."""
+        return [c.args[3]._obj.allowed_access for c in self.libc.syscall.call_args_list if c.args[0] == 445]
+
+    def test_only_execute_paths_carry_the_execute_right(self):
+        program = self.root / 'program'
+        program.write_text('')
+        self.libc.syscall.side_effect = [3, 101, 0, 0, 0]
+        model_sandbox.restrict_filesystem([self.root], [self.root])
+        self.assertEqual([mask & 1 for mask in self.allowed()], [0, 0])
+        self.libc.reset_mock()
+        self.libc.syscall.side_effect = [3, 101, 0, 0, 0]
+        model_sandbox.restrict_filesystem([self.root], [], execute_paths=[program])
+        self.assertEqual(self.allowed(), [(1 << 2) | (1 << 3), (1 << 0) | (1 << 2)])
+
+
+class ExecuteRightTests(unittest.TestCase):
+    """The execute right in a forked child under the real boundary (needs Landlock)."""
+
+    def outcome(self, execute_paths):
+        """0 when the child could start this interpreter again, 13 when that was refused."""
+        program = os.path.realpath(sys.executable)
+        pid = os.fork()
+        if pid == 0:
+            code = 4
+            try:
+                model_sandbox.restrict_filesystem([*model_sandbox.runtime_paths(), sys.prefix], [],
+                                                  execute_paths=execute_paths)
+                os.execv(program, [program, '-I', '-c', 'pass'])
+            except PermissionError:
+                code = 13
+            finally:
+                os._exit(code)
+        return os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+
+    def test_a_program_starts_only_when_it_is_named(self):
+        if sys.platform != 'linux' or ctypes.CDLL(None).syscall(444, 0, 0, 1) < 3:
+            self.skipTest('no Landlock on this machine')
+        program = os.path.realpath(sys.executable)
+        self.assertEqual(self.outcome(()), 13)
+        self.assertEqual(self.outcome([LOADER]), 13)
+        self.assertEqual(self.outcome([program, LOADER]), 0)

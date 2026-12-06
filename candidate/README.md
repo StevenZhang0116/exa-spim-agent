@@ -76,8 +76,11 @@ section). Four searches were made with it that day, identical but for 40 program
 in two, each chosen and tested by itself: all four found a rule (0.76 to 0.84 by that score on
 those four brains against the declared rule's 0.72). Two ended at a list about as long as the
 declared rule's or shorter (0.8 and 1.1 times its length on the test brain, where both reach
-90.2% of the sites against 84.1%) and two at a cover (1.7 and 2.4 times, 91.5% and 95.1%). The
-report was extended once more on 2026-12-01 (what each
+90.2% of the sites against 84.1%) and two at a cover (1.7 and 2.4 times, 91.5% and 95.1%). On
+2026-12-04 and 12-05 an exploration of the four search brains with AutoDiscovery was built,
+made and audited, as an optional stage in front of a merge search whose findings the engine's
+model may use or not; no search has read them yet ([discovery/](discovery/README.md), "An
+exploration before a search"). The report was extended once more on 2026-12-01 (what each
 class of errors costs of the score, and what a rule won and lost against the rule it was made
 from); the merge searches had it, no split search yet. The five found split rules were then
 measured as section 4 measures the declared rule, on the four search brains
@@ -97,8 +100,9 @@ and 747807, 750318 and 751473 by the user's choice for this analysis
 ("these brains are old"). The roles of the brains in the evolution runs (TRAIN or development
 validation) are not considered here (the user, 2026-11-26): the numbers are counts of the rules'
 output, no model is fitted or compared. An exploration of single sites that is meant to change
-the rules would have to respect those roles; `discovery/` does, its search reads the TRAIN brains
-only. One figure here shows 794495 and the roles that search gives the nine brains: the second
+the rules would have to respect those roles; `discovery/` does, its search and the exploration
+in front of it (2026-12-04) read the TRAIN brains only. One figure here shows 794495 and the
+roles that search gives the nine brains: the second
 figure of the results, which counts the capsule's errors and the traced neurons and measures no
 rule.
 
@@ -130,7 +134,7 @@ size, date, SHA-256 of the site list) into `reference_comparison.json`.
 | `README.md` | this file, with the results | yes |
 | `figures/precision_recall.png` | the figure of `plot_precision_recall.py`, shown at the head of the results | yes |
 | `figures/capsule_errors.png` | the figure of `plot_capsule_errors.py`, shown after it | yes |
-| `figures/search_workflow.png` | the workflow of [discovery/](discovery/README.md) as a picture, shown at the head of that README (2026-12-03; drawn by hand, no script) | yes |
+| `figures/search_workflow.png` | the workflow of [discovery/](discovery/README.md) as a picture, shown at the head of that README (2026-12-03, last revised 2026-12-05; drawn by hand, no script) | yes |
 | `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`; `unedited/capsule/split_places.csv`, the places of the capsule's splits); `merge_reach.csv`, `merge_reach.json`; `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `split_places_vs_candidates.csv`, `split_candidates_at_capsule_splits.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json` | no (`results/` is ignored) |
 | `results/summary.csv`, `results/summary.md` | one row per brain with every number; the tables of sections 1 to 4 below | no |
 | `results/reference_summary.csv`, `results/reference_summary.md` | the same for step 6; the tables of section 5 | no |
