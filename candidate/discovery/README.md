@@ -213,7 +213,7 @@ all it returns; the declared rule returns exactly N.
 | `task_split.md`, `task_merge.md` | the task text of the search, with places for the numbers of the search brains; the parts that speak to one engine's way of working stand between `[[only <engine>]]` and `[[end]]` | yes |
 | `run_search.py` | the search: the task text, the boundary and an engine inside it (`--engine aide` or `shinka`); `--findings <file>` puts the file's text into the task text as a section before "Limits" (2026-12-04, "An exploration before a search") | yes |
 | `run_autodiscovery.py`, `explore_merge.md` | AutoDiscovery on the four search brains inside the boundary of a search, and the description it is given of them, which stands around four sections of the task text (2026-12-04, "An exploration before a search"; its own environment) | yes |
-| `findings_merge.md` | the section `--findings` would add to the task text of a merge search: the 36 families of nodes the exploration `merge_explore01` tested, in the order of its experiments, each setting with our own measurement of it on the search brains and no verdict (2026-12-05; a draft, not used by a search until the user agrees to its text) | yes |
+| `findings_merge.md` | the section `--findings` would add to the task text of a merge search: the 36 families of nodes the exploration `merge_explore01` tested, in the order of its experiments, each setting with our own measurement of it on the search brains and no verdict (2026-12-05; the user agreed to its text that day; no search has read it yet) | yes |
 | `engine_aide.py`, `engine_shinka.py` | one module per engine with the same functions: its configuration, its self-test, the search, and the reading of a run's solutions for `choose_and_test.py` | yes |
 | `shinka_evaluate.py` | the evaluation ShinkaEvolve has made of a program: its source goes to `rule_evaluator`, with the code it was changed from (`original.py`), and the score, a few figures of the evaluation and the report come back in the two files the engine reads | yes |
 | `choose_and_test.py` | for a run, or several runs as one set: the solutions scored again, the choice with the declared rule taking part (the solutions of a stage several at a time, `--jobs`), the test (`--test`; `--test-member` for one further member of a set, beside the set's test); what the chosen rule and the declared rule each leave without a candidate; the recall of every line with fewer or more candidates than the declared rule's number | yes |
@@ -652,8 +652,8 @@ for merge first:
 
 State on 2026-12-05: built, tried with three experiments
 (`results/autodiscovery/merge_explore_trial`), explored with 30 (`merge_explore01`) and audited.
-`findings_merge.md` is a draft the user has not yet agreed to; the two searches are not made,
-and nothing has been told to a search.
+The user has agreed to the text of `findings_merge.md`; the two searches are not made, and
+nothing has been told to a search.
 
 * **The exploration** (`merge_explore01`, a batch job of 4 cores on n242) took 130 minutes and
   461 requests (4,134,658 input and 968,463 output tokens, 35.91 USD at 4 and 20 USD a million;
@@ -706,20 +706,25 @@ and nothing has been told to a search.
     1.17 N, where the chosen rules of `merge_trial07` to `merge_trial10` score 0.8374, 0.8620,
     0.8340 and 0.9024. That is a figure of the brains the families were found on, no
     measurement of a rule.
-* **The draft of the section** (`findings_merge.md`, 12,925 characters): after an introduction
-  and a legend of terms the 36 quantities in the order of the experiments, 23 measured beside
-  the declared rule and 13 as parts of its own nodes. Each is a family of nodes in words with
-  a line for each of its settings, 60 in all: "before" or "after", the constants, and by
-  brain the nodes in N and the sites new or lost. It holds no change of score, no order by
-  gain and none of AutoDiscovery's verdicts. `check_findings.py` holds it to the listing (the
-  order, each line's source, constants and figures, a phrase of each definition, no change of
-  score, no word of a verdict, none of the three settings left out); it refused six altered
-  copies (a changed figure, two items exchanged, a change of score, a wrong source, a setting
-  not listed, a word of a verdict). With the section the task text of a merge search by
-  ShinkaEvolve has 21,587 characters in place of 8,661 and differs by that section alone
-  (`task_with_findings.py`). The draft in commit `83c1471` was the ranking as text (the 22
-  that pay first, each at the setting that gained most, with its change of score); the
-  user's second word replaced it.
+* **The section** (`findings_merge.md`, 13,284 characters; the user agreed to its text on
+  2026-12-05): after an introduction and a legend of terms the 36 quantities in the order of
+  the experiments, 23 marked "Outside the rule's list" (measured as an addition to the
+  declared rule: the nodes it does not return) and 13 "Inside the rule's list" (a part of the
+  nodes it returns). Each is a family of nodes in words with a line for each of its settings,
+  60 in all: "before" or "after", the constants, and by brain the nodes in N and the sites
+  new or lost. It holds no change of score, no order by gain and none of AutoDiscovery's
+  verdicts. `check_findings.py` holds it to the listing (the order, each item's label, each
+  line's source, constants and figures, a phrase of each definition, no change of score, no
+  word of a verdict, none of the three settings left out); it refused six altered copies (a
+  changed figure, two items exchanged, a change of score, a wrong source, a setting not
+  listed, a word of a verdict) and, after the labels changed, two more (a wrong label, an
+  earlier label). With the section the task text of a merge search by ShinkaEvolve has
+  21,946 characters in place of 8,661 and differs by that section alone
+  (`task_with_findings.py`). Two earlier forms: the draft in commit `83c1471` was the ranking
+  as text (the 22 that pay first, each at the setting that gained most, with its change of
+  score), which the user's second word replaced; and in commit `24bbc55` the two labels read
+  "Beside the rule" and "Of the rule", which the user asked the meaning of and had changed
+  (the words of the items are otherwise the same; checked).
 
 * **What AutoDiscovery is given.** The description is 6,144 characters of the 8,000 it reads of
   one. It shows the description whole in its first experiment only, a fixed one that loads the
