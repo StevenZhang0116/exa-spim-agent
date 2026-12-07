@@ -715,13 +715,15 @@ declared rule's 0.60 and the 0.73 of the better rule of the two before); with th
 number kept the set's rule reaches 84.1% on 794495, as the declared rule does. Since 2026-12-03 a
 merge rule is scored by the recall of all it returns less a price for the length of its list
 (the discovery README, "The task": 0.05 for every N of them until 2026-12-06, since then 0.04
-for every 1% of a brain's nodes, one value for all brains, with which no trial is made yet);
+for every 1% of a brain's nodes, one value for all brains);
 the four trials made with the first on 2026-12-03 found rules that reach 90.2% to 95.1% of the
 sites of 794495 against 84.1%, with lists of 0.8 to 2.4 times the declared rule's length. Two
 more on 2026-12-05 had in their task text the findings of an exploration of the search brains
 by AutoDiscovery: their rules reach 91.5% and 92.7% there with lists of 1.8 and 2.6 times that
-length, and are no better by the score than the four. Items 2 to 5 below are what stands
-between any of these rules and a run.
+length, and are no better by the score than the four. Four trials with those findings and the
+second price followed on 2026-12-06: their rules reach 89.0% to 92.7% there with lists of 1.7
+to 2.2 times that length, and by that price three of them score under each of the six rules
+before on that brain. Items 2 to 5 below are what stands between any of these rules and a run.
 
 1. **Keeping the two stages apart.** Proposed on 2026-11-28 and not adopted: the candidate stage
    answers where errors are that no candidate names, and the policy answers which of the named

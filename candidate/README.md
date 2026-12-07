@@ -41,8 +41,8 @@ run, the roles of the brains) is listed as deferred in
 **The discovery (2026-11-29): [discovery/](discovery/README.md).** A search engine writes
 candidate rules and an evaluator scores them by the capsule, at the number of candidates the
 declared rule produces on each brain; the search sees the four TRAIN brains among the eight, the
-other four choose among its best rules, and 794495 is the test, once per run or set. Sixteen trials:
-five for split with two search engines, eleven for merge. The first split trial's rule reaches 94.4%
+other four choose among its best rules, and 794495 is the test, once per run or set. Twenty trials:
+five for split with two search engines, fifteen for merge. The first split trial's rule reaches 94.4%
 of the capsule's splits on the test brain against the declared rule's 84.6%, and 92.9% against
 85.8% on the four brains the search never saw, mostly by reaching unlabeled stretches longer than
 the declared rule's 80 um; read the other way, it reaches the declared rule's recall with 46% of
@@ -88,7 +88,12 @@ the findings (0.79 and 0.77 by that score on the four brains that choose, 0.8256
 the test brain against 0.8317 to 0.8635); their lists are 1.8 to 5.7 times the declared rule's
 length on the three brains of the `segment_09` model outside the search. Since 2026-12-06 the
 price is one value for all brains, 0.04 for every 1% of a brain's nodes (N is 0.4% to 1.7% of
-them, by brain); no search is made with it yet. The report was extended once more on 2026-12-01
+them, by brain). Four searches with the findings were made with it on 2026-12-06, two of 40
+programs and two of 80, each chosen and tested by itself: all four found a rule (0.81 to 0.86 by
+that score on the four brains that choose against the declared rule's 0.72, 0.8441 to 0.8780 on
+the test brain against 0.8166); read by this price they stand among the six rules searched with
+the other on the brains that choose, and three of the four under each of them on the test brain
+([discovery/](discovery/README.md), their section). The report was extended once more on 2026-12-01
 (what each class of errors costs of the score, and what a rule won and lost against the rule
 it was made from); the merge searches had it, no split search yet. The five found split rules
 were then measured as section 4 measures the declared rule, on the four search brains

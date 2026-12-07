@@ -75,6 +75,7 @@ Run on a compute node in panda, from the repository root:
     python candidate/discovery/plot_trial.py --run split_trial01
     python candidate/discovery/plot_trial.py --progress split_trial01 split_trial02 split_trial03 split_trial04 split_trial05
     python candidate/discovery/plot_trial.py --progress merge_trial07 merge_trial08 merge_trial09 merge_trial10 merge_trial11 merge_trial12 --tested merge_trial02 merge_trial03 merge_trial04 merge_trial05 merge_trial06
+    python candidate/discovery/plot_trial.py --progress merge_trial13 merge_trial14 merge_trial15 merge_trial16 --tested merge_trial07 merge_trial08 merge_trial09 merge_trial10 merge_trial11 merge_trial12
 
 From other code: ``run, summary, table = load_run(name)``, then either of the first two functions;
 ``progress_figure(names, tested)`` takes the runs' names.
@@ -105,7 +106,10 @@ from choose_and_test import SAME, WHOLE, engine_of, line_folders, paid_by, score
 
 INK, QUIET, DECLARED = "#191919", "#666666", "#b4b4b4"
 # The colour of a run among the runs of its kind, taken in the order of their names, so that a run keeps
-# its colour whichever runs are drawn beside it. A fixed order of hues, not cycled: the six of the
+# its colour whichever runs are drawn beside it. The merge runs searched by the price for a share of a
+# brain's nodes (2026-12-06 on) take theirs in an order of their own, from the first colour again: the kind
+# has more runs than there are colours, and a figure that would give two of its runs one colour is not drawn.
+# A fixed order of hues, not cycled: the six of the
 # Okabe-Ito palette that are neither too light nor without hue, then three of Tol's muted scheme, then
 # that scheme's indigo and, last, black: of the colours those schemes have left, the two that stay apart
 # from the nine before them and from each other (distance in OKLab x 100 of 20 or more for a normal eye
@@ -516,6 +520,32 @@ def search_record(name):
                                   for group, budget in budgets.items()})
 
 
+LEGEND_SET = dict(frameon=False, handlelength=2.1, handletextpad=0.6, columnspacing=1.3, labelspacing=0.4, borderaxespad=0)
+
+
+def along_rows(handles, columns):
+    """The entries of a legend in the order in which one of that many columns reads along its rows
+    (matplotlib fills a legend by columns)."""
+    rows = math.ceil(len(handles) / columns)
+    return [handles[row * columns + column] for column in range(columns) for row in range(rows) if row * columns + column < len(handles)]
+
+
+def legend_columns(handles, width, most=4):
+    """The most columns, up to four, in which the legend over the panels of the figure of the
+    searches is no wider than the figure (``width``, inches): four runs named with their findings
+    need three. Measured on a figure of that width that is not kept, in the type set where it is
+    called."""
+    for columns in range(min(most, len(handles)), 1, -1):
+        trial = plt.figure(figsize=(width, 1))
+        legend = trial.legend(handles=along_rows(handles, columns), loc="upper center", ncol=columns, **LEGEND_SET)
+        trial.canvas.draw()
+        fits = legend.get_window_extent().width <= trial.bbox.width
+        plt.close(trial)
+        if fits:
+            return columns
+    return 1
+
+
 def progress_figure(names, tested=(), out=None):
     """The searches of runs of one kind step by step, set the way a paper's figures are
     (``figures/<kind>_search_progress.png``). Panel a: every solution a search wrote at its score on
@@ -553,9 +583,12 @@ def progress_figure(names, tested=(), out=None):
         sys.exit("the searches of runs scored at several shares of N have no figure: name such runs with --tested")
     known = sorted(path.name for path in (evaluator.RESULTS / "runs").iterdir() if path.is_dir() and path.name.startswith(f"{kind}_"))
     known += [record.name for record in shown if record.name not in known]
-    slots = {record.name: known.index(record.name) for record in shown}
-    if max(slots.values()) >= len(RUN_COLOURS):
-        sys.exit(f"{len(known)} runs of the kind and {len(RUN_COLOURS)} colours: draw fewer runs per figure")
+    by_nodes = [name for name in known if searched_with(evaluator.RESULTS / "runs" / name)[0] == "nodes"]
+    others = [name for name in known if name not in by_nodes]    # the order of colours starts again with the runs of that score (RUN_COLOURS)
+    slots = {record.name: (by_nodes if record.name in by_nodes else others).index(record.name) for record in shown}
+    if max(slots.values()) >= len(RUN_COLOURS) or len(set(slots.values())) < len(slots):
+        sys.exit(f"{len(known)} runs of the kind and {len(RUN_COLOURS)} colours, and two runs of this figure would have one colour "
+                 "or a run none: draw fewer runs per figure")
 
     def declared_on(brains):
         """The declared rule on brains, from their packs: its mean recall in percent, and N, the number of
@@ -643,17 +676,17 @@ def progress_figure(names, tested=(), out=None):
                     Line2D([], [], color=QUIET, linewidth=0.8, linestyle=(0, (1, 1.6)), label="declared rule")]
         if bands:                                        # which score, the figure's caption says: the legend has no room for it
             handles.append(Patch(facecolor=INK, alpha=BAND, linewidth=0, label="searched by another score"))
-        columns = min(4, len(handles))
-        legend_rows = math.ceil(len(handles) / columns)
         tall, below, above, between = 2.35, 0.47, 0.30, 0.50     # inches: a panel, the room under the panels, their titles, between two rows
         stack = len(outer) * tall + (len(outer) - 1) * between   # the rows of the brains outside the search; panel a stands beside them all
-        height = 0.165 * legend_rows + 0.12 + above + stack + below
         # a page's width, 7 inches, holds five runs in a panel of the brains outside the search; with more runs those
         # panels grow, and the figure with them, so that a run keeps its room, a quarter of an inch, in which the
         # numbers at neighbouring stars stay apart whatever their heights
         page, panel = 7.0, 0.19 * 7.0
         grow = max(0.0, 0.25 * (len(shown) + 0.2) - panel)
         width = page + 2 * grow
+        columns = legend_columns(handles, width)                 # four, or fewer where the runs' names are long for the figure's width
+        legend_rows = math.ceil(len(handles) / columns)
+        height = 0.165 * legend_rows + 0.12 + above + stack + below
         figure = plt.figure(figsize=(width, height))
         search = figure.add_axes((0.068 * page / width, below / height, 0.43 * page / width, stack / height))
         pairs = {}                                               # the two panels of a group, the test brain's row the lowest
@@ -751,11 +784,8 @@ def progress_figure(names, tested=(), out=None):
             ax.yaxis.set_minor_locator(UpTo100(1))
             ax.grid(axis="y", which="major", color=INK, alpha=0.10, linewidth=0.4)
             ax.set_axisbelow(True)
-        # the legend reads along its rows; matplotlib fills a legend by columns
-        along = [handles[row * columns + column] for column in range(columns) for row in range(legend_rows)
-                 if row * columns + column < len(handles)]
-        figure.legend(handles=along, loc="upper center", bbox_to_anchor=(0.5, 1 - 0.05 / height), ncol=columns, frameon=False,
-                      handlelength=2.1, handletextpad=0.6, columnspacing=1.3, labelspacing=0.4, borderaxespad=0)
+        figure.legend(handles=along_rows(handles, columns), loc="upper center", bbox_to_anchor=(0.5, 1 - 0.05 / height), ncol=columns,
+                      **LEGEND_SET)
 
         print(f"declared rule: {declared:.2f}% on the search brains" + ("" if at_n else " (the score)")
               + "".join(f", {recall:.2f}% on {GROUP_PLACES[group]}" for group, (recall, _) in beside.items() if recall is not None))
