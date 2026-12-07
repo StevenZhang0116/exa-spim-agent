@@ -26,7 +26,8 @@ of the present rule's nodes are least likely to reach a site, so that a list can
 
 State every result as a family of nodes defined from the graph alone (the quantity, its
 threshold, the code), and give for each of the four brains the number of nodes of the family,
-that number in N, the merge sites it reaches and how many of those the present rule does not
-reach. A family pays in a rule when it gains more than 0.05 of a brain's recall for every N
-nodes. Set it beside as many nodes drawn at random from the evaluated segments. Use the truth
-tables to measure a family, never to define it. Report a quantity that fails as well.
+that number in N and as a share of the brain's nodes, the merge sites it reaches and how many of
+those the present rule does not reach. A family pays in a rule when it gains more than 0.04 of a
+brain's recall for every 1% of the brain's nodes. Set it beside as many nodes drawn at random
+from the evaluated segments. Use the truth tables to measure a family, never to define it.
+Report a quantity that fails as well.

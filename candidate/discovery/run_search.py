@@ -121,7 +121,8 @@ def task_text(kind, engine, tokens):
         truth = evaluator.load_truth(folder, kind)
         counts, reached, _ = evaluator.score(kind, np.load(folder / "truth" / f"declared_{kind}.npy"), folder, truth)
         graph = truth.meta["graph"]
-        rows.append(f"- brain {brain}: {graph['nodes']:,} nodes in {graph['fragments']:,} fragments; N = {truth.kept:,}; "
+        of_nodes = f", {100 * truth.kept / graph['nodes']:.2f}% of the nodes" if kind in evaluator.PRICE else ""    # what a price is counted in
+        rows.append(f"- brain {brain}: {graph['nodes']:,} nodes in {graph['fragments']:,} fragments; N = {truth.kept:,}{of_nodes}; "
                     f"{counts['errors']:,} {'split errors' if kind == 'split' else 'merge sites'}, of which the present "
                     f"rule reaches {counts['reached']:,} (recall {counts['recall']:.4f})")
         recalls.append(counts["recall"])
@@ -142,7 +143,7 @@ def task_text(kind, engine, tokens):
     shared = {"<<BRAIN_TABLE>>": "\n".join(rows), "<<DECLARED_SCORE>>": f"{scores['declared']:.4f}",
               "<<REFERENCE_LINES>>": reference, "<<TIME_LIMIT>>": str(evaluator.SEARCH_TIMEOUT_S // 60),
               "<<MISSED>>": "; ".join(f"{name} {lost:,} of {total:,}" for name, (lost, total) in missed.items())}
-    if priced:                                           # the declared rule brain by brain: its recall, and its score with the price of N
+    if priced:                                           # the declared rule brain by brain: its recall, and its score with the price of its N candidates
         stored = line_folder(kind, "declared")
         shared["<<DECLARED_BY_BRAIN>>"] = evaluator.by_brain(
             evaluator.stored_rows(kind, evaluator.SEARCH, lambda brain: stored / brain / "candidates.npy"))

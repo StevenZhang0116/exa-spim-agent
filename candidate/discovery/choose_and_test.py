@@ -36,12 +36,14 @@ by themselves. The set's rule and result stay those of the run named; the member
 (``test.beside_the_set``) and the log of hidden use say that its test stands beside the set's.
 
 The score is the evaluator's: for split the recall with N kept, for merge the recall of all a
-rule returns less the price of their number (``rule_evaluator.PRICE``). The tables of recall and
+rule returns less the price of their number (``rule_evaluator.PRICE``: since 2026-12-06 for
+every 1% of a brain's nodes, from 2026-12-03 to that day for every N). The tables of recall and
 the interval are of the candidates that are kept, the first N or all of them; where the score is
 another number the summary gives it as well, with an interval of its own. A run is chosen with
 the score it was searched with (``searched_with``: the entry of its ``engine.json``), and one
 searched with another score than the evaluator's present one is refused. ``markdown`` still
-writes the summaries of the runs chosen with the earlier merge scores as they were written.
+writes the summaries of the runs chosen with the earlier merge scores as they were written
+(``paid_by``).
 
 For each group of brains the summary also says what the chosen rule and the declared rule leave
 without a candidate by class of error, how many kept candidates the two share and, for split, how
@@ -144,13 +146,26 @@ def note_use(run, what, brains, steps):
                   f"brains {','.join(brains)}\tsolutions of steps {','.join(map(str, steps))}\n")
 
 
+WHOLE = ("price", "nodes")  # the scores that read all a rule returns (score_of)
+
+
 def score_of(record):
-    """The score a record names (a run's ``engine.json``, or a summary): ``("price", p)``, the recall
-    of all a rule returns less p for every N candidates, or ``("shares", shares)``, the mean of the
-    recalls with those shares of N kept. A record from before the entry was scored with N kept."""
+    """The score a record names (a run's ``engine.json``, or a summary): ``("nodes", p)``, the recall
+    of all a rule returns less p for every 1% of a brain's nodes among them (merge since 2026-12-06);
+    ``("price", p)``, the same less p for every N candidates (merge from 2026-12-03 to that day); or
+    ``("shares", shares)``, the mean of the recalls with those shares of N kept. A record from before
+    the entry was scored with N kept."""
     if "score" in record:
-        return "price", float(record["score"]["price"])
+        return ("nodes" if record["score"].get("per") == evaluator.PER else "price"), float(record["score"]["price"])
     return "shares", tuple(record.get("score_shares", (1.0,)))
+
+
+def paid_by(score, count, limit, nodes):
+    """What ``count`` candidates of a brain cost by a score that reads all a rule returns (``score``:
+    what ``score_of`` gives): its price for every N of them (``limit``), or for every 1% of the
+    ``nodes`` of the brain's graph."""
+    how, value = score
+    return value * (count / limit if how == "price" else 100.0 * count / nodes)
 
 
 def searched_with(run):
@@ -173,13 +188,16 @@ def difference(kind, brains, work, whole=False):
     """Mean recall of the rule in ``work`` minus that of the declared rule over ``brains``, with the
     2.5 and 97.5 percentiles of the difference when each brain's ground-truth neurons are resampled.
     The rule's recall is that of its first N candidates or, ``whole``, of all it returns; ``length``
-    is then the mean number of its candidates, in N. The declared rule returns N on every brain."""
-    rng, per_brain, lengths = np.random.default_rng(0), [], []
+    is then the mean number of its candidates, in N, and ``paid`` the mean of what the brains'
+    lists cost more than the declared rule's. The declared rule returns N on every brain."""
+    rng, per_brain, lengths, paid = np.random.default_rng(0), [], [], []
     for brain in brains:
         folder = evaluator.brain_folder(brain)
         mine, truth, length = credit(kind, brain, np.load(work / brain / "candidates.npy"), whole)
         declared, _, _ = credit(kind, brain, np.load(folder / "truth" / f"declared_{kind}.npy"))
         lengths.append(length)
+        if whole:                                        # the candidates beyond N, or short of it, at the price of the brain's nodes
+            paid.append(evaluator.paid(kind, (length - 1.0) * truth.kept, truth.meta["graph"]["nodes"]))
         neurons, index = np.unique(truth.errors["neuron"].to_numpy(), return_inverse=True)
         per_brain.append(np.stack([np.bincount(index, minlength=len(neurons)),
                                    np.bincount(index, weights=mine, minlength=len(neurons)),
@@ -190,7 +208,8 @@ def difference(kind, brains, work, whole=False):
     observed = mean_difference([np.arange(table.shape[1]) for table in per_brain])
     draws = [mean_difference([rng.integers(0, table.shape[1], table.shape[1]) for table in per_brain]) for _ in range(DRAWS)]
     return {"difference": observed, "low": float(np.percentile(draws, 2.5)), "high": float(np.percentile(draws, 97.5)),
-            "neurons": int(sum(table.shape[1] for table in per_brain)), **({"length": float(np.mean(lengths))} if whole else {})}
+            "neurons": int(sum(table.shape[1] for table in per_brain)),
+            **({"length": float(np.mean(lengths)), "paid": float(np.mean(paid))} if whole else {})}
 
 
 def against_declared(kind, brains, work):
@@ -201,7 +220,7 @@ def against_declared(kind, brains, work):
     if kind not in evaluator.PRICE:
         return difference(kind, brains, work)
     out = difference(kind, brains, work, whole=True)
-    paid = evaluator.PRICE[kind] * (out["length"] - 1.0)
+    paid = out.pop("paid")
     out["score_difference"] = {**{key: out[key] - paid for key in ("difference", "low", "high")}, "neurons": out["neurons"]}
     return out
 
@@ -263,10 +282,12 @@ def line_folders(run, summary, group):
     return folders
 
 
-def by_budget(kind, brains, folders):
+def by_budget(kind, brains, folders, by_nodes=False):
     """Recall when another number of candidates is kept than N, the number the declared rule produces
     on a brain, read from the stored output of every line of ``folders``, which is in the line's own
-    order of priority. Returns a summary and a table:
+    order of priority. ``by_nodes``: the run was scored at the price of the brains' nodes
+    (``score_of``); a run of any other score is described as it was before that price, so that its
+    summary can be made again as it is. Returns a summary and a table:
 
     * ``needed``: per brain, the share of N at which the chosen rule has reached as many errors as
       the declared rule reaches there (None when its whole output reaches fewer), and
@@ -275,19 +296,25 @@ def by_budget(kind, brains, folders):
     * ``recall_at``: per line, the mean recall of the brains at the shares SHOWN;
     * ``output``: per line, the candidates it returns in all as a multiple of N (mean and largest of
       the brains), and ``recall_of_output``, the mean recall when all of them are kept;
-    * ``candidates``: N per brain, all candidates of the brain whether the capsule can judge them or not;
+    * ``candidates``: N per brain, all candidates of the brain whether the capsule can judge them or not,
+      and, ``by_nodes``, ``nodes``: the nodes of each brain's graph, which that price is counted in;
     * ``generated``: per line and brain, the candidates the line's output holds in all, which is what
       the rule generates before the evaluator's cut at N; ``cut_short`` names, per line, the brains
-      on which the evaluator read only the first ``ROWS_PER_KEPT`` x N rows of the output, so that
-      the rule generates more than is counted there;
+      on which the evaluator read only the first rows of the output (``rule_evaluator.read_limit``
+      of a run scored ``by_nodes``; ``ROWS_PER_KEPT`` x N of any other, which the evaluator read of
+      both kinds until 2026-12-06, and of a reference line the fewer of the two, its list on the
+      brains outside the test being the one ``reference_lines.py`` kept when it was last run), so
+      that the rule generates more than is counted there;
     * the table: per line, the mean recall of the brains at every share of BUDGETS.
     """
     recall, size, whole, cut = ({line: [] for line in folders} for _ in range(4))
-    needed, candidates, generated = {}, {}, {line: {} for line in folders}
+    needed, candidates, nodes, generated = {}, {}, {}, {line: {} for line in folders}
     for brain in brains:
         folder = evaluator.brain_folder(brain)
         truth = evaluator.load_truth(folder, kind)
-        candidates[brain] = int(truth.kept)
+        candidates[brain], nodes[brain] = int(truth.kept), int(truth.meta["graph"]["nodes"])
+        before = evaluator.ROWS_PER_KEPT * truth.kept    # the rows read of a list until 2026-12-06, and of split
+        limit = evaluator.read_limit(kind, truth.meta) if by_nodes else before
         arrays = {"segment": np.load(folder / "graph" / "segment.npy")}
         ranks = {}
         for line, where in folders.items():
@@ -297,7 +324,7 @@ def by_budget(kind, brains, folders):
             raw = np.load(path)
             rank, count = evaluator.first_reach(kind, raw, folder, truth, arrays)
             generated[line][brain] = int(count)
-            if len(raw) >= evaluator.ROWS_PER_KEPT * truth.kept:
+            if len(raw) >= (limit if line == "chosen" else min(limit, before)):
                 cut[line].append(brain)
             ranks[line] = np.sort(rank)
             recall[line].append(np.searchsorted(ranks[line], np.floor(BUDGETS * truth.kept + 1e-9), side="right") / len(rank))
@@ -310,7 +337,8 @@ def by_budget(kind, brains, folders):
         needed[brain] = float(enough / truth.kept) if np.isfinite(enough) else None
     mean = {line: np.mean(parts, axis=0) for line, parts in recall.items()}
     first = np.flatnonzero(mean["chosen"] >= mean["declared"][int(np.flatnonzero(BUDGETS == 1.0)[0])] - 1e-12)
-    out = {"candidates": candidates, "generated": generated, "cut_short": {line: brains for line, brains in cut.items() if brains},
+    out = {"candidates": candidates, **({"nodes": nodes} if by_nodes else {}), "generated": generated,
+           "cut_short": {line: brains for line, brains in cut.items() if brains},
            "needed": needed, "needed_for_mean": float(BUDGETS[first[0]]) if len(first) else None,
            "recall_at": {line: {f"{share:g}": float(values[int(round(share * 100))]) for share in SHOWN} for line, values in mean.items()},
            "output": {line: [float(np.mean(parts)), float(np.max(parts))] for line, parts in size.items()},
@@ -328,12 +356,13 @@ def kept_at(budget, share):
 def describe_groups(run, summary):
     """Give every group of the summary its ``described`` and its ``by_budget``, computed each time from
     the stored candidates, and write the recall by the share of N kept as ``budget_curve.csv``."""
-    curves, whole = [], score_of(summary)[0] == "price"  # a rule chosen by all it returns is described by all of it
+    curves, how = [], score_of(summary)[0]
+    whole = how in WHOLE                                 # a rule chosen by all it returns is described by all of it
     for name in WORK:
         if name in summary:
             folders = line_folders(run, summary, name)
             summary[name].update(described(summary["kind"], evaluator.GROUPS[name], folders["chosen"], whole))
-            summary[name]["budget"], table = by_budget(summary["kind"], evaluator.GROUPS[name], folders)
+            summary[name]["budget"], table = by_budget(summary["kind"], evaluator.GROUPS[name], folders, how == "nodes")
             curves.append(table.assign(group=name))
     (run / "summary.json").write_text(json.dumps(summary, indent=2))
     pd.concat(curves, ignore_index=True)[["group", "line", "share", "recall"]].to_csv(run / "budget_curve.csv", index=False)
@@ -607,8 +636,9 @@ def markdown(summary):
     rows["group"] = rows["brain"].map(group)
     lines_in_order = list(dict.fromkeys(rows["line"]))
     how, value = score_of(summary)                       # the score the run was chosen with
-    priced = how == "price"                              # the recall of all a rule returns less ``price`` for every N candidates
+    priced = how in WHOLE                                # the recall of all a rule returns less ``price`` for what it returns
     shares, price = (() if priced else value), (value if priced else None)
+    price_for = "N candidates" if how == "price" else "1% of a brain's nodes"
     at_n = shares == (1.0,)                              # the run's score is the recall with N kept
     cuts = ["N" if share == 1 else f"{share:g} N" for share in shares]
     kept_words = "with all they return" if priced else "with N kept"
@@ -642,7 +672,7 @@ def markdown(summary):
         text.append(f"| {line} | " + " | ".join(cells) + " |")
     if priced or not at_n:                               # the score, from what by_budget read of the stored candidates
         text += ["", (f"The score, by which the search went and the rule was chosen: the recall of all a rule returns less {price:g} "
-                      "for every N candidates it returns. A reference line returns N." if priced else
+                      f"for every {price_for} it returns. A reference line returns N." if priced else
                       f"The score, by which the search went and the rule was chosen: the mean of the recalls with "
                       f"{', '.join(cuts[:-1])} and {cuts[-1]} kept."), "",
                  "| Line | search brains (mean) | brains that choose (mean) | test brain |", "|---|---|---|---|"]
@@ -653,10 +683,15 @@ def markdown(summary):
                 curve = budget.get("recall_at", {}).get(line)
                 if curve is None:
                     value = None
-                elif priced:                             # the chosen rule with all it returns, a reference line with its first N
+                elif how == "price":                     # the chosen rule with all it returns, a reference line with its first N
                     most = float("inf") if line == "chosen" else 1.0
                     length = np.mean([min(budget["generated"][line][brain] / number, most) for brain, number in budget["candidates"].items()])
                     value = float((budget["recall_of_output"][line] if line == "chosen" else curve["1"]) - price * length)
+                elif priced:                             # the same, at the price of the brains' nodes
+                    cost = np.mean([paid_by((how, price), generated if line == "chosen" else min(generated, budget["candidates"][brain]),
+                                            budget["candidates"][brain], budget["nodes"][brain])
+                                    for brain, generated in budget["generated"][line].items()])
+                    value = float((budget["recall_of_output"][line] if line == "chosen" else curve["1"]) - cost)
                 else:
                     value = float(np.mean([curve[f"{share:g}"] for share in shares]))
                 if value is not None and line == "chosen" and abs(value - summary[name]["score"]) > 1e-9:
@@ -731,13 +766,15 @@ def markdown(summary):
                       "evaluator read only the first rows of the output):" if priced else
                       "What the chosen rule generates in all, before the evaluator keeps the first N of it (N is what the declared "
                       "rule generates; \"over\" where the evaluator read only the first rows of the output):"), "",
-                 "| Brain | group | N | the chosen rule generates | times N |", "|---|---|---|---|---|"]
+                 "| Brain | group | N | the chosen rule generates | times N |" + (" of the brain's nodes |" if how == "nodes" else ""),
+                 "|---|---|---|---|---|" + ("---|" if how == "nodes" else "")]
         for name, part in parts.items():
             budget = part["budget"]
             for brain, number in budget["candidates"].items():
                 made = budget["generated"]["chosen"][brain]
                 text.append(f"| {brain} | {name} | {number:,} | {'over ' if brain in budget['cut_short'].get('chosen', []) else ''}"
-                            f"{made:,} | {made / number:.2f} |")
+                            f"{made:,} | {made / number:.2f} |"
+                            + (f" {made / budget['nodes'][brain]:.2%} |" if how == "nodes" else ""))    # what the price is counted in
         text.append("")
         for name, part in parts.items():
             budget = part["budget"]

@@ -12,7 +12,8 @@ load in seconds:
   ``declared_merge.npy`` and ``declared_split.npy`` (the candidates of the declared rules, as
   ``enumerate_candidates.py`` stored them) and ``meta.json`` (how many candidates the declared
   rule produces, N: the number a split rule's candidates are cut at and the unit the length of a
-  merge rule's list is priced in; what it reaches, and what the folder was made from).
+  merge rule's list is reported in; the nodes of the graph, by whose share a merge rule's list
+  is priced; what the declared rule reaches, and what the folder was made from).
 
 Everything is read from the brain's cache and from its folder of ``candidate/results/`` (steps 1,
 2 and 4 of ``candidate/README.md``); nothing is enumerated or evaluated again. The search brains

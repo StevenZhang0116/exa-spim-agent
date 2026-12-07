@@ -60,28 +60,32 @@ without a tracing, and you cannot tell which. The four brains:
 An integer array of shape (M,) of node indices. A node proposes a merge at its position on its
 segment. Repeats are ignored, and every distinct node you return is a candidate: nothing is cut,
 you decide how many there are, and each has a price (see "Score"). N, the number of candidates
-the present rule returns on a brain (table above), is only the unit a list's length is measured
-in. Put first the nodes you believe in most: the score does not read the order, but the report
-says what the score would be if the list ended earlier, which shows whether its tail is worth its
-price. At most 20 x N entries are read.
+the present rule returns on a brain (table above), has no part in the score; the report uses it
+as a mark of a list's length. Put first the nodes you believe in most: the score does not read
+the order, but the report says what the score would be if the list ended earlier, which shows
+whether its tail is worth its price. At most a quarter of a brain's nodes are read.
 
 ## Score
 
 The recall of a brain is the number of its merge sites reached by the nodes you return, divided
-by the number of its merge sites. The score of a brain is its recall less 0.05 for every N nodes
-returned, `recall - 0.05 x (distinct nodes returned) / N`, and `SEARCH_SCORE` is the mean score
-of the four brains; higher is better. The aim is a list that reaches as many merge sites as it
-can and is not padded: another N nodes are worth returning only when they raise the recall by
-more than 0.05, a node that reaches no new site only costs, and 20 N nodes cost as much as
-reaching every site earns. The evaluator also prints the precision (of the nodes returned on
-traced segments, the share that is at a merge site); it is not part of the score.
+by the number of its merge sites. The score of a brain is its recall less 0.04 for every 1% of
+the brain's nodes that you return, `recall - 4 x (distinct nodes returned) / (nodes of the
+brain)`, and `SEARCH_SCORE` is the mean score of the four brains; higher is better. The price is
+the same on every brain, also on the brains you never see: it counts the share of a brain's
+nodes, not N, which is a different share of each brain (table above). The aim is a list that
+reaches as many merge sites as it can and is not padded: a further 1% of a brain's nodes is
+worth returning only when it raises the recall by more than 0.04, a node that reaches no new
+site only costs, and a quarter of a brain's nodes costs as much as reaching every site earns.
+The evaluator also prints the precision (of the nodes returned on traced segments, the share
+that is at a merge site); it is not part of the score.
 
 ## The report
 
 Every evaluation gives a short report: a line per brain, then lines for the four brains together.
 
-- A brain's line: the nodes returned and their number in N, the merge sites reached, the recall
-  and the score, each beside the present rule's, the precision and the seconds `propose` took.
+- A brain's line: the nodes returned, their number in N and as a share of the brain's nodes, the
+  merge sites reached, the recall and the score, each beside the present rule's, the precision
+  and the seconds `propose` took.
 [[only shinka]]
 - "against the program this one was made from" sets a program beside the program it was changed
   from, brain by brain: the merge sites it reaches that the other did not, and the sites the
@@ -111,8 +115,9 @@ Every evaluation gives a short report: a line per brain, then lines for the four
 
 The present rule is a hand-made heuristic with two families of nodes: every branch point (degree 3
 or more), and every node along a path that lies within 20 um of the tip of a fragment of another
-segment; both thinned to one node per 20 um on a segment. It returns N nodes on every brain, so
-it pays 0.05 and its `SEARCH_SCORE` is <<DECLARED_SCORE>>. By brain: <<DECLARED_BY_BRAIN>>.
+segment; both thinned to one node per 20 um on a segment. It returns N nodes on a brain and pays
+for them as any list does, more on a brain where N is a larger share of the nodes; its
+`SEARCH_SCORE` is <<DECLARED_SCORE>>. By brain: <<DECLARED_BY_BRAIN>>.
 
 <<REFERENCE_LINES>>
 
@@ -149,11 +154,11 @@ you start from is the present rule.
 
 With a program you are shown its `combined_score`, which is `SEARCH_SCORE` in percent (times 100),
 a few figures of the same evaluation (each brain's score in percent, of which `combined_score` is
-the mean; the mean recall in percent and the mean number of nodes returned in N, of which the
-score is made; the precision; the number of sites without a candidate; the seconds of the slowest
-brain), and the evaluator's report as text feedback (see "The report"). A program that fails on a
-brain (an exception, the time limit, the memory limit) has no score, and the report holds the
-error instead.
+the mean; the mean recall in percent and the mean share of a brain's nodes returned, in percent,
+of which the score is made; the precision; the number of sites without a candidate; the seconds
+of the slowest brain), and the evaluator's report as text feedback (see "The report"). A program
+that fails on a brain (an exception, the time limit, the memory limit) has no score, and the
+report holds the error instead.
 [[end]]
 [[only aide]]
 ## The program you write

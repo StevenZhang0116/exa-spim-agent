@@ -132,8 +132,9 @@ trial `split_trial01`, on 2026-11-30 for `split_trial02` and `split_trial03`, on
 `split_trial04`, `split_trial05` and a merge trial whose results were deleted, on 2026-12-02 for
 the merge trials `merge_trial02` and `merge_trial03`, and on 2026-12-03 for the set `merge_trial04`
 to `merge_trial06`: its rule once and then, at the user's word, the rules of its two other
-members, once each beside it, and on 2026-12-03 and 12-04 for the merge trials `merge_trial07`
-to `merge_trial10`, once each; setting searches side by side on it describes them, and
+members, once each beside it, on 2026-12-03 and 12-04 for the merge trials `merge_trial07`
+to `merge_trial10` and on 2026-12-05 for `merge_trial11` and `merge_trial12`, once each;
+setting searches side by side on it describes them, and
 choosing between searches by it would make it a brain that chooses).
 That folder made its own candidates and capsule run from the brain's cache and changed none of its
 artifacts.

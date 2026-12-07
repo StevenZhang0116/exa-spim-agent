@@ -24,12 +24,15 @@ of the brains' scores. The two kinds are scored in two ways:
 
 * split: the evaluator keeps the first N candidates of a brain, so a rule is compared with the
   declared rule at the same number of candidates, and a brain's score is its recall with N kept;
-* merge (``PRICE``; the user, 2026-12-03): every candidate a rule returns is kept, and a brain's
-  score is the recall of them all less 0.05 for every N of them. A rule chooses how many
-  candidates it returns and their order is not scored; the declared rule returns N and pays 0.05.
-  Merge was scored as split is until 2026-12-02, and by the mean of the recalls with 0.25 N,
-  0.5 N, N and 2 N kept from then to 2026-12-03; a run's ``engine.json`` names the score its
-  search had.
+* merge (``PRICE``; the user, 2026-12-03 and 2026-12-06): every candidate a rule returns is kept,
+  and a brain's score is the recall of them all less 0.04 for every 1% of the brain's nodes among
+  them (``paid``). A rule chooses how many candidates it returns and their order is not scored.
+  The price is one value for all brains: the nodes lie as far apart on every brain, so a share of
+  a graph's nodes is the same share of its skeleton everywhere, whereas N is 0.42% to 1.74% of a
+  graph's nodes. Merge was scored as split is until 2026-12-02, by the mean of the recalls with
+  0.25 N, 0.5 N, N and 2 N kept from then to 2026-12-03, and by all a rule returns less 0.05 for
+  every N of them from then to 2026-12-06; a run's ``engine.json`` names the score its search
+  had.
 
 Precision is the share of the kept candidates the capsule could judge (merge: on segments it
 evaluated; split: between two such segments) that are at one of its errors.
@@ -95,24 +98,42 @@ CHOICE = ("789202", "794491", "794493", "841260")
 TEST = ("794495",)
 GROUPS = {"search": SEARCH, "choice": CHOICE, "test": TEST}
 
-ROWS_PER_KEPT = 20          # rows of a rule that are read: this many times N
+ROWS_PER_KEPT = 20          # rows of a rule that are read: this many times N (a kind of PRICE: read_limit)
 TIMEOUT_S = 3600            # per brain
 SEARCH_TIMEOUT_S = 900      # per brain inside the search, where the brains are the four smaller ones
 MEMORY_GB = 48              # per brain
 LENGTH_BINS_UM = (0, 50, 100, 200, float("inf"))
 SHARES = (0.25, 0.5, 1.0, 2.0, 4.0)    # of N: the numbers of candidates kept at which a report gives the recall, beside the whole list
-# The kinds that are scored by all a rule returns, with the price of N candidates: a brain's score is the recall of
-# the whole list less this much for every N candidates in it (merge since 2026-12-03: a rule chooses how many it
-# returns, and their order is not scored). A kind not named here is scored by the recall with N kept (split). Merge
-# was too until 2026-12-02 (merge_trial02 and 03), and by the mean of its recalls with 0.25 N, 0.5 N, N and 2 N kept
-# after that (merge_trial04 to 06); a run's engine.json names the score its search had (score_entry)
-PRICE = {"merge": 0.05}
+# The kinds that are scored by all a rule returns, with the price of 1% of a brain's nodes: a brain's score is the
+# recall of the whole list less this much for every 1% of the graph's nodes in it (merge: a rule chooses how many it
+# returns, and their order is not scored). One value for all brains (the user, 2026-12-06). From 2026-12-03 to that
+# day the price was 0.05 for every N candidates (merge_trial07 to 12), and N is another share of each brain's nodes,
+# 0.42% to 1.74%; 0.04 is that price at the mean share of the four search brains (0.0408 for 1.2265%), rounded. A kind
+# not named here is scored by the recall with N kept (split). Merge was too until 2026-12-02 (merge_trial02 and 03),
+# and by the mean of its recalls with 0.25 N, 0.5 N, N and 2 N kept after that (merge_trial04 to 06); a run's
+# engine.json names the score its search had (score_entry)
+PRICE = {"merge": 0.04}
+PER = "percent of nodes"    # what the price is for, as a record names it; a record with a price and no such entry is of the price for every N
+
+
+def paid(kind, count, nodes):
+    """What ``count`` candidates cost on a brain whose graph has ``nodes`` nodes (a kind of PRICE)."""
+    return PRICE[kind] * 100.0 * count / nodes
+
+
+def read_limit(kind, meta):
+    """The rows of a rule's output that are read on a brain (``meta``: its pack's ``truth/meta.json``).
+    A kind of PRICE: as many as cost 1.0, which is what reaching every error earns, a quarter of the
+    brain's nodes at 0.04. Any other kind: ROWS_PER_KEPT times N."""
+    if kind in PRICE:
+        return int(meta["graph"]["nodes"] / (100.0 * PRICE[kind]) + 1e-9)
+    return ROWS_PER_KEPT * int(meta["declared_candidates"][kind])
 
 
 def score_entry(kind):
     """How a record (a run's ``engine.json``, a summary) names the present score of a kind: the price
-    of N candidates, or the shares of N at which the recall is read, which is N alone."""
-    return {"score": {"price": PRICE[kind]}} if kind in PRICE else {"score_shares": [1.0]}
+    and what it is for, or the shares of N at which the recall is read, which is N alone."""
+    return {"score": {"price": PRICE[kind], "per": PER}} if kind in PRICE else {"score_shares": [1.0]}
 
 
 def brain_folder(brain, visible=None):
@@ -204,8 +225,7 @@ def run_rule(source, kind, folders, work, timeout_s=TIMEOUT_S, memory_gb=MEMORY_
     """Run a rule's source on every brain of ``folders`` side by side, each in its own closed
     process. Returns ``{brain: folder with candidates.npy, or with error.txt}``."""
     sandbox = _sandbox()
-    limits = {brain: ROWS_PER_KEPT * int(json.loads((Path(folder) / "truth" / "meta.json").read_text())["declared_candidates"][kind])
-              for brain, folder in folders.items()}
+    limits = {brain: read_limit(kind, json.loads((Path(folder) / "truth" / "meta.json").read_text())) for brain, folder in folders.items()}
     running = {}
     for brain, folder in folders.items():
         out = Path(work) / brain
@@ -338,7 +358,8 @@ def first_reach(kind, raw, folder, truth=None, arrays=None):
 
 def along_list(kind, raw, folder, truth, reached, arrays=None, whole=False):
     """Where a brain's errors stand in a rule's list, for the report. ``(numbers, listed)``:
-    ``numbers`` holds ``limit``, the number N, ``listed``, the candidates the list holds, and
+    ``numbers`` holds ``limit``, the number N, ``listed``, the candidates the list holds, ``nodes``,
+    the nodes of the brain's graph, which a price is counted in, and
     ``recall_at``, the recall with SHARES of N kept and with the whole list (``"all"``);
     ``listed[i]`` says whether any candidate of the list reaches error ``i``. ``reached`` is what
     ``score`` reached with N kept or, ``whole``, with all of the list; the places of ``first_reach``
@@ -352,26 +373,26 @@ def along_list(kind, raw, folder, truth, reached, arrays=None, whole=False):
         return float(hit.mean()) if len(hit) else float("nan")
     recall = {f"{share:g}": share_reached(rank <= np.floor(share * truth.kept + 1e-9)) for share in SHARES}
     recall["all"] = share_reached(np.isfinite(rank))
-    return {"limit": int(truth.kept), "listed": int(size), "recall_at": recall}, np.isfinite(rank)
+    return {"limit": int(truth.kept), "listed": int(size), "nodes": int(truth.meta["graph"]["nodes"]), "recall_at": recall}, np.isfinite(rank)
 
 
 def brain_score(kind, places, at_n=False):
     """A brain's score from where its errors stand in a rule's list (``places``: the numbers of
-    ``along_list``). A kind of PRICE: the recall of the whole list less the price of its length in N;
-    with ``at_n``, of its first N, as a reference line is read. Any other kind: the recall with N kept."""
+    ``along_list``). A kind of PRICE: the recall of the whole list less the price of its candidates
+    (``paid``); with ``at_n``, of its first N, as a reference line is read. Any other kind: the
+    recall with N kept."""
     if kind not in PRICE:
         return float(places["recall_at"]["1"])
-    length = places["listed"] / places["limit"]
     if at_n:
-        return float(places["recall_at"]["1"] - PRICE[kind] * min(length, 1.0))
-    return float(places["recall_at"]["all"] - PRICE[kind] * length)
+        return float(places["recall_at"]["1"] - paid(kind, min(places["listed"], places["limit"]), places["nodes"]))
+    return float(places["recall_at"]["all"] - paid(kind, places["listed"], places["nodes"]))
 
 
 def ended_at(kind, places):
     """For a kind of PRICE: a brain's score if its list had ended after each of SHARES of N, and as it
     is (``"all"``), keyed as ``recall_at``. A list shorter than a share counts with all of it."""
-    length = places["listed"] / places["limit"]
-    return {key: float(recall - PRICE[kind] * (length if key == "all" else min(float(key), length)))
+    listed, limit = places["listed"], places["limit"]
+    return {key: float(recall - paid(kind, listed if key == "all" else min(float(key) * limit, listed), places["nodes"]))
             for key, recall in places["recall_at"].items()}
 
 
@@ -557,11 +578,12 @@ def report_text(result):
         if "error" in row:
             lines.append(f"brain {brain}: FAILED\n{row['error'].strip()}")
         elif whole:
-            lines.append(f"brain {brain}: {row['kept']:,} candidates returned, {row['kept'] / row['limit']:.2f} N; "
+            lines.append(f"brain {brain}: {row['kept']:,} candidates returned, {row['kept'] / row['limit']:.2f} N, "
+                         f"{100 * row['kept'] / row['nodes']:.2f}% of the nodes; "
                          f"{row['reached']:,} of {row['errors']:,} {name} reached, recall {row['recall']:.4f} "
                          f"(declared rule {row['declared_recall']:.4f}); score {row['score']:.4f} "
-                         f"(declared rule {row['declared_recall'] - PRICE[kind]:.4f}); precision {row['precision']:.4f}; "
-                         f"{row['seconds']:.0f} s")
+                         f"(declared rule {row['declared_recall'] - paid(kind, row['limit'], row['nodes']):.4f}); "
+                         f"precision {row['precision']:.4f}; {row['seconds']:.0f} s")
         else:
             lines.append(f"brain {brain}{',' if with_n else ''}{with_n}: {row['reached']:,} of {row['errors']:,} {name} reached, "
                          f"recall {row['recall']:.4f} (declared rule {row['declared_recall']:.4f}); {row['kept']:,} candidates kept "
@@ -595,7 +617,8 @@ def report_text(result):
                              f"{ended[format(share, 'g')]:.4f}" for share in SHARES)
             lines.append(f"if the list ended earlier, mean of the brains, recall / score: {cuts}; "
                          f"the whole list {along['all']:.4f} / {ended['all']:.4f} ({length})")
-            lines.append(f"score: mean recall {result['recall']:.4f} less {PRICE[kind]:g} x {float(np.mean(sizes)):.2f} N returned "
+            share = float(np.mean([100 * row["listed"] / row["nodes"] for row in result["brains"].values()]))
+            lines.append(f"score: mean recall {result['recall']:.4f} less {PRICE[kind]:g} x {share:.2f}% of the nodes returned "
                          f"(mean of the brains) = {result['score']:.4f}")
         else:
             cuts = "; ".join(("N" if share == 1 else f"{share:g} N") + f" {along[format(share, 'g')]:.4f}" for share in SHARES)

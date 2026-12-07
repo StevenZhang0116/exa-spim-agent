@@ -38,7 +38,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import rule_evaluator as evaluator  # noqa: E402
-from choose_and_test import DRAWS, GROUP_WORDS, WORK, score_of  # noqa: E402
+from choose_and_test import DRAWS, GROUP_WORDS, WHOLE, WORK, score_of  # noqa: E402
 
 SAME = 1e-9                 # a difference to the declared rule computed here and the one in a run's summary
 
@@ -52,7 +52,7 @@ def compare(first, second):
     if summaries[second]["kind"] != kind:
         sys.exit("the two runs are not of one kind")
     for name, summary in summaries.items():              # a summary's counts are then those of a whole list, not of its first N
-        if score_of(summary)[0] == "price":
+        if score_of(summary)[0] in WHOLE:
             sys.exit(f"{name} was chosen by the recall of all a rule returns less the price of their number (merge since "
                      "2026-12-03): the comparison here is of rules with N candidates kept and is not made for such a run yet")
     lines = ("declared", *names)
