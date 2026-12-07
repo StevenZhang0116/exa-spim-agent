@@ -340,7 +340,12 @@ older than the cache makes `plot_merge_blind_sites.py` stop with "the census pre
   belongs to the packs the run was made with in the same way. So do that folder's
   `results/position/`, `results/replay/` and `results/replay_cuts/` (2026-12-01): the scripts
   check their inputs against the packs and the cache, and all three are made again after a brain's
-  cache changes (steps 7 to 9 of that README). Since 2026-12-01 a pack's merge truth also holds
+  cache changes (steps 7 to 9 of that README). `results/rule_parts/` (2026-12-07, step 10) is
+  of the packs a run was chosen with: after a search brain's cache has changed, `rule_parts.py`
+  stops in both steps (`--measure` because the rule's list on the new graph is not the one the
+  choice stored, `--plot` because the pack no longer has the numbers of nodes and sites that
+  `--measure` recorded), so its figures stay those of the earlier packs, as a run's own do.
+  Since 2026-12-01 a pack's merge truth also holds
   `merge_reach.csv`, the nodes at which a cut removes each capsule merge site, copied from
   `candidate/results/<brain>/` where `candidate/merge_reach.py` writes it (inside `run_brain.sh`
   and `prepare_test_brain.sh`). After a change of that script alone: `merge_reach.py` per brain,
