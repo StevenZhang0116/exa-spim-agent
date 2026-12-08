@@ -20,32 +20,35 @@ of ``candidate/``):
   within 50 um along the unbranched path of any other site; ``candidate/merge_reach.py``).
 
 Recall is the share of the capsule's errors that are reached, and the score of a rule is the mean
-of the brains' scores. The two kinds are scored in two ways:
+of the brains' scores. Both kinds are scored by all a rule returns at a price (``PRICE``): every
+candidate a rule returns is kept, and a brain's score is the recall of them all less the price for
+every 1% of the brain's nodes among them (``paid``; a split candidate is a pair, so for every pair
+per 100 nodes). A rule chooses how many candidates it returns and their order is not scored. The
+price is one value for all brains: the nodes lie as far apart on every brain, so a share of a
+graph's nodes is the same share of its skeleton everywhere, whereas N is another share of each
+brain's nodes.
 
-* split: the evaluator keeps the first N candidates of a brain, so a rule is compared with the
-  declared rule at the same number of candidates, and a brain's score is its recall with N kept;
-* merge (``PRICE``; the user, 2026-12-03 and 2026-12-06): every candidate a rule returns is kept,
-  and a brain's score is the recall of them all less 0.04 for every 1% of the brain's nodes among
-  them (``paid``). A rule chooses how many candidates it returns and their order is not scored.
-  The price is one value for all brains: the nodes lie as far apart on every brain, so a share of
-  a graph's nodes is the same share of its skeleton everywhere, whereas N is 0.42% to 1.74% of a
-  graph's nodes. Merge was scored as split is until 2026-12-02, by the mean of the recalls with
+* merge (the user, 2026-12-03 and 2026-12-06): 0.04; N is 0.42% to 1.74% of a graph's nodes.
+  Merge was scored by the recall with N kept until 2026-12-02, by the mean of the recalls with
   0.25 N, 0.5 N, N and 2 N kept from then to 2026-12-03, and by all a rule returns less 0.05 for
-  every N of them from then to 2026-12-06; a run's ``engine.json`` names the score its search
-  had.
+  every N of them from then to 2026-12-06;
+* split (the user's plan of 2026-12-07, made 2026-12-08): 0.02; N is 1.44 to 4.31 pairs for every
+  100 nodes of a graph. Until then the evaluator kept the first N candidates of a brain and a
+  brain's score was its recall with N kept (``split_trial01`` to ``split_trial05``).
+
+A run's ``engine.json`` names the score its search had.
 
 Precision is the share of the kept candidates the capsule could judge (merge: on segments it
 evaluated; split: between two such segments) that are at one of its errors.
 
-Beside the score a split report says where the errors that stay without a candidate stand in the
-rule's list: reached by a candidate after the first N, which is a matter of the rule's order, or
-by none of the list, which is a matter of what the rule generates; and what recall another number
-of kept candidates would give. A merge report says what recall and what score the list would have
-if it ended earlier, which shows whether its tail is worth its price. Both are read from the rows
-the evaluator has in any case (``first_reach``, ``along_list``).
+Beside the score a report says what recall and what score the list would have if it ended earlier,
+which shows whether its tail is worth its price. A list read with N kept, as a reference line is,
+has a report that says where the errors without a candidate stand in it: reached by a candidate
+after the first N, or by none of the list. Both are read from the rows the evaluator has in any
+case (``first_reach``, ``along_list``).
 
-The report also says what each class of errors costs of the mean recall of the kept candidates,
-which for split is the score. The errors of a class are summed over the brains, but that recall
+The report also says what each class of errors costs of the mean recall of the kept
+candidates. The errors of a class are summed over the brains, but that recall
 is the mean of the brains' recalls, so an error of a brain with few errors weighs more than an
 error of a brain with many; a class's cost is the mean over the brains of its misses on a brain
 divided by the brain's errors, and the costs of the classes add up to one minus that recall.
@@ -108,11 +111,13 @@ SHARES = (0.25, 0.5, 1.0, 2.0, 4.0)    # of N: the numbers of candidates kept at
 # recall of the whole list less this much for every 1% of the graph's nodes in it (merge: a rule chooses how many it
 # returns, and their order is not scored). One value for all brains (the user, 2026-12-06). From 2026-12-03 to that
 # day the price was 0.05 for every N candidates (merge_trial07 to 12), and N is another share of each brain's nodes,
-# 0.42% to 1.74%; 0.04 is that price at the mean share of the four search brains (0.0408 for 1.2265%), rounded. A kind
-# not named here is scored by the recall with N kept (split). Merge was too until 2026-12-02 (merge_trial02 and 03),
-# and by the mean of its recalls with 0.25 N, 0.5 N, N and 2 N kept after that (merge_trial04 to 06); a run's
-# engine.json names the score its search had (score_entry)
-PRICE = {"merge": 0.04}
+# 0.42% to 1.74%; 0.04 is that price at the mean share of the four search brains (0.0408 for 1.2265%), rounded. Split
+# has a price since 2026-12-08 (the user's plan of 2026-12-07), by the same derivation: N is 2.87 pairs for every 100
+# nodes at the mean of the search brains, 0.05 / 2.87 = 0.017, rounded to 0.02 (one pair for every 100 nodes costs
+# 0.02). A kind not named here is scored by the recall with N kept: split until that day (split_trial01 to 05), merge
+# until 2026-12-02 (merge_trial02 and 03), and merge by the mean of its recalls with 0.25 N, 0.5 N, N and 2 N kept
+# after that (merge_trial04 to 06); a run's engine.json names the score its search had (score_entry)
+PRICE = {"merge": 0.04, "split": 0.02}
 PER = "percent of nodes"    # what the price is for, as a record names it; a record with a price and no such entry is of the price for every N
 
 
@@ -121,10 +126,18 @@ def paid(kind, count, nodes):
     return PRICE[kind] * 100.0 * count / nodes
 
 
+def of_nodes(kind, count, nodes):
+    """``count`` candidates beside the ``nodes`` of a brain's graph, as a report and a task text say it:
+    a share of the nodes for merge, whose candidates are nodes, and a number for every 100 nodes for
+    split, whose candidates are pairs."""
+    share = 100.0 * count / nodes
+    return f"{share:.2f} for every 100 nodes" if kind == "split" else f"{share:.2f}% of the nodes"
+
+
 def read_limit(kind, meta):
     """The rows of a rule's output that are read on a brain (``meta``: its pack's ``truth/meta.json``).
     A kind of PRICE: as many as cost 1.0, which is what reaching every error earns, a quarter of the
-    brain's nodes at 0.04. Any other kind: ROWS_PER_KEPT times N."""
+    brain's nodes at 0.04 and half of them at 0.02. Any other kind: ROWS_PER_KEPT times N."""
     if kind in PRICE:
         return int(meta["graph"]["nodes"] / (100.0 * PRICE[kind]) + 1e-9)
     return ROWS_PER_KEPT * int(meta["declared_candidates"][kind])
@@ -506,8 +519,8 @@ def evaluate(source, kind, brains, work, visible=None, timeout_s=TIMEOUT_S, memo
     the whole list}, "along": {share of N or "all": mean recall of the brains}, "ended": {the same
     keys: the mean score of the brains if the list ended there; None unless ``whole``}, "cost":
     {class: what its misses cost of ``recall``}, "cost_unlisted": {class: the part of that cost the
-    whole list misses}, "against"}``. The score is the mean of the brains' scores (``brain_score``;
-    for split it is ``recall``). It is None when the rule failed on a brain, and so are ``recall``,
+    whole list misses}, "against"}``. The score is the mean of the brains' scores
+    (``brain_score``). It is None when the rule failed on a brain, and so are ``recall``,
     ``along``, ``ended`` and the costs; ``missed`` and ``unlisted`` then count the brains it ran on.
 
     A kind of PRICE is scored by all a rule returns: its counts, its recall and what it misses are
@@ -579,7 +592,7 @@ def report_text(result):
             lines.append(f"brain {brain}: FAILED\n{row['error'].strip()}")
         elif whole:
             lines.append(f"brain {brain}: {row['kept']:,} candidates returned, {row['kept'] / row['limit']:.2f} N, "
-                         f"{100 * row['kept'] / row['nodes']:.2f}% of the nodes; "
+                         f"{of_nodes(kind, row['kept'], row['nodes'])}; "
                          f"{row['reached']:,} of {row['errors']:,} {name} reached, recall {row['recall']:.4f} "
                          f"(declared rule {row['declared_recall']:.4f}); score {row['score']:.4f} "
                          f"(declared rule {row['declared_recall'] - paid(kind, row['limit'], row['nodes']):.4f}); "
@@ -618,7 +631,8 @@ def report_text(result):
             lines.append(f"if the list ended earlier, mean of the brains, recall / score: {cuts}; "
                          f"the whole list {along['all']:.4f} / {ended['all']:.4f} ({length})")
             share = float(np.mean([100 * row["listed"] / row["nodes"] for row in result["brains"].values()]))
-            lines.append(f"score: mean recall {result['recall']:.4f} less {PRICE[kind]:g} x {share:.2f}% of the nodes returned "
+            returned = f"{share:.2f} pairs returned for every 100 nodes" if kind == "split" else f"{share:.2f}% of the nodes returned"
+            lines.append(f"score: mean recall {result['recall']:.4f} less {PRICE[kind]:g} x {returned} "
                          f"(mean of the brains) = {result['score']:.4f}")
         else:
             cuts = "; ".join(("N" if share == 1 else f"{share:g} N") + f" {along[format(share, 'g')]:.4f}" for share in SHARES)

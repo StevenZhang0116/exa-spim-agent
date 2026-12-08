@@ -39,10 +39,11 @@ run, the roles of the brains) is listed as deferred in
 [proofreader_evolve/TODO.md](../proofreader_evolve/TODO.md), section 9.
 
 **The discovery (2026-11-29): [discovery/](discovery/README.md).** A search engine writes
-candidate rules and an evaluator scores them by the capsule, at the number of candidates the
-declared rule produces on each brain; the search sees the four TRAIN brains among the eight, the
-other four choose among its best rules, and 794495 is the test, once per run or set. Twenty trials:
-five for split with two search engines, fifteen for merge. The first split trial's rule reaches 94.4%
+candidate rules and an evaluator scores them by the capsule (the split trials below and the first
+merge trials at the number of candidates the declared rule produces on each brain; since then by
+all a rule returns at a price, below); the search sees the four TRAIN brains among the eight, the
+other four choose among its best rules, and 794495 is the test, once per run or set. Twenty-nine trials:
+five for split with two search engines, twenty-four for merge. The first split trial's rule reaches 94.4%
 of the capsule's splits on the test brain against the declared rule's 84.6%, and 92.9% against
 85.8% on the four brains the search never saw, mostly by reaching unlabeled stretches longer than
 the declared rule's 80 um; read the other way, it reaches the declared rule's recall with 46% of
@@ -80,7 +81,8 @@ declared rule's or shorter (0.8 and 1.1 times its length on the test brain, wher
 90.2% of the sites against 84.1%) and two at a cover (1.7 and 2.4 times, 91.5% and 95.1%). On
 2026-12-04 and 12-05 an exploration of the four search brains with AutoDiscovery was built,
 made and audited, as an optional stage in front of a merge search whose findings the engine's
-model may use or not ([discovery/](discovery/README.md), "An exploration before a search"). Two
+model may use or not ([discovery/](discovery/README.md), "An exploration before a search"; the
+same was made for split on 2026-12-07, and no search has read its findings yet). Two
 searches of 40 programs read them on 2026-12-05, each chosen and tested by itself: the model
 used them from its first program on and both searches started higher on the search brains, both
 found a rule, and outside the search the two rules are no better than the four found without
@@ -93,9 +95,21 @@ programs and two of 80, each chosen and tested by itself: all four found a rule 
 that score on the four brains that choose against the declared rule's 0.72, 0.8441 to 0.8780 on
 the test brain against 0.8166); read by this price they stand among the six rules searched with
 the other on the brains that choose, and three of the four under each of them on the test brain
-([discovery/](discovery/README.md), their section). The report was extended once more on 2026-12-01
+([discovery/](discovery/README.md), their section). Three searches of 40 programs with the same
+settings and without the findings followed on 2026-12-07, each chosen and tested by itself: all
+three found a rule, with lists about as long as the declared rule's (0.76 to 0.77 by that score
+on the four brains that choose, under the four; 0.8709 to 0.8888 on the test brain, above three
+of the four; their section there). Six searches of 80 programs followed on 2026-12-07 and
+12-08, three without the findings and three with them, each chosen and tested by itself: of the
+eight searches of that length the five with the findings are higher in every run on the search
+brains (0.88 to 0.90 by that score for 0.83 to 0.85) and on the brains that choose (0.80 to
+0.86 for 0.78), and not apart on the test brain (0.8355 to 0.8780 for 0.8393 to 0.8850; the
+last of their sections there). The report was extended once more on 2026-12-01
 (what each class of errors costs of the score, and what a rule won and lost against the rule
-it was made from); the merge searches had it, no split search yet. The five found split rules
+it was made from); the merge searches had it, no split search yet. Since 2026-12-08 a split rule
+is scored as a merge rule is, by all it returns: the recall less 0.02 for every pair per 100
+nodes of a brain (the declared rule 0.7874 on the search brains; no split search made with it,
+[discovery/](discovery/README.md), "The task"). The five found split rules
 were then measured as section 4 measures the declared rule, on the four search brains
 (2026-12-01): where their candidates lie, what the labels say of them and what joining them does.
 Joined at every capsule split a found rule removes 91.8% to 94.0% of the capsule's splits against
@@ -147,7 +161,7 @@ size, date, SHA-256 of the site list) into `reference_comparison.json`.
 | `README.md` | this file, with the results | yes |
 | `figures/precision_recall.png` | the figure of `plot_precision_recall.py`, shown at the head of the results | yes |
 | `figures/capsule_errors.png` | the figure of `plot_capsule_errors.py`, shown after it | yes |
-| `figures/search_workflow.png` | the workflow of [discovery/](discovery/README.md) as a picture, shown at the head of that README (2026-12-03, last revised 2026-12-06; drawn by hand, no script) | yes |
+| `figures/search_workflow.png` | the workflow of [discovery/](discovery/README.md) as a picture, shown at the head of that README (2026-12-03, last revised 2026-12-08, when the split score's line followed that score; the brains of each stage are named in it since 2026-12-07; drawn by hand, no script) | yes |
 | `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`; `unedited/capsule/split_places.csv`, the places of the capsule's splits); `merge_reach.csv`, `merge_reach.json`; `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `split_places_vs_candidates.csv`, `split_candidates_at_capsule_splits.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json` | no (`results/` is ignored) |
 | `results/summary.csv`, `results/summary.md` | one row per brain with every number; the tables of sections 1 to 4 below | no |
 | `results/reference_summary.csv`, `results/reference_summary.md` | the same for step 6; the tables of section 5 | no |

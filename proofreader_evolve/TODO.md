@@ -723,7 +723,15 @@ by AutoDiscovery: their rules reach 91.5% and 92.7% there with lists of 1.8 and 
 length, and are no better by the score than the four. Four trials with those findings and the
 second price followed on 2026-12-06: their rules reach 89.0% to 92.7% there with lists of 1.7
 to 2.2 times that length, and by that price three of them score under each of the six rules
-before on that brain. Items 2 to 5 below are what stands between any of these rules and a run.
+before on that brain. Three trials with that price and without the findings followed on
+2026-12-07: their rules reach 90.2% to 91.5% there with lists of 1.0 to 1.3 times that length;
+by that price they score above three of those four on that brain and under all four on the
+brains that choose. Six trials of 80 programs followed on 2026-12-07 and 12-08, three without
+the findings and three with them: of the eight of that length the five with the findings score
+higher on the brains that choose in every run (0.80 to 0.86 for 0.78) and no higher on 794495
+(0.8355 to 0.8780 for 0.8393 to 0.8850), where their rules reach 87.8% to 92.7% of the sites
+for 86.6% to 91.5%, with lists of 1.5 to 2.2 times the declared rule's length for 1.1 to 1.2.
+Items 2 to 5 below are what stands between any of these rules and a run.
 
 1. **Keeping the two stages apart.** Proposed on 2026-11-28 and not adopted: the candidate stage
    answers where errors are that no candidate names, and the policy answers which of the named

@@ -66,9 +66,9 @@ NETWORK_FILES = ("/etc/resolv.conf", "/etc/hosts", "/etc/nsswitch.conf", "/etc/h
 # the files of this folder that a search and the programs it writes may read
 MODULES = ("rule_evaluator.py",)
 REFERENCE_WORDS = {
-    "gap order": "every segment within 80 um of a tip, without the limit of 2 partner segments, in order of the gap "
-                 "(the shortest first)",
-    "random order": "the same pairs in random order",
+    "gap order": "the N pairs with the shortest gap among every segment within 80 um of a tip, without the limit of 2 "
+                 "partner segments",
+    "random order": "N of the same pairs at random",
     "random nodes": "N nodes of the graph at random",
 }
 
@@ -121,7 +121,7 @@ def task_text(kind, engine, tokens):
         truth = evaluator.load_truth(folder, kind)
         counts, reached, _ = evaluator.score(kind, np.load(folder / "truth" / f"declared_{kind}.npy"), folder, truth)
         graph = truth.meta["graph"]
-        of_nodes = f", {100 * truth.kept / graph['nodes']:.2f}% of the nodes" if kind in evaluator.PRICE else ""    # what a price is counted in
+        of_nodes = f", {evaluator.of_nodes(kind, truth.kept, graph['nodes'])}" if kind in evaluator.PRICE else ""    # what a price is counted in
         rows.append(f"- brain {brain}: {graph['nodes']:,} nodes in {graph['fragments']:,} fragments; N = {truth.kept:,}{of_nodes}; "
                     f"{counts['errors']:,} {'split errors' if kind == 'split' else 'merge sites'}, of which the present "
                     f"rule reaches {counts['reached']:,} (recall {counts['recall']:.4f})")

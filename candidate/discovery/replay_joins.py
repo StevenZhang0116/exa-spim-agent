@@ -2,7 +2,9 @@
 
 The edit ``candidate/`` made with the declared rule's candidates (``build_capsule_inputs.py``),
 made with the chosen rule of a finished search. No rule is run: the candidates are the stored
-output of the chosen rule, cut at N as the score cuts it. Three graphs per rule and brain, each
+output of the chosen rule, cut at N as the score of ``split_trial01`` to ``split_trial05`` cut it
+(the list of a run searched by all a rule returns, split since 2026-12-08, would be cut here as
+well, which is not what its score keeps). Three graphs per rule and brain, each
 with its joins made closest first between the two nodes the rule gave:
 
 * ``joined``: every kept candidate labeled 1 (``join_split_candidates.piece_truth``, the reading

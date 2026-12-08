@@ -55,26 +55,37 @@ without a tracing, and you cannot tell which. The four brains:
 ## What propose returns
 
 An integer array of shape (M, 2) of node indices. A row (a, b) proposes the pair of segments
-(`graph.segment[a]`, `graph.segment[b]`); the two nodes say where the pieces come close. The rows
-are read in order. The first row of each unordered pair of segments counts and repeats are
-ignored, and ONLY THE FIRST N DISTINCT PAIRS ARE KEPT, where N is the number of candidates the
-present rule produces on that brain (table above). The order of the rows is therefore your
-ranking: put first the pairs you believe in most. Fewer than N pairs are allowed. At most 20 x N
-rows are read.
+(`graph.segment[a]`, `graph.segment[b]`); the two nodes say where the pieces come close. The
+first row of each unordered pair of segments counts and repeats are ignored, and every distinct
+pair you return is a candidate: nothing is cut, you decide how many there are, and each has a
+price (see "Score"). N, the number of candidates the present rule returns on a brain (table
+above), has no part in the score; the report uses it as a mark of a list's length. Put first the
+pairs you believe in most: the score does not read the order, but the report says what the score
+would be if the list ended earlier, which shows whether its tail is worth its price. At most as
+many rows as half the number of a brain's nodes are read.
 
 ## Score
 
-The recall of a brain is the number of its split errors reached by the kept pairs, divided by the
-number of its split errors. `SEARCH_SCORE` is the mean recall of the four brains; higher is
-better. The evaluator also prints the precision (of the kept pairs between traced segments, the
-share that is at a split error); it is not part of the score.
+The recall of a brain is the number of its split errors reached by the pairs you return, divided
+by the number of its split errors. The score of a brain is its recall less 0.02 for every pair
+you return per 100 nodes of the brain, `recall - 2 x (distinct pairs returned) / (nodes of the
+brain)`, and `SEARCH_SCORE` is the mean score of the four brains; higher is better. The price is
+the same on every brain, also on the brains you never see: it counts the pairs against the size
+of a brain's graph, not against N, which is a different number for every 100 nodes on each brain
+(table above). The aim is a list that reaches as many split errors as it can and is not padded:
+one more pair for every 100 nodes of a brain is worth returning only when it raises the recall
+by more than 0.02, a pair that reaches no new error only costs, and as many pairs as half of a
+brain's nodes cost as much as reaching every error earns. The evaluator also prints the
+precision (of the pairs returned between traced segments, the share that is at a split error);
+it is not part of the score.
 
 ## The report
 
 Every evaluation gives a short report: a line per brain, then lines for the four brains together.
 
-- A brain's line: the split errors reached, the recall beside the present rule's, the candidates
-  kept of the rows returned, the precision and the seconds `propose` took.
+- A brain's line: the pairs returned, their number in N and for every 100 nodes of the brain,
+  the split errors reached, the recall and the score, each beside the present rule's, the
+  precision and the seconds `propose` took.
 [[only shinka]]
 - "against the program this one was made from" sets a program beside the program it was changed
   from, brain by brain: the split errors it reaches that the other did not, and the errors the
@@ -87,26 +98,26 @@ Every evaluation gives a short report: a line per brain, then lines for the four
   reached that it no longer reaches. A small change of the score can hide many errors won and as
   many lost. The first solution has no such line.
 [[end]]
-- "still without a candidate" counts, by class, the split errors that none of the first N pairs
-  reaches. The two numbers in brackets divide each count: the errors that a pair further down your
-  list reaches (the right pair is in the list, after the first N: a matter of order), and the
-  errors that no pair of your list reaches (a matter of what the rule generates). Your list is
-  what `propose` returned, as far as it is read. The number after the brackets is what the class
-  costs of the score: `SEARCH_SCORE` would rise by that much if every error of the class were
-  reached. The counts are summed over the four brains, but the score is the mean of four recalls,
-  so an error of a brain with few errors costs more than an error of a brain with many (one error
-  is worth 1 / (4 x the brain's errors)); judge a class by its cost. The costs add up to
-  1 - `SEARCH_SCORE`, and the end of the line divides that sum as the brackets divide a count.
-- "recall with another number of candidates kept" is the mean recall of the four brains if the
-  first 0.25 N, 0.5 N, N, 2 N or 4 N pairs of your list were kept, and with the whole list, whose
-  length is given in N. The value at N is the score; the others show how the errors lie along
-  your list.
+- "still without a candidate" counts, by class, the split errors that no pair of your list
+  reaches. The number after a count is what the class costs of the mean recall: it would rise by
+  that much if every error of the class were reached. The counts are summed over the four
+  brains, but the recall is the mean of four recalls, so an error of a brain with few errors
+  costs more than an error of a brain with many (one error is worth 1 / (4 x the brain's
+  errors)); judge a class by its cost.
+- "if the list ended earlier" gives the mean recall and the mean score of the four brains if
+  only the first 0.25 N, 0.5 N, N, 2 N or 4 N pairs of your list had been returned (a brain whose
+  list is shorter counts with all of it), and then of the whole list, whose length is given in
+  N. Where a shorter list scores higher than the whole list, the pairs after that length cost
+  more than they reach.
+- "score" gives `SEARCH_SCORE` as the mean recall of the four brains less the price of the pairs
+  returned.
 
 ## The present rule and the lines to beat
 
 The present rule is a hand-made heuristic: from every fragment tip, the nearest node of each other
-segment within 80 um is found, and the 2 nearest segments are kept. Its `SEARCH_SCORE` is
-<<DECLARED_SCORE>>.
+segment within 80 um is found, and the 2 nearest segments are kept. It returns N pairs on a brain
+and pays for them as any list does, more on a brain where N is a larger number for every 100
+nodes; its `SEARCH_SCORE` is <<DECLARED_SCORE>>. By brain: <<DECLARED_BY_BRAIN>>.
 
 <<REFERENCE_LINES>>
 
@@ -145,10 +156,13 @@ the module must define. The module has no main block, and nothing in it may read
 module is executed inside the closed process, and only what `propose` returns is used. The program
 you start from is the present rule.
 
-With a program you are shown its `combined_score`, which is `SEARCH_SCORE` in percent (the mean
-recall of the four brains times 100), a few figures of the same evaluation, and the evaluator's
-report as text feedback (see "The report"). A program that fails on a brain (an exception, the
-time limit, the memory limit) has no score, and the report holds the error instead.
+With a program you are shown its `combined_score`, which is `SEARCH_SCORE` in percent (times 100),
+a few figures of the same evaluation (each brain's score in percent, of which `combined_score` is
+the mean; the mean recall in percent and the mean number of pairs returned for every 100 nodes
+of a brain, of which the score is made; the precision; the number of errors without a candidate
+by class; the seconds of the slowest brain), and the evaluator's report as text feedback (see
+"The report"). A program that fails on a brain (an exception, the time limit, the memory limit)
+has no score, and the report holds the error instead.
 [[end]]
 [[only aide]]
 ## The program you write
@@ -178,11 +192,10 @@ rule. `propose` itself can never read them.
 ## When you review an execution
 
 The metric is the number after `SEARCH_SCORE:` and it is maximized (`lower_is_better` is false).
-A run without that line has failed. In your summary repeat the recall of each brain, the line
-"against the best solution so far" with both numbers for every brain, the line "still without a
-candidate" with both numbers in brackets and the cost for every class and the costs at its end,
-the line "recall with another number of candidates kept", and the main finding of any analysis
-the program printed.
+A run without that line has failed. In your summary repeat the pairs returned, the recall and the
+score of each brain, the line "against the best solution so far" with both numbers for every
+brain, the line "still without a candidate" with the cost for every class, the line "if the list
+ended earlier" with every number, and the main finding of any analysis the program printed.
 
 ## A working example: the present rule
 

@@ -9,15 +9,15 @@ runs as a command. The engine's own helper for writing the two files imports the
 calls it in the evaluating process; this file does not.
 The candidate's source is handed to ``rule_evaluator``, which executes it on the four search
 brains in closed processes that see nothing but a graph, as it does for every engine. The score
-is the evaluator's, the mean of the search brains' scores: for split the recall with as many
-candidates kept as the declared rule produces, for merge the recall of all a rule returns less the
-price of their number (``rule_evaluator.PRICE``). It is handed to the engine in percent, because
-the engine shows a model its scores with two decimals; the text handed back with it is the
-evaluator's report. Beside the score the engine shows a few figures (``public``): each brain's part
-of the score, which is its recall for split and its score for merge; for merge the two things that
-score is made of, the mean recall and the mean share of a brain's nodes that is returned (until
-2026-12-06, when the price was for every N: the mean number returned in N); the precision,
-the errors without a candidate and the seconds of the slowest brain.
+is the evaluator's, the mean of the search brains' scores: the recall of all a rule returns less
+the price of their number (``rule_evaluator.PRICE``; split since 2026-12-08, by the recall with
+as many candidates kept as the declared rule produces before). It is handed to the engine in
+percent, because the engine shows a model its scores with two decimals; the text handed back with
+it is the evaluator's report. Beside the score the engine shows a few figures (``public``): each
+brain's score; the two things that score is made of, the mean recall and the mean share of a
+brain's nodes that is returned (for split the pairs returned for every 100 nodes of a brain;
+until 2026-12-06, when the merge price was for every N: the mean number returned in N); the
+precision, the errors without a candidate and the seconds of the slowest brain.
 The engine leaves the code a candidate was changed from beside it (``original.py``). Inside a
 search (``CANDIDATE_REACHED``) that source goes to the evaluator too, whose report then sets the
 candidate beside its parent.
@@ -51,15 +51,16 @@ def scored(source, kind, work, made_from=None):
         shutil.rmtree(work, ignore_errors=True)          # the candidates of every program would fill the run's folder
     failed = [row["error"] for row in result["brains"].values() if "error" in row]
     ran = {brain: row for brain, row in result["brains"].items() if "error" not in row}
-    # a brain's figure is its part of the score, so that the brains' figures average to combined_score: its recall with
-    # N kept where that is the score (split), and its score where a rule is scored by all it returns (merge), with
-    # the two things that score is made of beside it: the mean recall and the mean share of a brain's nodes returned
+    # a brain's figure is its part of the score, so that the brains' figures average to combined_score: its score
+    # where a rule is scored by all it returns (both kinds), with the two things that score is made of beside it,
+    # the mean recall and the mean share of a brain's nodes returned; its recall with N kept where that is the score
     figure = "score" if result["whole"] else "recall"
     public = {f"{figure} of brain {brain}, percent": PERCENT * row[figure] for brain, row in ran.items()}
     if ran and result["whole"]:
         public["recall, mean of the brains, percent"] = PERCENT * sum(row["recall"] for row in ran.values()) / len(ran)
-        public["nodes returned, mean of the brains, percent of a brain's nodes"] = (
-            PERCENT * sum(row["listed"] / row["nodes"] for row in ran.values()) / len(ran))
+        returned = ("pairs returned, mean of the brains, for every 100 nodes of a brain" if kind == "split"
+                    else "nodes returned, mean of the brains, percent of a brain's nodes")
+        public[returned] = PERCENT * sum(row["listed"] / row["nodes"] for row in ran.values()) / len(ran)
     if ran:
         public["precision, mean of the brains, percent"] = PERCENT * sum(row["precision"] for row in ran.values()) / len(ran)
         public["seconds_slowest_brain"] = max(row["seconds"] for row in ran.values())

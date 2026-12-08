@@ -7,9 +7,9 @@ only after our own code has measured it, as a section of the task text (``run_se
 --findings``).
 
 * What it is given: a folder with the four search brains (links to ``results/visible``: the graph
-  arrays and the truth tables) and a ``README.md``, which is ``explore_<kind>.md`` around four
-  sections of the task text a search of the kind reads (made by ``run_search.task_text``, so the
-  numbers stand in one place).
+  arrays and the truth tables) and a ``README.md``, which is ``explore_<kind>.md`` around the
+  sections of the task text a search of the kind reads that ``SECTIONS`` names (made by
+  ``run_search.task_text``, so the numbers stand in one place).
 * The boundary is that of a search (``model_sandbox.restrict_filesystem``): readable are the
   Python environment, the search brains and the network's files, writable is the run's folder.
   One thing more is allowed, because AutoDiscovery runs every piece of analysis code in a new
@@ -21,6 +21,10 @@ only after our own code has measured it, as a section of the task text (``run_se
 Run on a compute node in the environment of AutoDiscovery, from the repository root:
 
     python -u candidate/discovery/run_autodiscovery.py --kind merge --experiments 30
+    python -u candidate/discovery/run_autodiscovery.py --kind split --experiments 30
+
+(the split command stops since 2026-12-08: the description made from that day's task text is longer
+than AutoDiscovery reads, see ``SECTIONS``; ``split_explore01`` was made before.)
 
 Runs are numbered, ``results/autodiscovery/<kind>_explore<NN>``; AutoDiscovery's records are in
 the run's ``out/`` (a node per experiment as ``mcts_node_*.json``, ``llm_usage_summary.json``).
@@ -50,7 +54,12 @@ import run_search  # noqa: E402
 
 MODEL = "anthropic/" + run_search.MODEL
 RUNS = evaluator.RESULTS / "autodiscovery"
-SECTIONS = ("Background", "The graph", "Score", "The present rule and the lines to beat")
+SECTIONS = {                                             # the sections of a kind's task text that its description quotes
+    "merge": ("Background", "The graph", "Score", "The present rule and the lines to beat"),
+    # split: also what a rule returns, a pair of nodes for a pair of segments (of which the first N were kept when
+    # split_explore01 was made; with the task text of 2026-12-08 the description passes README_LIMIT)
+    "split": ("Background", "The graph", "What propose returns", "Score", "The present rule and the lines to beat"),
+}
 TOKEN = "<<TASK_SECTIONS>>"
 README_LIMIT = 8000                                      # AutoDiscovery shows its agents no more of a folder's README.md
 LOADER = "/lib64/ld-linux-x86-64.so.2"                   # the program loader the interpreter names; started with it
@@ -58,6 +67,9 @@ INTENT = {
     "merge": "Find quantities that can be computed from the graph arrays alone and that tell the nodes which reach a "
              "merge site from other nodes, and state each as a family of nodes with its size and the merge sites it "
              "reaches on every brain.",
+    "split": "Find quantities that can be computed from the graph arrays alone and that tell the pairs of segments "
+             "which reach a split error from other pairs, and state each as a family of pairs with its size and the "
+             "split errors it reaches on every brain.",
 }
 BACKEND = "local"                                        # analysis code runs in this environment, each piece in a new interpreter
 A_CELL = """
@@ -102,7 +114,7 @@ def description(kind):
     frame = (HERE / f"explore_{kind}.md").read_text()
     if frame.count(TOKEN) != 1:
         sys.exit(f"explore_{kind}.md must hold {TOKEN} once")
-    text = frame.replace(TOKEN, sections(run_search.task_text(kind, "shinka", {}), SECTIONS))
+    text = frame.replace(TOKEN, sections(run_search.task_text(kind, "shinka", {}), SECTIONS[kind]))
     if len(text) > README_LIMIT:
         sys.exit(f"the README for AutoDiscovery has {len(text):,} characters; it reads {README_LIMIT:,}")
     return text

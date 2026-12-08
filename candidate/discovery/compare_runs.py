@@ -21,8 +21,9 @@ On the brains that choose and on the test brain this describes two finished runs
 between runs by it would make those brains part of a search.
 
 The runs are those whose rule was chosen with N kept or at shares of N. A merge run since
-2026-12-03 is chosen by all its rule returns (``rule_evaluator.PRICE``), its summary counts the
-whole list, and the script stops for one: that comparison is not made yet.
+2026-12-03 (and a split run since 2026-12-08, of which there is none yet) is chosen by all its
+rule returns (``rule_evaluator.PRICE``), its summary counts the whole list, and the script stops
+for one: that comparison is not made yet.
 
 Run on a compute node in panda, from the repository root (prints Markdown):
 

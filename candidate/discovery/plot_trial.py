@@ -7,11 +7,14 @@ is scored by all a rule returns at a price (``rule_evaluator.PRICE``; for every 
 until 2026-12-06, for every 1% of a brain's nodes since), and the summary of such a
 run counts its rule's whole list: its figures are those of any other run, with the first N of
 the list counted here from the stored output and the words changed where they would not hold
-(``price_of``, ``price_for``).
+(``price_of``, ``price_for``). A split search has such a price since 2026-12-08; none has been
+made with it, so no figure of a split run of that score has been drawn and its words (written
+for merge: nodes) are to be read through with the first one.
 
 ``comparison_figure`` (``figures/<run>.png``). Every brain has three bars: the declared rule with
 all it generates (N candidates), the chosen rule with the first N of its list (what a split
-search is scored on; ``merge_trial04`` to ``06`` were scored on four lengths of the list), and
+search was scored on until 2026-12-08; ``merge_trial04`` to ``06`` were scored on four lengths
+of the list), and
 the chosen rule with all it generates, to see what more candidates reach. The third is counted
 here from the rule's stored output (``whole_output``); for a run scored by all its rule returns
 the third is what the search scored and stands in the summary, and the second is counted here.
@@ -46,7 +49,8 @@ every solution a search wrote at the score the search was given for it (the mean
 search brains with N candidates kept; for a merge run since 2026-12-03 the recall of all a
 solution returns less the price of their number: where that is for every N, the runs searched
 to 2026-12-05, in ``figures/merge_search_progress_priced.png``, and where it is for every 1% of
-a brain's nodes, the score since 2026-12-06, in ``figures/merge_search_progress_nodes.png``;
+a brain's nodes, the score since 2026-12-06, in ``figures/merge_search_progress_nodes.png``,
+and the eight such runs of 80 programs in ``figures/merge_search_progress_nodes_80.png``, by ``--out``;
 the searches of ``merge_trial04`` to ``06``, scored at four lengths of the list, have no such
 figure since 2026-12-06, and those runs stand in the other panels alone, by ``--tested``),
 in the order written, the best so far as a line, dashed or solid by the engine, and a star at
@@ -60,7 +64,8 @@ the test brain, which is used once per run or set of runs (no star when the run 
 or when its set has another run's rule and the run was not tested beside the set's test; where
 it was, its star is that of any other run). ``--tested`` names more runs of the kind for panels
 b to e alone, whatever score they were searched with; the runs stand there in the order of
-their numbers, and a band lies behind those searched with another score than the figure's; with
+their numbers, and a band lies behind those searched with another score than the figure's (their
+stars are grey where their colours are of the other order of ``RUN_COLOURS``); with
 more than five runs there the four panels grow wider, and the figure with them, so that a run
 keeps its room. Each panel names the value of N on its brains, from the brains' packs, on two
 lines where the panel is too narrow for one. A search is read from its engine's own record
@@ -75,7 +80,8 @@ Run on a compute node in panda, from the repository root:
     python candidate/discovery/plot_trial.py --run split_trial01
     python candidate/discovery/plot_trial.py --progress split_trial01 split_trial02 split_trial03 split_trial04 split_trial05
     python candidate/discovery/plot_trial.py --progress merge_trial07 merge_trial08 merge_trial09 merge_trial10 merge_trial11 merge_trial12 --tested merge_trial02 merge_trial03 merge_trial04 merge_trial05 merge_trial06
-    python candidate/discovery/plot_trial.py --progress merge_trial13 merge_trial14 merge_trial15 merge_trial16 --tested merge_trial07 merge_trial08 merge_trial09 merge_trial10 merge_trial11 merge_trial12
+    python candidate/discovery/plot_trial.py --progress merge_trial13 merge_trial14 merge_trial15 merge_trial16 merge_trial17 merge_trial18 merge_trial19 --tested merge_trial07 merge_trial08 merge_trial09 merge_trial10 merge_trial11 merge_trial12
+    python candidate/discovery/plot_trial.py --progress merge_trial15 merge_trial16 merge_trial20 merge_trial21 merge_trial22 merge_trial23 merge_trial24 merge_trial25 --out candidate/discovery/figures/merge_search_progress_nodes_80.png
 
 From other code: ``run, summary, table = load_run(name)``, then either of the first two functions;
 ``progress_figure(names, tested)`` takes the runs' names.
@@ -108,7 +114,9 @@ INK, QUIET, DECLARED = "#191919", "#666666", "#b4b4b4"
 # The colour of a run among the runs of its kind, taken in the order of their names, so that a run keeps
 # its colour whichever runs are drawn beside it. The merge runs searched by the price for a share of a
 # brain's nodes (2026-12-06 on) take theirs in an order of their own, from the first colour again: the kind
-# has more runs than there are colours, and a figure that would give two of its runs one colour is not drawn.
+# has more runs than there are colours. A figure's colours are those of one order, that of the runs of its
+# panel a; a run of the other order, which --tested can put into the other panels, has a grey star there
+# and is told by its number on the axis of runs (2026-12-07: its colour could be that of a run of the figure).
 # A fixed order of hues, not cycled: the six of the
 # Okabe-Ito palette that are neither too light nor without hue, then three of Tol's muted scheme, then
 # that scheme's indigo and, last, black: of the colours those schemes have left, the two that stay apart
@@ -567,8 +575,13 @@ def progress_figure(names, tested=(), out=None):
     ``tested``: more runs of the kind for the panels of the brains outside the search alone, whatever
     score they were searched with: their chosen rules there beside those of ``names``, all in the order
     of their numbers. A band lies behind the runs searched
-    with another score than the figure's. A run whose rule is not its set's, tested beside the set's
-    test, has a star like any other run; the table that is printed says which runs those are."""
+    with another score than the figure's, and such a run has a grey star where its colour is of the
+    other order of colours (``RUN_COLOURS``). A run whose rule is not its set's, tested beside the set's
+    test, has a star like any other run; the table that is printed says which runs those are.
+
+    ``out``: the figure's file, where the runs of a score have more than one figure. A run has the
+    colour of its place among all runs of its score; where those are more than the colours, the
+    runs of the figure take the colours in their own order."""
     records = [search_record(name) for name in names]
     shown = sorted(records + [search_record(name) for name in tested if name not in names],
                    key=lambda record: record.name)                                         # those of the panels after a
@@ -585,10 +598,13 @@ def progress_figure(names, tested=(), out=None):
     known += [record.name for record in shown if record.name not in known]
     by_nodes = [name for name in known if searched_with(evaluator.RESULTS / "runs" / name)[0] == "nodes"]
     others = [name for name in known if name not in by_nodes]    # the order of colours starts again with the runs of that score (RUN_COLOURS)
-    slots = {record.name: (by_nodes if record.name in by_nodes else others).index(record.name) for record in shown}
-    if max(slots.values()) >= len(RUN_COLOURS) or len(set(slots.values())) < len(slots):
-        sys.exit(f"{len(known)} runs of the kind and {len(RUN_COLOURS)} colours, and two runs of this figure would have one colour "
-                 "or a run none: draw fewer runs per figure")
+    order = by_nodes if records[0].name in by_nodes else others  # the order the runs of panel a take their colours from
+    slots = {record.name: order.index(record.name) for record in shown if record.name in order}
+    if max(slots.values()) >= len(RUN_COLOURS):          # more runs of the score than colours: the figure's own runs take them in order
+        slots = {name: place for place, name in enumerate(sorted(slots, key=order.index))}
+    if max(slots.values()) >= len(RUN_COLOURS):
+        sys.exit(f"{len(slots)} runs of this figure in its order of colours and {len(RUN_COLOURS)} colours: a run would have "
+                 "none; draw fewer runs per figure")
 
     def declared_on(brains):
         """The declared rule on brains, from their packs: its mean recall in percent, and N, the number of
@@ -629,8 +645,8 @@ def progress_figure(names, tested=(), out=None):
     def named(record):                                   # a run in the legend and in the table: its engine, and what its task text held
         return f"{record.name}, {record.engine}" + (", with findings" if record.findings else "")
 
-    def colour(record):
-        return RUN_COLOURS[slots[record.name]]
+    def colour(record):                                  # grey for a run of the other order: its colour there may be a run's here
+        return RUN_COLOURS[slots[record.name]] if record.name in slots else DECLARED
 
     def tick(record):                                    # a run on an axis of runs: the digits its name ends in
         found = re.search(r"\d+$", record.name)
@@ -761,7 +777,8 @@ def progress_figure(names, tested=(), out=None):
                     value, length = marks[record.name]
                     ax.plot(place, value, color=colour(record), markersize=9, zorder=5, **star)
                     ax.annotate(f"{value:.1f}", (place, value), xytext=(0, 6), textcoords="offset points", ha="center", va="bottom",
-                                fontsize=6.8, color=INK)
+                                fontsize=6.8, color=INK,         # white under the number, where the declared rule's line would cross it
+                                bbox=None if bands else dict(facecolor="white", edgecolor="none", pad=0.4))
                     if length is not None:               # how long the list is that reaches this
                         ax.annotate(f"{length:.1f}$N$", (place, value), xytext=(0, -6.5), textcoords="offset points", ha="center",
                                     va="top", fontsize=6.4, color=QUIET)
@@ -812,13 +829,15 @@ def main():
     parser.add_argument("--progress", nargs="+", metavar="RUN", help="runs of one kind: their searches step by step, in one figure")
     parser.add_argument("--tested", nargs="+", metavar="RUN", default=[], help="with --progress: more runs of the kind for the panels "
                         "of the brains outside the search alone (their chosen rules there), whatever score they were searched with")
+    parser.add_argument("--out", help="with --progress: the figure's file, where the runs of a score have more than one figure")
     options = parser.parse_args()
     if not options.run and not options.progress:
         parser.error("give --run or --progress")
-    if options.tested and not options.progress:
-        parser.error("--tested goes with --progress")
+    if (options.tested or options.out) and not options.progress:
+        parser.error("--tested and --out go with --progress")
     if options.progress:
-        print(progress_figure(options.progress, options.tested).relative_to(evaluator.REPO))
+        drawn = progress_figure(options.progress, options.tested, options.out)
+        print(drawn.relative_to(evaluator.REPO) if drawn.is_relative_to(evaluator.REPO) else drawn)
     if not options.run:
         return
     run, summary, table = load_run(options.run)

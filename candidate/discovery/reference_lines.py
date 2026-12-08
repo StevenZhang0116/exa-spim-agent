@@ -13,8 +13,8 @@ Per kind, on the search brains and the brains that choose (the test brain is not
 * merge, ``random nodes``: nodes of the graph at random, as many as the declared rule produces.
 
 A line is N candidates, N being the declared rule's number on a brain: the evaluator reads the
-first N of a line's list for either kind (``at_n``), also for merge, where a rule of a search is
-scored by all it returns.
+first N of a line's list (``at_n``) and prices those, where a rule of a search is scored by all
+it returns (merge since 2026-12-03, split since 2026-12-08).
 
 The two other split lines are the declared rule's file with other constants, so there is one
 implementation of the family. Written: ``results/references_<kind>.csv``, one row per line and

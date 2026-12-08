@@ -13,9 +13,9 @@ reported. Here, from the code of the solutions, whichever engine wrote them:
 2. **Chosen.** They are run on the four brains that choose, which the search never saw. The
    declared rule takes part, from its stored candidates: the run's rule is the solution with the
    highest score there among those that reach no less than the declared rule with the candidates
-   that are kept (the first N; for merge all a rule returns, so that a shorter list that reaches
-   less does not win by its price), and the run has found a rule when that solution also scores
-   above the declared rule.
+   that are kept (all a rule returns, so that a shorter list that reaches less does not win by its
+   price; the first N for a run searched with N kept), and the run has found a rule when that
+   solution also scores above the declared rule.
    When it has not, the summary says so first, the best-scoring solution is kept for the record
    and nothing is tested. The chosen solution's recall is set beside the reference lines of
    ``reference_lines.py``, with an interval of the difference to the declared rule (the
@@ -35,9 +35,10 @@ once and after the set's own test: for a comparison run by run with runs that we
 by themselves. The set's rule and result stay those of the run named; the member's summary
 (``test.beside_the_set``) and the log of hidden use say that its test stands beside the set's.
 
-The score is the evaluator's: for split the recall with N kept, for merge the recall of all a
-rule returns less the price of their number (``rule_evaluator.PRICE``: since 2026-12-06 for
-every 1% of a brain's nodes, from 2026-12-03 to that day for every N). The tables of recall and
+The score is the evaluator's: the recall of all a rule returns less the price of their number
+(``rule_evaluator.PRICE``; merge since 2026-12-06 for every 1% of a brain's nodes and from
+2026-12-03 to that day for every N; split since 2026-12-08, and the recall with N kept before:
+no split run has been chosen by the price yet). The tables of recall and
 the interval are of the candidates that are kept, the first N or all of them; where the score is
 another number the summary gives it as well, with an interval of its own. A run is chosen with
 the score it was searched with (``searched_with``: the entry of its ``engine.json``), and one
@@ -53,9 +54,10 @@ It also says what the rules reach with another number of candidates than the dec
 stored output of every line is in the line's own order of priority, so its recall at any cut is
 read from it and no rule is run: the recall of each line at shares of the declared rule's number
 (``budget_curve.csv``), and the share at which the chosen rule reaches the declared rule's recall.
-A split rule was searched for the cut at the declared rule's number only, so its order before
-that cut was never what the search was scored on; the order of a merge rule's list is not scored
-at all, and what is read along it describes the list.
+A split rule of ``split_trial01`` to ``split_trial05`` was searched for the cut at the declared
+rule's number only, so its order before that cut was never what the search was scored on; the
+order of a list scored by all a rule returns is not scored at all, and what is read along it
+describes the list.
 
 Written to the run's folder: ``chosen_rule.py``, ``summary.json``, ``summary.md`` and
 ``budget_curve.csv``. Every run of a search's rules on the brains that choose and on the test
@@ -227,7 +229,8 @@ def against_declared(kind, brains, work):
 
 def node_distance(raw, arrays, kept):
     """The distance in um between the two nodes of each kept split candidate: of the rows that count,
-    the first of each pair of segments, cut at ``kept`` (as ``rule_evaluator.kept_candidates``)."""
+    the first of each pair of segments, cut at ``kept`` or, with None, all of them (as
+    ``rule_evaluator.kept_candidates``)."""
     a, b = arrays["segment"][raw[:, 0]], arrays["segment"][raw[:, 1]]
     valid = np.flatnonzero((a > 0) & (b > 0) & (a != b))
     _, first = np.unique(np.stack([np.minimum(a, b)[valid], np.maximum(a, b)[valid]], axis=1), axis=0, return_index=True)
@@ -249,13 +252,14 @@ def described(kind, brains, work, whole=False):
         sets = {}
         for name, path in (("chosen", work / brain / "candidates.npy"), ("declared", folder / "truth" / f"declared_{kind}.npy")):
             raw = np.load(path)
-            _, reached, mine = evaluator.score(kind, raw, folder, truth, arrays, whole and name == "chosen")
+            all_kept = whole and name == "chosen"            # the rule's list is not cut; the declared rule's is its N
+            _, reached, mine = evaluator.score(kind, raw, folder, truth, arrays, all_kept)
             for label, (lost, total) in evaluator.missed_by_class(kind, truth, reached).items():
                 before = missed[name].get(label, (0, 0))
                 missed[name][label] = (before[0] + lost, before[1] + total)
             sets[name] = set(map(tuple, mine.reshape(len(mine), -1).tolist()))
             if kind == "split":
-                distance[name].append(node_distance(raw, arrays, truth.kept))
+                distance[name].append(node_distance(raw, arrays, None if all_kept else truth.kept))
                 if len(distance[name][-1]) != len(mine):
                     sys.exit(f"{brain}: the rows kept here are not those the evaluator keeps")
         kept += len(sets["chosen"])
@@ -313,7 +317,7 @@ def by_budget(kind, brains, folders, by_nodes=False):
         folder = evaluator.brain_folder(brain)
         truth = evaluator.load_truth(folder, kind)
         candidates[brain], nodes[brain] = int(truth.kept), int(truth.meta["graph"]["nodes"])
-        before = evaluator.ROWS_PER_KEPT * truth.kept    # the rows read of a list until 2026-12-06, and of split
+        before = evaluator.ROWS_PER_KEPT * truth.kept    # the rows read of a list until 2026-12-06, and of split until 2026-12-08
         limit = evaluator.read_limit(kind, truth.meta) if by_nodes else before
         arrays = {"segment": np.load(folder / "graph" / "segment.npy")}
         ranks = {}
