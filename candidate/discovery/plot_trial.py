@@ -13,8 +13,7 @@ for merge: nodes) are to be read through with the first one.
 
 ``comparison_figure`` (``figures/<run>.png``). Every brain has three bars: the declared rule with
 all it generates (N candidates), the chosen rule with the first N of its list (what a split
-search was scored on until 2026-12-08; ``merge_trial04`` to ``06`` were scored on four lengths
-of the list), and
+search was scored on until 2026-12-08), and
 the chosen rule with all it generates, to see what more candidates reach. The third is counted
 here from the rule's stored output (``whole_output``); for a run scored by all its rule returns
 the third is what the search scored and stands in the summary, and the second is counted here.
@@ -47,12 +46,11 @@ one kind went, step by step, set the way a paper's figures are (panels a to e, o
 them, no title or paragraph of explanation in the figure, the face of the other figures). Panel a:
 every solution a search wrote at the score the search was given for it (the mean recall of the
 search brains with N candidates kept; for a merge run since 2026-12-03 the recall of all a
-solution returns less the price of their number: where that is for every N, the runs searched
-to 2026-12-05, in ``figures/merge_search_progress_priced.png``, and where it is for every 1% of
-a brain's nodes, the score since 2026-12-06, in ``figures/merge_search_progress_nodes.png``,
-and the eight such runs of 80 programs in ``figures/merge_search_progress_nodes_80.png``, by ``--out``;
-the searches of ``merge_trial04`` to ``06``, scored at four lengths of the list, have no such
-figure since 2026-12-06, and those runs stand in the other panels alone, by ``--tested``),
+solution returns less the price of their number: for every 1% of a brain's nodes, the score
+since 2026-12-06, in ``figures/merge_search_progress_nodes.png``, and the eight such runs of 80
+programs in ``figures/merge_search_progress_nodes_80.png``, by ``--out``; the merge runs searched
+before that day, with N kept, at four lengths of the list or at a price for every N, were
+deleted on 2026-12-08 with the figure of the last, ``merge_search_progress_priced.png``),
 in the order written, the best so far as a line, dashed or solid by the engine, and a star at
 the solution that was chosen. The four other panels, in two rows beside panel a: the brains
 outside the search, where a run stands with one solution, the chosen one: a star a run on an
@@ -79,8 +77,7 @@ Run on a compute node in panda, from the repository root:
 
     python candidate/discovery/plot_trial.py --run split_trial01
     python candidate/discovery/plot_trial.py --progress split_trial01 split_trial02 split_trial03 split_trial04 split_trial05
-    python candidate/discovery/plot_trial.py --progress merge_trial07 merge_trial08 merge_trial09 merge_trial10 merge_trial11 merge_trial12 --tested merge_trial02 merge_trial03 merge_trial04 merge_trial05 merge_trial06
-    python candidate/discovery/plot_trial.py --progress merge_trial13 merge_trial14 merge_trial15 merge_trial16 merge_trial17 merge_trial18 merge_trial19 --tested merge_trial07 merge_trial08 merge_trial09 merge_trial10 merge_trial11 merge_trial12
+    python candidate/discovery/plot_trial.py --progress merge_trial13 merge_trial14 merge_trial15 merge_trial16 merge_trial17 merge_trial18 merge_trial19
     python candidate/discovery/plot_trial.py --progress merge_trial15 merge_trial16 merge_trial20 merge_trial21 merge_trial22 merge_trial23 merge_trial24 merge_trial25 --out candidate/discovery/figures/merge_search_progress_nodes_80.png
 
 From other code: ``run, summary, table = load_run(name)``, then either of the first two functions;

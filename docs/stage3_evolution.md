@@ -135,7 +135,8 @@ to `merge_trial06`: its rule once and then, at the user's word, the rules of its
 members, once each beside it, on 2026-12-03 and 12-04 for the merge trials `merge_trial07`
 to `merge_trial10`, on 2026-12-05 for `merge_trial11` and `merge_trial12`, on 2026-12-06 and
 12-07 for `merge_trial13` to `merge_trial16` and on 2026-12-07 and 12-08 for `merge_trial17` to
-`merge_trial25`, once each;
+`merge_trial25`, once each (the merge trials before `merge_trial13` were deleted on 2026-12-08;
+their uses stay in that folder's log of hidden use);
 setting searches side by side on it describes them, and
 choosing between searches by it would make it a brain that chooses).
 That folder made its own candidates and capsule run from the brain's cache and changed none of its

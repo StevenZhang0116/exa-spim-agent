@@ -42,8 +42,8 @@ run, the roles of the brains) is listed as deferred in
 candidate rules and an evaluator scores them by the capsule (the split trials below and the first
 merge trials at the number of candidates the declared rule produces on each brain; since then by
 all a rule returns at a price, below); the search sees the four TRAIN brains among the eight, the
-other four choose among its best rules, and 794495 is the test, once per run or set. Twenty-nine trials:
-five for split with two search engines, twenty-four for merge. The first split trial's rule reaches 94.4%
+other four choose among its best rules, and 794495 is the test, once per run or set. Eighteen trials are kept:
+five for split with two search engines, thirteen for merge. The first split trial's rule reaches 94.4%
 of the capsule's splits on the test brain against the declared rule's 84.6%, and 92.9% against
 85.8% on the four brains the search never saw, mostly by reaching unlabeled stretches longer than
 the declared rule's 80 um; read the other way, it reaches the declared rule's recall with 46% of
@@ -60,42 +60,23 @@ last two 3.9 to 4.8 times), so part of the gain is the order a rule gives its ca
 splits the second rule misses, nine in ten have a candidate further down its list. The two runs
 of one setting differ by 0.2 to 0.5 points and the other settings have one run each, so no
 difference of that size between runs can be given to the engine, the report or the length of a
-search. Two merge searches with identical settings followed the merge definition of 2026-12-01
-(below): the rule of one reaches 91.5% of the capsule's merge sites on the test brain against the
-declared rule's 84.1%, and 83.9% against 76.6% on the four brains the search never saw; the rule
-of the other gained on the search brains alone (72.6% on those four). An earlier merge search, by
-the 20 um radius, found nothing and was deleted. After those two (2026-12-02) a merge search was
-scored at four lengths of its list, and a run's rule must be better than the declared rule on the
-brains that choose before it is tested ([discovery/](discovery/README.md), "The task" and
-"Procedure"). Three searches with identical settings were made with these that day, as one set:
-all three found a rule and score alike on those four brains (0.70 to 0.71 by that score against
-the declared rule's 0.60), none reaches the better rule of the two searches before (0.73), and on
-the test brain the set's rule has 0.82 against 0.78 by the score (an interval from zero up) and
-the declared rule's 84.1% with the declared rule's number kept. Since 2026-12-03 a merge rule is
-scored by the recall of all it returns less a price for the length of its list (the same
-section; until 2026-12-06 0.05 for every N of them, N being the declared rule's number on the
-brain). Four searches were made with it that day, identical but for 40 programs in two and 80
-in two, each chosen and tested by itself: all four found a rule (0.76 to 0.84 by that score on
-those four brains against the declared rule's 0.72). Two ended at a list about as long as the
-declared rule's or shorter (0.8 and 1.1 times its length on the test brain, where both reach
-90.2% of the sites against 84.1%) and two at a cover (1.7 and 2.4 times, 91.5% and 95.1%). On
+search. The merge searches followed the merge definition of 2026-12-01
+(below). Eleven of them, made from 2026-12-01 to 12-05 by three merge scores no longer in use,
+were deleted on 2026-12-08 with all they wrote, as an earlier one by the 20 um radius had been;
+a brief record of them is in [discovery/](discovery/README.md) ("Earlier merge trials,
+deleted"). Since 2026-12-02 a run's rule must be better than the declared rule on the brains
+that choose before it is tested ("Procedure" there), and since 2026-12-03 a merge rule is
+scored by the recall of all it returns less a price for the length of its list ("The task"
+there). On
 2026-12-04 and 12-05 an exploration of the four search brains with AutoDiscovery was built,
 made and audited, as an optional stage in front of a merge search whose findings the engine's
 model may use or not ([discovery/](discovery/README.md), "An exploration before a search"; the
-same was made for split on 2026-12-07, and no search has read its findings yet). Two
-searches of 40 programs read them on 2026-12-05, each chosen and tested by itself: the model
-used them from its first program on and both searches started higher on the search brains, both
-found a rule, and outside the search the two rules are no better than the four found without
-the findings (0.79 and 0.77 by that score on the four brains that choose, 0.8256 and 0.7955 on
-the test brain against 0.8317 to 0.8635); their lists are 1.8 to 5.7 times the declared rule's
-length on the three brains of the `segment_09` model outside the search. Since 2026-12-06 the
-price is one value for all brains, 0.04 for every 1% of a brain's nodes (N is 0.4% to 1.7% of
-them, by brain). Four searches with the findings were made with it on 2026-12-06, two of 40
+same was made for split on 2026-12-07, and no search has read its findings yet). Since 2026-12-06 the
+price is one value for all brains, 0.04 for every 1% of a brain's nodes (N, the declared
+rule's number of candidates on a brain, is 0.4% to 1.7% of them). Four searches with the findings were made with it on 2026-12-06, two of 40
 programs and two of 80, each chosen and tested by itself: all four found a rule (0.81 to 0.86 by
 that score on the four brains that choose against the declared rule's 0.72, 0.8441 to 0.8780 on
-the test brain against 0.8166); read by this price they stand among the six rules searched with
-the other on the brains that choose, and three of the four under each of them on the test brain
-([discovery/](discovery/README.md), their section). Three searches of 40 programs with the same
+the test brain against 0.8166; [discovery/](discovery/README.md), their section). Three searches of 40 programs with the same
 settings and without the findings followed on 2026-12-07, each chosen and tested by itself: all
 three found a rule, with lists about as long as the declared rule's (0.76 to 0.77 by that score
 on the four brains that choose, under the four; 0.8709 to 0.8888 on the test brain, above three
@@ -106,9 +87,10 @@ brains (0.88 to 0.90 by that score for 0.83 to 0.85) and on the brains that choo
 0.86 for 0.78), and not apart on the test brain (0.8355 to 0.8780 for 0.8393 to 0.8850; the
 last of their sections there). The report was extended once more on 2026-12-01
 (what each class of errors costs of the score, and what a rule won and lost against the rule
-it was made from); the merge searches had it, no split search yet. Since 2026-12-08 a split rule
-is scored as a merge rule is, by all it returns: the recall less 0.02 for every pair per 100
-nodes of a brain (the declared rule 0.7874 on the search brains; no split search made with it,
+it was made from); the merge searches had it, no split search before those of 2026-12-08. Since
+2026-12-08 a split rule is scored as a merge rule is, by all it returns: the recall less 0.02 for
+every pair per 100 nodes of a brain (the declared rule 0.7874 on the search brains; the first
+four searches with it, `split_trial06` to `split_trial09`, run as this is written,
 [discovery/](discovery/README.md), "The task"). The five found split rules
 were then measured as section 4 measures the declared rule, on the four search brains
 (2026-12-01): where their candidates lie, what the labels say of them and what joining them does.
@@ -155,17 +137,18 @@ size, date, SHA-256 of the site list) into `reference_comparison.json`.
 | `compare_with_capsule.py` | step 5: the candidates by the capsule (its merge sites and its splits with and without a candidate, the candidates at one and their labels), the capsule's counts before and after the joins, and the tables of all brains | yes |
 | `compare_with_reference.py` | step 6: the reference metric (the older version of the capsule's package, which the labels follow) beside the candidates and the capsule: its merge sites against the merge candidates and the capsule's merge sites, and its split count before and after the joins against the capsule's | yes |
 | `plot_precision_recall.py` | the figure: recall and precision of the candidates by the capsule, per brain and per kind, from `results/summary.csv`; it states that the candidates come from heuristic rules and gives each rule in a sentence, written from the parameters in the brains' `candidates.json` | yes |
-| `plot_capsule_errors.py` | a second figure: how many merge sites and splits the capsule counts on each brain and how many traced neurons it judged the brain against, with the brain's role in the rule search of `discovery/` (training, validation, test); nine brains, the folder's eight and the search's test brain 794495, from the rows of the truth tables in `discovery/results/` and of the capsule's results they were made from | yes |
+| `plot_capsule_errors.py` | a second figure: how many merge sites and splits the capsule counts on each brain, how many traced neurons it judged the brain against and (since 2026-12-08) the share of their edges that no fragment covers, the capsule's `% Omit Edges`, each on the cache graph and, as a lighter bar, on every fragment SWC of the brain (`results/<brain>/raw_swcs`), with the brain's role in the rule search of `discovery/` (training, validation, test); nine brains, the folder's eight and the search's test brain 794495, from the rows of the truth tables in `discovery/results/` and of the capsule's results they were made from | yes |
 | `run_brain.sh` | steps 1 to 4 for one brain, each in its environment | yes |
 | `discovery/` | candidate rules found by a search and judged by the capsule: code, task texts, figure and results of its own ([discovery/README.md](discovery/README.md)); it reads this folder's `results/<brain>/` and writes only inside `discovery/` | yes (its `results/` is ignored) |
 | `README.md` | this file, with the results | yes |
 | `figures/precision_recall.png` | the figure of `plot_precision_recall.py`, shown at the head of the results | yes |
 | `figures/capsule_errors.png` | the figure of `plot_capsule_errors.py`, shown after it | yes |
 | `figures/search_workflow.png` | the workflow of [discovery/](discovery/README.md) as a picture, shown at the head of that README (2026-12-03, last revised 2026-12-08, when the split score's line followed that score; the brains of each stage are named in it since 2026-12-07; drawn by hand, no script) | yes |
-| `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`; `unedited/capsule/split_places.csv`, the places of the capsule's splits); `merge_reach.csv`, `merge_reach.json`; `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `split_places_vs_candidates.csv`, `split_candidates_at_capsule_splits.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json` | no (`results/` is ignored) |
+| `figures/search_algorithms.png` | the three algorithms of [discovery/](discovery/README.md) much simplified, at the user's word of 2026-12-08: AutoDiscovery, which reads the data and gives findings, and the two search engines, AIDE (a tree of programs) and ShinkaEvolve (an archive of programs on two islands), each with what it sees of the data by its own design and in our runs: ShinkaEvolve sees only what an evaluator returns by design, AIDE's programs read the data by design and are kept here to the evaluator's score and report and a short optional analysis (drawn by hand, no script; shown in no section yet) | yes |
+| `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`; `unedited/capsule/split_places.csv`, the places of the capsule's splits); `merge_reach.csv`, `merge_reach.json`; `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `split_places_vs_candidates.csv`, `split_candidates_at_capsule_splits.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json`; `raw_swcs/` (2026-12-08, seven brains; 841260's is `evaluation/results/841260_baseline_alignment_20261127/raw_swcs`): the capsule on the brain's raw fragment SWCs, for the lighter bars of `figures/capsule_errors.png` | no (`results/` is ignored) |
 | `results/summary.csv`, `results/summary.md` | one row per brain with every number; the tables of sections 1 to 4 below | no |
 | `results/reference_summary.csv`, `results/reference_summary.md` | the same for step 6; the tables of section 5 | no |
-| `results/<brain>.log`, `results/<brain>.enumerate.log`, `results/<brain>.places.log` | the console log of a brain; for the six brains measured on 2026-11-26, the log of step 1 run a second time that day, which added the neuron names to the tables (the candidates came out identical); the log of the capsule on the unedited graph run again on 2026-11-28 with `--split-places` | no |
+| `results/<brain>.log`, `results/<brain>.enumerate.log`, `results/<brain>.places.log`, `results/<brain>.raw_swcs.log` | the console log of a brain; for the six brains measured on 2026-11-26, the log of step 1 run a second time that day, which added the neuron names to the tables (the candidates came out identical); the log of the capsule on the unedited graph run again on 2026-11-28 with `--split-places`; the log of the capsule on the raw fragment SWCs (2026-12-08) | no |
 
 ## Procedure
 
@@ -182,7 +165,11 @@ python candidate/compare_with_reference.py
 # the figure of recall and precision by the capsule, from the summary of step 5 (panda, seconds)
 python candidate/plot_precision_recall.py
 # the capsule's errors and the traced neurons per brain, with the brains' roles in the rule search
-# (panda, seconds; needs the truth tables of candidate/discovery/, steps 1 and 4 of its procedure)
+# (panda, seconds; needs the truth tables of candidate/discovery/, steps 1 and 4 of its procedure).
+# Its lighter bars need, once per brain, the capsule on the brain's raw fragment SWCs (the capsule's
+# environment, a batch job each; 25 to 40 minutes and under 100 GB, 802449 about 110 GB: the package
+# reads the archives in as many processes as the node has cores)
+python -s -u evaluation/run_capsule_original.py --brain 802449 --out candidate/results/802449/raw_swcs
 python candidate/plot_capsule_errors.py
 ```
 
@@ -341,7 +328,7 @@ merge and more than one split candidate in two is at a capsule split.
 
 ### The capsule's errors per brain, with the brains' roles in the rule search
 
-![Traced neurons and the capsule's merge sites and splits on each of the nine brains, by the brain's role](figures/capsule_errors.png)
+![Traced neurons, the capsule's merge sites and splits and its share of omitted edges on each of the nine brains, on the cache graph and on every fragment, by the brain's role](figures/capsule_errors.png)
 
 Drawn by `plot_capsule_errors.py` (2026-12-02) from the truth tables of
 [discovery/](discovery/README.md), whose rule search gives the brains their roles: training (the
@@ -351,6 +338,76 @@ the search's test brain and not one of this folder's eight, and its capsule run 
 discovery's. The traced neurons are those the capsule judged the graph against (754613: 6, the
 cache's ground truth has a seventh, "Ground truth of the two sides" in section 4). By role: 64,
 44 and 22 traced neurons, 262, 493 and 82 merge sites, 26,478, 24,337 and 7,736 splits.
+
+The fourth column (2026-12-08) is the capsule's `% Omit Edges` in the same results, so no new
+run of the capsule was needed: per neuron the share of its edges that no fragment of the graph
+covers, and for a brain the mean of its neurons weighted by their cable, which is the figure the
+capsule's overview states. On the search brains 18.6% to 31.8% (754612), on the brains that
+choose 6.8% and 8.6% (794491, 794493) to 23.2% (789202), on 794495 10.5%; by role 21.5%, 15.8%
+and 10.5%, over the nine brains 17.1%. `results/summary.csv` (`unedited_omit_edges_pct`) has the
+mean of a brain's neurons without the weights, up to 2.2 points from these (789202: 25.4).
+
+The lighter bars (2026-12-08) are the same three figures by the capsule on every fragment SWC
+the bucket holds for the brain, where the cache graph keeps the fragments of at least 100 um
+(and resamples them at 5 um): the capsule's own sums and its overview's omitted edges, from
+`results/<brain>/raw_swcs`, made that day for seven brains, and for 841260 and 794495 from the
+runs of 2026-11-27 in `evaluation/results/<brain>_baseline_alignment_20261127/raw_swcs`. Nothing
+of a rule search reads them: its truth tables and its scores are those of the cache graph.
+"Fragments" are the segments at a traced node that have a fragment in the set.
+
+| Brain | role | fragments: cache graph | every fragment | merge sites: cache graph | every fragment | splits: cache graph | every fragment | omitted edges: cache graph | every fragment |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 754610 | search | 3,111 | 14,270 | 54 | 59 | 3,091 | 16,038 | 21.3% | 19.4% |
+| 754612 | search | 2,462 | 9,533 | 29 | 31 | 2,754 | 11,753 | 31.8% | 38.5% |
+| 754613 | search | 1,754 | 7,664 | 17 | 16 | 1,955 | 9,369 | 18.6% | 26.8% |
+| 802449 | search | 19,416 | 45,304 | 162 | 174 | 18,678 | 54,222 | 19.9% | 15.1% |
+| 789202 | choice | 10,636 | 27,089 | 27 | 31 | 10,075 | 30,942 | 23.2% | 15.3% |
+| 794491 | choice | 2,887 | 2,925 | 179 | 202 | 3,848 | 3,926 | 6.8% | 6.3% |
+| 794493 | choice | 2,853 | 2,906 | 96 | 109 | 4,008 | 4,111 | 8.6% | 8.1% |
+| 841260 | choice | 6,786 | 15,340 | 191 | 203 | 6,406 | 16,551 | 14.3% | 10.0% |
+| 794495 | test | 8,115 | 22,424 | 82 | 86 | 7,736 | 25,069 | 10.5% | 7.4% |
+| all nine | | | | 837 | 911 | 58,551 | 171,981 | 17.1% | 14.0% |
+
+* **Merge sites** are about the same: up to 15% more with every fragment (789202), one fewer on
+  754613, 911 for 837 over the nine brains.
+* **Splits** are 2.6 to 5.2 times as many on the seven brains whose SWC folder holds every
+  fragment. The folders of 794491 and 794493 were filtered at about 100 um before upload: their
+  two sets hold nearly the same fragments, and the counts differ by 2% to 3%.
+* **Omitted edges are not always fewer with every fragment**: fewer on seven brains (by 0.4 to
+  8.0 points), more on 754612 and 754613 (by 6.7 and 8.2 points; on single neurons by up to 26
+  points, 45.1% becoming 71.2%). The raw SWCs lie where the cache's fragments lie (a cache node is 0.7 um
+  from the nearest node of its segment's raw SWC in the median and within 1.4 um for 99%; 400
+  segments each of 754610, 754612, 754613 and 841260) and are dense (a node every 1.25 um in
+  the median), so the difference is not one of positions. It comes from a rule of the
+  capsule's packages, checked node by node on these two brains: a traced node keeps its
+  segment's label only where that segment's fragment has a node within 20 um, and then every
+  unlabeled stretch whose labeled neighbours all carry one label is given that label, whatever
+  its length (`check_misalignment` of segmentation_skeleton_metrics, its rule for a tracing that
+  leaves its segment's mask); a stretch with two labels at its border stays omitted.
+
+  | share of edges with an unlabeled end, all edges of the brain's neurons together | 754612 | 754613 |
+  |---|---:|---:|
+  | the mask has no segment there (the labels the step begins with) | 39.25% | 26.73% |
+  | after the 20 um rule: cache graph / every fragment | 55.81% / 44.76% | 44.95% / 30.52% |
+  | after the fill, what the capsule counts: cache graph / every fragment | 31.75% / 38.41% | 18.66% / 26.75% |
+  | traced nodes the fill labels: cache graph / every fragment | 498,257 / 131,348 of 2,075,454 | 358,211 / 51,208 of 1,365,465 |
+
+  Before the fill every fragment leaves fewer edges unlabeled, as one expects; the fill turns
+  the order round. On the cache graph it labels a quarter of the traced nodes, 98% of them in
+  stretches that hold an end of the neuron: what lies beyond the last fragment of at least
+  100 um hangs from one label and counts as covered, though the mask has no segment at most of
+  it, so that the capsule's figure on the cache graph is below the share the mask leaves without
+  a segment. With every fragment the short fragments in such a stretch carry their own labels,
+  the stretch has two labels at its border and stays omitted: of the 309,497 nodes of 754612
+  that are labeled on the cache graph and omitted with every fragment, all but 11 had their
+  label from the fill (754613: 211,675, all but 2), and at 98% and 95% of them the mask has no
+  segment. The other way, 174,998 and 105,032 nodes are omitted on the cache graph and labeled
+  with every fragment. With every fragment the capsule's omitted edges come close to what the
+  mask leaves without a segment (38.41% for 39.25%, 26.75% for 26.73%). Checked on 2026-12-08
+  by running the capsule again on both sets with a copy of every traced node's label taken
+  before and after the fill (its two functions wrapped in the process, no file of the capsule
+  changed); the copies give the capsule's own omitted edges for every neuron, and the overview's
+  figure of a brain, weighted by cable, is within 0.1 of the ones here.
 
 ### 1. How many candidates, how many labeled 1
 
@@ -845,7 +902,7 @@ segments of a join become one), on the neurons both sides have:
   which takes ground truth to tell from the other arms. Cut at the nodes of a rule that a search
   had found (2026-12-04, the same four brains), the merge was gone at 255 of the 259 sites that
   rule reaches, and at 58 of the 59 among them that the present rule does not reach
-  ([discovery/](discovery/README.md), the section of `merge_trial07` to `merge_trial10`). A
+  (the rule of `merge_trial10`; that run and those cuts were deleted on 2026-12-08). A
   candidate that is not at a site is not thereby shown to be no merge:
   the capsule reports a site where a fragment leaves a traced neuron and reads only segments under
   ground truth. Of the 43,354 candidates on evaluated segments 2,572 are outside what the labels'

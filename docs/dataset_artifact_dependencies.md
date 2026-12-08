@@ -328,7 +328,8 @@ older than the cache makes `plot_merge_blind_sites.py` stop with "the census pre
   `candidate/discovery/build_packs.py --brain <b>` (794495: `prepare_test_brain.sh 794495`), then
   `reference_lines.py --kind <kind>` (the table and the lines' kept candidates,
   `results/references/<kind>/`), and `candidate/plot_capsule_errors.py` (2026-12-02: the
-  capsule's errors and the traced neurons per brain by role, `candidate/figures/capsule_errors.png`,
+  capsule's errors, the traced neurons and since 2026-12-08 its omitted edges per brain by role, on the cache graph and
+  on every fragment (the capsule's runs `candidate/results/<brain>/raw_swcs`), `candidate/figures/capsule_errors.png`,
   drawn from the truth tables and in Git). The number of candidates the declared rule produces, by
   which every rule is measured (the cut of a list, for split until 2026-12-08; for merge the unit
   a list's length was priced in from 2026-12-03 to 2026-12-06; the unit a list's length is

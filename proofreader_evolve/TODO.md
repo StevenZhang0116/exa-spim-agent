@@ -703,27 +703,15 @@ the declared rule's. A third trial, the first engine again with a fuller report 
 (2026-11-30), found a rule like the first one's (94.5% there). Two further trials (2026-12-01),
 the second engine with that report and 100 programs instead of 40, twice with identical settings,
 found rules that reach 96.0% and 95.6% there; two runs of one setting thus differ by 0.3 points
-on that brain. Two merge trials followed on 2026-12-01, with identical settings and the merge
-score of that day: one rule reaches 91.5% of the capsule's merge sites there against the declared
-rule's 84.1%, the other 85.4%, and on the four brains that choose among a search's rules the two
-have 83.9% and 72.6% against 76.6%: two runs of one setting differ by 11 points there. From
-2026-12-02 to 2026-12-03 a merge search was scored at four lengths of its list, up to twice the
-declared rule's number, and since 2026-12-02 a rule is tested only when it is better than the
-declared rule on the brains that choose. A set of three trials made with these on 2026-12-02
-found three rules that score alike on those four brains (0.70 to 0.71 by that score against the
-declared rule's 0.60 and the 0.73 of the better rule of the two before); with the declared rule's
-number kept the set's rule reaches 84.1% on 794495, as the declared rule does. Since 2026-12-03 a
-merge rule is scored by the recall of all it returns less a price for the length of its list
-(the discovery README, "The task": 0.05 for every N of them until 2026-12-06, since then 0.04
-for every 1% of a brain's nodes, one value for all brains);
-the four trials made with the first on 2026-12-03 found rules that reach 90.2% to 95.1% of the
-sites of 794495 against 84.1%, with lists of 0.8 to 2.4 times the declared rule's length. Two
-more on 2026-12-05 had in their task text the findings of an exploration of the search brains
-by AutoDiscovery: their rules reach 91.5% and 92.7% there with lists of 1.8 and 2.6 times that
-length, and are no better by the score than the four. Four trials with those findings and the
-second price followed on 2026-12-06: their rules reach 89.0% to 92.7% there with lists of 1.7
-to 2.2 times that length, and by that price three of them score under each of the six rules
-before on that brain. Three trials with that price and without the findings followed on
+on that brain. Eleven merge trials followed from 2026-12-01 to 12-05, by three merge
+scores no longer in use; they were deleted on 2026-12-08 (a brief record is in the discovery
+README). Since 2026-12-02 a rule is tested only when it is better than the declared rule on the
+brains that choose, and since 2026-12-06 a merge rule is scored by the recall of all it returns
+less 0.04 for every 1% of a brain's nodes, one value for all brains (the discovery README, "The
+task"). Four trials with that score, and in their task text the findings of an exploration of
+the search brains by AutoDiscovery, followed on 2026-12-06: their rules reach 89.0% to 92.7% of
+the capsule's merge sites of 794495 against the declared rule's 84.1%, with lists of 1.7 to 2.2
+times the declared rule's length. Three trials with that price and without the findings followed on
 2026-12-07: their rules reach 90.2% to 91.5% there with lists of 1.0 to 1.3 times that length;
 by that price they score above three of those four on that brain and under all four on the
 brains that choose. Six trials of 80 programs followed on 2026-12-07 and 12-08, three without

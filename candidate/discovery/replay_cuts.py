@@ -34,8 +34,8 @@ Run on a compute node in panda, from the repository root (normally through the s
 
     python -u candidate/discovery/replay_cuts.py --brain 754613
     python candidate/discovery/replay_cuts.py --summarize
-    python -u candidate/discovery/replay_cuts.py --brain 754613 --run merge_trial10
-    python candidate/discovery/replay_cuts.py --summarize --run merge_trial10
+    python -u candidate/discovery/replay_cuts.py --brain 754613 --run <merge run>
+    python candidate/discovery/replay_cuts.py --summarize --run <merge run>
 """
 import argparse
 import heapq

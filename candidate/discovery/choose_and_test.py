@@ -78,8 +78,8 @@ Run on a compute node in the environment of the search engine, from the reposito
 
     python -u candidate/discovery/choose_and_test.py --run split_trial01
     python -u candidate/discovery/choose_and_test.py --run split_trial01 --test
-    python -u candidate/discovery/choose_and_test.py --run merge_trial04 merge_trial05 merge_trial06 --test
-    python -u candidate/discovery/choose_and_test.py --run merge_trial04 --test-member
+    python -u candidate/discovery/choose_and_test.py --run <run A> <run B> <run C> --test
+    python -u candidate/discovery/choose_and_test.py --run <run A> --test-member
 """
 import argparse
 import ctypes

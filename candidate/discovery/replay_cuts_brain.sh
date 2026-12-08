@@ -13,10 +13,10 @@
 # With the name of a merge run as a second argument the cuts are made at nodes of that run's chosen
 # rule (replay_cuts.py --run), on the graphs won and kept, under results/replay_cuts/<run>/:
 #
-#     bash candidate/discovery/replay_cuts_brain.sh 754613 merge_trial10 \
-#         > candidate/discovery/results/logs/replay_cuts_merge_trial10_754613.log 2>&1
+#     bash candidate/discovery/replay_cuts_brain.sh 754613 <merge run> \
+#         > candidate/discovery/results/logs/replay_cuts_<merge run>_754613.log 2>&1
 #
-# and afterwards: python candidate/discovery/replay_cuts.py --summarize --run merge_trial10
+# and afterwards: python candidate/discovery/replay_cuts.py --summarize --run <merge run>
 set -euo pipefail
 
 BRAIN=$1

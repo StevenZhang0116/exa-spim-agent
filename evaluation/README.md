@@ -519,7 +519,10 @@ judged with these metrics, against the cache-graph column as its starting point.
 
 **Splits do not.** The cache graph shows two fifths of the splits. A ground-truth node whose
 segment is too short for the cache has no fragment there, so it counts as omitted (plus 4.4
-points) instead of sitting between two splits. A split edit on the cache graph can only
+points) instead of sitting between two splits (the net on this brain: the capsule also counts
+an unlabeled stretch that borders on one fragment alone as covered, and on two other brains the
+cache graph has the fewer omitted edges; [candidate/README.md](../candidate/README.md), "The
+capsule's errors per brain"). A split edit on the cache graph can only
 join fragments of at least 100 um; on this brain that leaves most of the fragmentation out
 of reach, whatever the policy does. A cache with a lower minimum cable length would be
 needed to reach it; none was built or evaluated here. The user's choice (2026-11-18): edits
