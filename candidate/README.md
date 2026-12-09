@@ -96,7 +96,9 @@ exploration and two without), all found a rule, level on every group of brains: 
 on the brains that choose against the declared rule's 0.796 and 0.866 to 0.873 on the test
 brain against 0.780, with 95.6% to 96.5% of its splits from lists of 1.3 to 1.5 N; no
 difference shows between the searches with the findings and those without (their section
-there). The five split rules found before
+there). The pairs of segments that two of those rules both return, made one rule, score 0.6 to
+1.3 points above each of the four on the brains that choose (0.876; one score, no search; "The
+pairs two split rules both return" there). The five split rules found before
 were then measured as section 4 measures the declared rule, on the four search brains
 (2026-12-01): where their candidates lie, what the labels say of them and what joining them does.
 Joined at every capsule split a found rule removes 91.8% to 94.0% of the capsule's splits against

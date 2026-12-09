@@ -16,7 +16,8 @@ with ShinkaEvolve, that report and 100 programs each, the first two runs of one 
 below, each in its section, then the runs side by side), and `split_trial06` to `split_trial09`
 (2026-12-08), four ShinkaEvolve searches of 40 programs by the present split score, all a rule
 returns at a price, two with the findings of an exploration of the search brains in their task
-text and two without (their section, after those of the merge trials). The split score reads a
+text and two without (their section, after those of the merge trials; the pairs two of their
+rules both return, made one rule and scored without a search, in the section after it). The split score reads a
 candidate as a pair of segments; where the two nodes of the candidates lie, what the labels of
 the evolution runs say of them and what joining them does was measured for the first five chosen
 rules, on the search brains (the section before the last). Thirteen are for merge, all with ShinkaEvolve and
@@ -370,9 +371,10 @@ returns; the declared rule returns exactly N.
 | `results/replay_cuts/` | per search brain `sites.csv` (every capsule merge site with the cut made for it) and, per cut graph, its record and the capsule's results; `summary.csv` and `summary.md`; under `<run>/` the same for the cuts at the nodes of a run's rule (none is kept: those of `merge_trial10` went with the run on 2026-12-08) | no |
 | `results/rule_parts/<run>/` | of `rule_parts.py`: `parts.csv` (per search brain and for the four together, the list after each part and what the part changed), `<brain>.npz` (the list after each part and the sites it reaches), `examples.csv` (the places drawn) and `work/` (the copy's output; safe to delete) | no |
 | `results/work/` | working folders of the evaluator's command line (`rule_evaluator.py --rule ...`); made by a call, safe to delete | no |
+| `results/combined/` | `split_07_and_09.py`, the pairs the rules of `split_trial07` and `split_trial09` both return, as one rule file (2026-12-08), and the evaluator's results for it on the search brains and on the brains that choose (`split_07_and_09.search.json`, `split_07_and_09.choice.json`); its lists are in `results/work/split_07_and_09_split/` and `..._split_choice/` | no |
 | `results/autodiscovery/<run>/` | a run of `run_autodiscovery.py`: `datalib/` (the description as `README.md` and a link to each search brain), `out/` (AutoDiscovery's records), `work/`, `tmp/`, `home/`, and for `merge_explore01` `audit/` (our measurement of its families: `audit.md`, the listing `audit_listing.md` from which `findings_merge.md` is made, a ranking of our own `audit_rank.md`, `audit_by_brain.csv` and the code that makes and checks them), for `split_explore01` `audit/` likewise (`audit.md`, `audit_by_brain.csv`, `make_findings.py`, which writes and checks `findings_split.md`, and the code beside them); `selftest/` is made by its self-test and safe to delete | no |
 | `results/logs/` | the console logs of `build_packs.py` per brain, of `reference_lines.py` and of `prepare_test_brain.sh`; of the audit and the replays (steps 7 to 9); of the merge runs, the chains that ran a search, a choice and a test one after the other (`<run>.chain.log`) and the engine's self-test on the node of a search (`<run>.selftest.log`) | no |
-| `results/hidden_use.log` | every run of a search's rules on the brains that choose and on the test brain | no |
+| `results/hidden_use.log` | every run of a search's rules on the brains that choose and on the test brain, and the one score of a rule made of two of them | no |
 
 The environment of AIDE is separate from panda:
 `/allen/programs/mindscope/workgroups/auto-model/zihan.zhang/exaspim-agent/conda_envs/aide_candidate`
@@ -1238,7 +1240,10 @@ deleted since: `merge_trial01` (2026-12-01, 40 programs, scored by the 20 um rad
 score had until that day; it found no better rule and was deleted at the user's word that day)
 and `merge_trial02` to `merge_trial12` (deleted on 2026-12-08; three of them a set, with three
 choices, the set's test and, with `--test-member`, the tests of its two other members). Their
-lines stay in `results/hidden_use.log`, which has sixty-eight, and
+lines stay in `results/hidden_use.log`, which has sixty-nine (the last is no run's: on
+2026-12-08 the pairs that the rules of `split_trial07` and `split_trial09` both return were
+scored once on the brains that choose, 794495 not used; "The pairs two split rules both
+return"), and
 the next runs are `merge_trial26` and `split_trial10`.
 
 **Two searches on one node** (2026-11-30, at the user's word; one run a node is the rule
@@ -3261,6 +3266,65 @@ number of candidates kept: [split_trial06](figures/split_trial06_budget.png),
   labels say of them, and what joining them does", measured for the first five split rules
   only). 794495 has now been looked at for thirty-four runs, the twenty-two kept and twelve
   deleted since; setting runs side by side on it describes them and chooses nothing.
+
+## The pairs two split rules both return (2026-12-08; no search, one score on the brains that choose)
+
+The four rules of `split_trial06` to `split_trial09` return different lists, and a pair of
+segments that two of them return is worth its price more often than a pair one rule returns
+alone. Counted from the rules' stored lists on the four search brains, no rule run (mean of the
+brains; the count has no script in the repository):
+
+| Pairs kept | recall | pairs per 100 nodes | score |
+|---|---|---|---|
+| the rule of `split_trial07`, the highest single rule | 0.9484 | 4.08 | 0.8667 |
+| returned by `07` and by `09` | 0.9323 | 2.90 | 0.8742 |
+| returned by `06` and by `09` | 0.9339 | 2.97 | 0.8744 |
+| returned by `06` and by `07` | 0.9403 | 3.52 | 0.8699 |
+| returned by at least three of the four rules | 0.9428 | 3.37 | 0.8754 |
+| returned by at least two | 0.9611 | 4.48 | 0.8715 |
+| returned by any | 0.9727 | 6.43 | 0.8440 |
+
+The second row was then made a rule, `results/combined/split_07_and_09.py`: the two chosen
+rules unchanged, each inside a function of its own, and the rows of `07` whose pair of segments
+`09` returns too. Through the evaluator's closed processes it scores 0.8742 on the search
+brains, as counted, and, scored there once, 0.8759 on the brains that choose (recall 0.9349 with
+2.95 pairs per 100 nodes; lists of 0.89 to 1.13 N; the declared rule 0.7956). Its score less
+each run's rule's, with the 2.5 to 97.5 percentiles when each brain's ground-truth neurons are
+resampled (the lists stored, as `choose_and_test.difference` counts):
+
+| Less the rule of | search brains | brains that choose |
+|---|---|---|
+| `split_trial06` | +0.0089 (+0.0058 to +0.0118) | +0.0062 (+0.0030 to +0.0091) |
+| `split_trial07` | +0.0075 (+0.0047 to +0.0104) | +0.0063 (+0.0037 to +0.0085) |
+| `split_trial08` | +0.0084 (+0.0037 to +0.0120) | +0.0132 (+0.0099 to +0.0163) |
+| `split_trial09` | +0.0084 (+0.0048 to +0.0114) | +0.0091 (+0.0069 to +0.0112) |
+
+* **It holds outside the search brains, and it is small.** Every interval is above zero on both
+  groups; the gain is 0.6 to 1.3 points of the score, against the 7 to 8 points the searches
+  gained over the declared rule.
+* **Not on every brain.** On the brains that choose the combined rule scores 0.8982, 0.8724,
+  0.8830 and 0.8501 (789202, 794491, 794493, 841260): above all four rules by 1.4 to 3.9 points
+  on 794491 and 794493, below all four by 0.8 to 1.6 points on 789202, and between -1.1 and
+  +0.5 on 841260. On 789202, where 32% of the pairs of `07` lie between traced segments (0.3% on
+  794491), the 12,197 pairs left out save 1.2 points of price and lose 2.5 of recall; on 794491
+  445,425 save 2.9 and lose 1.0. On the search brains, against `07`: +0.0060, -0.0003, +0.0054
+  and +0.0188 (802449).
+* **What it leaves is long.** Of the unlabeled stretches over 200 um it misses 1,219 of 2,585
+  on the search brains and 982 of 2,345 on the brains that choose, of those of 100 to 200 um
+  390 of 3,104 and 381 of 2,524: 5.4 and 4.9 points of the mean recall, of the 6.8 and 6.5 it
+  misses in all.
+* **It takes both rules' time**: 215, 80, 77 and 230 s on the search brains, 16, 954, 318 and
+  261 s on the brains that choose.
+* **For merge the same count shows no gain** (the thirteen kept merge rules' stored lists on
+  the search brains): the highest single rule scores 0.9044 (`merge_trial23`), the nodes at
+  least three of the seven rules searched with the findings return 0.8825, those at least three
+  of the thirteen return 0.8655, the best pair's common nodes 0.8740 and the best pair's nodes
+  together 0.8959. A merge candidate is a node, and the rules reach one site by different
+  nodes: 228 of the 262 sites are reached by at least seven of the thirteen rules, and 12% of
+  the nodes any rule returns are returned by at least seven.
+* **Not shown**: 794495 (not used). Any other combination on the brains that choose: the two
+  rules were picked on the search brains, where `06` and `09` do as well. Whether a search that
+  starts from the combined rule finds more. Agreement of merge rules by place, not by node.
 
 ## Where the candidates lie, what the labels say of them, and what joining them does (2026-12-01)
 
