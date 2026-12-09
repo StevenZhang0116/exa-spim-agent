@@ -1,53 +1,57 @@
-"""The rule of ``merge_trial16`` taken apart: what each part of it adds to the list or takes from it.
+"""A found merge rule taken apart: what each part of it adds to the list or takes from it.
 
 The rule a search chose is one long file, and its ``propose()`` puts a list together from parts
-in a fixed order: the declared rule, four kinds of nodes taken out of it, five kinds of nodes
-added to it, and last a cover along every unbranched run that replaces the listed path nodes by
-fewer. This script says what each part does on the four search brains, in numbers and in
-pictures. It is written for this one rule (``RULE_SHA256``) and reads nothing of the brains that
-choose or of the test brain.
+in a fixed order: the declared rule, kinds of nodes taken out of it, kinds of nodes added to it,
+and last a cover along every unbranched run that replaces the listed path nodes by fewer. This
+script says what each part does on the four search brains, in numbers and in pictures
+(``--run``). It does not find the parts: a rule's parts are written by hand from its
+``propose()``, for that one text (``RULE_SHA256``), in a file of ``rule_parts_runs/``. Two rules
+have one, those of ``merge_trial16`` and (2026-12-08) ``merge_trial23``; the file's head says
+what the rule is made of. Nothing of the brains that choose or of the test brain is read.
 
 ``--measure`` runs the rule once more with its ``propose()`` replaced by a copy that returns the
-nodes of every part (``STAGED``: the statements of the rule's own ``propose()``, in their order
-and with their fallbacks, and beside them what records), the way any rule is run: by
+nodes of every part (the file's ``STAGED``: the statements of the rule's own ``propose()``, in
+their order and with their fallbacks, and beside them what records), the way any rule is run: by
 ``rule_evaluator.run_rule``, each brain in a process closed in by the sandbox. The list after each
-part is scored as the evaluator scores a rule's list (all of it, less the price of its nodes).
-Two things are checked before anything is written: the last list is, node for node and in the same
-order, the list the choice stored for the rule (``runs/merge_trial16/rescored/step_69``), and the
-first is the declared rule's (``references/merge/declared``). It writes, under
-``results/rule_parts/merge_trial16/`` (not tracked):
+part (the file's ``stage_lists``) is scored as the evaluator scores a rule's list (all of it, less
+the price of its nodes). Two things are checked before anything is written: the last list is, node
+for node and in the same order, the list the choice stored for the rule
+(``runs/<run>/rescored/<step>``), and the first is the declared rule's
+(``references/merge/declared``). It writes, under ``results/rule_parts/<run>/`` (not tracked):
 
 * ``parts.csv``: per brain and for the four together (``brain`` ``all``), after each part: the
   nodes listed and their share of the brain's nodes, the sites reached, the recall and the score,
   and what the part changed (nodes added and removed, as counts and as shares of the brain's
   nodes, sites newly reached and no longer reached). For the four together the counts are summed
   and the shares, the recall and the score are the mean of the brains, as a rule's score is;
-* ``<brain>.npz``: the list after each part (``list_00`` to ``list_10``) and the sites it reaches
-  (``reached_00`` to ``reached_10``, rows of the brain's ``truth/merge_sites.csv``).
+* ``<brain>.npz``: the list after each part (``list_00`` on) and the sites it reaches
+  (``reached_00`` on, rows of the brain's ``truth/merge_sites.csv``).
 
-A part's numbers are counted in the rule's order: of the five kinds added, the four after the
-first are added only where no node listed before them lies near on their segment, so another order
-would give other numbers. The four brains are those the search scored its programs on: the numbers
-describe the rule, they do not test it.
+A part's numbers are counted in the rule's order: a kind of path nodes is added only where no node
+listed before it lies near on its segment, so another order would give other numbers. The four brains are those the
+search scored its programs on: the numbers describe the rule, they do not test it.
 
-``--plot`` draws three figures into ``figures/`` from what ``--measure`` wrote (and stops when a
+``--plot`` draws three figures into ``policy_illustration/`` (the folder of the figures that show
+what a found rule does, since 2026-12-08) from what ``--measure`` wrote (and stops when a
 brain's pack no longer has the numbers of nodes and sites recorded then, or when the cache's nodes
 are not the pack's):
 
-* ``merge_trial16_parts.png``: one row per part, what it takes off the list and puts on it, the
+* ``<run>_parts.png``: one row per part, what it takes off the list and puts on it, the
   sites it newly reaches and what that does to the score, beside the list after the part;
-* ``merge_trial16_parts_removed.png`` and ``merge_trial16_parts_added.png``: one place per part,
-  a column each (the second figure ends with the cover, at the place of one of its columns), in
+* ``<run>_parts_removed.png`` and ``<run>_parts_added.png``: one place per part, a column each
+  (the second figure ends with the cover, at the place of one of its columns; more than six
+  columns stand in two rows of columns), in
   three panels of ``proofreader_evolve/plotting/plot_error_contexts.py``: the image around the
   node (XY maximum projection) with the skeleton, the skeleton further around it with what the
   part does to the list there, and the ground truth in the image's box.
 
-The places are taken by a fixed order, not by eye (``shown_at``, ``cover_place``): a kind of node
-the rule adds is shown at the first site it newly reaches, the brains taken in ``ORDER`` and a
-brain's sites in the order of its table, at the added node nearest to the site along the path; a
-kind it removes loses no site, and is shown at the first node it removes on a segment the capsule
-evaluated, where a tracing lies near; the cover at the one of the added kinds' places around which
-it takes most nodes off the list. ``--pick PART=K`` takes the K-th such place for a part instead
+The places are taken by a fixed order, not by eye (``shown_at``, ``cover_place``): a part that
+changes which sites are reached is shown at the first such site, the brains taken in ``ORDER`` and
+a brain's sites in the order of its table, at the node it adds or removes that is nearest to the
+site along the path; a part that changes none (the kinds both rules take off the list, which lose
+no site, and the elbows of ``merge_trial23``, which newly reach none) at the first node it adds or
+removes on a segment the capsule evaluated, where a tracing lies near; the cover at the one of the
+added kinds' places around which it takes most nodes off the list. ``--pick PART=K`` takes the K-th such place for a part instead
 of the first. ``examples.csv`` beside ``parts.csv`` names the places drawn. One place shows what a
 kind of node looks like; it does not stand for all nodes of the kind.
 
@@ -55,11 +59,15 @@ Run on a compute node, from the repository root (the rule is a model's text: ``-
 in panda, where it loads the labelled cache of each brain it draws, over 20 GB, and reads the
 image from S3):
 
-    python -I -B candidate/discovery/rule_parts.py --measure
-    AWS_EC2_METADATA_DISABLED=true python -I -B candidate/discovery/rule_parts.py --plot
+    python -I -B candidate/discovery/rule_parts.py --run merge_trial23 --measure
+    AWS_EC2_METADATA_DISABLED=true python -I -B candidate/discovery/rule_parts.py --run merge_trial23 --plot
+
+For another rule: write its file of ``rule_parts_runs/`` from its ``propose()`` first (the parts,
+the copy that keeps them, the lists after each), then the two steps.
 """
 import argparse
 import hashlib
+import importlib.util
 import sys
 import textwrap
 import time
@@ -81,184 +89,51 @@ import rule_evaluator as evaluator  # noqa: E402
 from plot_trial import INK, PAPER, QUIET, saved  # noqa: E402
 
 KIND = "merge"
-RUN = "merge_trial16"
-RULE = evaluator.RESULTS / "runs" / RUN / "chosen_rule.py"
-RULE_SHA256 = "fb9e823cb405e83b7edca65721aa57b550a4841199591770874e5a5a08664845"
-STORED = evaluator.RESULTS / "runs" / RUN / "rescored" / "step_69"     # the rule's list on a search brain, as the choice stored it
-DECLARED = evaluator.RESULTS / "references" / KIND / "declared"        # the declared rule's
-OUT = evaluator.RESULTS / "rule_parts" / RUN
+DECLARED = evaluator.RESULTS / "references" / KIND / "declared"        # the declared rule's list on a search brain
+FIGURES = HERE / "policy_illustration"      # the figures that show what a found rule does, apart from the trials' figures/
+SPECS = HERE / "rule_parts_runs"            # one file per rule taken apart, <run>.py
+# Set by use(): the run, its rule's text, the rule's list on a search brain as the choice stored it, where --measure
+# writes, the run's file of SPECS, and that file's parts and the heads of their groups in the figure.
+RUN = RULE = STORED = OUT = SPEC = PARTS = HEADS = None
 
-# The parts of the rule's propose() in its order: (name, what the part does to the list, what it is, how the rule tells it).
-PARTS = (
-    ("declared", "start", "The declared rule",
-     "branching nodes, and shaft nodes within 20 um of another segment's tip"),
-    ("double_spur", "removes", "Branching nodes with two short twigs",
-     "two or more arms that end in a tip within 30 um of path"),
-    ("pointed_away", "removes", "Shaft nodes the near tips point away from",
-     "every tip of another segment within 20 um points over 120 degrees away"),
-    ("small_fragment", "removes", "Nodes of small fragments",
-     "the fragment's bounding box has a diagonal under 150 um"),
-    ("near_tip", "removes", "Path nodes near the tip of their run",
-     "within 20 um of path of the tip the unbranched run ends in"),
-    ("long_arms", "adds", "Branching nodes with three long arms",
-     "left out by the declared rule's thinning; three arms with no tip within 50 um"),
-    ("parting", "adds", "Where a run leaves another segment's side",
-     "beside a parallel path of another segment (within 10 um) on one side, not on the other"),
-    ("elbows", "adds", "Elbows of long runs",
-     "of a run of 150 um or more the node farthest from the line through its ends"),
-    ("long_edges", "adds", "Ends of long edges",
-     "a path node at an edge over 6.5 um long, 50 um or more from a tip"),
-    ("turns", "adds", "Turns of a run's course",
-     "over 30 degrees between the chords to 100 um of path before and after"),
-    ("cover", "replaces", "A cover along every run",
-     "a run's listed path nodes give way to the fewest of its nodes that reach as far"),
-)
 
-# What the copy returns in one array: the lengths of these arrays and of the two checks, then the arrays.
-ARRAYS = ("junctions", "shafts", "double_spur", "pointed_away", "small_fragment", "near_tip",
-          "long_arms", "parting", "elbows", "long_edges", "turns", "final")
-CHECKS = 2                  # the numbers of distinct nodes listed after the removals and before the cover
-
-STAGED = '''
-
-def propose(graph):
-    """rule_parts.py: the propose() above with the nodes of every part kept. Its statements, in
-    their order and with their fallbacks; the names cut_*, shafts_all and before are added."""
-    empty = np.zeros(0, dtype=np.int64)
-    kept_all = junctions(graph).astype(np.int64)
-    shafts = shafts_at_tips(graph, kept_all).astype(np.int64)
-    shafts_all = shafts
-    cut_spur = cut_away = cut_tip = empty
-    kept = kept_all
-    try:
-        adj = adjacency(graph)
-    except Exception:
-        adj = None
-    if adj is not None:
-        try:
-            mask = double_spur(graph, kept, adj)
-            kept, cut_spur = kept[~mask], kept[mask]
-        except Exception:
-            pass
-        try:
-            mask = pointed_away(graph, shafts, adj)
-            shafts, cut_away = shafts[~mask], shafts[mask]
-        except Exception:
-            pass
-    base = np.concatenate([kept, shafts]).astype(np.int64)
-    small = small_fragment_mask(graph)
-    base, cut_small = base[~small[base]], base[small[base]]
-    try:
-        neartip = near_tip_mask(graph)
-        base, cut_tip = base[~neartip[base]], base[neartip[base]]
-    except Exception:
-        pass
-    arms = empty
-    if adj is not None:
-        try:
-            arms = long_arm_junctions(graph, adj, kept_all, small).astype(np.int64)
-        except Exception:
-            arms = empty
-    try:
-        layout = run_layout(graph)
-    except Exception:
-        layout = None
-    parting = empty
-    if adj is not None and layout is not None:
-        try:
-            parting = parting_nodes(graph, layout, adj, small).astype(np.int64)
-        except Exception:
-            parting = empty
-    try:
-        parting = uncovered(graph, parting, np.unique(np.concatenate([base, arms]).astype(np.int64)),
-                            PART_COVER_UM)
-    except Exception:
-        pass
-    elbows = run_elbows(graph).astype(np.int64)
-    elbows = elbows[~small[elbows]]
-    try:
-        elbows = uncovered(graph, elbows,
-                           np.unique(np.concatenate([base, arms, parting]).astype(np.int64)),
-                           ELBOW_COVER_UM)
-    except Exception:
-        pass
-    out = np.concatenate([base, arms, parting, elbows]).astype(np.int64)
-    try:
-        edges = long_edges(graph, small).astype(np.int64)
-        edges = uncovered(graph, edges, np.unique(out), EDGE_COVER_UM)
-    except Exception:
-        edges = empty
-    out = np.concatenate([out, edges]).astype(np.int64)
-    try:
-        if layout is not None:
-            turns = course_turns_from_layout(graph, layout).astype(np.int64)
-        else:
-            turns = course_turns(graph).astype(np.int64)
-        turns = turns[~small[turns]]
-        turns = uncovered(graph, turns, np.unique(out), TURN_COVER_UM)
-    except Exception:
-        turns = empty
-    result = np.concatenate([out, turns]).astype(np.int64)
-    before = result
-    try:
-        result = prune_by_point_cover(graph, result, layout, adj).astype(np.int64)
-    except Exception:
-        try:
-            result = prune_by_point_cover(graph, result, layout, adj, free=False).astype(np.int64)
-        except Exception:
-            try:
-                result = prune_along_runs(graph, result, layout, adj).astype(np.int64)
-            except Exception:
-                try:
-                    result = prune_along_runs(graph, result, layout, None).astype(np.int64)
-                except Exception:
-                    pass
-    parts = [kept_all, shafts_all, cut_spur, cut_away, cut_small, cut_tip, arms, parting, elbows, edges, turns, result]
-    head = [len(part) for part in parts] + [len(np.unique(base)), len(np.unique(before))]
-    return np.concatenate([np.array(head, dtype=np.int64)] + [np.asarray(part, dtype=np.int64) for part in parts])
-'''
+def use(run):
+    """Take a run's rule as its file of ``rule_parts_runs/`` describes it: the names above are that rule's from here on."""
+    global RUN, RULE, STORED, OUT, SPEC, PARTS, HEADS
+    path = SPECS / f"{run}.py"
+    if not path.exists():
+        sys.exit(f"{path} is missing: a rule's parts are written by hand from its propose() first "
+                 f"(there are: {', '.join(sorted(other.stem for other in SPECS.glob('*.py')))})")
+    spec = importlib.util.spec_from_file_location(f"rule_parts_{run}", path)
+    SPEC = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(SPEC)
+    RUN, PARTS, HEADS = run, SPEC.PARTS, SPEC.HEADS
+    RULE = evaluator.RESULTS / "runs" / run / "chosen_rule.py"
+    STORED = evaluator.RESULTS / "runs" / run / "rescored" / SPEC.STEP
+    OUT = evaluator.RESULTS / "rule_parts" / run
+    if PARTS[0][1] != "start" or PARTS[-1][1] != "replaces" or any(does not in ("adds", "removes") for _, does, *_ in PARTS[1:-1]):
+        sys.exit(f"{path}: the parts begin with the declared rule (start), end with the cover (replaces), and add or remove between")
 
 
 # ----------------------------------------------------------------------------- measure
 def staged_source():
     """The rule's text with the copy of ``propose()`` after it. The copy follows one text only."""
     text = RULE.read_bytes()
-    if hashlib.sha256(text).hexdigest() != RULE_SHA256:
-        sys.exit(f"{RULE} is not the text STAGED was written for (SHA-256 {RULE_SHA256[:12]}...)")
-    return text.decode() + "\n\n" + STAGED
+    if hashlib.sha256(text).hexdigest() != SPEC.RULE_SHA256:
+        sys.exit(f"{RULE} is not the text STAGED was written for (SHA-256 {SPEC.RULE_SHA256[:12]}...)")
+    return text.decode() + "\n\n" + SPEC.STAGED
 
 
-def stage_lists(brain, packed):
-    """The list after each part, from what the copy returned on a brain."""
-    head = len(ARRAYS) + CHECKS
-    lengths, after_removals, before_cover = packed[:len(ARRAYS)], int(packed[head - 2]), int(packed[head - 1])
-    if len(packed) != head + int(lengths.sum()):
-        sys.exit(f"brain {brain}: the copy's array does not hold what its head counts "
-                 f"(the evaluator reads no more than a quarter of a brain's nodes)")
-    part = dict(zip(ARRAYS, np.split(packed[head:], np.cumsum(lengths)[:-1])))
-    lists = [np.concatenate([part["junctions"], part["shafts"]])]
-    if len(np.unique(lists[0])) != len(lists[0]):
-        sys.exit(f"brain {brain}: a node is twice in the declared part, so a removal is not a difference of sets")
-    for name in ARRAYS[2:6]:
-        lists.append(lists[-1][~np.isin(lists[-1], part[name])])
-    for name in ARRAYS[6:11]:
-        lists.append(np.concatenate([lists[-1], part[name]]))
-    lists.append(part["final"])
-    if len(np.unique(lists[4])) != after_removals or len(np.unique(lists[9])) != before_cover:
-        sys.exit(f"brain {brain}: the lists put together here are not those the rule had after its removals "
-                 f"and before its cover")
-    return lists
-
-
-def checked(brain, lists):
+def checked(brain, lists, declared):
     """The last list is the rule's stored list and the first the declared rule's, or nothing is written."""
     stored = np.load(STORED / brain / "candidates.npy")
+    if len(lists) != len(PARTS):
+        sys.exit(f"brain {brain}: {len(lists)} lists for {len(PARTS)} parts")
     if not np.array_equal(lists[-1], stored):
         sys.exit(f"brain {brain}: the copy's last list ({len(lists[-1])} nodes) is not the list stored for the rule "
                  f"({len(stored)} nodes; {STORED / brain})")
-    declared = np.load(DECLARED / brain / "candidates.npy")
     if not np.array_equal(np.unique(lists[0]), np.unique(declared)):
-        sys.exit(f"brain {brain}: the copy's first list is not the declared rule's ({DECLARED / brain})")
+        sys.exit(f"brain {brain}: the first list is not the declared rule's ({DECLARED / brain})")
 
 
 def scored(brain, lists):
@@ -305,8 +180,9 @@ def measure():
         out = done[brain]
         if not (out / "candidates.npy").exists():
             sys.exit(f"brain {brain}: the copy failed:\n{(out / 'error.txt').read_text()[-1500:]}")
-        lists = stage_lists(brain, np.load(out / "candidates.npy"))
-        checked(brain, lists)
+        declared = np.load(DECLARED / brain / "candidates.npy")
+        lists = SPEC.stage_lists(brain, np.load(out / "candidates.npy"), declared)
+        checked(brain, lists, declared)
         brain_rows, brain_kept, masks = scored(brain, lists)
         rows += brain_rows
         kept[brain] = (brain_kept, masks)
@@ -325,9 +201,6 @@ def measure():
 
 # ----------------------------------------------------------------------------- the figure of the parts
 PUT_ON, TAKEN_OFF, CHANGE = "#0072B2", "#D55E00", "#5f5f5f"     # nodes put on the list and sites newly reached; nodes taken off and sites lost; the score
-HEADS = {1: "Taken out of the declared rule's list",
-         5: "Added; all but the first only where no listed node of their segment lies near",
-         10: "Last"}
 
 
 def parts_figure(table, out=None):
@@ -346,10 +219,13 @@ def parts_figure(table, out=None):
     top, bottom = 1.42, 1.02                                 # inches above the rows (title, heads of the columns) and under them
     height = top + unit * level + bottom
     minus = "\N{MINUS SIGN}"
-    # the three columns of bars: where a column begins, how wide it is, its scale, its ticks and their words
-    bars = {"nodes": (4.08, 1.86, (-0.98, 0.98), (-0.5, 0, 0.5), (f"{minus}0.5", "0", "+0.5")),
-            "sites": (6.18, 0.86, (0, 31), (0, 10, 20), ("0", "10", "20")),
-            "score": (7.28, 0.95, (0, 0.057), (0, 0.02, 0.04), ("0", "0.02", "0.04"))}
+    # the three columns of bars: where a column begins, how wide it is, its scale and its ticks (the rule's own,
+    # SPEC.SCALES) and the ticks' words; and how far from a bar's end its number stands, in the column's unit
+    bars = {name: (left, span, *SPEC.SCALES[name], tuple(("0" if not tick else f"{tick:{sign}g}").replace("-", minus)
+                                                         for tick in SPEC.SCALES[name][1]))
+            for name, left, span, sign in (("nodes", 4.08, 1.86, "+"), ("sites", 6.18, 0.86, ""), ("score", 7.28, 0.95, ""))}
+    push = {"nodes": bars["nodes"][2][1] / 0.98 * 0.03, "sites": bars["sites"][2][1] / 31 * 0.9,
+            "score": bars["score"][2][1] / 0.057 * 0.0016}
     after = {"share": 8.98, "sites": 9.34, "score": 9.84}    # the right edges of the columns of the list after the part
 
     def y(value):
@@ -380,17 +256,20 @@ def parts_figure(table, out=None):
             for value, colour, sign in ((-row["share_removed_percent"], TAKEN_OFF, minus), (row["share_added_percent"], PUT_ON, "+")):
                 if value:
                     panels["nodes"].barh(at[stage], value, height=0.46, color=colour, zorder=2)
-                    panels["nodes"].text(value + (0.03 if value > 0 else -0.03), at[stage], f"{sign}{abs(value):.2f}",
+                    panels["nodes"].text(value + (push["nodes"] if value > 0 else -push["nodes"]), at[stage],
+                                         f"{sign}{abs(value):.{2 if abs(value) >= 0.005 else 3}f}",     # a third digit where two give 0.00
                                          fontsize=6.8, va="center", ha="left" if value > 0 else "right")
             for value, colour, sign in ((-row["sites_lost"], TAKEN_OFF, minus), (row["sites_won"], PUT_ON, "+")):
                 if value:
                     panels["sites"].barh(at[stage], value, height=0.46, color=colour, zorder=2)
-                    panels["sites"].text(value + 0.9, at[stage], f"{sign}{abs(int(value))}", fontsize=6.8, va="center", ha="left")
+                    panels["sites"].text(value + (push["sites"] if value > 0 else -push["sites"]), at[stage],
+                                         f"{sign}{abs(int(value))}", fontsize=6.8, va="center", ha="left" if value > 0 else "right")
             if not row["sites_won"] and not row["sites_lost"]:
-                panels["sites"].text(0.9, at[stage], "0", fontsize=6.8, va="center", ha="left", color=QUIET)
+                panels["sites"].text(push["sites"], at[stage], "0", fontsize=6.8, va="center", ha="left", color=QUIET)
             panels["score"].barh(at[stage], gain[stage], height=0.46, color=CHANGE, zorder=2)
-            panels["score"].text(gain[stage] + 0.0016, at[stage], f"{gain[stage]:+.4f}".replace("-", minus), fontsize=6.8,
-                                 va="center", ha="left")
+            panels["score"].text(gain[stage] + (push["score"] if gain[stage] >= 0 else -push["score"]), at[stage],
+                                 f"{gain[stage]:+.4f}".replace("-", minus), fontsize=6.8, va="center",
+                                 ha="left" if gain[stage] >= 0 else "right")
         for stage, where in heads.items():
             figure.text(edge / width, y(where), HEADS[stage], fontsize=7.4, color=INK, style="italic", va="center")
             figure.add_artist(Line2D([edge / width, after["score"] / width], [y(where - 0.36)] * 2, color="#d2d2d2", linewidth=0.5))
@@ -414,7 +293,7 @@ def parts_figure(table, out=None):
                  f"its nodes on the list; the shares and the score are the mean of the four brains. A part is counted in the rule's order, "
                  f"after the parts above it. The search scored its programs on these brains: the figure describes the rule and does not test it.")
         figure.text(edge / width, 0.62 / height, "\n".join(textwrap.wrap(notes, 190)), fontsize=6.8, color=QUIET, va="top", linespacing=1.4)
-    return saved(figure, RUN, "_parts", out)
+    return saved(figure, RUN, "_parts", out or FIGURES / f"{RUN}_parts.png")
 
 
 # ----------------------------------------------------------------------------- the figures of places
@@ -469,7 +348,8 @@ def shown_at(index, brains, pick=1):
         moved = after[~np.isin(after, before)] if adds else before[~np.isin(before, after)]
         for site in np.flatnonzero(data.reached[index] ^ data.reached[index - 1]):
             nodes = data.reach[(data.reach["site"] == site) & data.reach["node_id"].isin(moved)]
-            at_sites.append((brain, int(nodes.sort_values(["path_um", "node_id"])["node_id"].iloc[0]), int(site)))
+            if len(nodes):                                   # none: the site changed by a node the part moved the other way
+                at_sites.append((brain, int(nodes.sort_values(["path_um", "node_id"])["node_id"].iloc[0]), int(site)))
         elsewhere.append((brain, moved[np.isin(data.segment[moved], data.evaluated)]))
     if at_sites:
         if pick > len(at_sites):
@@ -595,27 +475,43 @@ def legend_handles(showcase):
             Line2D([0], [0], color=showcase.GT_PALETTE(0), linewidth=2, label="ground truth, one colour per neuron")]
 
 
+PER_ROW = 6                                           # columns of a figure of places side by side; more stand in rows of columns
+
+
+def column_axes(axes, wide, column):
+    """The three panels of a column of a figure of places, top to bottom."""
+    return axes[3 * (column // wide):3 * (column // wide) + 3, column % wide]
+
+
 def place_figures(picks, out=None):
-    """The two figures of places, one column per part. Returns the record of the places drawn."""
+    """The figures of places, one column per part. Returns the record of the places drawn."""
     sys.path.insert(0, str(evaluator.REPO))
     from proofreader_evolve.harness.image_context import ImageSource
     from proofreader_evolve.plotting import plot_error_contexts as showcase
     from scripts.dataset_config import get_reviewed_img_path
 
     brains = {brain: stored(brain) for brain in ORDER}
-    columns = {index: shown_at(index, brains, picks.get(PARTS[index][0], 1)) for index in range(1, 10)}
+    cover = len(PARTS) - 1                                   # a rule's last part
+    columns = {index: shown_at(index, brains, picks.get(PARTS[index][0], 1)) for index in range(1, cover)}
     graphs = {}
     for brain in {place[0] for place in columns.values()}:
         folder = brains[brain].folder / "graph"
         graphs[brain] = SimpleNamespace(xyz=np.load(folder / "xyz.npy"), edges=np.load(folder / "edges.npy"), segment=brains[brain].segment)
-    columns[10] = cover_place([columns[index] for index in range(5, 10)], brains, graphs, picks.get("cover", 1))
-    layout = {"removed": [1, 2, 3, 4], "added": [5, 6, 7, 8, 9, 10]}
-    titles = {"removed": "the kinds of nodes it takes out of the declared rule's list, one place each",
-              "added": "the kinds of nodes it adds, one place each, and its cover at one of these places"}
+    columns[cover] = cover_place([columns[index] for index in range(1, cover) if PARTS[index][1] == "adds"], brains, graphs,
+                                 picks.get(PARTS[cover][0], 1))
+    layout = {name: list(parts) for name, (parts, _) in SPEC.PLACES.items()}
+    titles = {name: title for name, (_, title) in SPEC.PLACES.items()}
     drawn, written = [], []
     with plt.rc_context(PAPER):
-        figures = {name: plt.subplots(3, len(parts), figsize=(3.3 * len(parts), 9.9), layout="constrained", squeeze=False)
-                   for name, parts in layout.items()}
+        figures, wide = {}, {}
+        for name, parts in layout.items():                   # three panels a column; over PER_ROW columns, in rows of columns
+            blocks = -(-len(parts) // PER_ROW)
+            wide[name] = -(-len(parts) // blocks)
+            figures[name] = plt.subplots(3 * blocks, wide[name], figsize=(3.3 * wide[name], 9.9 * blocks), layout="constrained",
+                                         squeeze=False)
+            for column in range(len(parts), blocks * wide[name]):
+                for ax in column_axes(figures[name][1], wide[name], column):
+                    ax.axis("off")
         for brain in ORDER:
             here = [(name, column, index) for name, parts in layout.items() for column, index in enumerate(parts)
                     if columns[index][0] == brain]
@@ -630,8 +526,8 @@ def place_figures(picks, out=None):
             print(f"brain {brain}: cache loaded in {time.time() - started:.0f} s, image {source.root}", flush=True)
             context = (showcase, gt, anisotropy[::-1], source)
             for name, column, index in here:
-                drawn.append({"figure": name, **draw_column(figures[name][1][:, column], index, columns[index], brains[brain],
-                                                            graphs[brain], context)})
+                drawn.append({"figure": name, **draw_column(column_axes(figures[name][1], wide[name], column), index, columns[index],
+                                                            brains[brain], graphs[brain], context)})
                 print(f"  {drawn[-1]}", flush=True)
             del gt, context
         for name, (figure, axes) in figures.items():
@@ -640,7 +536,7 @@ def place_figures(picks, out=None):
             figure.legend(handles=legend_handles(showcase), loc="outside lower center", ncol=5, frameon=False, fontsize=8)
             figure.suptitle(f"The rule of {RUN}: {titles[name]}\nRows: the image (XY maximum projection) with the skeleton, "
                             f"the skeleton further around the node, the ground truth", fontsize=10)
-            written.append(saved(figure, RUN, f"_parts_{name}", out / f"{RUN}_parts_{name}.png" if out else None, dpi=150))
+            written.append(saved(figure, RUN, f"_parts_{name}", (out or FIGURES) / f"{RUN}_parts_{name}.png", dpi=150))
     record = pd.DataFrame(drawn)
     record["pick"] = [picks.get(part, 1) for part in record["part"]]
     record.to_csv(OUT / "examples.csv", index=False)
@@ -649,18 +545,20 @@ def place_figures(picks, out=None):
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--run", required=True, help="the merge run whose chosen rule is taken apart (a file of rule_parts_runs/)")
     step = parser.add_mutually_exclusive_group(required=True)
     step.add_argument("--measure", action="store_true", help="run the copy on the four search brains and count the parts")
     step.add_argument("--plot", action="store_true", help="draw the figures from what --measure wrote")
     parser.add_argument("--pick", nargs="*", default=[], metavar="PART=K",
                         help="with --plot: the K-th place of a part instead of the first (a name of PARTS, from 1)")
     parser.add_argument("--only-parts", action="store_true", help="with --plot: the figure of the parts alone (no cache, no image)")
-    parser.add_argument("--figures", type=Path, help="with --plot: another folder for the figures than figures/")
+    parser.add_argument("--figures", type=Path, help="with --plot: another folder for the figures than policy_illustration/")
     return parser.parse_args()
 
 
 def main():
     options = parse_args()
+    use(options.run)
     if options.measure:
         return measure()
     picks = {}

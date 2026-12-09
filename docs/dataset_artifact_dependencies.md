@@ -346,7 +346,9 @@ older than the cache makes `plot_merge_blind_sites.py` stop with "the census pre
   of the packs a run was chosen with: after a search brain's cache has changed, `rule_parts.py`
   stops in both steps (`--measure` because the rule's list on the new graph is not the one the
   choice stored, `--plot` because the pack no longer has the numbers of nodes and sites that
-  `--measure` recorded), so its figures stay those of the earlier packs, as a run's own do.
+  `--measure` recorded), so its figures (`candidate/discovery/policy_illustration/`, the folder
+  of the figures that show what a found rule does, since 2026-12-08; `figures/` before) stay
+  those of the earlier packs, as a run's own do.
   Since 2026-12-01 a pack's merge truth also holds
   `merge_reach.csv`, the nodes at which a cut removes each capsule merge site, copied from
   `candidate/results/<brain>/` where `candidate/merge_reach.py` writes it (inside `run_brain.sh`

@@ -90,7 +90,7 @@ last of their sections there). The report was extended once more on 2026-12-01
 it was made from); the merge searches had it, no split search before those of 2026-12-08. Since
 2026-12-08 a split rule is scored as a merge rule is, by all it returns: the recall less 0.02 for
 every pair per 100 nodes of a brain (the declared rule 0.7874 on the search brains; the first
-four searches with it, `split_trial06` to `split_trial09`, run as this is written,
+four searches with it, `split_trial06` to `split_trial09`, are not written up yet, two of them still running,
 [discovery/](discovery/README.md), "The task"). The five found split rules
 were then measured as section 4 measures the declared rule, on the four search brains
 (2026-12-01): where their candidates lie, what the labels say of them and what joining them does.

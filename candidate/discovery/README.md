@@ -115,10 +115,14 @@ named above with what was asked for them, deleted with all they wrote, a brief r
 again without them. The same day, at the user's word: four split searches of 40 programs with
 ShinkaEvolve, the first by the new split score, two with the findings of the split exploration
 and two without, each run separately with the complete workflow and the figures (`split_trial06`
-to `split_trial09`; they run as this is written and have no section yet); and, in the figure of
+to `split_trial09`; the two with the findings have ended and their per-run figures are drawn,
+the two without run as this is written, and the four have no section yet); and, in the figure of
 the capsule's errors per brain, the capsule's omitted edges and its counts on every fragment of
 a brain beside those on the cache graph ([../README.md](../README.md), "The capsule's errors
-per brain").
+per brain"); and the three figures of the rule of `merge_trial16` part by part moved from
+`figures/`, which keeps the figures of the trials, into a folder of their own,
+`policy_illustration/`, for the figures that show what a found rule does, and the rule of
+`merge_trial23` taken apart the same way ("The rule of `merge_trial23`, part by part").
 
 ## The task
 
@@ -217,8 +221,8 @@ The last row is no result of this score: those rules were searched with N kept, 
 lists as stored score 0.74, 0.33, 0.67, 0.72 and 0.73 by it (with recalls of 0.96 to 0.99; the
 list of `split_trial02` on 802449 is as long as the rows now read), and a choice refuses them as
 it refuses a merge run of an earlier score. The first split searches
-with the score, `split_trial06` to `split_trial09`, were launched on 2026-12-08 and run as this
-is written; the task text (`task_split.md`), the report and ShinkaEvolve's
+with the score, `split_trial06` to `split_trial09`, were launched on 2026-12-08 (two have ended
+and two run as this is written; no section yet); the task text (`task_split.md`), the report and ShinkaEvolve's
 figures say it in the words the plan fixed ("What a search is told after an evaluation").
 `findings_split.md` names no cut and no score and stays as agreed; `explore_split.md` describes
 the score of the exploration's day ("The same for split").
@@ -341,10 +345,11 @@ returns; the declared rule returns exactly N.
 | `position_audit.py` | where the two nodes of a split candidate lie, for the declared rule and the chosen rules, from their stored candidates on the search brains (panda; no rule is run) | yes |
 | `replay_joins.py`, `replay_brain.sh` | kept candidates joined on the cache graph of a search brain and judged by the capsule, with what two readings of ground truth say of them; `replay_joins.py --summarize` writes the tables (panda, and the capsule's environment for its runs; no rule is run) | yes |
 | `replay_cuts.py`, `replay_cuts_brain.sh` | the cache graph of a search brain cut at the declared merge candidate nearest to each capsule merge site and judged by the capsule: does a cut beside a site remove the merge; `replay_cuts.py --summarize` writes the tables (panda, and the capsule's environment for its runs; no rule is run). With `--run <run>` (the shell script's second argument) the cuts are made at nodes of that run's chosen merge rule, from its stored list, at every site the list reaches | yes |
-| `rule_parts.py` | the rule of `merge_trial16` taken apart, on the four search brains (written for that one rule, whose text it checks by its SHA-256): `--measure` runs the rule once more with a copy of its `propose()` that returns the nodes of every part and scores the list after each part; `--plot` draws the figure of the parts and, one place per part, the image, the skeleton and the ground truth (panda; the cache of each brain a place is drawn on, the image from S3) | yes |
+| `rule_parts.py` | a found merge rule taken apart, on the four search brains (`--run <run>`; it does not find the parts, it reads them from the run's file of `rule_parts_runs/`): `--measure` runs the rule once more with a copy of its `propose()` that returns the nodes of every part and scores the list after each part; `--plot` draws the figure of the parts and, one place per part, the image, the skeleton and the ground truth (panda; the cache of each brain a place is drawn on, the image from S3) | yes |
+| `rule_parts_runs/<run>.py` | the parts of one rule, written by hand from its `propose()` and bound to that text by its SHA-256: their names and words, the copy of `propose()` that keeps the nodes of every part, the lists after each part, and the layout of the figures. Two rules have one: those of `merge_trial16` and `merge_trial23` | yes |
 | `prepare_test_brain.sh` | the test brain through steps 1 to 4 of `candidate/`, written under this folder | yes |
 | `figures/<run>.png`, `figures/<run>_budget.png`, `figures/split_search_progress.png`, `figures/merge_search_progress_nodes.png`, `figures/merge_search_progress_nodes_80.png` | the figures of `plot_trial.py`, shown in the results; the last three, the searches of a kind step by step, are set as a paper's figure, each with the chosen rules on the brains that choose and on the test brain: the split searches; the merge searches `merge_trial13` to `merge_trial19` (drawn again on 2026-12-08 without the stars of the deleted runs); and the eight merge searches of 80 programs (`merge_trial15`, `16` and `20` to `25`) | yes |
-| `figures/merge_trial16_parts.png`, `figures/merge_trial16_parts_removed.png`, `figures/merge_trial16_parts_added.png` | the figures of `rule_parts.py`: what each part of the rule of `merge_trial16` does to the list, and one place per part ("The rule of `merge_trial16`, part by part") | yes |
+| `policy_illustration/<run>_parts.png`, `policy_illustration/<run>_parts_removed.png`, `policy_illustration/<run>_parts_added.png` | the figures of `rule_parts.py`, in the folder of the figures that show what a found rule does (since 2026-12-08, at the user's word; the figures of the trials stay in `figures/`): what each part of a rule does to the list, and one place per part, for `merge_trial16` and `merge_trial23` ("The rule of `merge_trial16`, part by part" and the subsection of that name for `merge_trial23`) | yes |
 | `../figures/search_workflow.png` | the workflow of this folder as a picture: the search, the optional exploration before it (dashed, added 2026-12-05), the choice, the test and the two scores (2026-12-03; the merge score's line as it is since 2026-12-06 and the split score's since 2026-12-08; under each stage's name the brains it uses, since 2026-12-07; drawn by hand as an SVG that is not kept in the repository) | yes |
 | `results/visible/<brain>/`, `results/hidden/<brain>/` | `graph/*.npy` and `truth/` (the capsule's merge sites and splits, the nodes that reach each merge site, the evaluated segments, the declared candidates, `meta.json`) | no (`results/` is ignored) |
 | `results/references_<kind>.csv` | the reference lines, one row per line and brain | no |
@@ -355,7 +360,7 @@ returns; the declared rule returns exactly N.
 | `results/position/` | `sides/<brain>/` (the capsule on a search brain's unedited graph once more, with `split_sides.csv`), `audit.csv.gz` and `audit.md` | no |
 | `results/replay/` | per line and search brain `labels.json` and, per joined graph, its joins and the capsule's results; `summary.csv` and `summary.md`. The declared rule's `joined` and `joined_s50` are those of `candidate/results/` | no |
 | `results/replay_cuts/` | per search brain `sites.csv` (every capsule merge site with the cut made for it) and, per cut graph, its record and the capsule's results; `summary.csv` and `summary.md`; under `<run>/` the same for the cuts at the nodes of a run's rule (none is kept: those of `merge_trial10` went with the run on 2026-12-08) | no |
-| `results/rule_parts/merge_trial16/` | of `rule_parts.py`: `parts.csv` (per search brain and for the four together, the list after each part and what the part changed), `<brain>.npz` (the list after each part and the sites it reaches), `examples.csv` (the places drawn) and `work/` (the copy's output; safe to delete) | no |
+| `results/rule_parts/<run>/` | of `rule_parts.py`: `parts.csv` (per search brain and for the four together, the list after each part and what the part changed), `<brain>.npz` (the list after each part and the sites it reaches), `examples.csv` (the places drawn) and `work/` (the copy's output; safe to delete) | no |
 | `results/work/` | working folders of the evaluator's command line (`rule_evaluator.py --rule ...`); made by a call, safe to delete | no |
 | `results/autodiscovery/<run>/` | a run of `run_autodiscovery.py`: `datalib/` (the description as `README.md` and a link to each search brain), `out/` (AutoDiscovery's records), `work/`, `tmp/`, `home/`, and for `merge_explore01` `audit/` (our measurement of its families: `audit.md`, the listing `audit_listing.md` from which `findings_merge.md` is made, a ranking of our own `audit_rank.md`, `audit_by_brain.csv` and the code that makes and checks them), for `split_explore01` `audit/` likewise (`audit.md`, `audit_by_brain.csv`, `make_findings.py`, which writes and checks `findings_split.md`, and the code beside them); `selftest/` is made by its self-test and safe to delete | no |
 | `results/logs/` | the console logs of `build_packs.py` per brain, of `reference_lines.py` and of `prepare_test_brain.sh`; of the audit and the replays (steps 7 to 9); of the merge runs, the chains that ran a search, a choice and a test one after the other (`<run>.chain.log`) and the engine's self-test on the node of a search (`<run>.selftest.log`) | no |
@@ -1062,12 +1067,14 @@ for b in 754610 754612 754613 802449; do
         > $LOGS/replay_cuts_${RUN}_$b.log 2>&1
 done
 $PANDA candidate/discovery/replay_cuts.py --summarize --run $RUN
-# 10. the rule of merge_trial16 part by part, on the search brains: the rule once more with a copy
-#     of its propose() that returns the nodes of every part (the environment the search ran its
-#     programs in; three minutes), then the three figures (panda, two minutes: the cache of each
-#     brain a place is drawn on, the image from S3). -I: the rule is a model's text
-$ENVS/shinka_candidate/bin/python -I -B candidate/discovery/rule_parts.py --measure
-AWS_EC2_METADATA_DISABLED=true $PANDA -I -B candidate/discovery/rule_parts.py --plot
+# 10. a found merge rule part by part, on the search brains (merge_trial16 and merge_trial23 have
+#     their parts written down in rule_parts_runs/; for another rule that file comes first): the
+#     rule once more with a copy of its propose() that returns the nodes of every part (the
+#     environment the search ran its programs in; three minutes), then the three figures, written
+#     into policy_illustration/ (panda, two to three minutes: the cache of each brain a place is
+#     drawn on, the image from S3). -I: the rule is a model's text
+$ENVS/shinka_candidate/bin/python -I -B candidate/discovery/rule_parts.py --run merge_trial23 --measure
+AWS_EC2_METADATA_DISABLED=true $PANDA -I -B candidate/discovery/rule_parts.py --run merge_trial23 --plot
 ```
 
 The search needs its engine's environment. Step 4 runs in either engine's environment for a run of
@@ -2543,12 +2550,12 @@ their first 40 programs, as these stand in searches set to 80.
 
 ### The rule of `merge_trial16`, part by part (2026-12-07)
 
-![The rule of merge_trial16 on the four search brains, one row per part of its propose() in the rule's order: the nodes the part takes off the list and puts on it as a share of a brain's nodes, the merge sites it newly reaches, the change of the score, and the list after the part](figures/merge_trial16_parts.png)
+![The rule of merge_trial16 on the four search brains, one row per part of its propose() in the rule's order: the nodes the part takes off the list and puts on it as a share of a brain's nodes, the merge sites it newly reaches, the change of the score, and the list after the part](policy_illustration/merge_trial16_parts.png)
 
 The rule of `merge_trial16` is 998 lines and its sentence in the band of its figure is hard to
 read. Its `propose()` puts the list together from eleven parts in a fixed order: the declared
 rule's list, four kinds of nodes taken out of it, five kinds added, and last the cover.
-`rule_parts.py --measure` runs the rule once more on the four search brains, in closed processes
+`rule_parts.py --run merge_trial16 --measure` runs the rule once more on the four search brains, in closed processes
 as any rule is run, with a copy of `propose()` that returns the nodes of every part, and scores
 the list after each part as the evaluator scores a rule's list. On all four brains the copy's
 last list is the list the choice stored for the rule, node for node and in the same order, and
@@ -2593,11 +2600,11 @@ No part loses a site on any brain.
   24 are on 802449 (118 to 142 of its 162), 9 on 754610 (41 to 50 of 54), 3 on 754612 and 2 on
   754613, where it reaches all 29 and all 17.
 
-![One place on brain 802449 for each of the four kinds of nodes the rule of merge_trial16 takes out of the declared rule's list, in three panels: the image with the skeleton, the skeleton within 150 um with the nodes that leave the list, and the ground truth](figures/merge_trial16_parts_removed.png)
+![One place on brain 802449 for each of the four kinds of nodes the rule of merge_trial16 takes out of the declared rule's list, in three panels: the image with the skeleton, the skeleton within 150 um with the nodes that leave the list, and the ground truth](policy_illustration/merge_trial16_parts_removed.png)
 
-![One place on brain 802449 for each of the five kinds of nodes the rule of merge_trial16 adds, each at a merge site it newly reaches, and the list before and after the cover at one of these places, in the same three panels](figures/merge_trial16_parts_added.png)
+![One place on brain 802449 for each of the five kinds of nodes the rule of merge_trial16 adds, each at a merge site it newly reaches, and the list before and after the cover at one of these places, in the same three panels](policy_illustration/merge_trial16_parts_added.png)
 
-One place per part, a column each (`rule_parts.py --plot`): the image around a node in a box of
+One place per part, a column each (`rule_parts.py --run merge_trial16 --plot`): the image around a node in a box of
 100 um (XY maximum projection) with the skeleton, the skeleton within 150 um with what the part
 does to the list there, and the ground truth in the image's box; the panels are those of
 `proofreader_evolve/plotting/plot_error_contexts.py`. A blue plus is a node that enters the list
@@ -3022,8 +3029,9 @@ with the findings (`15`, `16`, `23`, `24`, `25`) and three without (`20`, `21`, 
   at least 50 um (15; `25` keeps these where it drops those of item 19), and `24` edges 1.6
   times the median of their path (0.06%). The
   last steps: **`23` replaces, on every unbranched path, the listed path nodes by the fewest
-  nodes of that path that reach what those reached**, and drops a branching node whose work
-  listed path nodes within 11.5 um of path do, so its list is in no order of belief (with the
+  nodes of that path that reach what those reached**, and drops a branching node where a listed
+  path node lies within 11.5 um of path of it and listed path nodes reach as far as it does on
+  every arm, so its list is in no order of belief (with the
   first N kept it is under the declared rule outside the search, 0.7544 for 0.7663 on the
   brains that choose, which the score does not read); **`24` has two settings by the number of
   a brain's fragments**, four of its families and the looser limits being for brains of at
@@ -3045,9 +3053,94 @@ with the findings (`15`, `16`, `23`, `24`, `25`) and three without (`20`, `21`, 
   interval against the declared rule holds the values of the other kind, and one site is 0.012
   of the recall. Why the section's families win sites on 789202 and 794493 and none on 841260
   and 794495 (no brain outside the search was opened: the counts are the summaries'). What a
-  part of a rule is worth (the rules were read). That the candidates gained are of use to a
+  part of a rule is worth with the others in place (the rules were read; the parts of the rule
+  of `merge_trial23` are counted in the rule's order in the subsection below). That the
+  candidates gained are of use to a
   policy. 794495 has now been looked at for thirty runs, the eighteen kept and twelve deleted
   since; setting runs side by side on it describes them and chooses nothing.
+
+### The rule of `merge_trial23`, part by part (2026-12-08)
+
+![The rule of merge_trial23 on the four search brains, one row per part of its propose() in the rule's order: the nodes the part takes off the list and puts on it as a share of a brain's nodes, the merge sites it newly reaches, the change of the score, and the list after the part](policy_illustration/merge_trial23_parts.png)
+
+The reading made for the rule of `merge_trial16` ("The rule of `merge_trial16`, part by part",
+which has the method, the checks and the legend of the figures of places), made for the rule of
+`merge_trial23` (program 73 of 80; 1,081 lines) with `rule_parts.py --run merge_trial23`; its
+parts are written down in `rule_parts_runs/merge_trial23.py`. Its `propose()` has fifteen: the
+declared rule's two families, four kinds of nodes taken out of them, eight kinds added, a step
+that drops branching nodes, and the cover. The rule does not compute the declared rule's list, so
+the first list is the declared rule's stored one and the first part is what the rule's own two
+families differ from it by. On all four brains the copy's last list is the list the choice
+stored for the rule, node for node and in the same order. The four brains together (262 sites;
+the counts are sums, the shares and the score the mean of the brains):
+
+| part, in the rule's order | how the rule tells it | nodes taken off the list, put on it (of a brain's nodes) | sites newly reached | change of the score | the list after it | sites reached | score |
+|---|---|---:|---:|---:|---:|---:|---:|
+| the declared rule | branching nodes, and shaft nodes within 20 um of another segment's tip | | | | 419,907 (1.23%) | 200 | 0.7676 |
+| less the shaft nodes the near tips point away from | every tip of another segment within 20 um points over 120 degrees away; the thinning comes after it | -24,189 (-0.07%), +2,018 (+0.01%) | 0 | +0.0026 | 397,736 (1.16%) | 200 | 0.7702 |
+| less the nodes of small fragments | the fragment's bounding box has a diagonal under 150 um | -144,388 (-0.43%) | 0 | +0.0173 | 253,348 (0.73%) | 200 | 0.7875 |
+| less the branching nodes with two short twigs | two or more arms that end in a tip within 30 um of path | -1,902 (-0.01%) | 0 | +0.0002 | 251,446 (0.72%) | 200 | 0.7877 |
+| less the path nodes near the tip of their run | within 20 um of path of the tip the unbranched run ends in | -34,805 (-0.10%) | 0 | +0.0039 | 216,641 (0.63%) | 200 | 0.7916 |
+| with the turns of a run's course | over 30 degrees between the chords to 100 um of path before and after; one per 40 um | +125,889 (+0.36%) | 19 | +0.0617 | 342,530 (0.98%) | 219 | 0.8533 |
+| with the nodes where a run leaves another segment's side | beside a parallel path of another segment (within 10 um) on one side, not on the other | +19,615 (+0.05%) | 3 | +0.0127 | 362,145 (1.03%) | 222 | 0.8660 |
+| with the branching nodes with three long arms | left out by the declared rule's thinning; three arms of 50 um or more | +16,256 (+0.05%) | 2 | +0.0040 | 378,401 (1.09%) | 224 | 0.8701 |
+| with the elbows of long runs | of a run of 300 um or more the node farthest from the line through its ends | +43,208 (+0.12%) | 0 | -0.0047 | 421,609 (1.20%) | 224 | 0.8654 |
+| with the ends of long edges | a path node at an edge over 6.5 um long, 50 um or more from a tip | +21,634 (+0.06%) | 5 | +0.0083 | 443,243 (1.27%) | 229 | 0.8737 |
+| with the nodes where a run's straightness changes | the straightness over 60 um of path before and after differs by more than 0.1 | +91,335 (+0.26%) | 4 | +0.0021 | 534,578 (1.52%) | 233 | 0.8758 |
+| with the path nodes a tip points at from afar | 20 to 35 um ahead of another segment's tip, within 26 degrees of its direction; capped at 0.05% of a brain's nodes | +18,177 (+0.05%) | 1 | +0.0026 | 552,755 (1.57%) | 234 | 0.8784 |
+| with the bends at the planes where tips pile up | a bend of 10 degrees or more within 4 um of one of the evenly spaced planes at which the brain's tips pile up; capped at 0.03% | +6,790 (+0.02%) | 1 | +0.0006 | 559,545 (1.60%) | 235 | 0.8790 |
+| less the branching nodes that path nodes stand in for | a listed path node within 11.5 um of path, and on every arm one that reaches as far | -1,507 (-0.005%) | 0 | +0.0002 | 558,038 (1.59%) | 235 | 0.8792 |
+| after the cover along every run | a run's listed path nodes give way to the fewest of its nodes that reach as far | -415,548 (-1.15%), +373,801 (+1.02%) | 7 | +0.0251 | 516,291 (1.47%) | 242 | 0.9044 |
+
+No part loses a site on any brain.
+
+* **The removals are those of `merge_trial16`.** The same four kinds in another order, so that a
+  kind's own count differs (the branching nodes with two short twigs come after the small
+  fragments here: 1,902 nodes for 17,463), and nearly the same list after them: 216,641 nodes
+  for 216,530, 0.63% of a brain's nodes, all 200 sites still reached, 0.7916 in both. The
+  condition on the near tips stands before the thinning, so 2,018 shaft nodes that are not in
+  the declared rule's list enter where a neighbour goes.
+* **The turns carry the sites, and the elbows none.** The eight kinds added put 342,904 nodes
+  on the list and newly reach 35 sites, +0.0874: the turns 19 of them with 125,889 nodes
+  (+0.0617; 13 of the 19 on 802449), the ends of long edges 5, the changes of straightness 4
+  with 91,335 nodes (+0.0021), the nodes where a run leaves another segment's side 3 (+0.0127),
+  the branching nodes with three long arms 2, the two capped kinds 1 each. The elbows reach no
+  new site and cost 0.0047; in the rule of `merge_trial16` they newly reach 22. There they are
+  added before the turns and from runs of 150 um, here after them and from runs of 300 um: the
+  counts say what the kinds before leave to a kind, not what the kind is worth.
+* **On the two smaller brains the later kinds only cost.** 754613 has all 17 of its sites after
+  the turns and 754612 all 29 after the kind that follows, so the seven and six kinds added
+  after that take 0.0279 and 0.0240 off their scores. In 16 of the 32 pairs of an added kind and
+  a brain the score falls (the elbows on all four brains). The kinds after the turns earn on
+  754610 and 802449, which hold 216 of the 262 sites.
+* **The cover writes most of the list.** It takes 415,548 listed nodes off and puts on 373,801
+  that were not on the list, which leaves it 41,747 nodes shorter (1.59% to 1.47% of a brain's
+  nodes), and 7 more sites are reached (3 on 754610, 4 on 802449): +0.0251. 72% of the 516,291
+  nodes of the final list are nodes the cover put on, and 116,591 (23%) are the declared
+  rule's. The cover is made to reach every point within 62 um of path of a listed path node,
+  more than the 50 um within which a node itself reaches a site, which is where further sites
+  can come from (a reading of the rule's constants; not counted site by site).
+* **By brain** (`parts.csv`): of the 42 sites the rule reaches beyond the declared rule's 200,
+  26 are on 802449 (118 to 144 of its 162), 11 on 754610 (41 to 52 of 54), 3 on 754612 and 2 on
+  754613, where it reaches all 29 and all 17. Beside the rule of `merge_trial16` on these
+  brains: 242 sites for 238, a list of 1.47% of a brain's nodes for 1.35%, 0.9044 for 0.8967.
+
+![One place on brain 802449 for each of the five kinds of nodes the rule of merge_trial23 takes off the list, in three panels: the image with the skeleton, the skeleton within 150 um with the nodes that leave the list, and the ground truth](policy_illustration/merge_trial23_parts_removed.png)
+
+![One place for each of the eight kinds of nodes the rule of merge_trial23 adds, seven on brain 802449 and one on 754610, and the list before and after the cover at one of these places, in the same three panels, in two rows of columns](policy_illustration/merge_trial23_parts_added.png)
+
+The places follow the fixed order of the earlier subsection and none was picked by eye (`--pick`
+was not used; `examples.csv`). The five kinds the rule takes off the list lose no site and are
+shown at the first node they remove on a segment the capsule evaluated, all on 802449. Seven of
+the eight kinds added are shown at the first site they newly reach, six on 802449 and the node
+a tip points at on 754610, where that kind's one site is; the elbows, which newly reach none,
+at the first node they add on an evaluated segment. The cover is shown at that place on 754610,
+around which it takes most nodes off the list. With more than six columns a figure has two rows
+of columns.
+
+**Not shown**: what the earlier subsection names (a part with the others in place; anything
+outside the four search brains, on which the search scored its programs; a kind by more than
+one place). The rules of `merge_trial24` and `merge_trial25`, whose parts are not written down.
 
 ## Where the candidates lie, what the labels say of them, and what joining them does (2026-12-01)
 
