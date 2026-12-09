@@ -7,9 +7,8 @@ is scored by all a rule returns at a price (``rule_evaluator.PRICE``; for every 
 until 2026-12-06, for every 1% of a brain's nodes since), and the summary of such a
 run counts its rule's whole list: its figures are those of any other run, with the first N of
 the list counted here from the stored output and the words changed where they would not hold
-(``price_of``, ``price_for``). A split search has such a price since 2026-12-08; none has been
-made with it, so no figure of a split run of that score has been drawn and its words (written
-for merge: nodes) are to be read through with the first one.
+(``price_of``, ``price_for``). A split search has such a price since 2026-12-08, for every pair
+per 100 nodes of a brain; the first runs with it are ``split_trial06`` to ``split_trial09``.
 
 ``comparison_figure`` (``figures/<run>.png``). Every brain has three bars: the declared rule with
 all it generates (N candidates), the chosen rule with the first N of its list (what a split
@@ -50,7 +49,9 @@ solution returns less the price of their number: for every 1% of a brain's nodes
 since 2026-12-06, in ``figures/merge_search_progress_nodes.png``, and the eight such runs of 80
 programs in ``figures/merge_search_progress_nodes_80.png``, by ``--out``; the merge runs searched
 before that day, with N kept, at four lengths of the list or at a price for every N, were
-deleted on 2026-12-08 with the figure of the last, ``merge_search_progress_priced.png``),
+deleted on 2026-12-08 with the figure of the last, ``merge_search_progress_priced.png``; for a
+split run since 2026-12-08 the same less a price for every pair per 100 nodes of a brain, in
+``figures/split_search_progress_nodes.png``),
 in the order written, the best so far as a line, dashed or solid by the engine, and a star at
 the solution that was chosen. The four other panels, in two rows beside panel a: the brains
 outside the search, where a run stands with one solution, the chosen one: a star a run on an
@@ -77,6 +78,7 @@ Run on a compute node in panda, from the repository root:
 
     python candidate/discovery/plot_trial.py --run split_trial01
     python candidate/discovery/plot_trial.py --progress split_trial01 split_trial02 split_trial03 split_trial04 split_trial05
+    python candidate/discovery/plot_trial.py --progress split_trial06 split_trial07 split_trial08 split_trial09
     python candidate/discovery/plot_trial.py --progress merge_trial13 merge_trial14 merge_trial15 merge_trial16 merge_trial17 merge_trial18 merge_trial19
     python candidate/discovery/plot_trial.py --progress merge_trial15 merge_trial16 merge_trial20 merge_trial21 merge_trial22 merge_trial23 merge_trial24 merge_trial25 --out candidate/discovery/figures/merge_search_progress_nodes_80.png
 
@@ -167,11 +169,14 @@ def price_of(record):
     return value if how in WHOLE else None
 
 
-def price_for(record):
+def price_for(record, kind=None):
     """What the price of a record's score is for: every N candidates (the merge runs searched from
-    2026-12-03 to 2026-12-05), or every 1% of a brain's nodes (since 2026-12-06)."""
+    2026-12-03 to 2026-12-05), or a share of a brain's nodes (since 2026-12-06): every 1% of them
+    for merge, whose candidates are nodes, and every pair per 100 nodes for split (``kind``; a
+    summary names its own)."""
     how, _ = record if isinstance(record, tuple) else score_of(record)
-    return "N candidates" if how == "price" else "1% of a brain's nodes"
+    kind = kind or (None if isinstance(record, tuple) else record.get("kind"))
+    return "N candidates" if how == "price" else "pair per 100 nodes of a brain" if kind == "split" else "1% of a brain's nodes"
 
 
 def load_run(name):
@@ -459,7 +464,7 @@ def budget_figure(run, summary, name, out=None):
                 "the declared rule produces on it. Each rule's candidates are taken in its own order.", color=QUIET, fontsize=9)
     how, value = searched_with(run)                      # what the run's search was scored by: a price, or shares of N
     cuts = [] if how in WHOLE else ["N" if share == 1 else f"{share:g} N" for share in value]
-    scored = (f"by the recall of all it returns less {value:g} for every {price_for((how, value))}, not by its order." if how in WHOLE else
+    scored = (f"by the recall of all it returns less {value:g} for every {price_for((how, value), kind)}, not by its order." if how in WHOLE else
               "with N candidates only, so its order before N was never what it was searched for." if cuts == ["N"] else
               f"by the mean of its recalls with {', '.join(cuts[:-1])} and {cuts[-1]} candidates kept.")
     # a list that ends before N on every brain of a group is drawn level from its end to N, where its mark stands
@@ -565,7 +570,8 @@ def progress_figure(names, tested=(), out=None):
     The runs of a figure are searched with one score: the recall with N kept, or the recall of all a
     rule returns less a price. For the second, panel a is the score, the other panels stay recall, and
     the figure has a name of its own by what the price is for: ``figures/<kind>_search_progress_priced.png``
-    (every N candidates) or ``figures/<kind>_search_progress_nodes.png`` (every 1% of a brain's nodes). The searches of runs
+    (every N candidates) or ``figures/<kind>_search_progress_nodes.png`` (a share of a brain's nodes: every 1% of them
+    for merge, every pair per 100 nodes for split). The searches of runs
     scored at several shares of N are not drawn (their figure was removed on 2026-12-06): such runs
     can be named in ``tested``.
 
@@ -657,7 +663,8 @@ def progress_figure(names, tested=(), out=None):
     declared, kept = declared_on(evaluator.SEARCH)
     if price is not None:                                # panel a is the score: the declared rule returns N on every brain, and pays for them
         declared -= 100 * (price if score[0] == "price" else declared_pays(evaluator.SEARCH))
-    per = "$N$" if score[0] == "price" else "1% of nodes"    # what the price of the figure's score is for, as short as panel a has room for
+    # what the price of the figure's score is for, as short as panel a has room for
+    per = "$N$" if score[0] == "price" else "pair per 100 nodes" if kind == "split" else "1% of nodes"
     longest = max(int(record.rows["number"].max()) for record in records)
     top = max(100 * record.rows["best"].max() for record in records)
     lowest = min(100 * record.rows["score"].min() for record in records)
@@ -808,7 +815,8 @@ def progress_figure(names, tested=(), out=None):
             marks = [f"{100 * mine['best'].iloc[min(len(mine), count) - 1]:.2f}% after {min(len(mine), count)}"
                      for count in sorted({max(1, len(mine) // 4), max(1, len(mine) // 2), max(1, 3 * len(mine) // 4), len(mine)})]
             other = (f"the recall of all a rule returns less {price_of(record.score):g} for every "
-                     f"{'N' if record.score[0] == 'price' else '1% of the nodes'}" if price_of(record.score) is not None
+                     f"{'N' if record.score[0] == 'price' else 'pair per 100 nodes' if kind == 'split' else '1% of the nodes'}"
+                     if price_of(record.score) is not None
                      else f"the mean recall at {record.score[1]} of N")
             print("; ".join(part for part in words(record) if part)
                   + ("" if record in records else f" (not in panel a; searched by {other})")

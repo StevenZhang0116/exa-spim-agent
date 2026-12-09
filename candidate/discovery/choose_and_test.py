@@ -37,8 +37,9 @@ by themselves. The set's rule and result stay those of the run named; the member
 
 The score is the evaluator's: the recall of all a rule returns less the price of their number
 (``rule_evaluator.PRICE``; merge since 2026-12-06 for every 1% of a brain's nodes and from
-2026-12-03 to that day for every N; split since 2026-12-08, and the recall with N kept before:
-no split run has been chosen by the price yet). The tables of recall and
+2026-12-03 to that day for every N; split since 2026-12-08 for every pair per 100 nodes of a
+brain, and the recall with N kept before: the first split runs chosen by the price are
+``split_trial06`` to ``split_trial09``). The tables of recall and
 the interval are of the candidates that are kept, the first N or all of them; where the score is
 another number the summary gives it as well, with an interval of its own. A run is chosen with
 the score it was searched with (``searched_with``: the entry of its ``engine.json``), and one
@@ -153,7 +154,8 @@ WHOLE = ("price", "nodes")  # the scores that read all a rule returns (score_of)
 
 def score_of(record):
     """The score a record names (a run's ``engine.json``, or a summary): ``("nodes", p)``, the recall
-    of all a rule returns less p for every 1% of a brain's nodes among them (merge since 2026-12-06);
+    of all a rule returns less p for every 1% of a brain's nodes among them (merge since 2026-12-06;
+    split since 2026-12-08, whose candidates are pairs: p for every pair per 100 nodes);
     ``("price", p)``, the same less p for every N candidates (merge from 2026-12-03 to that day); or
     ``("shares", shares)``, the mean of the recalls with those shares of N kept. A record from before
     the entry was scored with N kept."""
@@ -642,7 +644,8 @@ def markdown(summary):
     how, value = score_of(summary)                       # the score the run was chosen with
     priced = how in WHOLE                                # the recall of all a rule returns less ``price`` for what it returns
     shares, price = (() if priced else value), (value if priced else None)
-    price_for = "N candidates" if how == "price" else "1% of a brain's nodes"
+    # what the price is for: a merge candidate is a node, a split candidate a pair, counted against the brain's nodes
+    price_for = "N candidates" if how == "price" else "pair per 100 nodes of a brain" if kind == "split" else "1% of a brain's nodes"
     at_n = shares == (1.0,)                              # the run's score is the recall with N kept
     cuts = ["N" if share == 1 else f"{share:g} N" for share in shares]
     kept_words = "with all they return" if priced else "with N kept"

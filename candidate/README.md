@@ -42,8 +42,8 @@ run, the roles of the brains) is listed as deferred in
 candidate rules and an evaluator scores them by the capsule (the split trials below and the first
 merge trials at the number of candidates the declared rule produces on each brain; since then by
 all a rule returns at a price, below); the search sees the four TRAIN brains among the eight, the
-other four choose among its best rules, and 794495 is the test, once per run or set. Eighteen trials are kept:
-five for split with two search engines, thirteen for merge. The first split trial's rule reaches 94.4%
+other four choose among its best rules, and 794495 is the test, once per run or set. Twenty-two trials are kept:
+nine for split with two search engines, thirteen for merge. The first split trial's rule reaches 94.4%
 of the capsule's splits on the test brain against the declared rule's 84.6%, and 92.9% against
 85.8% on the four brains the search never saw, mostly by reaching unlabeled stretches longer than
 the declared rule's 80 um; read the other way, it reaches the declared rule's recall with 46% of
@@ -71,7 +71,7 @@ there). On
 2026-12-04 and 12-05 an exploration of the four search brains with AutoDiscovery was built,
 made and audited, as an optional stage in front of a merge search whose findings the engine's
 model may use or not ([discovery/](discovery/README.md), "An exploration before a search"; the
-same was made for split on 2026-12-07, and no search has read its findings yet). Since 2026-12-06 the
+same was made for split on 2026-12-07, and two of the four split searches of 2026-12-08 read its findings). Since 2026-12-06 the
 price is one value for all brains, 0.04 for every 1% of a brain's nodes (N, the declared
 rule's number of candidates on a brain, is 0.4% to 1.7% of them). Four searches with the findings were made with it on 2026-12-06, two of 40
 programs and two of 80, each chosen and tested by itself: all four found a rule (0.81 to 0.86 by
@@ -89,9 +89,14 @@ last of their sections there). The report was extended once more on 2026-12-01
 (what each class of errors costs of the score, and what a rule won and lost against the rule
 it was made from); the merge searches had it, no split search before those of 2026-12-08. Since
 2026-12-08 a split rule is scored as a merge rule is, by all it returns: the recall less 0.02 for
-every pair per 100 nodes of a brain (the declared rule 0.7874 on the search brains; the first
-four searches with it, `split_trial06` to `split_trial09`, are not written up yet, two of them still running,
-[discovery/](discovery/README.md), "The task"). The five found split rules
+every pair per 100 nodes of a brain (the declared rule 0.7874 on the search brains;
+[discovery/](discovery/README.md), "The task"). The first four searches with it,
+`split_trial06` to `split_trial09` (2026-12-08, 40 programs, two with the findings of the split
+exploration and two without), all found a rule, level on every group of brains: 0.863 to 0.870
+on the brains that choose against the declared rule's 0.796 and 0.866 to 0.873 on the test
+brain against 0.780, with 95.6% to 96.5% of its splits from lists of 1.3 to 1.5 N; no
+difference shows between the searches with the findings and those without (their section
+there). The five split rules found before
 were then measured as section 4 measures the declared rule, on the four search brains
 (2026-12-01): where their candidates lie, what the labels say of them and what joining them does.
 Joined at every capsule split a found rule removes 91.8% to 94.0% of the capsule's splits against

@@ -719,6 +719,11 @@ the findings and three with them: of the eight of that length the five with the 
 higher on the brains that choose in every run (0.80 to 0.86 for 0.78) and no higher on 794495
 (0.8355 to 0.8780 for 0.8393 to 0.8850), where their rules reach 87.8% to 92.7% of the sites
 for 86.6% to 91.5%, with lists of 1.5 to 2.2 times the declared rule's length for 1.1 to 1.2.
+Since 2026-12-08 a split rule is scored the same way, less 0.02 for every pair per 100 nodes of
+a brain, and four split trials of 40 programs followed that day, two with the findings of a
+split exploration and two without: their rules reach 95.6% to 96.5% of the capsule's splits of
+794495 against the declared rule's 84.6%, with lists of 1.3 to 1.5 times the declared rule's
+length, and no difference shows between those with the findings and those without.
 Items 2 to 5 below are what stands between any of these rules and a run.
 
 1. **Keeping the two stages apart.** Proposed on 2026-11-28 and not adopted: the candidate stage
