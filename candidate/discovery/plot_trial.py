@@ -469,8 +469,10 @@ def budget_figure(run, summary, name, out=None):
               f"by the mean of its recalls with {', '.join(cuts[:-1])} and {cuts[-1]} candidates kept.")
     # a list that ends before N on every brain of a group is drawn level from its end to N, where its mark stands
     ends = ", and no sooner than N" if any(summary[group]["budget"]["output"]["chosen"][1] < 1 for group in groups) else ""
-    figure.text(0.03, 1 - 0.79 / height, f"A line ends where the rule's output ends{ends}. The search scored the found rule {scored}",
-                color=QUIET, fontsize=9)
+    line = f"A line ends where the rule's output ends{ends}. The search scored the found rule {scored}"
+    if len(line) > 190:                                  # wider than the figure at this size: "it" for the found rule
+        line = line.replace("scored the found rule", "scored it")
+    figure.text(0.03, 1 - 0.79 / height, line, color=QUIET, fontsize=9)
     legend = [("line", DECLARED, f"declared rule (heuristic), {ORDER_WORDS[kind]}"), ("line", colour, "rule found by the search")]
     if TICK[kind]:
         legend.append(("thin", INK, FAMILY_WORDS[TICK[kind]]))

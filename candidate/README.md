@@ -42,8 +42,8 @@ run, the roles of the brains) is listed as deferred in
 candidate rules and an evaluator scores them by the capsule (the split trials below and the first
 merge trials at the number of candidates the declared rule produces on each brain; since then by
 all a rule returns at a price, below); the search sees the four TRAIN brains among the eight, the
-other four choose among its best rules, and 794495 is the test, once per run or set. Twenty-two trials are kept:
-nine for split with two search engines, thirteen for merge. The first split trial's rule reaches 94.4%
+other four choose among its best rules, and 794495 is the test, once per run or set. Twenty-six trials are kept:
+thirteen for split with two search engines, thirteen for merge. The first split trial's rule reaches 94.4%
 of the capsule's splits on the test brain against the declared rule's 84.6%, and 92.9% against
 85.8% on the four brains the search never saw, mostly by reaching unlabeled stretches longer than
 the declared rule's 80 um; read the other way, it reaches the declared rule's recall with 46% of
@@ -71,7 +71,7 @@ there). On
 2026-12-04 and 12-05 an exploration of the four search brains with AutoDiscovery was built,
 made and audited, as an optional stage in front of a merge search whose findings the engine's
 model may use or not ([discovery/](discovery/README.md), "An exploration before a search"; the
-same was made for split on 2026-12-07, and two of the four split searches of 2026-12-08 read its findings). Since 2026-12-06 the
+same was made for split on 2026-12-07, and two of the four split searches of 2026-12-08 and two of the four of 2026-12-09 read its findings). Since 2026-12-06 the
 price is one value for all brains, 0.04 for every 1% of a brain's nodes (N, the declared
 rule's number of candidates on a brain, is 0.4% to 1.7% of them). Four searches with the findings were made with it on 2026-12-06, two of 40
 programs and two of 80, each chosen and tested by itself: all four found a rule (0.81 to 0.86 by
@@ -96,9 +96,20 @@ exploration and two without), all found a rule, level on every group of brains: 
 on the brains that choose against the declared rule's 0.796 and 0.866 to 0.873 on the test
 brain against 0.780, with 95.6% to 96.5% of its splits from lists of 1.3 to 1.5 N; no
 difference shows between the searches with the findings and those without (their section
-there). The pairs of segments that two of those rules both return, made one rule, score 0.6 to
-1.3 points above each of the four on the brains that choose (0.876; one score, no search; "The
-pairs two split rules both return" there). The five split rules found before
+there). Four more of 100 programs (`split_trial10` to `split_trial13`, 2026-12-09) all found a
+rule: three score 0.870 to 0.874 on the brains that choose and 0.874 to 0.882 on the test
+brain, and `split_trial12`, without the findings, 0.891 and 0.897: it reaches what the others
+reach (94.7% and 95.3% of the splits) with fewer pairs than the declared rule returns, because
+it cuts its list by the price. Another search of its setting ended 1.5 to 1.9 points below it
+there, so nothing is given to the setting (their section there). Several such rules are made one by the pairs of segments at least m of them return,
+counted from the runs' stored candidates with no search ("The pairs several split rules return"
+there). Of seven rules (those four and three from searches of 100 programs of 2026-12-09) the
+pairs at least four return score above each rule, 0.881 on the brains that choose and 0.886 on
+the test brain, with the rules' recall from fewer pairs than six of them return; the pairs at
+least two return reach
+96.8% and 97.3% of the splits, 0.8 to 2.8 points more than any of the rules, with 9% to 55%
+more pairs. The rule of `split_trial12`, not among the seven, scores above both combinations
+by itself. The five split rules found before
 were then measured as section 4 measures the declared rule, on the four search brains
 (2026-12-01): where their candidates lie, what the labels say of them and what joining them does.
 Joined at every capsule split a found rule removes 91.8% to 94.0% of the capsule's splits against
@@ -152,7 +163,7 @@ size, date, SHA-256 of the site list) into `reference_comparison.json`.
 | `figures/capsule_errors.png` | the figure of `plot_capsule_errors.py`, shown after it | yes |
 | `figures/search_workflow.png` | the workflow of [discovery/](discovery/README.md) as a picture, shown at the head of that README (2026-12-03, last revised 2026-12-08, when the split score's line followed that score; the brains of each stage are named in it since 2026-12-07; drawn by hand, no script) | yes |
 | `figures/search_algorithms.png` | the three algorithms of [discovery/](discovery/README.md) much simplified, at the user's word of 2026-12-08: AutoDiscovery, which reads the data and gives findings, and the two search engines, AIDE (a tree of programs) and ShinkaEvolve (an archive of programs on two islands), each with what it sees of the data by its own design and in our runs: ShinkaEvolve sees only what an evaluator returns by design, AIDE's programs read the data by design and are kept here to the evaluator's score and report and a short optional analysis (drawn by hand, no script; shown in no section yet) | yes |
-| `figures/combine_runs.png` | how `discovery/combine_runs.py` makes one rule of the rules of several searches, in the style of `search_workflow.png` (2026-12-08; drawn by hand, no script, no result in it); shown in "The pairs two split rules both return" of [discovery/](discovery/README.md) | yes |
+| `figures/combine_runs.png` | how `discovery/combine_runs.py` makes one rule of the rules of several searches, in the style of `search_workflow.png` (2026-12-08, the test brain's count added 2026-12-09; drawn by hand, no script, no result in it); shown in "The pairs several split rules return" of [discovery/](discovery/README.md) | yes |
 | `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`; `unedited/capsule/split_places.csv`, the places of the capsule's splits); `merge_reach.csv`, `merge_reach.json`; `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `split_places_vs_candidates.csv`, `split_candidates_at_capsule_splits.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json`; `raw_swcs/` (2026-12-08, seven brains; 841260's is `evaluation/results/841260_baseline_alignment_20261127/raw_swcs`): the capsule on the brain's raw fragment SWCs, for the lighter bars of `figures/capsule_errors.png` | no (`results/` is ignored) |
 | `results/summary.csv`, `results/summary.md` | one row per brain with every number; the tables of sections 1 to 4 below | no |
 | `results/reference_summary.csv`, `results/reference_summary.md` | the same for step 6; the tables of section 5 | no |

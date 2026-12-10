@@ -723,7 +723,11 @@ Since 2026-12-08 a split rule is scored the same way, less 0.02 for every pair p
 a brain, and four split trials of 40 programs followed that day, two with the findings of a
 split exploration and two without: their rules reach 95.6% to 96.5% of the capsule's splits of
 794495 against the declared rule's 84.6%, with lists of 1.3 to 1.5 times the declared rule's
-length, and no difference shows between those with the findings and those without.
+length, and no difference shows between those with the findings and those without. Four of 100
+programs followed on 2026-12-09, two with the findings and two without: their rules reach 95.2%
+to 95.9% of those splits; one, without the findings, does so with a list of 0.85 times the
+declared rule's length (the others 1.05 to 1.23), cut by the price, and scores 1.5 to 2.3
+points above the other three there.
 Items 2 to 5 below are what stands between any of these rules and a run.
 
 1. **Keeping the two stages apart.** Proposed on 2026-11-28 and not adopted: the candidate stage

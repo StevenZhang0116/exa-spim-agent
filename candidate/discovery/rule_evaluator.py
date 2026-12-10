@@ -102,7 +102,7 @@ TEST = ("794495",)
 GROUPS = {"search": SEARCH, "choice": CHOICE, "test": TEST}
 
 ROWS_PER_KEPT = 20          # rows of a rule that are read: this many times N (a kind of PRICE: read_limit)
-TIMEOUT_S = 3600            # per brain
+TIMEOUT_S = 10800           # per brain (3600 until 2026-12-09: rules of split_trial12 passed it on 794491, five at a time)
 SEARCH_TIMEOUT_S = 900      # per brain inside the search, where the brains are the four smaller ones
 MEMORY_GB = 48              # per brain
 LENGTH_BINS_UM = (0, 50, 100, 200, float("inf"))
