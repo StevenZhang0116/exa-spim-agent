@@ -74,6 +74,23 @@ named so in the legend. The scores in panel a are the search's own and only rise
 The numbers behind the figure are printed as a table, with the counts of new bests and of
 solutions that scored as an earlier one.
 
+``cost_figure`` (``figures_summary/search_cost.png``, ``--cost``). What the searches cost by their
+length: a panel for split and one for merge, a dot for every run kept whose records hold a cost,
+at the rounds of its search (the programs it wrote) and at what its requests cost in USD by the
+engine's accounting (``cost_of``: the last total of ShinkaEvolve's log; an AIDE run records no
+cost and is left out). Runs of one length share a place on the axis; dots that lie on each other darken.
+
+``shares_figure`` (``figures_summary/<kind>_recall_by_share.png``, ``--shares``). The chosen rules of
+several runs of one kind with 0.1 N, 0.2 N, ... of their lists kept, each list in its own order and
+each line to where its list has ended (its last point, the longest list of the panel's brains): a
+panel for the brains that choose (the mean of their recalls) and one for the test brain, a line a run
+in its colour of the figure of the searches, the declared rule black and dashed, drawn over them, to N,
+and a dotted line at the highest recall of the panel, of any run at any length. Read from the runs'
+``budget_curve.csv``, which ends at 2 N: of a longer list (merge runs have them) the end alone is
+drawn beyond, with the recall of all the rule returns, joined to the point at 2 N by a dotted line.
+Where the runs are more than the colours, the last take the colours again with a broken line; black
+is the declared rule's. A panel's axis ends with its own longest list. The numbers are printed.
+
 Run on a compute node in panda, from the repository root:
 
     python candidate/discovery/plot_trial.py --run split_trial01
@@ -81,6 +98,9 @@ Run on a compute node in panda, from the repository root:
     python candidate/discovery/plot_trial.py --progress split_trial06 split_trial07 split_trial08 split_trial09
     python candidate/discovery/plot_trial.py --progress merge_trial13 merge_trial14 merge_trial15 merge_trial16 merge_trial17 merge_trial18 merge_trial19
     python candidate/discovery/plot_trial.py --progress merge_trial15 merge_trial16 merge_trial20 merge_trial21 merge_trial22 merge_trial23 merge_trial24 merge_trial25 --out candidate/discovery/figures/merge_search_progress_nodes_80.png
+    python candidate/discovery/plot_trial.py --cost
+    python candidate/discovery/plot_trial.py --shares split_trial06 split_trial07 split_trial08 split_trial09 split_trial10 split_trial11 split_trial12 split_trial13
+    python candidate/discovery/plot_trial.py --shares merge_trial13 merge_trial14 merge_trial15 merge_trial16 merge_trial17 merge_trial18 merge_trial19 merge_trial20 merge_trial21 merge_trial22 merge_trial23 merge_trial24 merge_trial25
 
 From other code: ``run, summary, table = load_run(name)``, then either of the first two functions;
 ``progress_figure(names, tested)`` takes the runs' names.
@@ -127,6 +147,7 @@ INK, QUIET, DECLARED = "#191919", "#666666", "#b4b4b4"
 RUN_COLOURS = ("#0072B2", "#D55E00", "#009E73", "#E69F00", "#CC79A7", "#56B4E9", "#882255", "#44AA99", "#999933",
                "#332288", "#000000")
 ENGINE_DASHES = {"AIDE": (0, (3.6, 1.4))}                # the line of an engine's runs; solid for an engine not named here
+COST = re.compile(r"Total Combined Cost\W*\$([\d,]*\d(?:\.\d+)?)")       # a total in ShinkaEvolve's log (cost_of)
 BAND = 0.07                 # how dark the band is behind the runs searched with another score than a figure's
 # How the figure of the searches is set, the way a paper's figures are: small type and thin axes with
 # their ticks outside. The face is DejaVu Sans, that of the repository's other figures (the user, 2026-12-01).
@@ -830,6 +851,149 @@ def progress_figure(names, tested=(), out=None):
         return saved(figure, kind, "_search_progress" + ("" if at_n else "_priced" if score[0] == "price" else "_nodes"), out, dpi=300)
 
 
+def cost_of(run):
+    """What a search's requests cost in USD by its engine's accounting; None where the run's records hold no cost.
+    ShinkaEvolve prints a total after every program, and the last one is the run's (``evolution_run.log``)."""
+    log = run / "shinka" / "results" / "evolution_run.log"
+    found = COST.findall(log.read_text(errors="replace")) if log.exists() else []
+    return float(found[-1].replace(",", "")) if found else None
+
+
+def cost_figure(out=None):
+    """What the searches cost by their length (``figures_summary/search_cost.png``): a panel for each kind, a dot
+    for every run kept under ``results/runs`` whose records hold a cost, at the rounds of its search (the programs
+    it wrote, ``done.json``) and at ``cost_of`` it. A run without a recorded cost is left out and named in the
+    printed table."""
+    runs = sorted(folder for folder in (evaluator.RESULTS / "runs").glob("*_trial[0-9][0-9]") if (folder / "done.json").exists())
+    rows, left_out = [], []
+    for run in runs:
+        done, cost = json.loads((run / "done.json").read_text()), cost_of(run)
+        if cost is None:
+            left_out.append(run.name)
+            continue
+        rows.append({"run": run.name, "kind": done["kind"], "rounds": int(done["steps"]), "cost": cost})
+    table = pd.DataFrame(rows)
+    kinds = [kind for kind in ("split", "merge") if (table["kind"] == kind).any()]
+    with plt.rc_context(PAPER):
+        figure, panels = plt.subplots(1, len(kinds), figsize=(4.4, 2.0), sharey=True, squeeze=False)
+        for letter, kind, ax in zip("ab", kinds, panels[0]):
+            mine = table[table["kind"] == kind]              # dots of one length and cost lie on each other: they darken
+            ax.plot(mine["rounds"], mine["cost"], "o", color=CHOSEN[kind][0], alpha=0.6, markersize=4.4, markeredgewidth=0, zorder=3)
+            ax.set_title(f"$\\mathbf{{{letter}}}$  {kind.capitalize()}", loc="left", fontsize=8, pad=5)
+            ax.set_xlabel("Rounds of a search")
+            lengths = sorted(mine["rounds"].unique())        # a panel's axis has the lengths of its own kind
+            ax.set_xticks(lengths)
+            ax.set_xlim(lengths[0] - 15, lengths[-1] + 15)
+            ax.grid(axis="y", which="major", color=INK, alpha=0.10, linewidth=0.4)
+            ax.set_axisbelow(True)
+        panels[0][0].set_ylim(0, 20 * math.ceil((table["cost"].max() + 2) / 20))
+        panels[0][0].yaxis.set_major_locator(MultipleLocator(20))
+        panels[0][0].set_ylabel("Cost (USD)")
+        figure.subplots_adjust(left=0.115, right=0.98, bottom=0.205, top=0.88, wspace=0.09)
+        print(table.to_string(index=False))
+        if left_out:
+            print("left out, no cost in the run's records: " + ", ".join(left_out))
+        return saved(figure, "", "", out or HERE / "figures_summary" / "search_cost.png", dpi=300)
+
+
+def shares_figure(names, out=None):
+    """The chosen rules of runs of one kind by the candidates kept (``figures_summary/<kind>_recall_by_share.png``):
+    the recall of each rule with 0.1 N, 0.2 N, ... of its list kept, in the list's own order, a panel for the
+    brains that choose (the mean of their recalls) and one for the test brain; a line a run and the declared rule
+    over them. A run's last point is where its list has ended on every brain of the panel (the longest of their
+    lists, in N), with all it returns; the declared rule's is N. A dotted line marks the highest recall of a panel.
+    Read from each run's ``budget_curve.csv`` (``choose_and_test.py``), which ends at 2 N: of a longer list the end
+    alone is known beyond (the summary's recall of all the rule returns), and a dotted line joins it to the point
+    at 2 N. Where a brain's list has ended, the brain stays at what the list reaches. A run has its colour of the
+    figure of the searches where the colours suffice: black is the declared rule's here, and the runs past the
+    last colour take the colours again with a broken line. Prints the numbers."""
+    folders = {name: evaluator.RESULTS / "runs" / name for name in names}
+    summaries = {name: json.loads((folder / "summary.json").read_text()) for name, folder in folders.items()}
+    kinds = {summary["kind"] for summary in summaries.values()}
+    if len(kinds) != 1:
+        sys.exit("the runs are not of one kind")
+    kind = kinds.pop()
+    grid = np.round(np.arange(1, 21) / 10, 2)            # the stored curves end at 2 N
+    curves = {}
+    for name, folder in folders.items():
+        curve = pd.read_csv(folder / "budget_curve.csv")
+        curve["share"] = curve["share"].round(2)
+        curves[name] = curve[curve["share"].isin(grid)]
+    # a run's colour: its place among the runs of the kind searched with its score, as in the figure of the searches
+    colours = [colour for colour in RUN_COLOURS if colour != "#000000"]
+    how = searched_with(folders[names[0]])[0]
+    known = sorted(path.name for path in (evaluator.RESULTS / "runs").iterdir() if path.is_dir() and path.name.startswith(f"{kind}_"))
+    order = [name for name in known if searched_with(evaluator.RESULTS / "runs" / name)[0] == how]
+    if not all(name in order for name in names) or len(order) > 2 * len(colours):
+        order = sorted(names)                            # runs of several scores, or too many of one: the figure's own order
+    if len(order) > 2 * len(colours):
+        sys.exit(f"{len(names)} runs and {2 * len(colours)} kinds of line: draw fewer runs per figure")
+    groups = [group for group in ("choice", "test") if any((curve["group"] == group).any() for curve in curves.values())]
+
+    def look(name):                                      # a run's line: its colour, broken where the colours are taken a second time
+        slot = order.index(name)
+        return dict(color=colours[slot % len(colours)], linestyle="-" if slot < len(colours) else (0, (4, 1.2, 1, 1.2)))
+
+    def line(curve, group, which, end, whole=None):
+        """A line's shares of N and its recalls in percent: the grid before the list's end, then that end with all
+        the list reaches (``whole``; None: read from the curve, which is level from where every list has ended)."""
+        part = curve[(curve["group"] == group) & (curve["line"] == which)].sort_values("share")
+        if whole is None:
+            whole = part[part["share"] >= end - 1e-9].iloc[0]["recall"]
+        part = part[part["share"] < end - 1e-9]
+        return np.append(part["share"].to_numpy(), end), 100 * np.append(part["recall"].to_numpy(), whole)
+
+    rule = dict(color=INK, linewidth=1.5, linestyle=(0, (3, 1.4)), marker="s", markersize=2.6)       # the declared rule's line
+    columns = min(5, len(names) + 1)                     # of the legend: the runs and the declared rule
+    rows = math.ceil((len(names) + 1) / columns)
+    height = 2.32 + 0.165 * rows
+    with plt.rc_context(PAPER):
+        figure, panels = plt.subplots(1, len(groups), figsize=(5.2, height), sharey=True, squeeze=False)
+        for letter, group, ax in zip("ab", groups, panels[0]):
+            to_n, declared = line(curves[names[0]], group, "declared", 1.0)
+            furthest, top = 1.0, float(declared.max())      # where the longest list ends; the highest recall of the panel, of any line
+            print(f"{GROUP_PLACES[group]}, recall in percent with 0.1, 0.2, ... of N kept, to the end of each list")
+            print(f"  {'declared rule':<16}" + " ".join(f"{value:5.1f}" for value in declared))
+            for name in sorted(names):
+                budget = summaries[name].get(group, {}).get("budget")
+                if budget is None:                       # a run that was not tested has no line on the test brain
+                    continue
+                shares, values = line(curves[name], group, "chosen", budget["output"]["chosen"][1], budget["recall_of_output"]["chosen"])
+                stored = shares <= grid[-1] + 1e-9
+                ax.plot(shares[stored], values[stored], linewidth=1.0, marker="o", markersize=2.2, zorder=3, **look(name))
+                if not stored.all():                     # a list longer than the stored curves: its end alone, joined by a dotted line
+                    ax.plot(shares[-2:], values[-2:], color=look(name)["color"], linewidth=0.8, linestyle=(0, (1, 1.4)), zorder=3)
+                    ax.plot(shares[-1:], values[-1:], "o", color=look(name)["color"], markersize=2.2, zorder=3)
+                print(f"  {name:<16}" + " ".join(f"{value:5.1f}" for value in values) + f"  (the last with all its {shares[-1]:.2f} N"
+                      + (")" if stored.all() else f"; nothing is stored between {grid[-1]:g} N and it)"))
+                furthest, top = max(furthest, float(shares[-1])), max(top, float(values.max()))
+            ax.plot(to_n, declared, zorder=6, **rule)       # drawn last, over the runs: several of them follow it for most of N
+            ax.axhline(top, color=QUIET, linewidth=0.7, linestyle=(0, (1, 1.6)), zorder=1)
+            ax.annotate(f"highest: {top:.1f}%", (0.03, top), xycoords=("axes fraction", "data"), xytext=(0, 2.5),
+                        textcoords="offset points", ha="left", va="bottom", fontsize=6.4, color=QUIET,
+                        bbox=dict(facecolor="white", edgecolor="none", pad=0.5))
+            print(f"  highest: {top:.1f}")
+            brains = evaluator.GROUPS[group]
+            ax.set_title(f"$\\mathbf{{{letter}}}$  {GROUP_SHORT[group]}" + (f" (mean of {len(brains)})" if len(brains) > 1 else ""),
+                         loc="left", fontsize=8, pad=5)
+            ax.set_xlabel("Candidates kept (share of $N$)")
+            ax.set_xlim(0.05 - 0.02 * furthest, 1.03 * furthest)          # a panel's axis ends with its own longest list
+            ax.xaxis.set_major_locator(MultipleLocator(0.5 if furthest <= 2.5 else 1.0))
+            ax.xaxis.set_minor_locator(MultipleLocator(0.1 if furthest <= 2.5 else 0.5))
+            ax.yaxis.set_major_locator(UpTo100(20))
+            ax.grid(axis="y", which="major", color=INK, alpha=0.10, linewidth=0.4)
+            ax.set_axisbelow(True)
+        panels[0][0].set_ylim(top=104)                      # room over the line of the highest recall for its words
+        panels[0][0].set_ylabel("Recall (%)")
+        handles = [Line2D([], [], linewidth=1.0, marker="o", markersize=2.2, label=f"trial {re.search(r'[0-9]+$', name).group()}",
+                          **look(name)) for name in sorted(names)]
+        handles.append(Line2D([], [], label="declared rule", **rule))
+        figure.legend(handles=along_rows(handles, columns), loc="upper center", bbox_to_anchor=(0.5, 1 - 0.04 / height), ncol=columns,
+                      **LEGEND_SET)
+        figure.subplots_adjust(left=0.10, right=0.985, bottom=0.437 / height, top=1 - (0.165 * rows + 0.255) / height, wspace=0.08)
+        return saved(figure, "", "", out or HERE / "figures_summary" / f"{kind}_recall_by_share.png", dpi=300)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--run", help="a run's folder under results/runs: its two figures")
@@ -837,11 +1001,20 @@ def main():
     parser.add_argument("--tested", nargs="+", metavar="RUN", default=[], help="with --progress: more runs of the kind for the panels "
                         "of the brains outside the search alone (their chosen rules there), whatever score they were searched with")
     parser.add_argument("--out", help="with --progress: the figure's file, where the runs of a score have more than one figure")
+    parser.add_argument("--cost", action="store_true", help="figures_summary/search_cost.png: what the searches of each kind cost "
+                        "by their rounds, the runs whose records hold a cost")
+    parser.add_argument("--shares", nargs="+", metavar="RUN", help="runs of one kind: figures_summary/<kind>_recall_by_share.png, the "
+                        "recall of their chosen rules with 0.1 N, 0.2 N, ... of the list kept, to the list's end, on the brains that choose "
+                        "and on the test brain")
     options = parser.parse_args()
-    if not options.run and not options.progress:
-        parser.error("give --run or --progress")
+    if not options.run and not options.progress and not options.cost and not options.shares:
+        parser.error("give --run, --progress, --cost or --shares")
     if (options.tested or options.out) and not options.progress:
         parser.error("--tested and --out go with --progress")
+    if options.cost:
+        print(cost_figure().relative_to(evaluator.REPO))
+    if options.shares:
+        print(shares_figure(options.shares).relative_to(evaluator.REPO))
     if options.progress:
         drawn = progress_figure(options.progress, options.tested, options.out)
         print(drawn.relative_to(evaluator.REPO) if drawn.is_relative_to(evaluator.REPO) else drawn)
