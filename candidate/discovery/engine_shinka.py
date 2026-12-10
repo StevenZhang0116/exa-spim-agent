@@ -63,8 +63,12 @@ MIGRATION_EVERY = 10
 MIGRATION_RATE = 0.1
 PROGRAMS_AT_A_TIME = 1      # proposals and evaluations in turn; a proposal is shown programs of its own island
 # Reasoning and reply share the limit, and the engine does not recognise a reply cut at it: the patch
-# only fails to apply and is asked for again. The programs of split_trial01 took at most 7,134 tokens.
-MAX_TOKENS = 32000
+# only fails to apply and is asked for again. 32,000 until 2026-12-09, raised for searches of 200 programs:
+# in the five merge searches of 80 programs with the findings 14 of 400 replies took 28,000 tokens or more
+# (the largest 31,717), nine of the ten largest a rewrite of a whole program of 28,000 to 45,000 characters,
+# and the programs grow with a search (the longest of a search's last sixteen has 31,000 to 62,000 characters).
+# The engine's client waits 1,200 s for a reply (SHINKA_LLM_TIMEOUT); the reply of 31,717 tokens took 300 s.
+MAX_TOKENS = 64000
 EFFORT = "high"             # reasoning effort of the model that writes; the engine's own default would be low
 META_EVERY = 10             # the engine summarises what it has learnt every so many programs, with the same model
 # No embedding model: the engine's default is one of another provider, to which every program would be sent. The
@@ -72,7 +76,10 @@ META_EVERY = 10             # the engine summarises what it has learnt every so 
 # judges (novelty_llm_models), which neither the engine's defaults nor its presets name: the search is the same.
 EMBEDDING_MODEL = None
 EVALUATION_LIMIT_S = evaluator.SEARCH_TIMEOUT_S + 600    # per program, as for the other engine; a brain alone has SEARCH_TIMEOUT_S
-COST_LIMIT_USD = 60.0       # the engine starts no proposal beyond this (40 programs cost 13 USD, 100 programs 37 and 41)
+# The engine starts no proposal beyond this. 60 until 2026-12-09, for searches of up to 100 programs (35 to 50 USD);
+# raised for searches of 200 programs: the five merge searches of 80 programs with the findings cost 41 to 49 USD,
+# 0.38 to 0.67 USD a program after program 48, which makes 200 programs about 90 to 135 USD.
+COST_LIMIT_USD = 180.0
 
 
 def task_tokens(kind):

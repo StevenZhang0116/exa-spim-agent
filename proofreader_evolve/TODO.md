@@ -719,6 +719,10 @@ the findings and three with them: of the eight of that length the five with the 
 higher on the brains that choose in every run (0.80 to 0.86 for 0.78) and no higher on 794495
 (0.8355 to 0.8780 for 0.8393 to 0.8850), where their rules reach 87.8% to 92.7% of the sites
 for 86.6% to 91.5%, with lists of 1.5 to 2.2 times the declared rule's length for 1.1 to 1.2.
+Three trials of 200 programs with the findings followed on 2026-12-09 and 12-10: their rules
+reach 92.7% to 93.9% of the sites of 794495 with lists of 2.1 to 2.4 times that length and
+score 0.8666 to 0.8856 there, each with an interval against the declared rule that includes
+zero.
 Since 2026-12-08 a split rule is scored the same way, less 0.02 for every pair per 100 nodes of
 a brain, and four split trials of 40 programs followed that day, two with the findings of a
 split exploration and two without: their rules reach 95.6% to 96.5% of the capsule's splits of

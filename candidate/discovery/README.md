@@ -9,7 +9,7 @@ program that reads a brain's fragment graph and returns candidates; an off-the-s
 by a language model writes and improves such programs, and an evaluator of ours scores them by the
 capsule. Two engines can be chosen (section "Engines"): [AIDE](https://github.com/WecoAI/aideml), a
 tree search over programs, and [ShinkaEvolve](https://github.com/SakanaAI/ShinkaEvolve), an
-evolving archive of programs. The code serves both kinds; twenty-six trials are kept. Thirteen are
+evolving archive of programs. The code serves both kinds; twenty-nine trials are kept. Thirteen are
 for split: `split_trial01` with AIDE, `split_trial02` with ShinkaEvolve, `split_trial03` with AIDE
 again, after the evaluator's report had been extended, `split_trial04` and `split_trial05`
 with ShinkaEvolve, that report and 100 programs each, the first two runs of one setting (results
@@ -21,17 +21,20 @@ text and two without (their section, after those of the merge trials), and `spli
 several split rules return, made one rule without a search, in the section after that). The split score reads a
 candidate as a pair of segments; where the two nodes of the candidates lie, what the labels of
 the evolution runs say of them and what joining them does was measured for the first five chosen
-rules, on the search brains (the section before the last). Thirteen are for merge, all with ShinkaEvolve and
+rules, on the search brains (the section before the last). Sixteen are for merge, all with ShinkaEvolve and
 searched by the present merge score, all a rule returns at a price for a share of a brain's
 nodes, one value for all brains ("The task"), with 40 programs but for the 80 of
-`merge_trial15`, `merge_trial16` and `merge_trial20` to `merge_trial25`, each chosen and tested
+`merge_trial15`, `merge_trial16` and `merge_trial20` to `merge_trial25` and the 200 of
+`merge_trial26` to `merge_trial28`, each chosen and tested
 by itself: `merge_trial13` to `merge_trial16` (2026-12-06 and 12-07, identical settings but for
 80 programs in the last two), whose task text also holds the findings of an exploration of the
 search brains (their section), `merge_trial17` to `merge_trial19` (2026-12-07, the settings of
 `merge_trial13` without the findings), `merge_trial20` to `merge_trial22` (2026-12-07 and 12-08,
-the same with 80 programs) and `merge_trial23` to `merge_trial25` (2026-12-08, 80 programs with
+the same with 80 programs), `merge_trial23` to `merge_trial25` (2026-12-08, 80 programs with
 the findings, the settings of `merge_trial15`; their sections, the last of which sets the eight
-searches of 80 programs side by side). Eleven earlier merge trials, `merge_trial02` to
+searches of 80 programs side by side) and `merge_trial26` to `merge_trial28` (2026-12-09 and
+12-10, 200 programs with the findings, of which `merge_trial27` wrote 180 before the engine's
+cost limit ended its search; their section). Eleven earlier merge trials, `merge_trial02` to
 `merge_trial12` (2026-12-01 to 12-05), searched by three scores no longer in use, were deleted
 on 2026-12-08 at the user's word with all they wrote; a brief record of them stands before the
 sections of the merge trials ("Earlier merge trials, deleted").
@@ -39,9 +42,9 @@ sections of the merge trials ("Earlier merge trials, deleted").
 ![The search on four brains (754610, 754612, 754613, 802449), with the optional exploration before it whose findings the engine's model may use or not, the choice on four others (789202, 794491, 794493, 841260) and the test on 794495, with the two scores](../figures/search_workflow.png)
 
 The dashed part of the picture is optional; `merge_trial13` to `merge_trial16`,
-`merge_trial23` to `merge_trial25`, `split_trial06`, `split_trial07`, `split_trial10` and
+`merge_trial23` to `merge_trial28`, `split_trial06`, `split_trial07`, `split_trial10` and
 `split_trial11` are the kept trials that used it ("An exploration before a search", and their
-four sections).
+five sections).
 
 Decisions of the user (2026-11-28 and 2026-11-29): the search and its evaluation use the caches
 only and the capsule as the standard, as in `candidate/`; what a discovered pool would mean for
@@ -133,7 +136,11 @@ On 2026-12-09, at the user's word: four more split searches, of 100 programs, tw
 findings and two without, each run separately with the complete workflow and the figures
 (`split_trial10` to `split_trial13`, their section); the found split rules made one rule by the
 pairs at least m of them return, with a large and a small m ("The pairs several split rules
-return"); and three times the time a brain has outside a search ("Several solutions at a time").
+return"); and three times the time a brain has outside a search ("Several solutions at a time");
+and three merge searches of 200 programs with the findings, each run separately with the
+complete workflow and the figures (`merge_trial26` to `merge_trial28`, ended on 2026-12-10;
+their section), the engine's cost limit and the limit of a reply raised for them before they
+started ("Engines").
 
 ## The task
 
@@ -242,7 +249,7 @@ the score of the exploration's day ("The same for split").
 The merge side is untouched: the declared merge rule's report by the evaluator is, line for
 line, the one kept from the code before, the merge task texts of both engines
 have their SHA-256 (ShinkaEvolve `5a586b5f...` without and `610982df...` with the findings, the
-text `merge_trial13` to `merge_trial25` read), and the merge reference lines score 0.7676 and
+text `merge_trial13` to `merge_trial28` read), and the merge reference lines score 0.7676 and
 0.1236. For split: the declared rule's file through the closed processes gives 0.787432 and the
 four brains of the table; the task text in the repository is the draft the plan's wording was
 tried in on 2026-12-07, and the text both engines are given was rendered and read through
@@ -266,7 +273,7 @@ is for, the entry `per`, since 2026-12-06); the choice and the test refuse a run
 another score than the present one, and a run's summary speaks of the candidates its score
 counts: the first N for the first five split runs, all a rule returns for the merge runs and
 the eight split runs of 2026-12-08 and 12-09. Every merge
-run kept, `merge_trial13` to `merge_trial25`, was searched with the price of nodes (their four
+run kept, `merge_trial13` to `merge_trial28`, was searched with the price of nodes (their five
 sections). The eleven searched with the earlier merge scores were deleted on 2026-12-08; their
 record ("Earlier merge trials, deleted") has the six rules that were searched at 0.05 for every
 N read by the price of nodes.
@@ -351,12 +358,12 @@ returns; the declared rule returns exactly N.
 | `task_split.md`, `task_merge.md` | the task text of the search, with places for the numbers of the search brains; the parts that speak to one engine's way of working stand between `[[only <engine>]]` and `[[end]]` | yes |
 | `run_search.py` | the search: the task text, the boundary and an engine inside it (`--engine aide` or `shinka`); `--findings <file>` puts the file's text into the task text as a section before "Limits" (2026-12-04, "An exploration before a search") | yes |
 | `run_autodiscovery.py`, `explore_merge.md`, `explore_split.md` | AutoDiscovery on the four search brains inside the boundary of a search, and the description it is given of them, which stands around four sections of the merge task text or five of the split one (2026-12-04 and, for split, 2026-12-07, "An exploration before a search"; its own environment) | yes |
-| `findings_merge.md` | the section `--findings` adds to the task text of a merge search: the 36 families of nodes the exploration `merge_explore01` tested, in the order of its experiments, each setting with our own measurement of it on the search brains and no verdict (2026-12-05; the user agreed to its text that day; `merge_trial13` to `merge_trial16` and `merge_trial23` to `merge_trial25` read it, as did the deleted `merge_trial11` and `merge_trial12`) | yes |
+| `findings_merge.md` | the section `--findings` adds to the task text of a merge search: the 36 families of nodes the exploration `merge_explore01` tested, in the order of its experiments, each setting with our own measurement of it on the search brains and no verdict (2026-12-05; the user agreed to its text that day; `merge_trial13` to `merge_trial16` and `merge_trial23` to `merge_trial28` read it, as did the deleted `merge_trial11` and `merge_trial12`) | yes |
 | `findings_split.md` | the same for a split search, from the exploration `split_explore01`: 44 families of pairs (2026-12-07; the user agreed to its text that day; `split_trial06`, `07`, `10` and `11` read it) | yes |
 | `engine_aide.py`, `engine_shinka.py` | one module per engine with the same functions: its configuration, its self-test, the search, and the reading of a run's solutions for `choose_and_test.py` | yes |
 | `shinka_evaluate.py` | the evaluation ShinkaEvolve has made of a program: its source goes to `rule_evaluator`, with the code it was changed from (`original.py`), and the score, a few figures of the evaluation and the report come back in the two files the engine reads | yes |
 | `choose_and_test.py` | for a run, or several runs as one set: the solutions scored again, the choice with the declared rule taking part (the solutions of a stage several at a time, `--jobs`), the test (`--test`; `--test-member` for one further member of a set, beside the set's test); what the chosen rule and the declared rule each leave without a candidate; the recall of every line with fewer or more candidates than the declared rule's number | yes |
-| `plot_trial.py` | the figures of a run of either kind, from its `summary.json`, `budget_curve.csv` and the chosen rule's stored output (panda; no rule is run): recall and precision per brain and role in three bars, the declared rule, the chosen rule with as many candidates and the chosen rule with all it generates, each with the number of candidates it stands for; and recall by the number of candidates kept. With `--progress`, the searches of several runs of one kind and one score step by step in one figure (the recall with N kept, or all a rule returns at a price; searches scored at four lengths are not drawn since 2026-12-06), read from each engine's own record of its search, so a run needs no choice or test for it; beside the searches stand the chosen rules on the brains outside the search, in two panels for the brains that choose (the mean of their recalls) and two for the test brain, and `--tested` names more runs for those four panels alone, whatever their score; a run searched with `--findings` is named so in its legend. `load_run`, `comparison_figure`, `budget_figure`, `whole_output`, `search_record` and `progress_figure` can be called from other code. For a run searched with a merge score since 2026-12-03 the summary counts all its rule returns, the first N of the list are counted here from the stored output, and the words of the figures follow (`price_of`, and `price_for` for what the price is for; the searches at the price of nodes have a figure of their own, `figures/merge_search_progress_nodes.png`, in which the order of the colours starts again: the merge kind has more runs than there are colours, and a run of the other order that `--tested` puts into a figure has a grey star there; `--out` names another file for a second figure of one score, as for the eight searches of 80 programs). A split run of the score of 2026-12-08 is drawn the same way, its price named for every pair per 100 nodes of a brain, and the eight such searches stand in `figures/split_search_progress_nodes.png`; `--cost` draws `figures_summary/search_cost.png`, and `--shares` with runs of one kind `figures_summary/<kind>_recall_by_share.png` | yes |
+| `plot_trial.py` | the figures of a run of either kind, from its `summary.json`, `budget_curve.csv` and the chosen rule's stored output (panda; no rule is run): recall and precision per brain and role in three bars, the declared rule, the chosen rule with as many candidates and the chosen rule with all it generates, each with the number of candidates it stands for; and recall by the number of candidates kept. With `--progress`, the searches of several runs of one kind and one score step by step in one figure (the recall with N kept, or all a rule returns at a price; searches scored at four lengths are not drawn since 2026-12-06), read from each engine's own record of its search, so a run needs no choice or test for it; beside the searches stand the chosen rules on the brains outside the search, in two panels for the brains that choose (the mean of their recalls) and two for the test brain, and `--tested` names more runs for those four panels alone, whatever their score; a run searched with `--findings` is named so in its legend. `load_run`, `comparison_figure`, `budget_figure`, `whole_output`, `search_record` and `progress_figure` can be called from other code. For a run searched with a merge score since 2026-12-03 the summary counts all its rule returns, the first N of the list are counted here from the stored output, and the words of the figures follow (`price_of`, and `price_for` for what the price is for; the searches at the price of nodes have a figure of their own, `figures/merge_search_progress_nodes.png`, in which the order of the colours starts again: the merge kind has more runs than there are colours, and a run of the other order that `--tested` puts into a figure has a grey star there; `--out` names another file for a further figure of one score, as for the eight searches of 80 programs and the three of 200). A split run of the score of 2026-12-08 is drawn the same way, its price named for every pair per 100 nodes of a brain, and the eight such searches stand in `figures/split_search_progress_nodes.png`; `--cost` draws `figures_summary/search_cost.png`, and `--shares` with runs of one kind `figures_summary/<kind>_recall_by_share.png` | yes |
 | `compare_runs.py` | two runs side by side, counted from the stored outputs of their chosen rules (panda; no rule is run): recall per brain and group with an interval of the difference between the runs, what each rule never generates and what it places after the cut, and what the two kept lists share; prints Markdown. Not made yet for a run searched by all a rule returns (merge since 2026-12-03, split since 2026-12-08; it says so and stops) | yes |
 | `combine_runs.py` | several runs of one kind made one rule: the candidates at least m of their chosen rules return (a pair of segments for split, a node for merge), counted for every m from the rules' stored candidates on the search brains (the engines' environment; no rule is run), with m the one that scores highest there or the one `--least` gives (a smaller m returns more and reaches more); every run of the kind that found a rule by the present score takes part, or those of `--trials`. A combination that scores above each of its rules, or whose m was given, is written as a rule file with its table (`results/combined/`); `--verify` runs that file on the search brains, `--choice` counts the combination on the brains that choose, once, and logs it, `--test` does the same on the test brain after it, and `--plot` draws `figures_combined/<kind>_<trial numbers>.png` from those counts, a row for every m counted ("The pairs several split rules return") | yes |
 | `position_audit.py` | where the two nodes of a split candidate lie, for the declared rule and the chosen rules, from their stored candidates on the search brains (panda; no rule is run) | yes |
@@ -365,12 +372,12 @@ returns; the declared rule returns exactly N.
 | `rule_parts.py` | a found merge rule taken apart, on the four search brains (`--run <run>`; it does not find the parts, it reads them from the run's file of `rule_parts_runs/`): `--measure` runs the rule once more with a copy of its `propose()` that returns the nodes of every part and scores the list after each part; `--plot` draws the figure of the parts and, one place per part, the image, the skeleton and the ground truth (panda; the cache of each brain a place is drawn on, the image from S3) | yes |
 | `rule_parts_runs/<run>.py` | the parts of one rule, written by hand from its `propose()` and bound to that text by its SHA-256: their names and words, the copy of `propose()` that keeps the nodes of every part, the lists after each part, and the layout of the figures. Two rules have one: those of `merge_trial16` and `merge_trial23` | yes |
 | `prepare_test_brain.sh` | the test brain through steps 1 to 4 of `candidate/`, written under this folder | yes |
-| `figures/<run>.png`, `figures/<run>_budget.png`, `figures/split_search_progress.png`, `figures/split_search_progress_nodes.png`, `figures/merge_search_progress_nodes.png`, `figures/merge_search_progress_nodes_80.png` | the figures of `plot_trial.py`, shown in the results; the last four, the searches of a kind step by step, are set as a paper's figure, each with the chosen rules on the brains that choose and on the test brain: the five split searches with N kept; the eight split searches by the present score (`split_trial06` to `split_trial13`); the merge searches `merge_trial13` to `merge_trial19` (drawn again on 2026-12-08 without the stars of the deleted runs); and the eight merge searches of 80 programs (`merge_trial15`, `16` and `20` to `25`) | yes |
+| `figures/<run>.png`, `figures/<run>_budget.png`, `figures/split_search_progress.png`, `figures/split_search_progress_nodes.png`, `figures/merge_search_progress_nodes.png`, `figures/merge_search_progress_nodes_80.png`, `figures/merge_search_progress_nodes_200.png` | the figures of `plot_trial.py`, shown in the results; the last five, the searches of a kind step by step, are set as a paper's figure, each with the chosen rules on the brains that choose and on the test brain: the five split searches with N kept; the eight split searches by the present score (`split_trial06` to `split_trial13`); the merge searches `merge_trial13` to `merge_trial19` (drawn again on 2026-12-08 without the stars of the deleted runs); the eight merge searches of 80 programs (`merge_trial15`, `16` and `20` to `25`); and the three of 200 programs (`merge_trial26` to `merge_trial28`) | yes |
 | `policy_illustration/<run>_parts.png`, `policy_illustration/<run>_parts_removed.png`, `policy_illustration/<run>_parts_added.png` | the figures of `rule_parts.py`, in the folder of the figures that show what a found rule does (since 2026-12-08, at the user's word; the figures of the trials stay in `figures/`): what each part of a rule does to the list, and one place per part, for `merge_trial16` and `merge_trial23` ("The rule of `merge_trial16`, part by part" and the subsection of that name for `merge_trial23`) | yes |
 | `figures_combined/<kind>_<trial numbers>.png` | the combinations of `combine_runs.py` outside the search (`--plot`, from their stored counts and the declared rule's N in the brains' packs; no graph is read and nothing is counted): the declared rule, each run's rule and every combination of those runs that has both counts (a row for each m, with where the m is from: chosen on the search brains, or given by hand) on the brains that choose and on the test brain, by recall, by the number of candidates returned (a row's brains together) and by the score; `split_06_07_08_09_10_11_13.png` is shown in "The pairs several split rules return" | yes |
-| `figures_summary/search_cost.png` | what the searches cost by their rounds, a panel for split and one for merge (`plot_trial.py --cost`, from the runs' records; no brain read): a dot a run, at the programs its search wrote and at what its requests cost in USD by the engine's accounting (the last total of ShinkaEvolve's `evolution_run.log`); runs of one length share a place on the axis. The twenty-four ShinkaEvolve runs kept are drawn; the two AIDE runs, `split_trial01` and `split_trial03`, record no cost and are left out | yes |
+| `figures_summary/search_cost.png` | what the searches cost by their rounds, a panel for split and one for merge (`plot_trial.py --cost`, from the runs' records; no brain read): a dot a run, at the programs its search wrote and at what its requests cost in USD by the engine's accounting (the last total of ShinkaEvolve's `evolution_run.log`); runs of one length share a place on the axis, and two lengths too near for both labels under their ticks have them to either side (the 180 programs of `merge_trial27`, which its cost limit ended, and 200). The twenty-seven ShinkaEvolve runs kept are drawn; the two AIDE runs, `split_trial01` and `split_trial03`, record no cost and are left out | yes |
 | `figures_summary/split_recall_by_share.png` | the chosen rules of `split_trial06` to `split_trial13` with 0.1 N, 0.2 N, ... of their lists kept, each list in its own order and each line to where its list has ended (`plot_trial.py --shares` and those runs, from the runs' `budget_curve.csv`; no rule run): the mean recall of the brains that choose and the recall on the test brain, a line a run in its colour of `figures/split_search_progress_nodes.png`, the declared rule black and dashed, drawn over them, to N, and a dotted line at the highest recall of the panel, of any run at any length. These searches were scored by all a rule returns, not by the order of its list | yes |
-| `figures_summary/merge_recall_by_share.png` | the same for the thirteen merge runs `merge_trial13` to `merge_trial25` (`--shares` and those runs). The stored curves end at 2 N: of a longer list the end alone is drawn beyond, with the recall of all the rule returns, joined to the point at 2 N by a dotted line. The runs are more than the colours: `merge_trial23` to `merge_trial25` take the first three again with a broken line | yes |
+| `figures_summary/merge_recall_by_share.png` | the same for the sixteen merge runs `merge_trial13` to `merge_trial28` (`--shares` and those runs). The stored curves end at 2 N: of a longer list the end alone is drawn beyond, with the recall of all the rule returns, joined to the point at 2 N by a dotted line. The runs are more than the colours: `merge_trial23` to `merge_trial28` take the first six again with a broken line | yes |
 | `../figures/search_workflow.png` | the workflow of this folder as a picture: the search, the optional exploration before it (dashed, added 2026-12-05), the choice, the test and the two scores (2026-12-03; the merge score's line as it is since 2026-12-06 and the split score's since 2026-12-08; under each stage's name the brains it uses, since 2026-12-07; drawn by hand as an SVG that is not kept in the repository) | yes |
 | `../figures/combine_runs.png` | what `combine_runs.py` does, as a picture in the same style (2026-12-08, the test brain's count added 2026-12-09; drawn for four searches and the m of the score, no result in it): the rules of K searches, the count on the search brains of how many rules return each candidate, the candidates at least m rules return as one rule file, and the one count on the brains that choose and on the test brain; shown in "The pairs several split rules return" (drawn by hand as an SVG that is not kept in the repository) | yes |
 | `results/visible/<brain>/`, `results/hidden/<brain>/` | `graph/*.npy` and `truth/` (the capsule's merge sites and splits, the nodes that reach each merge site, the evaluated segments, the declared candidates, `meta.json`) | no (`results/` is ignored) |
@@ -416,7 +423,7 @@ are the same for every engine; `run_search.py --engine` chooses who writes the r
 | Where it starts | from the task text, which holds the declared rule as an example | from the declared rule, which is the first program of the archive (step 0 of the run) |
 | Who calls the evaluator | the solution itself, as its last line; a second request to the model reads the score from the output | the engine, once per program (`shinka_evaluate.py`); the score is the evaluator's number |
 | Requests to the model | two per step (write, read the output) | one per step, more when a patch does not apply (up to nine); a summary takes one request per program since the last summary and two more |
-| How the model is called | the writing requests without a reasoning setting (the model's default) and with at most 20,000 tokens a reply; the request that reads an output with effort `low` and at most 8,000 tokens | proposals and summaries with adaptive thinking, effort `high` and at most 32,000 tokens a reply |
+| How the model is called | the writing requests without a reasoning setting (the model's default) and with at most 20,000 tokens a reply; the request that reads an output with effort `low` and at most 8,000 tokens | proposals and summaries with adaptive thinking, effort `high` and at most 64,000 tokens a reply (32,000 until 2026-12-09) |
 
 The engines do not call the model alike (last row), and what that is worth in score has not been
 measured.
@@ -426,11 +433,20 @@ user, 2026-11-29: the engine's default is two islands that exchange nothing, its
 occasional migration as part of the method, and the run is to stand for the method as described;
 the values are those of the engine's "small" preset, a rate of 0.1 every ten programs, which moves
 one program of an island while it holds fewer than twenty); one program at a time, proposals and
-evaluations taking turns; reasoning effort `high` and at most 32,000 tokens a reply;
+evaluations taking turns; reasoning effort `high` and at most 64,000 tokens a reply (32,000
+until 2026-12-09; reasoning and reply share the limit, and a reply cut at it is a patch that does
+not apply and is asked for again);
 the summaries every ten programs; no embedding model, so that no program is sent to a second
-provider; 25 minutes per evaluation; and a cost limit of 60 USD after which the engine proposes
-nothing more (30 USD for `split_trial02`; raised on 2026-11-30 at the user's word for a run of
-100 programs). Two things in that module reach into the engine and are tied to its version 0.0.8:
+provider; 25 minutes per evaluation; and a cost limit of 180 USD after which the engine proposes
+nothing more (30 USD for `split_trial02`; 60 USD from 2026-11-30, raised at the user's word for a
+run of 100 programs, and for every run reported below before `merge_trial26`; the cost limit and
+the reply's limit were
+raised on 2026-12-09 at the user's word for searches of 200 programs: in the five merge searches
+of 80 programs with the findings 14 of 400 replies took 28,000 tokens or more, the largest 31,717,
+and such a search cost 41 to 49 USD. In the three searches made with them, `merge_trial26` to
+`merge_trial28`, 54 of 580 replies took more than 32,000 tokens, 48 of them in `merge_trial27`
+and the largest 54,618, and `merge_trial27` reached the cost limit after 180 programs; their
+section). Two things in that module reach into the engine and are tied to its version 0.0.8:
 the engine starts an evaluation as a new Python, which the boundary forbids, so its launcher is
 replaced by one that forks the search process and calls `shinka_evaluate.main` in the child; and
 the engine is given the score in percent, because it shows scores with two decimals.
@@ -442,7 +458,7 @@ and by the engine's display alone, so a search is the same without them. Of the 
 one model, 20 programs, as many rewrites as patches, migration; `medium`, the default: four models
 of two providers chosen by a bandit, 50 programs, no migration; `large`: five models, 300
 programs, five islands, migration) our runs have the default's mix of changes, its archive and its
-two islands with the migration of `small`, one model in place of several, 40, 80 or 100 programs, and
+two islands with the migration of `small`, one model in place of several, 40, 80, 100 or 200 programs, and
 the summaries, for which among the presets only `large` names a model.
 
 What was checked before the engine's first search (2026-11-29): its self-test passes inside the
@@ -504,6 +520,12 @@ followed there by its choice and its test (section "Results: `merge_trial17` to
 01:19 on 2026-12-08 to 06:52, 06:21 and 06:20) ran the same way (their two sections): three
 runs of each of two settings, which with `merge_trial15` and `merge_trial16` are the eight
 searches of 80 programs by this score.
+
+`merge_trial26` to `merge_trial28` (the settings of `merge_trial23`, with `--findings`, 200
+programs and the two limits of 2026-12-09) started at 18:12 on 2026-12-09 and ended at 10:27,
+11:03 (after 180 programs, at the cost limit) and 04:28 the next day, each as a batch job on a
+node of its own with 20 cores and 200 GB, followed there by its choice, five solutions at a
+time, and its test (their section): three runs of one setting.
 
 `split_trial06` to `split_trial09` (split, 40 programs each, the settings above and the split
 score of 2026-12-08, the first two with `--findings`; 11:59 and 12:00 on 2026-12-08 to 14:47,
@@ -841,13 +863,13 @@ change of the report came with a new score); `merge_trial13` to `merge_trial16` 
 findings of an exploration in their task text with the score and report of 2026-12-06, whose
 price is for a share of the nodes,
 `merge_trial17` to `merge_trial22` that score and report without the findings, and
-`merge_trial23` to `merge_trial25` with them again. Two
+`merge_trial23` to `merge_trial28` with them again. Two
 split runs of one setting differ by 0.2 to 0.5 points (two of 2026-12-09 by 1.5 to 2.1), and of the merge runs of 2026-12-06 the
-two with 40 programs by 0.2 to 1 and the two with 80 by 2 to 4, and the three of 2026-12-07 by
-0.5 to 2 (the deleted merge runs of one setting by up to 11), so what a change of the
-report is worth will not show in one run.
+two with 40 programs by 0.2 to 1 and the two with 80 by 2 to 4, the three of 2026-12-07 by
+0.5 to 2 and the three of 200 programs by 2 to 6 (the deleted merge runs of one setting by up
+to 11), so what a change of the report is worth will not show in one run.
 
-## An exploration before a search (2026-12-04 and 12-05; explored, audited, and read by eleven searches)
+## An exploration before a search (2026-12-04 and 12-05; explored, audited, and read by sixteen searches)
 
 The model that writes rules never looks at the data: it reads the task text and the numbers of
 the report. AutoDiscovery (allenai/asta-autodiscovery, v2.0.1, read on 2026-12-04) works the
@@ -892,7 +914,8 @@ with the settings of the first two of these and without the file followed on 202
 three of 80 programs without it and three with it, `merge_trial20` to `merge_trial25` (the
 section of the last three sets the eight searches of 80 programs side by side: with the file a
 rule is higher on the search brains and on the brains that choose in every run, and no higher
-on the test brain).
+on the test brain), and on 2026-12-09 three of 200 programs with it, `merge_trial26` to
+`merge_trial28` (their section).
 
 * **The exploration** (`merge_explore01`, a batch job of 4 cores on n242) took 130 minutes and
   461 requests (4,134,658 input and 968,463 output tokens, 35.91 USD at 4 and 20 USD a million;
@@ -1131,21 +1154,22 @@ either engine, and step 5 in panda: reading a run's record does not need the eng
 `--steps` is the number of solutions the engine writes: AIDE's 40 steps are 40 solutions,
 ShinkaEvolve's are the declared rule (step 0) and 40 programs after it (`--steps 100` for
 `split_trial04` and `split_trial05`, `--steps 80` for `merge_trial15`, `merge_trial16` and
-`merge_trial20` to `merge_trial25`). The
+`merge_trial20` to `merge_trial25`, `--steps 200` for `merge_trial26` to `merge_trial28`). The
 self-test makes no
 search: it checks the boundary from the inside and the declared rule's score, and for ShinkaEvolve
 it passes the declared rule alone through the engine; only with `--api` does it send a request to
 the model (two short ones for AIDE, one for ShinkaEvolve).
 
-For merge the same commands with `--kind merge` (the next merge run is `merge_trial26`); what
+For merge the same commands with `--kind merge` (the next merge run is `merge_trial29`); what
 differs is the score ("The task"). For a run searched by all a rule returns, step 5
 draws the figures of any other run with the words that hold for it (the bars
 of all a rule returns are the summary's, those of the first N of its list are counted from the
 stored output, and its search stands with the others of its score: the seven runs
 `merge_trial13` to `merge_trial19` in `figures/merge_search_progress_nodes.png`, drawn with
-`--progress` and those runs, and the eight of 80 programs in
+`--progress` and those runs, the eight of 80 programs in
 `figures/merge_search_progress_nodes_80.png`,
-drawn with `--progress`, those eight runs and `--out`; the eight split runs `split_trial06` to
+drawn with `--progress`, those eight runs and `--out`, and the three of 200 programs in
+`figures/merge_search_progress_nodes_200.png`, drawn the same way; the eight split runs `split_trial06` to
 `split_trial13` in `figures/split_search_progress_nodes.png`, drawn with `--progress` and those
 runs), and step 6 is not made yet:
 `compare_runs.py` says
@@ -1161,7 +1185,9 @@ user, 2026-12-08) a chain's job asks 20 cores and 200 GB and its choice keeps th
 84 and 137 minutes for `split_trial07`, `06`, `09` and `08`, and five at a time 21 minutes for
 `split_trial03` ("Several solutions at a time" below). The search uses 4 of the cores.
 `split_trial10` to `split_trial13` ran that way (2026-12-09): the choice took 17 to 20 minutes
-for three of them and 165 for `split_trial12`, whose rules are slow (their section).
+for three of them and 165 for `split_trial12`, whose rules are slow (their section). So did
+`merge_trial26` to `merge_trial28` (2026-12-09 and 12-10, with `--findings`): their choices
+took 10 to 20 minutes.
 
 **The choice since 2026-12-02** (the first plan of that day; both kinds; the first five split runs
 were chosen the earlier way and are not chosen again). Three things changed in step 4.
@@ -1221,7 +1247,9 @@ the other. The ShinkaEvolve merge searches, each on 4 cores of a node of its own
 another (`--jobs 1`) 60, 38, 46 and 58 minutes, and the test 2 minutes;
 `merge_trial17` to `merge_trial19` 1 h 54 min, 2 h 35 min and 1 h 57 min, 34, 49 and 31 minutes
 and under 2 minutes; the six of 80 programs after them 3 h 41 min to 5 h 32 min, 38 to 61
-minutes and under 2 minutes (their sections).
+minutes and under 2 minutes (their sections); the three of 200 programs, in jobs of 20 cores,
+10 h 15 min to 16 h 51 min, 10 to 20 minutes with five solutions at a time and under 3 minutes
+(their section).
 The summary and both figures can be
 made at any stage after the choice (before the test they hold two groups of brains).
 
@@ -1279,13 +1307,13 @@ the number after the highest one in `results/runs`. `run_search.py` refuses a na
 run, but the shell empties `results/runs/<run>.log` before it can refuse, so never redirect into
 the log of an existing run. `results/hidden_use.log` is appended to. The script allows one test
 per run or set of runs, not one in all: every further run or set that reaches its test looks at
-794495 again, and its finalists at the brains that choose. The thirteen split runs and the thirteen
+794495 again, and its finalists at the brains that choose. The thirteen split runs and the sixteen
 merge runs kept have done so, each with its choice and its test, and so have twelve merge runs
 deleted since: `merge_trial01` (2026-12-01, 40 programs, scored by the 20 um radius the merge
 score had until that day; it found no better rule and was deleted at the user's word that day)
 and `merge_trial02` to `merge_trial12` (deleted on 2026-12-08; three of them a set, with three
 choices, the set's test and, with `--test-member`, the tests of its two other members). Their
-lines stay in `results/hidden_use.log`, which has eighty-six (eight are no run's: on
+lines stay in `results/hidden_use.log`, which has ninety-two (eight are no run's: on
 2026-12-08 the pairs that the rules of `split_trial07` and `split_trial09` both return were
 scored once on the brains that choose, 794495 not used, and that night `combine_runs.py
 --choice` counted the same score there again from the two runs' stored candidates; on
@@ -1293,7 +1321,7 @@ scored once on the brains that choose, 794495 not used, and that night `combine_
 brains that choose and once on 794495, for their figure, and so were, each, the pairs at least
 four and at least two of seven split rules return; "The pairs several split rules return";
 `split_trial12` has four lines, two of them for the solutions evaluated again by themselves), and
-the next runs are `merge_trial26` and `split_trial14`.
+the next runs are `merge_trial29` and `split_trial14`.
 
 **Two searches on one node** (2026-11-30, at the user's word; one run a node is the rule
 otherwise). `split_trial04` and `split_trial05` ran side by side on the 20-core allocation: a
@@ -2593,7 +2621,7 @@ their first 40 programs, as these stand in searches set to 80.
   the nodes; 1.61% and then 1.39%); the chosen programs have 1.26%, 1.61%, 1.29% and 1.35% at a
   recall of 0.9352, 0.9429, 0.9306 and 0.9506. 2 h 58 min, 2 h 37 min, 5 h 36 min and
   5 h 58 min; 18.64, 20.71, 40.82 and 49.11 USD by the engine's accounting (its totals in
-  `shinka/results/evolution_run.log`; the engine's limit is 60 USD). With the choice (60, 38, 46
+  `shinka/results/evolution_run.log`; the engine's limit was 60 USD). With the choice (60, 38, 46
   and 58 minutes) and the test a chain took 4 h 4 min, 3 h 20 min, 6 h 27 min and 7 h 1 min.
 * **Not shown**: that the price for a share of the nodes makes a search or its rules better or
   worse. The two pairs that differ in the price alone are `merge_trial11` and `merge_trial12`
@@ -3048,7 +3076,7 @@ with the findings (`15`, `16`, `23`, `24`, `25`) and three without (`20`, `21`, 
   with its interval above zero. Of the eight searches of 80 programs the five with the findings
   have +0.0721 to +0.1349 and the three without +0.0524 to +0.0582 (were the eight alike, five
   given ones would be the five highest in 1 of 56 orders); of the thirteen searches by this
-  price, the seven with the findings +0.0721 to +0.1349 and the six without +0.0382 to +0.0582.
+  price made by then, the seven with the findings +0.0721 to +0.1349 and the six without +0.0382 to +0.0582.
   The nearest two are 0.014 apart, and two runs of the one setting with the findings up to
   0.063 (`16` and `24`). On the test brain the three gain +0.0578, +0.0189 and +0.0252, each
   with an interval that includes zero; they reach 76, 73 and 72 of its 82 sites (the declared
@@ -3213,6 +3241,179 @@ of columns.
 outside the four search brains, on which the search scored its programs; a kind by more than
 one place). The rules of `merge_trial24` and `merge_trial25`, whose parts are not written down.
 
+## Results: `merge_trial26` to `merge_trial28`, three merge trials of 200 programs with the findings (2026-12-09 and 12-10)
+
+![The three merge searches of 200 programs with the findings of an exploration in their task text, scored by the recall of all a rule returns less 0.04 for every 1% of a brain's nodes, step by step on the search brains, one of them ended by the engine's cost limit after 180 programs, and their chosen rules on the brains that choose (the mean of the four) and on the test brain](figures/merge_search_progress_nodes_200.png)
+
+The figure is drawn as the one at the head of the section of `merge_trial13`, for these three
+searches alone.
+
+Three ShinkaEvolve searches with Claude Opus 5.5 and identical settings, those of
+`merge_trial23` to `merge_trial25` with 200 programs in place of 80 and the two limits of the
+engine raised for them on 2026-12-09 (180 USD a search for 60, 64,000 tokens a reply for
+32,000; "Engines"). Their task text is the same bytes as that of those three runs (22,431
+characters, checked by its SHA-256 before each search; code of commit `9baa429` with the two
+limits, which were not committed then). The user's words: "launch 4 merge search run,
+inepdentn and complete (including figure generation), with finding useing shinka_evolve for
+200 steps; before do that, check if there is any budget constraint we ant to loose?", then
+"revise first, dont yet start running", and with the limits raised "launch 3 runs, instead of
+4, indepdent run". Each ran as one batch job on a
+node of its own (20 cores, 200 GB; the choice five solutions at a time) and was chosen and
+tested by itself, so the test brain was looked at three more times. **The search of
+`merge_trial27` ended at the cost limit after 180 programs**; its choice and its test were made
+from those. The table is read as those of the sections before:
+
+| | search brains | brains that choose | test brain (794495) |
+|---|---|---|---|
+| declared rule | 0.7676 (0.8166), 1.23% | 0.7233 (0.7663), 1.08% | 0.8166 (0.8415), 0.62% |
+| `merge_trial26` (program 184 of 200) | 0.9014 (0.9475), 1.15% | 0.8108 (0.8555), 1.12% | 0.8856 (0.9390), 1.33% |
+| `merge_trial27` (program 175 of 180) | 0.9230 (0.9846), 1.54% | 0.8715 (0.9455), 1.85% | 0.8782 (0.9390), 1.52% |
+| `merge_trial28` (program 199 of 200) | 0.9096 (0.9722), 1.57% | 0.8378 (0.9096), 1.79% | 0.8666 (0.9268), 1.51% |
+| `26` minus declared, by the score | +0.1338 (+0.0910 to +0.1983) | +0.0876 (+0.0463 to +0.1323) | +0.0691 (-0.0285 to +0.1579) |
+| `27` minus declared, by the score | +0.1554 (+0.1117 to +0.2209) | +0.1483 (+0.1009 to +0.2036) | +0.0616 (-0.0086 to +0.1215) |
+| `28` minus declared, by the score | +0.1420 (+0.0972 to +0.2083) | +0.1146 (+0.0746 to +0.1733) | +0.0500 (-0.0204 to +0.1075) |
+| `26` minus declared, by the recall | +0.1309 (+0.0882 to +0.1954) | +0.0892 (+0.0479 to +0.1340) | +0.0976 (+0.0000 to +0.1865) |
+| `27` minus declared, by the recall | +0.1679 (+0.1242 to +0.2334) | +0.1792 (+0.1318 to +0.2345) | +0.0976 (+0.0274 to +0.1574) |
+| `28` minus declared, by the recall | +0.1556 (+0.1107 to +0.2218) | +0.1433 (+0.1034 to +0.2020) | +0.0854 (+0.0149 to +0.1429) |
+| length of the list in N: `26`, `27`, `28` | 1.06, 1.32, 1.34 | 1.43, 2.63, 2.42 | 2.15, 2.45, 2.42 |
+| recall of the first N of the list: `26`, `27`, `28` | 0.9306, 0.9219, 0.9142 | 0.7710, 0.7412, 0.8239 | 0.8537, 0.8293, 0.8902 |
+| sites without a candidate: declared, `26`, `27`, `28` | 62, 22, 10, 16 of 262 | 89, 51, 26, 38 of 493 | 13, 5, 5, 6 of 82 |
+
+Per brain: [merge_trial26](figures/merge_trial26.png), [merge_trial27](figures/merge_trial27.png),
+[merge_trial28](figures/merge_trial28.png); by the number of candidates kept:
+[merge_trial26](figures/merge_trial26_budget.png), [merge_trial27](figures/merge_trial27_budget.png),
+[merge_trial28](figures/merge_trial28_budget.png). The sixteen chosen rules by the candidates
+kept are in `figures_summary/merge_recall_by_share.png`, and what the searches cost in
+`figures_summary/search_cost.png`.
+
+* **On the search brains all three end above every earlier search: 0.9096 to 0.9230, where the
+  highest of the thirteen before was 0.9045 (`merge_trial23`).** The best score after a number
+  of programs (the declared rule scores 0.7676):
+
+  | programs | `26` | `27` | `28` |
+  |---:|---:|---:|---:|
+  | 1 | 0.8460 | 0.8403 | 0.8526 |
+  | 10 | 0.8621 | 0.8844 | 0.8909 |
+  | 20 | 0.8635 | 0.8984 | 0.8912 |
+  | 40 | 0.8756 | 0.9020 | 0.8936 |
+  | 80 | 0.8826 | 0.9138 | 0.8972 |
+  | 120 | 0.8886 | 0.9161 | 0.9051 |
+  | 160 | 0.8916 | 0.9215 | 0.9080 |
+  | 180 | 0.9010 | 0.9230 | 0.9085 |
+  | 200 | 0.9102 | | 0.9096 |
+
+  After 80 programs the three stand where the five searches of 80 programs with the findings
+  ended (0.8774 to 0.9045), `merge_trial27` above them. The programs after the 80th add 0.0276,
+  0.0092 and 0.0124; in `merge_trial26` the last forty add more (0.0186) than the eighty before
+  them (0.0090), and what its programs after the 184th add does not show on the brains that
+  choose (next bullet).
+* **All three found a rule. On the brains that choose `merge_trial27` is the highest of the
+  sixteen searches by this price, and the three lie as far apart as runs of one setting did
+  before; on the test brain no gain is apart from zero by the score.** On the brains that choose
+  the three gain +0.0876, +0.1483 and +0.1146 over the declared rule, each with its interval
+  above zero: 0.8715 for `27`, then 0.8581 (`16`), 0.8460 (`23`) and 0.8378 (`28`), and
+  `26` (0.8108) seventh. Every rule found with the findings is still above every rule found
+  without them there (+0.0721 to +0.1483 for the ten, +0.0382 to +0.0582 for the six). By the
+  length of a search with the findings: 0.8104 and 0.8244 after 40 programs, 0.7953 to 0.8581
+  after 80 (five runs), 0.8108 to 0.8715 after 200 (three), so the three runs of one setting
+  are 0.061 apart, as the two farthest of 80 programs were (0.063), and the lengths overlap. On
+  the test brain the three gain +0.0691, +0.0616 and +0.0500 by the score, each with an
+  interval that includes zero (by the recall the intervals of `27` and `28` are above zero and
+  that of `26` begins at it); they reach 77, 77 and 76 of its 82 sites (the declared rule 69;
+  77 is the most of the sixteen) with lists of 1.33%, 1.52% and 1.51% of its nodes (0.62%).
+  There the ten with the findings have +0.0189 to +0.0691 and the six without +0.0227 to
+  +0.0722: the highest score is still that of a rule found without them in 40 programs
+  (`merge_trial19`, 0.8888, 75 sites with a list of 0.65% of the nodes), and `26`, `27` and
+  `28` are second, fourth and ninth of the sixteen. Every one of the fifteen solutions scored
+  again gave its recorded score, and none had to be evaluated again by itself. The best program
+  of a search is the chosen one in `27` and `28`. In `merge_trial26` the five that went to the
+  choice (programs 184 to 196, 0.9014 to 0.9102 on the search brains) reach the same sites on
+  the brains that choose (recall 0.8555 each) and score within 0.00003 there, the two earliest
+  highest and program 184 chosen: the last 0.0088 of that search does not show on those brains
+  (the test brain saw program 184 alone).
+* **By brain the picture of the sections before holds: sites are won on the search brains,
+  789202 and 794493, and least is gained on 841260** (from the runs'
+  summaries and the packs' `meta.json`; the last three columns are the score less the declared
+  rule's):
+
+  | brain | group | sites | declared reaches | `26`, `27`, `28` reach | lists of `26`, `27`, `28`, of the nodes | the same in N | `26` | `27` | `28` |
+  |---|---|---:|---:|---|---|---|---:|---:|---:|
+  | 754610 | search | 54 | 41 | 48, 54, 53 | 1.18%, 1.77%, 1.76% | 0.85, 1.27, 1.27 | +0.1382 | +0.2256 | +0.2073 |
+  | 754612 | search | 29 | 26 | 29, 29, 29 | 1.13%, 1.62%, 1.71% | 0.83, 1.20, 1.26 | +0.1125 | +0.0928 | +0.0892 |
+  | 754613 | search | 17 | 15 | 17, 17, 17 | 1.13%, 1.64%, 1.65% | 0.75, 1.09, 1.09 | +0.1326 | +0.1121 | +0.1120 |
+  | 802449 | search | 162 | 118 | 146, 152, 147 | 1.18%, 1.12%, 1.14% | 1.81, 1.71, 1.74 | +0.1518 | +0.1913 | +0.1596 |
+  | 789202 | choice | 27 | 16 | 19, 25, 23 | 1.16%, 2.27%, 2.04% | 2.76, 5.38, 4.84 | +0.0814 | +0.2595 | +0.1945 |
+  | 794491 | choice | 179 | 150 | 166, 171, 167 | 1.19%, 1.51%, 1.67% | 0.68, 0.86, 0.96 | +0.1114 | +0.1268 | +0.0978 |
+  | 794493 | choice | 96 | 75 | 86, 93, 90 | 1.17%, 1.60%, 1.75% | 0.77, 1.06, 1.16 | +0.1283 | +0.1838 | +0.1465 |
+  | 841260 | choice | 191 | 163 | 171, 178, 175 | 0.95%, 2.02%, 1.72% | 1.50, 3.20, 2.72 | +0.0291 | +0.0229 | +0.0194 |
+  | 794495 | test | 82 | 69 | 77, 77, 76 | 1.33%, 1.52%, 1.51% | 2.15, 2.45, 2.42 | +0.0691 | +0.0616 | +0.0500 |
+
+  They reach 240, 252 and 246 of the 262 sites of the search brains (242 was the most before,
+  `merge_trial23`) and 442, 467 and 455 of the 493 of the brains that choose (the declared rule
+  404; `23` 463). `merge_trial27` reaches every site of 754610, 754612 and 754613, and 25 of the
+  27 of 789202 and 93 of the 96 of 794493 (`23`: 22 and 91). On 841260 the three
+  reach 171, 178 and 175 of 191 (179, 173 and 171 for `23` to `25`) and each gains
+  least of its nine brains there, +0.019 to +0.029. The list of `26` is nearly one share of every
+  brain's nodes, 0.95% to 1.33% (its last steps fill a list up to shares of the nodes, below);
+  those of `27` and `28` are 1.12% to 2.27% and 1.14% to 2.04%.
+* **The three rules are those of the sections before made longer, each with a cover along
+  every path** (each in full in the band of its figure, and in
+  `results/runs/<run>/rule_in_words.txt` and
+  `chosen_rule.py`, of 1,661, 2,481 and 1,530 lines; a reading of the rules, no part was taken
+  out and scored). All three leave out the fragments whose bounding box has a diagonal under
+  150 um (item 30 of the findings; `26` but for one capped family), the branching nodes with
+  two arms of under 30 um (19; 50 um in one of the three gatherings of `27`), the path nodes
+  within 20 um of path of a tip of their own (24) and the nodes that every tip beside them
+  points away from (13), and all three hold the step `merge_trial23` ended with: on every
+  unbranched path the listed path nodes give way to the fewest nodes that reach, at 49.5 to
+  49.99 um of path each, what those reached (in `26` and `28` the fewest of the listed nodes
+  themselves; a node reaches a site within 50 um on its path). What differs: **`26` adds turns
+  of a course over 100 um (36), nodes with a node of another segment inside an ellipsoid that
+  is longer along the third axis, and four families capped at 0.02% to 0.1% of a brain's nodes,
+  and at the end fills every stretch of a path farther than 49.5 um from a listed node with one
+  node per 95 um, up to 0.55% of the nodes**; that fill and one of the capped families run only
+  while the list is under 0.8% of the brain's nodes, which by the plan its model wrote for
+  program 184 is 802449 alone among the search brains (a line drawn between brains, as in
+  `merge_trial24`; not counted on any brain here). **`27` gathers nodes three times over with
+  different constants** (branching nodes, nodes at a tip, the elbows of long runs (7), turns
+  (36), tips that face each other, the nodes where a run stops running beside another segment
+  (8), changes of the share of the third axis in a path's direction) **and then covers the
+  path nodes within 50 um of path of a listed path node**, with conditions near branching ends
+  and tips, each placed node moved toward the nearest node of another segment within 8 um.
+  **`28` takes the fewest nodes that cover each group of branching nodes linked by paths of at
+  most 24 um**, the elbows of runs of 150 um or more and of their pieces, also on the paths
+  left when short branches are taken away, and bends at the planes where a brain's tips pile
+  up (29), and thins the list three ways at the end. None reads a clock. 34%, 43% and 20% of
+  what the rule of `merge_trial26` returns on the three groups of brains are candidates of the
+  declared rule, 27%, 26% and 16% for `merge_trial27` and 33%, 33% and 21% for `merge_trial28`.
+  With the first N kept, the list of `27` is under the declared rule outside the search (0.7412
+  for 0.7663 on the brains that choose, 0.8293 for 0.8415 on the test brain) and that of `26`
+  barely above it (0.7710 and 0.8537): a cover leaves a list in no order of belief, which the
+  score does not read.
+* **The searches.** 43, 34 and 43 programs set a new best and 39, 52 and 50 repeat an earlier
+  score (the count of the table `plot_trial.py --progress` prints); one of the 580 failed
+  (program 85 of `merge_trial28` did not finish on 754610 within the 900 s a search brain has),
+  and none scored under the declared rule (the lowest 0.7906). 16 h 14 min, 16 h 51 min and
+  10 h 15 min; 121.13, 180.95 and 122.40 USD by the count the engine's limit reads (122.54,
+  181.70 and 122.88 by the last total of its log, the figure's number). A program cost 0.61,
+  1.01 and 0.61 USD, where those of `merge_trial23` to `25` cost 0.54 to 0.58: a request holds
+  the programs it is made from, and these grew through a search (the median program of the
+  three searches has 39,624, 76,418 and 39,332 characters, the last 52,441, 91,040 and 46,561),
+  and `merge_trial27`, whose programs are twice as long, met the limit at 180. 5, 48 and 1 of
+  the replies took more than the 32,000 tokens a reply had before (the largest 54,618 of
+  64,000). With the choice (15, 20 and 10 minutes) and the test a chain took 16 h 34 min,
+  17 h 16 min and 10 h 29 min.
+* **Not shown**: that a longer search finds a better rule for a new brain. On the search brains
+  the three searches end highest; on the brains that choose their rules are first, fourth and seventh
+  of sixteen and as far apart as two runs of 80 programs; on the test brain their intervals
+  against the declared rule include zero. The lengths were also not run under one setting: the
+  200-program runs had the longer reply. What `merge_trial27` would have found with its last
+  twenty programs. What a part of one of the three rules is worth (the rules were read; they
+  were not taken apart as those of `merge_trial16` and `merge_trial23` were). That the
+  candidates gained are of use to a policy. 794495 has now been looked at for forty-one runs,
+  the twenty-nine kept and twelve deleted since, and three times for combinations of split
+  rules (2026-12-09); setting runs side by side on it describes them and chooses nothing.
+
 ## Results: `split_trial06` to `split_trial09`, four split trials scored by the price for a share of a brain's nodes, two with the findings and two without (2026-12-08)
 
 The four searches step by step, and their chosen rules outside the search, are in the figure of
@@ -3315,8 +3516,9 @@ number of candidates kept: [split_trial06](figures/split_trial06_budget.png),
   were read). What the rule of `split_trial08` returns under another load. That the candidates
   gained are of use to a policy: reaching is not repairing ("Where the candidates lie, what the
   labels say of them, and what joining them does", measured for the first five split rules
-  only). 794495 had by then been looked at for thirty-four runs (the count since: the next
-  section, "Not shown"); setting runs side by side on it describes them and chooses nothing.
+  only). 794495 had by then been looked at for thirty-four runs (the count since: the section
+  of `merge_trial26` to `merge_trial28`, "Not shown"); setting runs side by side on it
+  describes them and chooses nothing.
 
 ## Results: `split_trial10` to `split_trial13`, four split trials of 100 programs, two with the findings and two without (2026-12-09)
 
@@ -3422,7 +3624,7 @@ number of candidates kept: [split_trial10](figures/split_trial10_budget.png),
   and in no run is the one chosen the search's last new best; all twenty solutions scored again
   gave their recorded score. 5 h 44 min, 5 h 55 min, 12 h 10 min and 5 h 51 min; 50.11, 45.09,
   42.22 and 34.79 USD by the engine's accounting (the last total of
-  `shinka/results/evolution_run.log`; the engine's limit is 60 USD). With the choice (17, 17,
+  `shinka/results/evolution_run.log`; the engine's limit was 60 USD). With the choice (17, 17,
   165 and 20 minutes) and the test (5 to 8 minutes) a chain took 6 h 10 min, 6 h 22 min,
   15 h 7 min and 6 h 19 min.
 * **Beside the pairs several rules return.** The rule of `split_trial12` is not among the seven
@@ -3437,9 +3639,10 @@ number of candidates kept: [split_trial10](figures/split_trial10_budget.png),
   build of `split_trial12` (one run; another run of its setting ended 2 points below). What a
   part of a rule is worth (the rules were read). That the candidates gained are of use to a
   policy ("Where the candidates lie, what the labels say of them, and what joining them does",
-  measured for the first five split rules only). 794495 has now been looked at for thirty-eight
-  runs, the twenty-six kept and twelve deleted since, and three times for combinations of
-  split rules (2026-12-09: one of four rules, deleted since, and two of seven); setting runs
+  measured for the first five split rules only). 794495 had then been looked at for thirty-eight
+  runs, the twenty-six then kept and twelve deleted since, and three times for combinations of
+  split rules (2026-12-09: one of four rules, deleted since, and two of seven; the count since:
+  the section of `merge_trial26` to `merge_trial28`, "Not shown"); setting runs
   side by side on it describes them and chooses nothing.
 
 ## The pairs several split rules return (2026-12-08 and 12-09; no search)
@@ -3560,8 +3763,9 @@ rule was run, and each count is a line of `results/hidden_use.log`:
   were made from the best program so far. Of the 38 programs that scored below the best so far
   and reached at least 0.5 points it missed, 25 became parents; the 32 proposals made from them
   set 3 new bests, 0.36 points in all.
-* **For merge the same count shows no gain** (the thirteen kept merge rules' stored lists on
-  the search brains): the highest single rule scores 0.9044 (`merge_trial23`), the nodes at
+* **For merge the same count shows no gain** (the stored lists on the search brains of the
+  thirteen merge rules kept on 2026-12-09, `merge_trial13` to `merge_trial25`; not counted
+  again with the three found since): the highest single rule scores 0.9044 (`merge_trial23`), the nodes at
   least three of the seven rules searched with the findings return 0.8825, those at least three
   of the thirteen return 0.8655, the best pair's common nodes 0.8740 and the best pair's nodes
   together 0.8959. A merge candidate is a node, and the rules reach one site by different
@@ -3731,7 +3935,7 @@ reaching is not repairing
 (measured on the search brains on 2026-12-01, section "Where the candidates lie, what the labels
 say of them, and what joining them does"), no search for another number of candidates, one model;
 one setting has been run twice and the others once. What the merge trials and the eight split
-trials of 2026-12-08 and 12-09 do not show is in their six sections. `split_trial03`, `split_trial04` and `split_trial05` add what their own sections
+trials of 2026-12-08 and 12-09 do not show is in their seven sections. `split_trial03`, `split_trial04` and `split_trial05` add what their own sections
 list. `split_trial02` adds:
 
 * **The search has become a search for an order.** Its rule generates twelve times N, and nine of

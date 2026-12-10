@@ -46,8 +46,9 @@ them, no title or paragraph of explanation in the figure, the face of the other 
 every solution a search wrote at the score the search was given for it (the mean recall of the
 search brains with N candidates kept; for a merge run since 2026-12-03 the recall of all a
 solution returns less the price of their number: for every 1% of a brain's nodes, the score
-since 2026-12-06, in ``figures/merge_search_progress_nodes.png``, and the eight such runs of 80
-programs in ``figures/merge_search_progress_nodes_80.png``, by ``--out``; the merge runs searched
+since 2026-12-06, in ``figures/merge_search_progress_nodes.png``, the eight such runs of 80
+programs in ``figures/merge_search_progress_nodes_80.png`` and the three of 200 in
+``figures/merge_search_progress_nodes_200.png``, by ``--out``; the merge runs searched
 before that day, with N kept, at four lengths of the list or at a price for every N, were
 deleted on 2026-12-08 with the figure of the last, ``merge_search_progress_priced.png``; for a
 split run since 2026-12-08 the same less a price for every pair per 100 nodes of a brain, in
@@ -79,6 +80,8 @@ length: a panel for split and one for merge, a dot for every run kept whose reco
 at the rounds of its search (the programs it wrote) and at what its requests cost in USD by the
 engine's accounting (``cost_of``: the last total of ShinkaEvolve's log; an AIDE run records no
 cost and is left out). Runs of one length share a place on the axis; dots that lie on each other darken.
+Two lengths too near on the axis for both labels under their ticks (180 and 200 programs) have them to
+either side.
 
 ``shares_figure`` (``figures_summary/<kind>_recall_by_share.png``, ``--shares``). The chosen rules of
 several runs of one kind with 0.1 N, 0.2 N, ... of their lists kept, each list in its own order and
@@ -98,9 +101,10 @@ Run on a compute node in panda, from the repository root:
     python candidate/discovery/plot_trial.py --progress split_trial06 split_trial07 split_trial08 split_trial09
     python candidate/discovery/plot_trial.py --progress merge_trial13 merge_trial14 merge_trial15 merge_trial16 merge_trial17 merge_trial18 merge_trial19
     python candidate/discovery/plot_trial.py --progress merge_trial15 merge_trial16 merge_trial20 merge_trial21 merge_trial22 merge_trial23 merge_trial24 merge_trial25 --out candidate/discovery/figures/merge_search_progress_nodes_80.png
+    python candidate/discovery/plot_trial.py --progress merge_trial26 merge_trial27 merge_trial28 --out candidate/discovery/figures/merge_search_progress_nodes_200.png
     python candidate/discovery/plot_trial.py --cost
     python candidate/discovery/plot_trial.py --shares split_trial06 split_trial07 split_trial08 split_trial09 split_trial10 split_trial11 split_trial12 split_trial13
-    python candidate/discovery/plot_trial.py --shares merge_trial13 merge_trial14 merge_trial15 merge_trial16 merge_trial17 merge_trial18 merge_trial19 merge_trial20 merge_trial21 merge_trial22 merge_trial23 merge_trial24 merge_trial25
+    python candidate/discovery/plot_trial.py --shares merge_trial13 merge_trial14 merge_trial15 merge_trial16 merge_trial17 merge_trial18 merge_trial19 merge_trial20 merge_trial21 merge_trial22 merge_trial23 merge_trial24 merge_trial25 merge_trial26 merge_trial27 merge_trial28
 
 From other code: ``run, summary, table = load_run(name)``, then either of the first two functions;
 ``progress_figure(names, tested)`` takes the runs' names.
@@ -884,6 +888,10 @@ def cost_figure(out=None):
             lengths = sorted(mine["rounds"].unique())        # a panel's axis has the lengths of its own kind
             ax.set_xticks(lengths)
             ax.set_xlim(lengths[0] - 15, lengths[-1] + 15)
+            for low, high, left, right in zip(lengths, lengths[1:], ax.get_xticklabels(), ax.get_xticklabels()[1:]):
+                if high - low < 0.12 * (lengths[-1] - lengths[0] + 30):   # two lengths too near for both labels under
+                    left.set_ha("right")                                  # their ticks: each label to its outer side
+                    right.set_ha("left")
             ax.grid(axis="y", which="major", color=INK, alpha=0.10, linewidth=0.4)
             ax.set_axisbelow(True)
         panels[0][0].set_ylim(0, 20 * math.ceil((table["cost"].max() + 2) / 20))
