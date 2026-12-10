@@ -80,19 +80,21 @@ length: a panel for split and one for merge, a dot for every run kept whose reco
 at the rounds of its search (the programs it wrote) and at what its requests cost in USD by the
 engine's accounting (``cost_of``: the last total of ShinkaEvolve's log; an AIDE run records no
 cost and is left out). Runs of one length share a place on the axis; dots that lie on each other darken.
-Two lengths too near on the axis for both labels under their ticks (180 and 200 programs) have them to
-either side.
+Two lengths too near on the axis for both labels under their marks (180 and 200 programs) have them to
+either side. The figures of ``figures_summary/`` are set as a run's own two figures are (the user,
+2026-12-10; ``summary_page``, ``summary_panel``): a title with grey lines under it, panels of the width
+of a budget figure's without a frame, the legend in a row, and where the numbers are from at the foot.
 
 ``shares_figure`` (``figures_summary/<kind>_recall_by_share.png``, ``--shares``). The chosen rules of
 several runs of one kind with 0.1 N, 0.2 N, ... of their lists kept, each list in its own order and
-each line to where its list has ended (its last point, the longest list of the panel's brains): a
+each line to where its list has ended (its dot, the longest list of the panel's brains): a
 panel for the brains that choose (the mean of their recalls) and one for the test brain, a line a run
-in its colour of the figure of the searches, the declared rule black and dashed, drawn over them, to N,
-and a dotted line at the highest recall of the panel, of any run at any length. Read from the runs'
-``budget_curve.csv``, which ends at 2 N: of a longer list (merge runs have them) the end alone is
-drawn beyond, with the recall of all the rule returns, joined to the point at 2 N by a dotted line.
-Where the runs are more than the colours, the last take the colours again with a broken line; black
-is the declared rule's. A panel's axis ends with its own longest list. The numbers are printed.
+in its colour of the figure of the searches, the declared rule grey as in a run's budget figure, drawn
+over them, to N, and a dashed line at the highest recall of the panel, of any run at any length. Read
+from the runs' ``budget_curve.csv``, which ends at 2 N: of a longer list (merge runs have them) the end
+alone is drawn beyond, with the recall of all the rule returns, joined to the point at 2 N by a dotted
+line. Where the runs are more than the colours, the last take the colours again with a broken line.
+A panel's axis ends with its own longest list. The numbers are printed.
 
 Run on a compute node in panda, from the repository root:
 
@@ -239,29 +241,35 @@ def short(number):
 LEGEND_ROW = 0.26           # inches between two rows of a legend
 
 
-def legend_row(figure, entries, left, level, height, right=0.97):
+def legend_row(figure, entries, left, level, height, right=0.97, gap=0.04):
     """Legend entries from ``left`` (figure fraction), the baseline of their words at ``level``; each
     entry follows the one before it, whatever the length of its words, and a new row begins when
     the next entry would pass ``right``. An entry is ``(mark, colour, words)`` with the mark "bar",
-    "line", "thin" or "tick"; ``height`` is the figure's height in inches."""
-    renderer, start = figure.canvas.get_renderer(), left
+    "line", "thin" or "tick", or the properties of a line of its own (a dict: a run's line in a figure
+    of several runs); ``height`` is the figure's height in inches. The marks and ``gap``, the room
+    between two entries, are sized for a figure 12 in wide and keep that size in a narrower one.
+    Returns the number of rows."""
+    renderer, start, rows = figure.canvas.get_renderer(), left, 1
+    unit = 12 / figure.get_figwidth()
     for mark, shade, words in entries:
-        indent = 0.028 if mark in ("line", "thin") else 0.022
+        indent = (0.028 if mark in ("line", "thin") or isinstance(mark, dict) else 0.022) * unit
         text = figure.text(0, 0, words, color=INK, fontsize=9, va="bottom")
         width = text.get_window_extent(renderer).width / figure.bbox.width
         if left > start and left + indent + width > right:
-            left, level = start, level - LEGEND_ROW / height
+            left, level, rows = start, level - LEGEND_ROW / height, rows + 1
         text.set_position((left + indent, level))
         if mark == "bar":
-            figure.add_artist(Rectangle((left, level - 0.01 / height), 0.016, 0.10 / height, transform=figure.transFigure,
+            figure.add_artist(Rectangle((left, level - 0.01 / height), 0.016 * unit, 0.10 / height, transform=figure.transFigure,
                                         color=shade, lw=0))
         elif mark == "tick":
-            figure.add_artist(Line2D([left + 0.008, left + 0.008], [level - 0.03 / height, level + 0.14 / height],
+            figure.add_artist(Line2D([left + 0.008 * unit, left + 0.008 * unit], [level - 0.03 / height, level + 0.14 / height],
                                      transform=figure.transFigure, color=shade, linewidth=1.3))
         else:
-            figure.add_artist(Line2D([left, left + 0.022], [level + 0.05 / height, level + 0.05 / height],
-                                     transform=figure.transFigure, color=shade, linewidth=2.4 if mark == "line" else 1.2))
-        left += indent + width + 0.04
+            drawn = mark if isinstance(mark, dict) else dict(linewidth=2.4 if mark == "line" else 1.2)
+            figure.add_artist(Line2D([left, left + 0.022 * unit], [level + 0.05 / height, level + 0.05 / height],
+                                     transform=figure.transFigure, color=shade, **drawn))
+        left += indent + width + gap * unit
+    return rows
 
 
 def whole_output(run, summary, whole=True):
@@ -863,11 +871,41 @@ def cost_of(run):
     return float(found[-1].replace(",", "")) if found else None
 
 
+SUMMARY = SimpleNamespace(width=8.2, left=0.66, panel=3.3, step=3.816)      # inches: a panel and its place as in a run's budget figure
+
+
+def summary_page(height, title, lines, below, source):
+    """A figure of ``figures_summary/``, set as a run's own two figures are (the user, 2026-12-10): the title, the
+    grey lines under it, the words under the panels and, last, where the numbers are from. ``height`` in inches."""
+    figure, edge = plt.figure(figsize=(SUMMARY.width, height)), 0.36 / SUMMARY.width
+    figure.text(edge, 1 - 0.33 / height, title, color=INK, fontsize=13.5, fontweight="bold")
+    for index, words in enumerate(lines):
+        figure.text(edge, 1 - (0.60 + 0.19 * index) / height, words, color=QUIET, fontsize=9)
+    figure.text(0.5, 0.30 / height, below, color=QUIET, fontsize=9, ha="center")
+    figure.text(edge, 0.08 / height, source, color=QUIET, fontsize=8)
+    return figure
+
+
+def summary_panel(figure, column, top, tall, height, words):
+    """A panel of such a figure, of the width of a panel of a run's budget figure and set as one: no frame, faint
+    lines across, small grey numbers, its name in bold over it. ``top``, ``tall`` and ``height`` in inches."""
+    ax = figure.add_axes(((SUMMARY.left + column * SUMMARY.step) / SUMMARY.width, 1 - (top + tall) / height,
+                          SUMMARY.panel / SUMMARY.width, tall / height))
+    ax.patch.set_visible(False)
+    ax.grid(axis="y", color="#eeeeee", linewidth=0.8)
+    ax.set_axisbelow(True)
+    ax.tick_params(length=0, labelsize=8, labelcolor=QUIET)
+    for side in ax.spines.values():
+        side.set_visible(False)
+    ax.text(0, 1.0 + 0.16 / tall, words, transform=ax.transAxes, color=INK, fontsize=10, fontweight="bold")
+    return ax
+
+
 def cost_figure(out=None):
     """What the searches cost by their length (``figures_summary/search_cost.png``): a panel for each kind, a dot
     for every run kept under ``results/runs`` whose records hold a cost, at the rounds of its search (the programs
-    it wrote, ``done.json``) and at ``cost_of`` it. A run without a recorded cost is left out and named in the
-    printed table."""
+    it wrote, ``done.json``) and at ``cost_of`` it. A run without a recorded cost is left out and named under the
+    title and in the printed table."""
     runs = sorted(folder for folder in (evaluator.RESULTS / "runs").glob("*_trial[0-9][0-9]") if (folder / "done.json").exists())
     rows, left_out = [], []
     for run in runs:
@@ -878,43 +916,49 @@ def cost_figure(out=None):
         rows.append({"run": run.name, "kind": done["kind"], "rounds": int(done["steps"]), "cost": cost})
     table = pd.DataFrame(rows)
     kinds = [kind for kind in ("split", "merge") if (table["kind"] == kind).any()]
-    with plt.rc_context(PAPER):
-        figure, panels = plt.subplots(1, len(kinds), figsize=(4.4, 2.0), sharey=True, squeeze=False)
-        for letter, kind, ax in zip("ab", kinds, panels[0]):
-            mine = table[table["kind"] == kind]              # dots of one length and cost lie on each other: they darken
-            ax.plot(mine["rounds"], mine["cost"], "o", color=CHOSEN[kind][0], alpha=0.6, markersize=4.4, markeredgewidth=0, zorder=3)
-            ax.set_title(f"$\\mathbf{{{letter}}}$  {kind.capitalize()}", loc="left", fontsize=8, pad=5)
-            ax.set_xlabel("Rounds of a search")
-            lengths = sorted(mine["rounds"].unique())        # a panel's axis has the lengths of its own kind
-            ax.set_xticks(lengths)
-            ax.set_xlim(lengths[0] - 15, lengths[-1] + 15)
-            for low, high, left, right in zip(lengths, lengths[1:], ax.get_xticklabels(), ax.get_xticklabels()[1:]):
-                if high - low < 0.12 * (lengths[-1] - lengths[0] + 30):   # two lengths too near for both labels under
-                    left.set_ha("right")                                  # their ticks: each label to its outer side
-                    right.set_ha("left")
-            ax.grid(axis="y", which="major", color=INK, alpha=0.10, linewidth=0.4)
-            ax.set_axisbelow(True)
-        panels[0][0].set_ylim(0, 20 * math.ceil((table["cost"].max() + 2) / 20))
-        panels[0][0].yaxis.set_major_locator(MultipleLocator(20))
-        panels[0][0].set_ylabel("Cost (USD)")
-        figure.subplots_adjust(left=0.115, right=0.98, bottom=0.205, top=0.88, wspace=0.09)
-        print(table.to_string(index=False))
-        if left_out:
-            print("left out, no cost in the run's records: " + ", ".join(left_out))
-        return saved(figure, "", "", out or HERE / "figures_summary" / "search_cost.png", dpi=300)
+    lines = ["A dot is a search: its rounds (the programs it wrote) and what its requests to the model cost, by the engine's accounting.",
+             "Searches of one length share a place on the axis; dots that lie on each other darken."]
+    if left_out:
+        lines.append("Not drawn, no cost in their records: " + ", ".join(left_out) + ".")
+    top, tall = 1.02 + 0.19 * len(lines), 2.3            # inches: from the figure's top to the panels, and their height
+    height = top + tall + 0.90
+    figure = summary_page(height, "Cost of the searches by their length", lines, "Rounds of a search (the programs it wrote)",
+                          "Numbers of done.json and the last total of the engine's log in each run's folder under "
+                          "candidate/discovery/results/runs.")
+    ceiling = 50 * math.ceil((table["cost"].max() + 2) / 50)
+    marks = list(range(0, ceiling + 1, 50))
+    for column, kind in enumerate(kinds):
+        ax = summary_panel(figure, column, top, tall, height, f"{kind.capitalize()} searches")
+        mine = table[table["kind"] == kind]                  # dots of one length and cost lie on each other: they darken
+        ax.plot(mine["rounds"], mine["cost"], "o", color=CHOSEN[kind][0], alpha=0.6, markersize=7, markeredgewidth=0, zorder=3)
+        lengths = sorted(mine["rounds"].unique())            # a panel's axis has the lengths of its own kind
+        ax.set_xticks(lengths)
+        ax.set_xlim(lengths[0] - 15, lengths[-1] + 15)
+        for low, high, left, right in zip(lengths, lengths[1:], ax.get_xticklabels(), ax.get_xticklabels()[1:]):
+            if high - low < 0.12 * (lengths[-1] - lengths[0] + 30):       # two lengths too near for both labels under
+                left.set_ha("right")                                      # their marks: each label to its outer side
+                right.set_ha("left")
+        ax.grid(axis="x", color="#eeeeee", linewidth=0.8)    # no ticks in this setting: a faint line at every length
+        ax.set_ylim(0, 1.02 * ceiling)
+        ax.set_yticks(marks, [f"{mark} USD" if mark == ceiling else str(mark) for mark in marks] if column == 0 else [""] * len(marks))
+    print(table.to_string(index=False))
+    if left_out:
+        print("left out, no cost in the run's records: " + ", ".join(left_out))
+    return saved(figure, "", "", out or HERE / "figures_summary" / "search_cost.png")
 
 
 def shares_figure(names, out=None):
     """The chosen rules of runs of one kind by the candidates kept (``figures_summary/<kind>_recall_by_share.png``):
     the recall of each rule with 0.1 N, 0.2 N, ... of its list kept, in the list's own order, a panel for the
     brains that choose (the mean of their recalls) and one for the test brain; a line a run and the declared rule
-    over them. A run's last point is where its list has ended on every brain of the panel (the longest of their
-    lists, in N), with all it returns; the declared rule's is N. A dotted line marks the highest recall of a panel.
+    over them, grey as in a run's own figures. A run's last point, its dot, is where its list has ended on every
+    brain of the panel (the longest of their lists, in N), with all it returns; the declared rule's is N. A dashed
+    line marks the highest recall of a panel.
     Read from each run's ``budget_curve.csv`` (``choose_and_test.py``), which ends at 2 N: of a longer list the end
     alone is known beyond (the summary's recall of all the rule returns), and a dotted line joins it to the point
     at 2 N. Where a brain's list has ended, the brain stays at what the list reaches. A run has its colour of the
-    figure of the searches where the colours suffice: black is the declared rule's here, and the runs past the
-    last colour take the colours again with a broken line. Prints the numbers."""
+    figure of the searches where the colours suffice: the runs past the last colour take the colours again with a
+    broken line. Set as a run's budget figure (``summary_page``, ``summary_panel``). Prints the numbers."""
     folders = {name: evaluator.RESULTS / "runs" / name for name in names}
     summaries = {name: json.loads((folder / "summary.json").read_text()) for name, folder in folders.items()}
     kinds = {summary["kind"] for summary in summaries.values()}
@@ -928,19 +972,18 @@ def shares_figure(names, out=None):
         curve["share"] = curve["share"].round(2)
         curves[name] = curve[curve["share"].isin(grid)]
     # a run's colour: its place among the runs of the kind searched with its score, as in the figure of the searches
-    colours = [colour for colour in RUN_COLOURS if colour != "#000000"]
     how = searched_with(folders[names[0]])[0]
     known = sorted(path.name for path in (evaluator.RESULTS / "runs").iterdir() if path.is_dir() and path.name.startswith(f"{kind}_"))
     order = [name for name in known if searched_with(evaluator.RESULTS / "runs" / name)[0] == how]
-    if not all(name in order for name in names) or len(order) > 2 * len(colours):
+    if not all(name in order for name in names) or len(order) > 2 * len(RUN_COLOURS):
         order = sorted(names)                            # runs of several scores, or too many of one: the figure's own order
-    if len(order) > 2 * len(colours):
-        sys.exit(f"{len(names)} runs and {2 * len(colours)} kinds of line: draw fewer runs per figure")
+    if len(order) > 2 * len(RUN_COLOURS):
+        sys.exit(f"{len(names)} runs and {2 * len(RUN_COLOURS)} kinds of line: draw fewer runs per figure")
     groups = [group for group in ("choice", "test") if any((curve["group"] == group).any() for curve in curves.values())]
 
     def look(name):                                      # a run's line: its colour, broken where the colours are taken a second time
         slot = order.index(name)
-        return dict(color=colours[slot % len(colours)], linestyle="-" if slot < len(colours) else (0, (4, 1.2, 1, 1.2)))
+        return dict(color=RUN_COLOURS[slot % len(RUN_COLOURS)], linestyle="-" if slot < len(RUN_COLOURS) else (0, (4, 1.2, 1, 1.2)))
 
     def line(curve, group, which, end, whole=None):
         """A line's shares of N and its recalls in percent: the grid before the list's end, then that end with all
@@ -951,55 +994,62 @@ def shares_figure(names, out=None):
         part = part[part["share"] < end - 1e-9]
         return np.append(part["share"].to_numpy(), end), 100 * np.append(part["recall"].to_numpy(), whole)
 
-    rule = dict(color=INK, linewidth=1.5, linestyle=(0, (3, 1.4)), marker="s", markersize=2.6)       # the declared rule's line
-    columns = min(5, len(names) + 1)                     # of the legend: the runs and the declared rule
-    rows = math.ceil((len(names) + 1) / columns)
-    height = 2.32 + 0.165 * rows
-    with plt.rc_context(PAPER):
-        figure, panels = plt.subplots(1, len(groups), figsize=(5.2, height), sharey=True, squeeze=False)
-        for letter, group, ax in zip("ab", groups, panels[0]):
-            to_n, declared = line(curves[names[0]], group, "declared", 1.0)
-            furthest, top = 1.0, float(declared.max())      # where the longest list ends; the highest recall of the panel, of any line
-            print(f"{GROUP_PLACES[group]}, recall in percent with 0.1, 0.2, ... of N kept, to the end of each list")
-            print(f"  {'declared rule':<16}" + " ".join(f"{value:5.1f}" for value in declared))
-            for name in sorted(names):
-                budget = summaries[name].get(group, {}).get("budget")
-                if budget is None:                       # a run that was not tested has no line on the test brain
-                    continue
-                shares, values = line(curves[name], group, "chosen", budget["output"]["chosen"][1], budget["recall_of_output"]["chosen"])
-                stored = shares <= grid[-1] + 1e-9
-                ax.plot(shares[stored], values[stored], linewidth=1.0, marker="o", markersize=2.2, zorder=3, **look(name))
-                if not stored.all():                     # a list longer than the stored curves: its end alone, joined by a dotted line
-                    ax.plot(shares[-2:], values[-2:], color=look(name)["color"], linewidth=0.8, linestyle=(0, (1, 1.4)), zorder=3)
-                    ax.plot(shares[-1:], values[-1:], "o", color=look(name)["color"], markersize=2.2, zorder=3)
-                print(f"  {name:<16}" + " ".join(f"{value:5.1f}" for value in values) + f"  (the last with all its {shares[-1]:.2f} N"
-                      + (")" if stored.all() else f"; nothing is stored between {grid[-1]:g} N and it)"))
-                furthest, top = max(furthest, float(shares[-1])), max(top, float(values.max()))
-            ax.plot(to_n, declared, zorder=6, **rule)       # drawn last, over the runs: several of them follow it for most of N
-            ax.axhline(top, color=QUIET, linewidth=0.7, linestyle=(0, (1, 1.6)), zorder=1)
-            ax.annotate(f"highest: {top:.1f}%", (0.03, top), xycoords=("axes fraction", "data"), xytext=(0, 2.5),
-                        textcoords="offset points", ha="left", va="bottom", fontsize=6.4, color=QUIET,
-                        bbox=dict(facecolor="white", edgecolor="none", pad=0.5))
-            print(f"  highest: {top:.1f}")
-            brains = evaluator.GROUPS[group]
-            ax.set_title(f"$\\mathbf{{{letter}}}$  {GROUP_SHORT[group]}" + (f" (mean of {len(brains)})" if len(brains) > 1 else ""),
-                         loc="left", fontsize=8, pad=5)
-            ax.set_xlabel("Candidates kept (share of $N$)")
-            ax.set_xlim(0.05 - 0.02 * furthest, 1.03 * furthest)          # a panel's axis ends with its own longest list
-            ax.xaxis.set_major_locator(MultipleLocator(0.5 if furthest <= 2.5 else 1.0))
-            ax.xaxis.set_minor_locator(MultipleLocator(0.1 if furthest <= 2.5 else 0.5))
-            ax.yaxis.set_major_locator(UpTo100(20))
-            ax.grid(axis="y", which="major", color=INK, alpha=0.10, linewidth=0.4)
-            ax.set_axisbelow(True)
-        panels[0][0].set_ylim(top=104)                      # room over the line of the highest recall for its words
-        panels[0][0].set_ylabel("Recall (%)")
-        handles = [Line2D([], [], linewidth=1.0, marker="o", markersize=2.2, label=f"trial {re.search(r'[0-9]+$', name).group()}",
-                          **look(name)) for name in sorted(names)]
-        handles.append(Line2D([], [], label="declared rule", **rule))
-        figure.legend(handles=along_rows(handles, columns), loc="upper center", bbox_to_anchor=(0.5, 1 - 0.04 / height), ncol=columns,
-                      **LEGEND_SET)
-        figure.subplots_adjust(left=0.10, right=0.985, bottom=0.437 / height, top=1 - (0.165 * rows + 0.255) / height, wspace=0.08)
-        return saved(figure, "", "", out or HERE / "figures_summary" / f"{kind}_recall_by_share.png", dpi=300)
+    budgets = {group: {name: summaries[name][group]["budget"] for name in sorted(names) if "budget" in summaries[name].get(group, {})}
+               for group in groups}                      # a run that was not tested has no line on the test brain
+    lines = ["Mean recall of a group's brains when every brain keeps a share of N, the candidates the declared rule produces on it,",
+             "at every tenth of N, each rule's list in its own order. A line ends at its dot, where the list ends, with all it returns."]
+    if any(budget["output"]["chosen"][1] > grid[-1] + 1e-9 for group in groups for budget in budgets[group].values()):
+        lines.append(f"Of a list longer than {grid[-1]:g} N the end alone is stored beyond: the dotted part of its line.")
+    scored = [searched_with(folder) for folder in folders.values()]
+    if scored[0][0] in WHOLE and all(one == scored[0] for one in scored):
+        lines.append(f"A search scored a rule by the recall of all it returns less {scored[0][1]:g} for every {price_for(scored[0], kind)}, "
+                     "not by its order.")
+    entries = [("line", DECLARED, "declared rule (heuristic)")]
+    entries += [(dict(linewidth=1.6, linestyle=look(name)["linestyle"]), look(name)["color"], f"trial {re.search(r'[0-9]+$', name).group()}")
+                for name in sorted(names)]
+    legend = dict(left=SUMMARY.left / SUMMARY.width, gap=0.02)
+    probe = plt.figure(figsize=(SUMMARY.width, 1))       # the rows the legend takes, counted on a figure that is not kept
+    rows = legend_row(probe, entries, level=0.5, height=1, **legend)
+    plt.close(probe)
+    legend_at = 0.84 + 0.19 * len(lines)                 # inches from the figure's top, as in a run's budget figure
+    top, tall = legend_at + 0.63 + LEGEND_ROW * (rows - 1), 3.15
+    height = top + tall + 0.90
+    figure = summary_page(height, f"Recall of the found {kind} rules by the number of candidates kept", lines,
+                          "Candidates kept on a brain, as a share of N. The number at N: all candidates of the group's brains together.",
+                          "Numbers of budget_curve.csv and summary.json in each run's folder under candidate/discovery/results/runs.")
+    legend_row(figure, entries, level=1 - legend_at / height, height=height, **legend)
+    for column, group in enumerate(groups):
+        ax = summary_panel(figure, column, top, tall, height, GROUP_WORDS[group])
+        to_n, declared = line(curves[names[0]], group, "declared", 1.0)
+        furthest, best = 1.0, float(declared.max())      # where the longest list ends; the highest recall of the panel, of any line
+        print(f"{GROUP_PLACES[group]}, recall in percent with 0.1, 0.2, ... of N kept, to the end of each list")
+        print(f"  {'declared rule':<16}" + " ".join(f"{value:5.1f}" for value in declared))
+        for name, budget in budgets[group].items():
+            shares, values = line(curves[name], group, "chosen", budget["output"]["chosen"][1], budget["recall_of_output"]["chosen"])
+            stored = shares <= grid[-1] + 1e-9
+            ax.plot(100 * shares[stored], values[stored], linewidth=1.6, zorder=3, **look(name))
+            if not stored.all():                         # a list longer than the stored curves: its end alone, joined by a dotted line
+                ax.plot(100 * shares[-2:], values[-2:], color=look(name)["color"], linewidth=1.0, linestyle=(0, (1, 1.4)), zorder=3)
+            ax.plot(100 * shares[-1:], values[-1:], "o", color=look(name)["color"], markersize=4.5, zorder=4)     # where its list ends
+            print(f"  {name:<16}" + " ".join(f"{value:5.1f}" for value in values) + f"  (the last with all its {shares[-1]:.2f} N"
+                  + (")" if stored.all() else f"; nothing is stored between {grid[-1]:g} N and it)"))
+            furthest, best = max(furthest, float(shares[-1])), max(best, float(values.max()))
+        ax.axvline(100, color="#dcdcdc", linewidth=1, zorder=0)
+        ax.plot(100 * to_n, declared, color=DECLARED, linewidth=2.4, zorder=6)    # drawn last, over the runs: several follow it for most of N
+        ax.plot(100, declared[-1], "o", color=DECLARED, markersize=7, zorder=6)
+        ax.axhline(best, color=QUIET, linewidth=0.9, linestyle=(0, (2, 2)), zorder=1)
+        ax.annotate(f"highest: {best:.1f}%", (0.03, best), xycoords=("axes fraction", "data"), xytext=(0, 2.5),
+                    textcoords="offset points", ha="left", va="bottom", fontsize=9, color=QUIET,
+                    bbox=dict(facecolor="white", edgecolor="none", pad=0.5))
+        print(f"  highest: {best:.1f}")
+        number = sum(next(iter(budgets[group].values()))["candidates"].values())       # N of the group's brains together
+        marks = list(range(0, int(103 * furthest) + 1, 50 if furthest <= 2.5 else 100))
+        ax.set_xticks(marks, ["0" if mark == 0 else f"N = {short(number)}" if mark == 100 else f"{mark}%" for mark in marks])
+        ax.get_xticklabels()[marks.index(100)].set_color(INK)
+        ax.set_xlim(0, 103 * furthest)                   # a panel's axis ends with its own longest list
+        ax.set_ylim(0, 102)
+        ax.set_yticks([0, 25, 50, 75, 100], ["0", "", "50", "", "100%"] if column == 0 else [""] * 5)
+    return saved(figure, "", "", out or HERE / "figures_summary" / f"{kind}_recall_by_share.png")
 
 
 def main():
