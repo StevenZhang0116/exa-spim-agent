@@ -148,9 +148,12 @@ four rules and two of seven, each fixed beforehand and counted once; that README
 several split rules return"). On 2026-12-10 the nodes at least two of seven found merge rules
 return were counted on it once, the same way, and its merge sites once, site by site, for the
 sixteen merge rules kept; the four sites that none or one of those rules reaches were then drawn
-with the image and the tracings, twice (and twice more on 2026-12-11, with each site's kind in the
-figure and with one field in its rows), and measured against the tracings once, and that night
-the fragment at each of its merge sites was measured against the tracings once (the same section).
+with the image and the tracings, twice (and four times more on 2026-12-11: with each site's kind
+in the figure, twice with one field in its rows, and once in boxes of 150 and of 300 um; four of
+the sites all sixteen rules reach were drawn once that day), and measured against the tracings
+once,
+and that night the fragment at each of its merge sites was measured against the tracings once
+(the same section).
 That folder made its own candidates and capsule run from the brain's cache and changed none of its
 artifacts.
 794495 was used in discovery and detector fitting,

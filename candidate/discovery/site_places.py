@@ -1,31 +1,35 @@
-"""The merge sites of a brain that few of the chosen rules reach, each in three panels.
+"""The merge sites of a brain that few of the chosen rules reach, or some that all of them reach,
+each in three panels.
 
 ``combine_runs.py --kind merge --sites <brain>`` counts for every merge site of a brain which of
 the chosen merge rules reach it (``results/combined/merge_sites_by_rule_<brain>.csv``) and draws
 the brain's errors by that number. This script shows the sites at the low end of that figure, the
 ones at most ``--most`` rules reach (1 unless given: the sites no rule reaches, then those one
 rule reaches, each in the order of the table), a column each, in
-``figures_combined/merge_sites_by_rule_<brain>_places.png``. A column is the three panels of the
+``figures_combined/merge_sites_by_rule_<brain>_places.png``; with ``--every N`` it shows instead N
+of the sites at the high end, those every rule reaches, drawn at random (``--seed``, 0 unless
+given), in ``..._places_every_rule.png``. A column is the three panels of the
 places ``rule_parts.py`` draws, which are those of
-``proofreader_evolve/plotting/plot_error_contexts.py``, here all three of one field, the box
-within 150 um of the site on every axis (300 um a side; ``rule_parts.py`` shows the image and the
-ground truth in a box of 100 um): the image (XY maximum projection of the box) with the skeleton,
-the skeleton with the nodes the rules return, and the ground truth. A ring is the site the column
-is about, a star another merge site of the
-capsule, the nodes at which a cut removes a site's merge are laid under the skeleton in yellow, a
-black dot is a node at least one of the table's rules returns, and a blue plus a node by which a
-rule reaches the column's site. The skeleton of the site's own fragment is dark blue; every other
-fragment in view has one of four colours, given so that two fragments of one colour lie apart
-(``fragment_colours``). When ``site_kinds.py`` has measured the brain (its table in
-``results/combined/``), a column's header also names the site's kind, what its fragment does
-against the whole tracing of its neuron, in that script's words.
+``proofreader_evolve/plotting/plot_error_contexts.py``, here all three of one field, a box around
+the site that is 150 um across on every axis unless ``--field`` gives other widths, a figure for
+each in one run (a figure of another width has it in its name, ``..._places_300um.png``;
+``rule_parts.py`` shows the image and the ground truth in a box of 100 um and the skeleton in one
+of 300 um): the image (XY maximum projection of the box) with the skeleton, the skeleton with the
+nodes the rules return, and the ground truth. A ring is the site the column is about, a star
+another merge site of the capsule, the nodes at which a cut removes a site's merge are laid under
+the skeleton in yellow, a black dot is a node at least one of the table's rules returns, and a
+blue plus a node by which a rule reaches the column's site. The skeleton of the site's own
+fragment is dark blue; every other fragment in view has one of four colours, given so that two
+fragments of one colour lie apart (``fragment_colours``). When ``site_kinds.py`` has measured the
+brain (its table in ``results/combined/``), a column's header also names the site's kind, what
+its fragment does against the whole tracing of its neuron, in that script's words.
 
 Nothing is counted and no rule is run: the sites are the table's, the nodes are those of the
 candidates each chosen rule left on the brain (what the table was counted from), and the script
 stops when they do not give the table's rules at a site it draws. A search brain or the test
 brain, as the table. On the test brain the figure is a look at the brain, made at the user's word
-only: a use of it, one line of ``results/hidden_use.log`` for every drawing, written before
-anything of the brain is read.
+only: a use of it, one line of ``results/hidden_use.log`` for every run of the script, written
+before anything of the brain is read.
 
 Run on a compute node from the repository root, in panda (it loads the brain's labelled cache,
 over 20 GB, and reads the image from S3):
@@ -55,10 +59,11 @@ import rule_evaluator as evaluator  # noqa: E402
 from choose_and_test import WORK, note_use  # noqa: E402
 from combine_runs import COMBINED, ERRORS, FIGURES, ROLE, runs_of, table_runs  # noqa: E402
 from plot_trial import PAPER, saved  # noqa: E402
-from rule_parts import AROUND_UM, HALO, MARKS, OWN, fragment  # noqa: E402
+from rule_parts import HALO, MARKS, OWN, fragment  # noqa: E402
 from site_kinds import KINDS, table_path  # noqa: E402
 
 KIND = "merge"
+FIELD_UM = 150.0                                             # how wide the box of the three rows is, across, unless --field gives another
 XYZ = ["x_um", "y_um", "z_um"]
 FEW = {0: "none of the {many} chosen merge rules reaches", 1: "none or one of the {many} chosen merge rules reaches"}
 # The fragments in view other than the site's own, which keeps the blue of rule_parts.py. Four colours that stay apart
@@ -84,26 +89,29 @@ def fragment_colours(graph, near, centre, own):
     return colours
 
 
-def field(geometry, centre):
-    """The box within AROUND_UM of a place on every axis, in voxels of the image: its origin, its
-    shape, and the eight boxes of half its side it is read in, each with its centre (one read of
-    the image spans at most a cube of 256 um, ``image_coordinates.MAX_PATCH_EXTENT_UM``)."""
-    half = AROUND_UM / 2
-    pieces = []
-    for shift in itertools.product((-half, half), repeat=3):
-        at = centre + np.array(shift)
-        start, size, _ = geometry.crop(at[None], half)
-        pieces.append((at, start, size))
-    origin = np.min([start for _, start, _ in pieces], axis=0)
-    return origin, np.max([start + size for _, start, size in pieces], axis=0) - origin, pieces
+def box(geometry, centre, half):
+    """The box within ``half`` um of a place on every axis, in voxels of the image: its origin, its
+    shape, and the boxes it is read in, each with its centre and the distance to its sides. One
+    read of the image spans at most a cube of 256 um (``image_coordinates.MAX_PATCH_EXTENT_UM``),
+    so a wider box is read as eight boxes of half its side."""
+    try:
+        origin, shape, _ = geometry.crop(centre[None], half)
+        return origin, shape, [(centre, origin, shape, half)]
+    except ValueError:                                       # wider than one read may be
+        pieces = []
+        for shift in itertools.product((-half / 2, half / 2), repeat=3):
+            start, size, _ = geometry.crop((centre + np.array(shift))[None], half / 2)
+            pieces.append((centre + np.array(shift), start, size, half / 2))
+        origin = np.min([start for _, start, _, _ in pieces], axis=0)
+        return origin, np.max([start + size for _, start, size, _ in pieces], axis=0) - origin, pieces
 
 
-def read_field(source, origin, shape, pieces):
-    """The image of the box of ``field``, put together from its eight reads, as the showcase's
-    panels take a patch."""
+def read_box(source, origin, shape, pieces):
+    """The image of the box of ``box``, put together from its reads, as the showcase's panels take
+    a patch."""
     image, valid = None, np.zeros(tuple(shape), dtype=bool)
-    for at, start, size in pieces:
-        part, _ = source.read(at[None], radius_um=AROUND_UM / 2, level=0)
+    for at, start, size, radius in pieces:
+        part, _ = source.read(at[None], radius_um=radius, level=0)
         if image is None:
             image = np.zeros(tuple(shape), dtype=part["image_zyx"].dtype)
         where = tuple(slice(int(a), int(a + b)) for a, b in zip(start - origin, size))
@@ -113,20 +121,20 @@ def read_field(source, origin, shape, pieces):
 
 
 def draw_column(axes, site, rules, data, context):
-    """Three panels for one site, each of the box of ``field``: the image with the skeleton, the
-    skeleton with the nodes the rules return there, and the ground truth. ``rules`` are the runs
-    whose rule reaches the site. Returns what was drawn."""
+    """Three panels for one site, each of the box within ``data.half`` um of it: the image with the
+    skeleton, the skeleton with the nodes the rules return there, and the ground truth. ``rules``
+    are the runs whose rule reaches the site. Returns what was drawn."""
     showcase, gt, spacing0, source = context
     graph, row = data.graph, data.table.iloc[site]
     centre = data.sites[site]
     geometry = source.level(0)
     if not np.allclose(geometry.scale_xyz_um[::-1], spacing0):
         sys.exit(f"brain {data.brain}: the image's voxels are not the cache's ({geometry.scale_xyz_um[::-1]}, {spacing0} um)")
-    origin, shape, pieces = field(geometry, centre)          # the image and the ground truth in the skeleton's field
-    near = np.flatnonzero(np.all(np.abs(graph.xyz - centre) <= AROUND_UM, axis=1) & (graph.segment > 0))
+    origin, shape, pieces = box(geometry, centre, data.half)  # the image and the ground truth in the skeleton's field
+    near = np.flatnonzero(np.all(np.abs(graph.xyz - centre) <= data.half, axis=1) & (graph.segment > 0))
     cut_here = data.reach.loc[data.reach["site"] == site, "node_id"].to_numpy()
     colours = fragment_colours(graph, near, centre, int(graph.piece[cut_here[0]]))
-    seen = np.flatnonzero(np.all(np.abs(data.sites - centre) <= AROUND_UM, axis=1))
+    seen = np.flatnonzero(np.all(np.abs(data.sites - centre) <= data.half, axis=1))
     by = cut_here[np.isin(cut_here, data.listed)]            # the nodes by which a rule reaches the site
     listed = near[np.isin(near, data.listed) & ~np.isin(near, by)]
     marks = {"reach": graph.xyz[near[np.isin(near, data.reach.loc[data.reach["site"].isin(seen), "node_id"])]],
@@ -140,9 +148,9 @@ def draw_column(axes, site, rules, data, context):
         return (zyx[:, 2] + 0.5) * spacing0[2], (zyx[:, 1] + 0.5) * spacing0[1]
 
     header = (f"brain {data.brain}, site {site} on {row['neuron']}\n{'at a branch point' if row['branch_point'] else 'on a path'}; "
-              f"a cut at one of {int(row['reach_nodes'])} nodes removes it")
+              f"{int(row['reach_nodes'])} nodes whose cut removes it")     # short enough for a column at a branch point too
     try:
-        patch = read_field(source, origin, shape, pieces)
+        patch = read_box(source, origin, shape, pieces)
     except Exception as error:                                # a stalled or missing read leaves the other panels
         print(f"site {site}: image not read: {type(error).__name__}: {error}", flush=True)
         patch = None
@@ -157,7 +165,8 @@ def draw_column(axes, site, rules, data, context):
         for name in ("listed", "enters", "site", "shown"):
             axes[0].scatter(*in_patch(marks[name]), **MARKS[name])
         axes[0].scatter(*in_patch(marks["shown"]), **HALO)
-    words = {0: "Reached by no rule", 1: f"Reached by one rule ({KIND}_trial{rules[0]:02d})" if rules else ""}
+    words = {data.many: f"Reached by all {data.many} rules", 0: "Reached by no rule",
+             1: f"Reached by one rule ({KIND}_trial{rules[0]:02d})" if rules else ""}
     kind = dict(KINDS).get(data.kinds[site]) if data.kinds is not None else None      # what the site's fragment does (site_kinds.py)
     if kind:
         axes[0].annotate(f"Kind: {kind}", xy=(0.5, 1), xycoords="axes fraction", xytext=(0, 32), textcoords="offset points",
@@ -165,8 +174,8 @@ def draw_column(axes, site, rules, data, context):
     axes[0].annotate(words.get(len(rules), f"Reached by {len(rules)} rules"), xy=(0.5, 1), xycoords="axes fraction",
                      xytext=(0, 32 + (12 + 11 * kind.count("\n") if kind else 0)), textcoords="offset points", ha="center", va="bottom",
                      fontsize=9.2, fontweight="bold")
-    showcase.draw_fragment_panel(axes[1], fragment(data.drawn, near, centre), colours, None, AROUND_UM,      # no box of an image patch
-                                 f"the skeleton within {AROUND_UM:.0f} um")
+    showcase.draw_fragment_panel(axes[1], fragment(data.drawn, near, centre), colours, None, data.half,      # no box of an image patch
+                                 "the skeleton in the same box")
     for name, points in marks.items():
         axes[1].scatter(points[:, 0] - centre[0], points[:, 1] - centre[1], **MARKS[name])
     axes[1].scatter([0], [0], **HALO)
@@ -199,14 +208,23 @@ def parse_args():
     parser.add_argument("--sites", required=True, metavar="BRAIN", help="the brain of the table: a search brain or the test brain "
                         "(on the test brain a use of it, logged)")
     parser.add_argument("--most", type=int, default=1, help="draw the sites at most this many rules reach (1: none or one)")
+    parser.add_argument("--every", type=int, default=0, metavar="N", help="draw instead N of the sites that every rule reaches, drawn at "
+                        "random (the figure's name then ends in _places_every_rule)")
+    parser.add_argument("--seed", type=int, default=0, help="the seed of that draw (0)")
+    parser.add_argument("--field", type=float, nargs="+", default=[FIELD_UM], metavar="UM", help="how wide the box of the three rows is, "
+                        f"in um across (default {FIELD_UM:.0f}: {FIELD_UM / 2:.0f} um to each side of the site); several widths give a "
+                        "figure each in one run, another width than the default goes into the figure's name")
     parser.add_argument("--note", default="", help="words added to the line of results/hidden_use.log (the test brain)")
-    parser.add_argument("--out", type=Path, help="another file for the figure than figures_combined/merge_sites_by_rule_<BRAIN>_places.png")
+    parser.add_argument("--out", type=Path, help="another file for the figure than figures_combined/merge_sites_by_rule_<BRAIN>_places.png "
+                        "(a width other than the default is added to its name too)")
     return parser.parse_args()
 
 
 def main():
     options = parse_args()
     brain, most = options.sites, options.most
+    if not all(0 < field <= 512 for field in options.field):  # eight reads of 256 um
+        sys.exit("--field: widths in um, at most 512")
     path = COMBINED / f"{KIND}_sites_by_rule_{brain}.csv"
     if not path.exists():
         sys.exit(f"{path} is not there: combine_runs.py --kind {KIND} --sites {brain} counts it")
@@ -215,20 +233,33 @@ def main():
         sys.exit(f"{brain} is neither a search brain nor the test brain")
     taken = runs_of(KIND, table_runs(path))
     table, columns = pd.read_csv(path), [f"trial{number:02d}" for number in taken]
-    reached_by = table[columns].to_numpy().sum(axis=1)
-    shown = [int(site) for site in np.argsort(reached_by, kind="stable") if reached_by[site] <= most]
-    if not shown:
-        sys.exit(f"every site of brain {brain} is reached by more than {most} of the {len(taken)} rules")
+    reached_by, many = table[columns].to_numpy().sum(axis=1), len(taken)
+    if options.every:                                        # some of the sites every rule reaches, drawn at random
+        pool = np.flatnonzero(reached_by == many)
+        if len(pool) < options.every:
+            sys.exit(f"all {many} rules reach {len(pool)} sites of brain {brain}, fewer than {options.every}")
+        shown = sorted(int(site) for site in np.random.default_rng(options.seed).choice(pool, size=options.every, replace=False))
+        which = (f"{len(shown)} of its {len(pool)} {ERRORS[KIND]} (of {len(table)}) that all {many} chosen merge rules reach, "
+                 f"drawn at random (seed {options.seed})")
+        logged = (f"{len(shown)} of the {len(pool)} merge sites every chosen rule reaches, drawn at random with seed {options.seed}",
+                  "_every_rule")
+    else:
+        shown = [int(site) for site in np.argsort(reached_by, kind="stable") if reached_by[site] <= most]
+        if not shown:
+            sys.exit(f"every site of brain {brain} is reached by more than {most} of the {many} rules")
+        few = FEW.get(most, "at most {most} of the {many} chosen merge rules reach").format(most=most, many=many)
+        which = f"the {len(shown)} of its {len(table)} {ERRORS[KIND]} that {few}"
+        logged = (f"the merge sites at most {most} of the chosen rules reach", "")
     stored = [run / WORK[group].format(step=step) / brain / "candidates.npy" for run, step in taken.values()]
     if not all(file.exists() for file in stored):
         sys.exit(f"a run of the table no longer holds its chosen rule's candidates on brain {brain}")
     print(f"brain {brain} ({group}): sites {shown} of {len(table)}, reached by {[int(reached_by[site]) for site in shown]} of "
-          f"{len(taken)} rules", flush=True)
+          f"{many} rules", flush=True)
     if group == "test":
-        note_use(Path(f"{KIND}_sites_by_rule_places"), f"the image, the skeleton and the ground truth around the merge sites at most "
-                 f"{most} of the chosen rules reach (sites {', '.join(map(str, shown))} of the table), drawn with the nodes the rules' "
-                 f"stored candidates name there (site_places.py)" + (f"; {options.note}" if options.note else ""), (brain,),
-                 [f"{step} of {run.name}" for run, step in taken.values()])
+        note_use(Path(f"{KIND}_sites_by_rule_places{logged[1]}"), f"the image, the skeleton and the ground truth around {logged[0]} "
+                 f"(sites {', '.join(map(str, shown))} of the table), in boxes of {', '.join(f'{field:.0f}' for field in options.field)} "
+                 f"um, drawn with the nodes the rules' stored candidates name there (site_places.py)"
+                 + (f"; {options.note}" if options.note else ""), (brain,), [f"{step} of {run.name}" for run, step in taken.values()])
     folder = evaluator.brain_folder(brain)
     sites, reach = evaluator.load_truth(folder, KIND).errors, pd.read_csv(folder / "truth" / "merge_reach.csv")
     if len(table) != len(sites) or not np.allclose(table[XYZ].to_numpy(dtype=float), sites[XYZ].to_numpy(dtype=float)):
@@ -246,6 +277,7 @@ def main():
     if kinds is not None and len(kinds) != len(table):
         sys.exit(f"{table_path(brain).name} does not hold the sites of {path.name}")
     data = SimpleNamespace(brain=brain, table=table, sites=sites[XYZ].to_numpy(dtype=float), reach=reach, graph=graph, kinds=kinds,
+                           many=many, half=None,                              # half: of the figure being drawn
                            listed=np.unique(np.concatenate(lists)),          # and the graph as the panels colour it, by fragment
                            drawn=SimpleNamespace(xyz=graph.xyz, edges=graph.edges, segment=graph.piece))
 
@@ -261,24 +293,28 @@ def main():
     source = ImageSource(get_reviewed_img_path(brain, fallback=metadata["img_path"]))
     print(f"brain {brain}: cache loaded in {time.time() - started:.0f} s, image {source.root}", flush=True)
     context = (showcase, gt, anisotropy[::-1], source)
-    with plt.rc_context(PAPER):
-        figure, axes = plt.subplots(3, len(shown), figsize=(3.3 * len(shown), 9.9), layout="constrained", squeeze=False)
-        for column, site in enumerate(shown):
-            print(f"  {draw_column(axes[:, column], site, reaching[site], data, context)}", flush=True)
-        for ax in axes[:, 1:].ravel():
-            ax.set_ylabel("")
-        handles = legend_handles(showcase, len(taken))       # the other fragments' colours side by side in one entry
-        figure.legend(handles, [(handle[0] if isinstance(handle, tuple) else handle).get_label() for handle in handles],
-                      handler_map={tuple: HandlerTuple(ndivide=None, pad=0.2)}, handlelength=3.2, loc="outside lower center",
-                      ncol=min(len(shown), 5 if len(shown) > 4 else 3), frameon=False, fontsize=8)
-        few = FEW.get(most, "at most {most} of the {many} chosen merge rules reach").format(most=most, many=len(taken))
-        title = (f"{ROLE[group]} {brain}: the {len(shown)} of its {len(table)} {ERRORS[KIND]} that {few}",
-                 f"Rows, each within {AROUND_UM:.0f} um of the site: the image (XY maximum projection) with the skeleton, the skeleton "
-                 "with the nodes the rules return, the ground truth"
-                 + ("; a site's kind is what its fragment does against the whole tracing of its neuron" if kinds is not None else ""))
-        figure.suptitle("\n".join(textwrap.fill(line, 34 * len(shown)) for line in title), fontsize=10)     # as wide as the columns
-        out = saved(figure, "", "", options.out or FIGURES / f"{KIND}_sites_by_rule_{brain}_places.png", dpi=150)
-    print(f"written: {out}", flush=True)
+    target = options.out or FIGURES / f"{KIND}_sites_by_rule_{brain}_places{logged[1]}.png"
+    for field in options.field:                              # a figure for every width
+        data.half = field / 2
+        with plt.rc_context(PAPER):
+            figure, axes = plt.subplots(3, len(shown), figsize=(3.3 * len(shown), 9.9), layout="constrained", squeeze=False)
+            for column, site in enumerate(shown):
+                print(f"  {field:.0f} um: {draw_column(axes[:, column], site, reaching[site], data, context)}", flush=True)
+            for ax in axes[:, 1:].ravel():
+                ax.set_ylabel("")
+            handles = legend_handles(showcase, many)         # the other fragments' colours side by side in one entry
+            figure.legend(handles, [(handle[0] if isinstance(handle, tuple) else handle).get_label() for handle in handles],
+                          handler_map={tuple: HandlerTuple(ndivide=None, pad=0.2)}, handlelength=3.2, loc="outside lower center",
+                          ncol=min(len(shown), 5 if len(shown) > 4 else 3), frameon=False, fontsize=8)
+            title = (f"{ROLE[group]} {brain}: {which}; boxes of {field:.0f} um",
+                     "Rows: the image (XY maximum projection of the box) with the skeleton, the skeleton with the nodes the rules "
+                     "return, the ground truth"
+                     + ("; a site's kind is what its fragment does against the whole tracing of its neuron" if kinds is not None else ""))
+            figure.suptitle("\n".join(textwrap.fill(line, 34 * len(shown)) for line in title), fontsize=10)  # as wide as the columns
+            wide = "" if field == FIELD_UM else f"_{field:.0f}um"
+            out = saved(figure, "", "", target.with_name(f"{target.stem}{wide}{target.suffix}"), dpi=150)
+            plt.close(figure)
+        print(f"written: {out}", flush=True)
 
 
 if __name__ == "__main__":
