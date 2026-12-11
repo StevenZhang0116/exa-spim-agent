@@ -145,7 +145,9 @@ choosing between searches by it would make it a brain that chooses).
 On 2026-12-09 the pairs that several found split rules return were also counted on it, three
 times, from the candidates the runs' tests had stored and with no rule run (one combination of
 four rules and two of seven, each fixed beforehand and counted once; that README, "The pairs
-several split rules return").
+several split rules return"). On 2026-12-10 the nodes at least two of seven found merge rules
+return were counted on it once, the same way, and its merge sites once, site by site, for the
+sixteen merge rules kept (the same section).
 That folder made its own candidates and capsule run from the brain's cache and changed none of its
 artifacts.
 794495 was used in discovery and detector fitting,

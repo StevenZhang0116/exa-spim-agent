@@ -115,7 +115,9 @@ the test brain, with the rules' recall from fewer pairs than six of them return;
 least two return reach
 96.8% and 97.3% of the splits, 0.8 to 2.8 points more than any of the rules, with 9% to 55%
 more pairs. The rule of `split_trial12`, not among the seven, scores above both combinations
-by itself. The five split rules found before
+by itself. For merge the same vote stays below its best rule (2026-12-10; the nodes at least
+two of seven rules return score 0.819 on the brains that choose and 0.867 on the test brain,
+the best of the seven 0.872 and 0.886). The five split rules found before
 were then measured as section 4 measures the declared rule, on the four search brains
 (2026-12-01): where their candidates lie, what the labels say of them and what joining them does.
 Joined at every capsule split a found rule removes 91.8% to 94.0% of the capsule's splits against

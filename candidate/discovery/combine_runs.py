@@ -51,7 +51,8 @@ it is not there to choose between combinations.
 ``--plot`` draws ``figures_combined/<kind>_<numbers>.png`` from those files, no brain read: the
 declared rule, each rule and every combination of these rules that has both counts (one row for
 each m, with where the m is from) on the brains that choose and on the test brain, by recall, by
-the number returned and by the score.
+the number returned and by the score. The title of each of the two says how many errors of the kind
+the capsule counts on its brains (from the brains' packs, as the declared rule's N).
 
 Run it with the engines' environment and ``-I -B``; it changes nothing in a run's folder.
 """
@@ -81,7 +82,8 @@ WHAT = {"split": "pairs of segments", "merge": "nodes"}
 # in the figure: a column's title, and the row of a group of brains
 RETURNED = {"split": "Candidates returned (pairs)", "merge": "Candidates returned (nodes)"}
 PRICED = {"split": "pair returned per 100 nodes", "merge": "1% of the nodes returned"}
-ROW = {"choice": "Brains that choose: mean of {brains}", "test": "Test brain: {brains}"}
+ROW = {"choice": "Brains that choose: mean of {brains} ({errors} together)", "test": "Test brain: {brains} ({errors})"}
+ERRORS = {"split": "split errors", "merge": "merge errors"}       # the capsule's errors of a kind, as a row's title counts them
 # in the figure, under a combination's name: where its m is from (True: it was given, a record's "least_from")
 HOW_M = {True: "m given by hand", False: "m chosen on search brains"}
 CHOOSES = "m is chosen on the search brains\nor given, not on the brains shown here"
@@ -384,8 +386,9 @@ def plot(kind, stem):
     farther from the others than they lie apart, and a number at the panel's edge where it does not.
     The number of candidates is that of a row's brains together (the score prices a brain's share of
     nodes, which the records hold too), on a scale of the row's own; the declared rule's is N, from
-    the brains' packs. Under a combination's name stands where its m is from, the score on the
-    search brains or a hand; a note says that the brains shown choose no m."""
+    the brains' packs. A row's title names its brains and how many errors of the kind the capsule
+    counts on them, from the packs too. Under a combination's name stands where its m is from, the
+    score on the search brains or a hand; a note says that the brains shown choose no m."""
     counted = {}
     for path in COMBINED.glob(f"{stem}_m*.choice.json"):
         match = re.fullmatch(rf"{re.escape(stem)}_m(\d+)\.choice\.json", path.name)
@@ -409,6 +412,10 @@ def plot(kind, stem):
     def declared_together(group):                        # N of the group's brains together, from their packs
         return float(sum(json.loads((evaluator.brain_folder(brain) / "truth" / "meta.json").read_text())["declared_candidates"][kind]
                          for brain in evaluator.GROUPS[group]))
+
+    def errors_together(group):                          # the capsule's errors of the kind on the group's brains, from their packs
+        return sum(json.loads((evaluator.brain_folder(brain) / "truth" / "meta.json").read_text())["declared"][kind]["errors"]
+                   for brain in evaluator.GROUPS[group])
 
     strong, pale, _ = CHOSEN[kind]
     runs = [entry["run"] for entry in next(iter(records.values()))["runs"]]
@@ -484,8 +491,9 @@ def plot(kind, stem):
                                     color=QUIET if how == HOW_M[True] else strong, annotation_clip=False)
                     brains = evaluator.GROUPS[group]
                     ax.text(-0.42, 1.045, "ab"[line], transform=ax.transAxes, fontsize=9, fontweight="bold", va="bottom")
-                    ax.text(-0.42 + 0.075, 1.045, ROW[group].format(brains=" · ".join(brains)), transform=ax.transAxes,
-                            fontsize=8, va="bottom")
+                    ax.text(-0.42 + 0.075, 1.045, ROW[group].format(brains=" · ".join(brains),
+                                                                    errors=f"{errors_together(group):,} {ERRORS[kind]}"),
+                            transform=ax.transAxes, fontsize=8, va="bottom")
                 if line == len(records) - 1:
                     ax.set_xlabel(words)
                     # what a number is, under its name; under the first, what chooses m
