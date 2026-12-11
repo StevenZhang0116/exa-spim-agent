@@ -55,14 +55,15 @@ each m, with where the m is from) on the brains that choose and on the test brai
 the number returned and by the score. The title of each of the two says how many errors of the kind
 the capsule counts on its brains (from the brains' packs, as the declared rule's N).
 
-``--sites <brain>`` is a count of its own and makes no combination: for a search brain or the test
-brain, merge site by merge site, which of the chosen rules reach it, from the candidates each rule
-left on the brain (``results/combined/<kind>_sites_by_rule_<brain>.csv``), and the figure of it,
+``--sites <brain> [<brain> ...]`` is a count of its own and makes no combination: for a brain, merge
+site by merge site, which of the chosen rules reach it, from the candidates each rule left on the
+brain (``results/combined/<kind>_sites_by_rule_<brain>.csv``), and the figure of it,
 ``figures_combined/<kind>_sites_by_rule_<brain>.png``: of the brain's errors, the share that none,
-one, ... all of the rules reach. On the test brain the count is a use of it, logged, and made once
-for a set of runs: when the table holds the runs that take part, only the figure is drawn. Run it
-again when another merge run has been tested, and the table and the figure hold that run too
-(README, "The pairs several split rules return").
+one, ... all of the rules reach (several brains: a panel each in one figure, their numbers joined
+by ``_`` in its name). On a brain that chooses and on the test brain the count is a use of the
+brain, logged, and made once for a set of runs: when the table holds the runs that take part, only
+the figure is drawn. Run it for the test brain again when another merge run has been tested, and
+the table and the figure hold that run too (README, "The pairs several split rules return").
 
 Run it with the engines' environment and ``-I -B``; it changes nothing in a run's folder.
 """
@@ -181,10 +182,10 @@ def parse_args():
                         "--sites)")
     parser.add_argument("--plot", action="store_true", help="draw figures_combined/<kind>_<trial numbers>.png from the counts on "
                         "the brains that choose and on the test brain, a row for every m counted (no brain is read)")
-    parser.add_argument("--sites", metavar="BRAIN", help="no combination: count for every merge site of a search brain or of the "
-                        "test brain which chosen rules reach it (results/combined/<kind>_sites_by_rule_<BRAIN>.csv; on the test "
-                        "brain a use of it, logged, once for a set of runs) and draw figures_combined/<kind>_sites_by_rule_"
-                        "<BRAIN>.png, the brain's errors by the number of rules that reach them")
+    parser.add_argument("--sites", metavar="BRAIN", nargs="+", help="no combination: count for every merge site of a brain which "
+                        "chosen rules reach it (results/combined/<kind>_sites_by_rule_<BRAIN>.csv; on a brain that chooses and on "
+                        "the test brain a use of it, logged, once for a set of runs) and draw figures_combined/<kind>_sites_by_rule_"
+                        "<BRAIN>.png, the brain's errors by the number of rules that reach them (several brains: a panel each)")
     return parser.parse_args()
 
 
@@ -543,12 +544,12 @@ def count_sites(kind, brain, taken, note):
     of the chosen rules reach it (a column ``trial<NN>`` a rule, 1 where its candidates reach the
     site), with the declared rule, whether the site is at a branch point and how many nodes reach it.
     Counted from the candidates each chosen rule left on the brain, as the evaluator scores them; no
-    rule is run. A search brain is read as it is (``rescored/step_<n>/``). The test brain is read
-    from the candidates each run's own test left (``test/chosen/``): a use of it, logged before
-    anything of the brain is read, and made once for a set of runs: a table that holds these runs
-    is left as it is, and nothing is counted or logged. A brain that chooses is not read. Prints each
-    rule's sites, what the nodes any rule returns reach and cost, and the sites not every rule
-    reaches."""
+    rule is run. A search brain is read as it is (``rescored/step_<n>/``). A brain that chooses is
+    read from the candidates each run's choice left (``choice/step_<n>/``) and the test brain from
+    those each run's own test left (``test/chosen/``): a use of the brain, logged before anything
+    of it is read, and made once for a set of runs: a table that holds these runs is left as it is,
+    and nothing is counted or logged. Prints each rule's sites, what the nodes any rule returns
+    reach and cost, and the sites not every rule reaches."""
     import pandas as pd
     path = COMBINED / f"{kind}_sites_by_rule_{brain}.csv"
     if path.exists() and table_runs(path) == list(taken):
@@ -557,15 +558,15 @@ def count_sites(kind, brain, taken, note):
     if kind != "merge":
         sys.exit("--sites counts merge sites: a split has no table of the nodes that reach it")
     group = next((name for name, brains in evaluator.GROUPS.items() if brain in brains), None)
-    if group not in ("search", "test"):
-        sys.exit(f"--sites reads a search brain or the test brain, and {brain} is neither: a brain that chooses is not read site by site")
+    if group is None:
+        sys.exit(f"--sites reads a brain of the search, and {brain} is none")
 
     def stored(run, step):
         return run / WORK[group].format(step=step) / brain / "candidates.npy"
     for run, step in taken.values():
         if (group == "test" and "test" not in json.loads((run / "summary.json").read_text())) or not stored(run, step).exists():
             sys.exit(f"{run.name} holds no candidates of its chosen rule on brain {brain}")
-    if group == "test":
+    if group != "search":
         note_use(Path(f"{kind}_sites_by_rule"), "per site, which chosen rules reach it, and what any of them reaches, counted from "
                  "their stored candidates (combine_runs.py --sites), once for these runs" + (f"; {note}" if note else ""), (brain,),
                  [f"{step} of {run.name}" for run, step in taken.values()])
@@ -626,25 +627,32 @@ def count_sites(kind, brain, taken, note):
     print(f"written: {path}")
 
 
-def plot_sites(kind, brain):
-    """``figures_combined/<kind>_sites_by_rule_<brain>.png``: of one brain's errors, the share that
-    none, one, ... all of several rules reach, a bar for each number of rules with the share and the
-    number of errors over it. Drawn from the table of ``count_sites``, a row for every error of the
-    brain and a column ``trial<NN>`` for every rule, 1 where the rule's candidates reach the error.
-    Nothing is counted here; the table must hold as many errors as the brain's pack names."""
-    path = COMBINED / f"{kind}_sites_by_rule_{brain}.csv"
-    if not path.exists():
-        sys.exit(f"{path} is not there: the figure is drawn from that table")
-    with path.open(newline="") as table:
-        rows = list(csv.DictReader(table))
-    rules = sorted(column for column in rows[0] if re.fullmatch(r"trial\d+", column))
+def plot_sites(kind, brains):
+    """``figures_combined/<kind>_sites_by_rule_<brain>.png`` (several brains: their numbers joined by
+    ``_``, a panel a brain, one under another): of a brain's errors, the share that none, one, ...
+    all of several rules reach, a bar for each number of rules with the share and the number of
+    errors over it. Drawn from the tables of ``count_sites``, a row for every error of a brain and a
+    column ``trial<NN>`` for every rule, 1 where the rule's candidates reach the error. Nothing is
+    counted here; a table must hold as many errors as the brain's pack names, and the tables of
+    several brains the same rules."""
+    panels = []
+    for brain in brains:
+        path = COMBINED / f"{kind}_sites_by_rule_{brain}.csv"
+        if not path.exists():
+            sys.exit(f"{path} is not there: the figure is drawn from that table")
+        with path.open(newline="") as table:
+            rows = list(csv.DictReader(table))
+        rules = sorted(column for column in rows[0] if re.fullmatch(r"trial\d+", column))
+        group = next(name for name, members in evaluator.GROUPS.items() if brain in members)
+        errors = json.loads((evaluator.brain_folder(brain) / "truth" / "meta.json").read_text())["declared"][kind]["errors"]
+        if len(rows) != errors:
+            sys.exit(f"{path.name} holds {len(rows)} errors and the pack of brain {brain} names {errors}")
+        panels.append((brain, group, errors, rules, np.bincount([sum(int(row[rule]) for rule in rules) for row in rows],
+                                                                 minlength=len(rules) + 1)))
+    rules = panels[0][3]
+    if any(panel[3] != rules for panel in panels):
+        sys.exit("the tables of the brains named do not hold the same rules")
     numbers = [int(rule[len("trial"):]) for rule in rules]
-    group = next(name for name, brains in evaluator.GROUPS.items() if brain in brains)
-    errors = json.loads((evaluator.brain_folder(brain) / "truth" / "meta.json").read_text())["declared"][kind]["errors"]
-    if len(rows) != errors:
-        sys.exit(f"{path.name} holds {len(rows)} errors and the pack of brain {brain} names {errors}")
-    many = np.bincount([sum(int(row[rule]) for rule in rules) for row in rows], minlength=len(rules) + 1)
-    share = 100.0 * many / errors
     named = (f"{kind}_trial{numbers[0]:02d} to {kind}_trial{numbers[-1]:02d}" if numbers == list(range(numbers[0], numbers[-1] + 1))
              else ", ".join(f"{kind}_trial{number:02d}" for number in numbers))
     import matplotlib
@@ -652,43 +660,58 @@ def plot_sites(kind, brain):
     import matplotlib.pyplot as plt
     from plot_trial import CHOSEN, INK, PAPER, QUIET     # the folder's figures: one face, one set of colours
     strong, _, _ = CHOSEN[kind]
+    name = f"{kind}_sites_by_rule_{'_'.join(brains)}.png"
     with plt.rc_context(PAPER):
-        figure, ax = plt.subplots(figsize=(7.0, 3.0))
-        figure.subplots_adjust(left=0.085, right=0.985, top=0.89, bottom=0.205)
-        ax.bar(range(len(many)), share, width=0.72, color=strong, linewidth=0, zorder=3)
-        for place, (count, value) in enumerate(zip(many, share)):
-            if count:                                    # over a bar: the share, and under it the number of errors
-                ax.annotate(f"{value:.1f}%", (place, value), xytext=(0, 9.2), textcoords="offset points", ha="center",
-                            va="bottom", fontsize=6.8, color=INK)
-                ax.annotate(f"{count}", (place, value), xytext=(0, 2.0), textcoords="offset points", ha="center", va="bottom",
-                            fontsize=6.0, color=QUIET)
-        ax.set_xlim(-0.6, len(many) - 0.4)
-        ax.set_xticks(range(len(many)))
-        ax.set_ylim(0, 100)
-        ax.set_yticks(range(0, 101, 20))
-        ax.yaxis.grid(True, color="#e6e6e6", linewidth=0.5)
-        ax.set_axisbelow(True)
-        ax.tick_params(axis="x", length=0)
-        for side in ("top", "right", "left"):
-            ax.spines[side].set_visible(False)
-        ax.tick_params(axis="y", length=0)
-        ax.set_xlabel(f"Rules that reach the error, of {len(rules)}")
-        ax.set_ylabel(f"{ERRORS[kind].capitalize()} (%)")
-        ax.text(0, 1.045, f"{ROLE[group]}: {brain} ({errors:,} {ERRORS[kind]})", transform=ax.transAxes, fontsize=8, va="bottom")
-        ax.annotate(f"the rules chosen in {named}; in grey over a bar, the number of errors", (0.5, 0), xycoords="axes fraction",
-                    xytext=(0, -31), textcoords="offset points", ha="center", va="top", fontsize=6.4, color=QUIET, style="italic")
+        if len(panels) == 1:
+            figure, ax = plt.subplots(figsize=(7.0, 3.0))
+            figure.subplots_adjust(left=0.085, right=0.985, top=0.89, bottom=0.205)
+            axes = [ax]
+        else:                                            # inches: 0.33 over the first panel, 1.6 a panel, 0.5 between two, 0.615 under the last
+            height = 0.33 + 1.6 * len(panels) + 0.5 * (len(panels) - 1) + 0.615
+            figure, axes = plt.subplots(len(panels), 1, figsize=(7.0, height))
+            figure.subplots_adjust(left=0.085, right=0.985, top=1 - 0.33 / height, bottom=0.615 / height, hspace=0.5 / 1.6)
+        for ax, (brain, group, errors, _, many) in zip(axes, panels):
+            share = 100.0 * many / errors
+            ax.bar(range(len(many)), share, width=0.72, color=strong, linewidth=0, zorder=3)
+            for place, (count, value) in enumerate(zip(many, share)):
+                if count:                                # over a bar: the share, and under it the number of errors
+                    ax.annotate(f"{value:.1f}%", (place, value), xytext=(0, 9.2), textcoords="offset points", ha="center",
+                                va="bottom", fontsize=6.8, color=INK)
+                    ax.annotate(f"{count}", (place, value), xytext=(0, 2.0), textcoords="offset points", ha="center", va="bottom",
+                                fontsize=6.0, color=QUIET)
+            ax.set_xlim(-0.6, len(many) - 0.4)
+            ax.set_xticks(range(len(many)))
+            ax.set_ylim(0, 100)
+            ax.set_yticks(range(0, 101, 20))
+            ax.yaxis.grid(True, color="#e6e6e6", linewidth=0.5)
+            ax.set_axisbelow(True)
+            ax.tick_params(axis="x", length=0)
+            for side in ("top", "right", "left"):
+                ax.spines[side].set_visible(False)
+            ax.tick_params(axis="y", length=0)
+            if ax is axes[-1]:
+                ax.set_xlabel(f"Rules that reach the error, of {len(rules)}")
+            ax.set_ylabel(f"{ERRORS[kind].capitalize()} (%)")
+            ax.text(0, 1.045, f"{ROLE[group]}: {brain} ({errors:,} {ERRORS[kind]})", transform=ax.transAxes, fontsize=8, va="bottom")
+        axes[-1].annotate(f"the rules chosen in {named}; in grey over a bar, the number of errors", (0.5, 0), xycoords="axes fraction",
+                          xytext=(0, -31), textcoords="offset points", ha="center", va="top", fontsize=6.4, color=QUIET,
+                          style="italic")
         FIGURES.mkdir(exist_ok=True)
-        figure.savefig(FIGURES / f"{kind}_sites_by_rule_{brain}.png", dpi=300, facecolor="white")
+        figure.savefig(FIGURES / name, dpi=300, facecolor="white")
         plt.close(figure)
-    print(f"figure: {FIGURES / f'{kind}_sites_by_rule_{brain}.png'} ({errors} errors, {len(rules)} rules; errors by the number of rules "
-          f"that reach them: " + ", ".join(f"{place}: {count}" for place, count in enumerate(many) if count) + ")")
+    print(f"figure: {FIGURES / name} ({len(rules)} rules)")
+    for brain, _, errors, _, many in panels:
+        print(f"  brain {brain}: {errors} errors; by the number of rules that reach them: "
+              + ", ".join(f"{place}: {count}" for place, count in enumerate(many) if count))
 
 
 def main():
     options = parse_args()
     kind = options.kind
     if options.sites:                                    # a count of its own: no combination is made
-        count_sites(kind, options.sites, runs_of(kind, options.trials), options.note)
+        taken = runs_of(kind, options.trials)
+        for brain in options.sites:
+            count_sites(kind, brain, taken, options.note)
         plot_sites(kind, options.sites)
         return
     taken = runs_of(kind, options.trials)
