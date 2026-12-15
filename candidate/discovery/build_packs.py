@@ -28,10 +28,18 @@ nodes that reach each site, and what the declared rule reaches by it): the graph
 split truth and the pack's date stay as they are, so what was measured for split keeps its packs.
 The cache is not loaded for it.
 
+``--metric`` (``candidate/capsule_version.py``) names the version of the capsule's metric package
+whose runs the truth is read from: the capsule's own unless given. ``meta.json`` records its commit
+(``metric``; a pack made before 2026-12-15 has no such entry and is of the capsule's own version).
+A pack of another version is written beside the evaluator's packs, to ``results/visible_<commit>/``
+or ``results/hidden_<commit>/``, and replaces none of them; its counts must be those of that
+version's ``candidate/results/summary_<commit>.csv``.
+
 Run on a compute node in panda, from the repository root:
 
     python -u candidate/discovery/build_packs.py --brain 802449
     python -u candidate/discovery/build_packs.py --brain 802449 --merge-truth
+    python -u candidate/discovery/build_packs.py --brain 802449 --metric new
 """
 import argparse
 import json
@@ -47,14 +55,15 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "evaluation"))
 sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import candidate_rules as rules  # noqa: E402
+import capsule_version  # noqa: E402
 import rule_evaluator as evaluator  # noqa: E402
 from compare_capsule_runs import load, site_positions  # noqa: E402
 from export_cache_fragments import load_cache, read_segments, segment_of  # noqa: E402
 
-SUMMARY = REPO / "candidate" / "results" / "summary.csv"
-# the evaluator's count, and the column of candidate/results/summary.csv it must equal
+# the evaluator's count, and the column of candidate/results/summary.csv (of the version: summary_<commit>.csv) it must equal
 SAME_AS = {"merge": {"errors": "merge_capsule_sites", "reached": "merge_sites_with_a_candidate",
                      "kept": "merge_candidates", "kept_evaluated": "merge_candidates_on_evaluated_segments",
                      "at_error": "merge_candidates_at_a_capsule_site"},
@@ -70,7 +79,15 @@ def parse_args():
     parser.add_argument("--source", type=Path, default=None, help="default candidate/results/<brain>")
     parser.add_argument("--merge-truth", action="store_true",
                         help="bring only the merge truth of an existing pack up to date (no cache is loaded)")
+    capsule_version.add_option(parser)
     return parser.parse_args()
+
+
+def pack_folder(brain, chosen):
+    """Where a brain's pack of a version is: the evaluator's folder for the capsule's own version, a
+    folder beside it for another (``visible_<commit>``, ``hidden_<commit>``)."""
+    folder = evaluator.brain_folder(brain, visible=evaluator.RESULTS / "visible")
+    return folder.parent.with_name(folder.parent.name + chosen["packs"]) / brain
 
 
 def write_graph(payload, out):
@@ -92,32 +109,38 @@ def write_graph(payload, out):
             "fragments": int(len(graph.component_id_to_swc_id))}
 
 
-def write_merge_reach(source, out):
+def write_merge_reach(source, out, chosen):
     """Copy the table of the nodes that reach each merge site, checked to be of the capsule's sites
-    in their order; returns the record it was written with."""
-    if not (source / "merge_reach.csv").exists():
-        sys.exit(f"{source / 'merge_reach.csv'} is missing: python -u candidate/merge_reach.py --brain <brain>")
-    _, sites = load(source / "unedited/capsule")
-    reach = pd.read_csv(source / "merge_reach.csv")
+    in their order and of the version's commit; returns the record it was written with."""
+    tables = source / chosen["tables"]                   # the brain's folder, or the version's folder inside it
+    if not (tables / "merge_reach.csv").exists():
+        sys.exit(f"{tables / 'merge_reach.csv'} is missing: python -u candidate/merge_reach.py --brain <brain> "
+                 f"--metric {chosen['name']}")
+    written = json.loads((tables / "merge_reach.json").read_text())
+    if capsule_version.of_record(written) != chosen["commit"]:
+        sys.exit(f"{tables / 'merge_reach.csv'} is not of the sites of --metric {chosen['name']}")
+    _, sites = load(capsule_version.capsule_of(source / "unedited", chosen))
+    reach = pd.read_csv(tables / "merge_reach.csv")
     named = reach.drop_duplicates("site").set_index("site")["merge_id"].reindex(range(len(sites)))
     if named.tolist() != sites["Merge_ID"].tolist():
-        sys.exit(f"{source / 'merge_reach.csv'} is not of the capsule's sites of the unedited graph")
+        sys.exit(f"{tables / 'merge_reach.csv'} is not of the capsule's sites of the unedited graph")
     reach[["site", "node_id", "path_um"]].to_csv(out / "merge_reach.csv", index=False)
-    return json.loads((source / "merge_reach.json").read_text())
+    return written
 
 
-def write_truth(source, out):
+def write_truth(source, out, chosen):
     out.mkdir(parents=True, exist_ok=True)
-    _, sites = load(source / "unedited/capsule")
+    capsule = capsule_version.capsule_of(source / "unedited", chosen)
+    _, sites = load(capsule)
     position = site_positions(sites)
     pd.DataFrame({"neuron": sites["GroundTruth_ID"].astype(str), "segment_id": sites["Segment_ID"].astype(np.int64),
                   "x_um": position[:, 0], "y_um": position[:, 1], "z_um": position[:, 2]}).to_csv(out / "merge_sites.csv", index=False)
-    places = pd.read_csv(source / "unedited/capsule/split_places.csv", dtype={"neuron": str, "sides": str})
+    places = pd.read_csv(capsule / "split_places.csv", dtype={"neuron": str, "sides": str})
     places["segments"] = [";".join(sorted({segment_of(side) for side in sides.split(";") if side}, key=int))
                           for sides in places["sides"].fillna("")]
     places.drop(columns="sides").to_csv(out / "split_places.csv", index=False)
     evaluated = read_segments(source / "capsule_segments/segments_under_gt.txt")
-    if evaluated != read_segments(source / "unedited/capsule/segments_under_gt.txt"):
+    if evaluated != read_segments(capsule / "segments_under_gt.txt"):
         sys.exit("the capsule did not evaluate the same segments in its two runs")
     (out / "evaluated_segments.txt").write_text("\n".join(sorted(evaluated, key=int)) + "\n")
     merge = pd.read_csv(source / "merge_candidates.csv.gz", usecols=["node_id"])["node_id"].to_numpy(dtype=np.int64)
@@ -127,22 +150,23 @@ def write_truth(source, out):
     return {"merge": merge, "split": split}
 
 
-def scored(kind, declared, folder, record, brain, meta):
+def scored(kind, declared, folder, record, brain, meta, chosen):
     """Score the stored candidates of a kind with the evaluator, stop unless the counts are those of
-    ``candidate/`` for the brain, and put them into ``meta``."""
-    summary = pd.read_csv(SUMMARY, dtype={"brain": str}).set_index("brain") if SUMMARY.exists() else pd.DataFrame()
+    ``candidate/`` for the brain by the version's capsule runs, and put them into ``meta``."""
+    table = REPO / "candidate" / "results" / f"{chosen['summary']}.csv"
+    summary = pd.read_csv(table, dtype={"brain": str}).set_index("brain") if table.exists() else pd.DataFrame()
     counts, _, _ = evaluator.score(kind, declared, folder)
     if record[kind]["candidates"] != counts["kept"]:
         sys.exit(f"{kind}: {counts['kept']} stored candidates count, candidates.json has {record[kind]['candidates']}")
     if brain in summary.index:
         for name, column in SAME_AS[kind].items():
             if int(summary.loc[brain, column]) != counts[name]:
-                sys.exit(f"{kind} {name}: the evaluator counts {counts[name]}, candidate/results/summary.csv has "
+                sys.exit(f"{kind} {name}: the evaluator counts {counts[name]}, candidate/results/{table.name} has "
                          f"{int(summary.loc[brain, column])} ({column})")
     meta["declared_recall"][kind], meta["declared"][kind] = counts["recall"], counts
     print(f"{kind}: {counts['kept']:,} declared candidates, {counts['reached']:,} of {counts['errors']:,} errors reached "
           f"({counts['recall']:.4f}), precision {counts['precision']:.4f}"
-          + ("; equal to candidate/results/summary.csv" if brain in summary.index else ""), flush=True)
+          + (f"; equal to candidate/results/{table.name}" if brain in summary.index else ""), flush=True)
 
 
 def reach_record(written):
@@ -150,44 +174,48 @@ def reach_record(written):
             "copied": datetime.now().astimezone().isoformat(timespec="seconds")}
 
 
-def merge_truth(options, source, folder):
+def merge_truth(options, source, folder, chosen):
     """The merge truth of an existing pack, made again: the nodes that reach each site, and what the
     declared rule reaches by them. Nothing else of the pack is written."""
     meta_path = folder / "truth" / "meta.json"
     meta, record = json.loads(meta_path.read_text()), json.loads((source / "candidates.json").read_text())
     if meta["cache"]["bytes"] != record["cache"]["bytes"] or Path(meta["source"]).resolve() != source.resolve():
         sys.exit(f"{folder} was not written from {source} and its cache")
-    written = write_merge_reach(source, folder / "truth")
+    if capsule_version.of_record(meta) != chosen["commit"]:
+        sys.exit(f"{folder} holds the truth of another version of the metric package than --metric {chosen['name']}")
+    written = write_merge_reach(source, folder / "truth", chosen)
     if written["cache"]["bytes"] != meta["cache"]["bytes"]:
-        sys.exit(f"{source / 'merge_reach.csv'} is not of the pack's cache")
-    scored("merge", np.load(folder / "truth" / "declared_merge.npy"), folder, record, options.brain, meta)
-    meta["merge_reach"] = reach_record(written)
+        sys.exit(f"{source / chosen['tables'] / 'merge_reach.csv'} is not of the pack's cache")
+    scored("merge", np.load(folder / "truth" / "declared_merge.npy"), folder, record, options.brain, meta, chosen)
+    meta["merge_reach"], meta["metric"] = reach_record(written), chosen["commit"]
     meta_path.write_text(json.dumps(meta, indent=2))
     print(f"the merge truth of {folder} is up to date", flush=True)
 
 
 def main():
     options = parse_args()
+    chosen = capsule_version.version(options.metric)
     source = options.source or REPO / "candidate" / "results" / options.brain
-    folder = evaluator.brain_folder(options.brain, visible=evaluator.RESULTS / "visible")
+    folder = pack_folder(options.brain, chosen)
     if options.merge_truth:
-        return merge_truth(options, source, folder)
+        return merge_truth(options, source, folder, chosen)
     started = time.time()
     cache, payload = load_cache(options.brain, options.mcl)
     record = json.loads((source / "candidates.json").read_text())
     if record["cache"]["bytes"] != cache.stat().st_size:
         sys.exit(f"{source / 'candidates.json'} was not computed from the present cache file")
     graph = write_graph(payload, folder / "graph")
-    declared = write_truth(source, folder / "truth")
-    written = write_merge_reach(source, folder / "truth")
+    declared = write_truth(source, folder / "truth", chosen)
+    written = write_merge_reach(source, folder / "truth", chosen)
     meta = {"brain": options.brain, "date": datetime.now().astimezone().isoformat(timespec="seconds"),
-            "source": str(source), "cache": record["cache"], "graph": graph,
+            "source": str(source), "metric": chosen["commit"],       # the version of the capsule's metric package the truth is of
+            "cache": record["cache"], "graph": graph,
             "rules": {kind: record["rules"][kind]["config_id"] for kind in evaluator.KINDS},
             "declared_candidates": {kind: int(len(declared[kind])) for kind in evaluator.KINDS},
             "declared_recall": {}, "declared": {}, "merge_reach": reach_record(written)}
     (folder / "truth" / "meta.json").write_text(json.dumps(meta, indent=2))       # the scoring below reads the number kept
     for kind in evaluator.KINDS:
-        scored(kind, declared[kind], folder, record, options.brain, meta)
+        scored(kind, declared[kind], folder, record, options.brain, meta, chosen)
     meta["seconds"] = round(time.time() - started)
     (folder / "truth" / "meta.json").write_text(json.dumps(meta, indent=2))
     print(f"written to {folder} in {meta['seconds']} s", flush=True)

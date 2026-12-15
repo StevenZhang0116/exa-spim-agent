@@ -46,9 +46,16 @@ split) and ``comparison.json``;
 for all brains ``candidate/results/summary.csv`` and ``summary.md``. A brain without capsule
 results keeps its candidate counts in both.
 
+``--metric`` (``capsule_version.py``) reads the capsule's runs of another version of the package for
+both kinds: its merge sites with their ``merge_reach.csv``, its split places, and its runs on the two
+joined graphs. The per-brain files then go to the brain's folder of that version
+(``<brain>/metric_<commit>/``) and the tables of all brains to ``summary_<commit>.csv`` and ``.md``;
+no file of the capsule's own version is written.
+
 Run on a compute node in panda, from the repository root:
 
     python candidate/compare_with_capsule.py
+    python candidate/compare_with_capsule.py --metric new --brains 754610 754612 754613 802449
 """
 import argparse
 import json
@@ -63,6 +70,7 @@ from scipy.spatial.distance import cdist
 REPO = Path(__file__).resolve().parents[1]
 RESULTS = Path(__file__).resolve().parent / "results"
 sys.path.insert(0, str(REPO / "evaluation"))
+import capsule_version  # noqa: E402
 from compare_capsule_runs import load, match_sites, site_positions  # noqa: E402
 from export_cache_fragments import read_segments, segment_of  # noqa: E402
 from plot_merge_policy_cuts import totals  # noqa: E402
@@ -78,6 +86,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--brains", nargs="+", default=list(BRAINS))
     parser.add_argument("--results", type=Path, default=RESULTS)
+    capsule_version.add_option(parser)
     return parser.parse_args()
 
 
@@ -210,10 +219,10 @@ def split_overlap(places, candidates, evaluated):
     return place_table, at_splits, counts
 
 
-def split_effect(directory, base_results, base_sites):
+def split_effect(directory, base_results, base_sites, chosen):
     """What the capsule counts after the joins of one folder, against the unedited graph."""
     record = json.loads((directory / "fragments.json").read_text())
-    results, sites = load(directory / "capsule")
+    results, sites = load(capsule_version.capsule_of(directory, chosen))
     if sorted(results.index) != sorted(base_results.index):
         sys.exit(f"{directory}: not the ground-truth neurons of the unedited run")
     after = site_positions(sites)
@@ -238,18 +247,21 @@ def rule_reach(record):
             "split_pairs": split["n_reachable_truth_pairs"], "split_pairs_with_a_candidate": split["n_candidate_truth_pairs"]}
 
 
-def compare(brain, results):
+def compare(brain, results, chosen):
+    """One brain. ``results`` is its folder, which holds what no version of the metric changes;
+    ``capsule`` the chosen version's run on the unedited graph, ``out`` where that version's tables go."""
     record = json.loads((results / "candidates.json").read_text())
-    base_results, sites = load(results / "unedited/capsule")
-    listed, again = (read_segments(results / name / "segments_under_gt.txt") for name in ("capsule_segments", "unedited/capsule"))
+    capsule, out = capsule_version.capsule_of(results / "unedited", chosen), capsule_version.tables_of(results, chosen)
+    base_results, sites = load(capsule)
+    listed, again = (read_segments(folder / "segments_under_gt.txt") for folder in (results / "capsule_segments", capsule))
     in_cache, in_capsule = set(record["graph"]["gt_neuron_names"]), set(map(str, base_results.index))
     lacking = in_cache - in_capsule
 
     cache_sites = pd.read_csv(results / "gt_merge_sites.csv")
     candidates = pd.read_csv(results / "merge_candidates.csv.gz")
-    if not (results / "merge_reach.csv").exists():
-        sys.exit(f"{brain}: no merge_reach.csv: python -u candidate/merge_reach.py --brain {brain}")
-    reach, reach_record = pd.read_csv(results / "merge_reach.csv"), json.loads((results / "merge_reach.json").read_text())
+    if not (out / "merge_reach.csv").exists():
+        sys.exit(f"{brain}: no merge_reach.csv: python -u candidate/merge_reach.py --brain {brain} --metric {chosen['name']}")
+    reach, reach_record = pd.read_csv(out / "merge_reach.csv"), json.loads((out / "merge_reach.json").read_text())
     named = reach.drop_duplicates("site").set_index("site")["merge_id"].reindex(range(len(sites)))
     if reach_record["cache"]["bytes"] != record["cache"]["bytes"] or named.tolist() != sites["Merge_ID"].tolist():
         sys.exit(f"{brain}: merge_reach.csv is not of the present cache and capsule sites; run merge_reach.py again")
@@ -258,29 +270,29 @@ def compare(brain, results):
     merge.update({"sites_with_a_candidate": merge["capsule_sites"] - merge["sites_none"], **by_capsule,
                   "sites_at_a_branch": reach_record["sites_at_a_branch"], "sites_on_a_path": reach_record["sites_on_a_path"]})
     merge["cache_sites_found_on_a_neuron_the_capsule_lacks"] = int(cache_sites["gt_neuron"].isin(lacking).sum())
-    site_table.to_csv(results / "merge_sites_vs_candidates.csv", index=False)
-    at_sites.to_csv(results / "merge_candidates_at_capsule_sites.csv", index=False)
-    positives.to_csv(results / "merge_labeled_1_vs_capsule.csv", index=False)
+    site_table.to_csv(out / "merge_sites_vs_candidates.csv", index=False)
+    at_sites.to_csv(out / "merge_candidates_at_capsule_sites.csv", index=False)
+    positives.to_csv(out / "merge_labeled_1_vs_capsule.csv", index=False)
 
     pairs = pd.read_csv(results / "split_candidates.csv.gz", dtype={"named_by": str})
     named = pairs.loc[pairs["label"] == 1, "named_by"].fillna("")
     by_capsule = {}
-    if (results / "unedited/capsule/split_places.csv").exists():
-        places = pd.read_csv(results / "unedited/capsule/split_places.csv", dtype={"neuron": str, "sides": str})
+    if (capsule / "split_places.csv").exists():
+        places = pd.read_csv(capsule / "split_places.csv", dtype={"neuron": str, "sides": str})
         counted = base_results["# Splits"].astype(int)
         counted.index = counted.index.map(str)
         listed_per_neuron = places["neuron"].value_counts().reindex(counted.index, fill_value=0)
         if len(places) != int(counted.sum()) or not (listed_per_neuron.to_numpy() == counted.to_numpy()).all():
             sys.exit(f"{brain}: split_places.csv does not hold the splits of original_results.csv, neuron by neuron")
         place_table, at_splits, by_capsule = split_overlap(places, pairs, listed)
-        place_table.to_csv(results / "split_places_vs_candidates.csv", index=False)
-        at_splits.to_csv(results / "split_candidates_at_capsule_splits.csv", index=False)
+        place_table.to_csv(out / "split_places_vs_candidates.csv", index=False)
+        at_splits.to_csv(out / "split_candidates_at_capsule_splits.csv", index=False)
     else:
         print(f"{brain}: no split_places.csv (run_capsule_original.py --split-places), splits by the joins only")
     base_sites = site_positions(sites)
     joined = json.loads((results / "joined/fragments.json").read_text())["candidates"]
     comparison = {
-        "brain": brain, "radius_um": RADIUS_UM,
+        "brain": brain, **capsule_version.record_of(chosen), "radius_um": RADIUS_UM,
         "merge_reach": {key: reach_record[key] for key in ("on_a_path_um", "at_a_branch_um")},
         "gt_neurons": {"cache": len(in_cache), "capsule": len(in_capsule), "only_in_cache": sorted(lacking),
                        "only_in_capsule": sorted(in_capsule - in_cache)},
@@ -291,9 +303,9 @@ def compare(brain, results):
                   "supported": joined["supported"], "min_support_um": joined["min_support_um"],
                   "labeled_1_named_only_by_neurons_the_capsule_lacks":
                       int(sum(set(names.split(";")) <= lacking for names in named)),
-                  "joined": split_effect(results / "joined", base_results, base_sites),
-                  "joined_s50": split_effect(results / "joined_s50", base_results, base_sites)}}
-    (results / "comparison.json").write_text(json.dumps(comparison, indent=2))
+                  "joined": split_effect(results / "joined", base_results, base_sites, chosen),
+                  "joined_s50": split_effect(results / "joined_s50", base_results, base_sites, chosen)}}
+    (out / "comparison.json").write_text(json.dumps(comparison, indent=2))
     return comparison
 
 
@@ -401,11 +413,12 @@ def markdown(table):
 
 def main():
     options = parse_args()
+    chosen = capsule_version.version(options.metric)
     done = []
     for brain in options.brains:
         results = options.results / brain
-        if (results / "joined_s50/capsule/original/original_results.csv").exists():
-            done.append(flat(compare(brain, results)))
+        if (results / "joined_s50" / chosen["capsule"] / "original/original_results.csv").exists():
+            done.append(flat(compare(brain, results, chosen)))
         elif (results / "candidates.json").exists():
             record = json.loads((results / "candidates.json").read_text())
             done.append(flat({"brain": brain, "gt_neurons": {"cache": record["graph"]["gt_neurons"]},
@@ -416,9 +429,11 @@ def main():
     if not done:
         sys.exit("no brain has results")
     table = pd.DataFrame(done)
-    table.to_csv(options.results / "summary.csv", index=False)
+    table.to_csv(options.results / f"{chosen['summary']}.csv", index=False)
     text = markdown(table)
-    (options.results / "summary.md").write_text(text)
+    if capsule_version.record_of(chosen):
+        text = f"By the capsule with {capsule_version.PACKAGE} at {chosen['commit']} (--metric {chosen['name']})\n\n" + text
+    (options.results / f"{chosen['summary']}.md").write_text(text)
     print(text)
 
 

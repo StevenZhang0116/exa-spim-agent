@@ -177,7 +177,11 @@ Follow-up of 2026-11-28, on the user's decisions:
   `run_brain.sh` began to run the capsule on the unedited graph with `--split-places` (the places
   of the capsule's splits, `unedited/capsule/split_places.csv`), from which `compare_with_capsule.py`
   counts the splits a candidate reaches; a brain whose unedited run predates the option has that
-  table left out until the run is made again.
+  table left out until the run is made again. Since 2026-12-15 a brain can also hold the same
+  by another version of the metric package (`run_brain.sh <brain> new`, then
+  `compare_with_capsule.py --metric new`; the four search brains): its folders
+  (`<graph>/capsule_4d3b20a/`, `metric_4d3b20a/`, `summary_4d3b20a.*`) are made from the graphs
+  of the brain's own run and are made again after it, in that order.
 
 Not redone: no evolution run has yet been made on the new validation pools, and the two default
 frozen detectors are still those fitted on 794495 in 2026-10, on the segmentation it had then
@@ -355,7 +359,13 @@ older than the cache makes `plot_merge_blind_sites.py` stop with "the census pre
   and `prepare_test_brain.sh`). After a change of that script alone: `merge_reach.py` per brain,
   `compare_with_capsule.py`, `compare_with_reference.py`, `plot_precision_recall.py`, then
   `build_packs.py --brain <b> --merge-truth` and `reference_lines.py --kind merge`; the split
-  side of every pack and result stays as it is.
+  side of every pack and result stays as it is. Since 2026-12-15 a pack and a search's
+  `engine.json` name the commit of the capsule's metric package the truth is of (`metric`; absent
+  before, when every pack was of the capsule's own `478aede`), and `choose_and_test.py` refuses a
+  run whose packs were of another version than those it would use. A pack of another version
+  (`build_packs.py --metric new`, from that version's capsule runs and `merge_reach` files in the
+  brain's `candidate/results/`) goes to `results/visible_<commit>/` or `results/hidden_<commit>/`
+  and is made again after them; none is kept.
 - **Documents quoting numbers**: `proofreader_evolve/TODO.md` (pool counts in its data section;
   its section 9 quotes dated figures of `candidate/`),
   `notebooks/merge_label_shadow_findings.md`, the feature specifications (item 5).

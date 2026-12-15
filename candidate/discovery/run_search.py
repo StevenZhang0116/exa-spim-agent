@@ -37,6 +37,11 @@ no search; with ``--api`` it also sends short requests to the model.
 ``--findings <file>`` puts the file's text into the task text as a section of its own, before
 "Limits": what an analysis of the search brains found before the search (``run_autodiscovery.py``),
 checked by our own code. Without it the task text is the same to the byte.
+
+The run's ``engine.json`` says what the search had: the engine, the model, the score, the findings
+and (since 2026-12-15, ``metric``) the commit of the capsule's metric package that the truth of its
+packs is of, read from the packs (``candidate/capsule_version.py``). A run from before that entry
+was searched on packs of the capsule's own version.
 """
 import argparse
 import hashlib
@@ -55,7 +60,9 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
+import capsule_version  # noqa: E402
 import rule_evaluator as evaluator  # noqa: E402
 from reference_lines import LINES, line_folder, line_score  # noqa: E402
 
@@ -221,6 +228,8 @@ def main():
     run = evaluator.RESULTS / "runs" / name
     if ((run / "engine.json").exists() or (run / "logs").exists()) and not options.self_test:
         sys.exit(f"{run} holds a run already; give another --name")
+    visible = evaluator.RESULTS / "visible"              # the packs of the search brains: all the search reads of them
+    metric = capsule_version.of_packs([visible / brain for brain in evaluator.SEARCH])
     (run / "tmp").mkdir(parents=True, exist_ok=True)
     task, findings = task_text(options.kind, options.engine, engine.task_tokens(options.kind)), {}
     if options.findings:
@@ -230,8 +239,9 @@ def main():
         "name": name, "kind": options.kind, "engine": options.engine, "model": options.model,
         **evaluator.score_entry(options.kind),               # the score the search has: with N kept, or by all a rule returns at a price
         **findings,                                          # the section an analysis of the search brains added to the task text
+        "metric": metric,                                    # the commit of the capsule's metric package the packs' truth is of
         "started": datetime.now().astimezone().isoformat(timespec="seconds")}, indent=2))
-    os.environ["CANDIDATE_VISIBLE"] = str(evaluator.RESULTS / "visible")
+    os.environ["CANDIDATE_VISIBLE"] = str(visible)
     (run / "reached").mkdir(exist_ok=True)               # what each rule of the search reached, for the report of the rules after it
     os.environ["CANDIDATE_REACHED"] = str(run / "reached")
     os.environ["TMPDIR"] = str(run / "tmp")

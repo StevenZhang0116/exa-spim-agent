@@ -422,7 +422,9 @@ unweighted means over a brain's neurons, `478aede` first.
   Four brains: the brains that choose in the candidate discovery and 794495 were not run. Nothing
   else was moved to the new version: [`candidate/`](../candidate/README.md) (its merge sites,
   `merge_reach.py`, every score of the rule searches) and every other figure of this file are of
-  `478aede`.
+  `478aede`. Since the same day two steps of `candidate/` can read the new version's runs beside
+  that (`--metric new`, with the capsule also run on the two joined graphs of the four brains);
+  what the present rules' candidates reach of its sites is in section 6 of that README.
 
 ## Edits judged by the capsule: status and open problems
 

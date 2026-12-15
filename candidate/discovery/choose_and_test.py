@@ -45,7 +45,11 @@ another number the summary gives it as well, with an interval of its own. A run 
 the score it was searched with (``searched_with``: the entry of its ``engine.json``), and one
 searched with another score than the evaluator's present one is refused. ``markdown`` still
 writes the summaries of the runs chosen with the earlier merge scores as they were written
-(``paid_by``).
+(``paid_by``). Refused as well is a run whose packs held the truth of another version of the
+capsule's metric package than the packs it would be chosen or tested on (``same_metric``: the
+entry ``metric`` of the run's ``engine.json`` and of a pack's ``truth/meta.json``,
+``candidate/capsule_version.py``; a record from before the entry, 2026-12-15, is of the capsule's
+own version).
 
 For each group of brains the summary also says what the chosen rule and the declared rule leave
 without a candidate by class of error, how many kept candidates the two share and, for split, how
@@ -99,7 +103,9 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
+import capsule_version  # noqa: E402
 import rule_evaluator as evaluator  # noqa: E402
 from reference_lines import LINES, RULES, line_folder, line_score, same_as_stored, with_constants  # noqa: E402
 
@@ -177,6 +183,19 @@ def searched_with(run):
     be chosen has no such file and was scored with N kept)."""
     path = run / "engine.json"
     return score_of(json.loads(path.read_text()) if path.exists() else {})
+
+
+def same_metric(run, brains):
+    """Stop unless the packs of ``brains`` hold the truth of the version of the capsule's metric
+    package that the run's search had (the entry ``metric`` of its ``engine.json`` and of each pack's
+    ``truth/meta.json``; a record without the entry is of the capsule's own version): a rule searched
+    against one version's errors is not chosen or tested against another's."""
+    path = run / "engine.json"
+    searched = capsule_version.of_record(json.loads(path.read_text()) if path.exists() else {})
+    packs = capsule_version.of_packs([evaluator.brain_folder(brain) for brain in brains])
+    if packs != searched:
+        sys.exit(f"{run.name} was searched on packs of {capsule_version.PACKAGE} at {searched[:7]}; the packs of "
+                 f"{', '.join(brains)} are of {packs[:7]}: its rules are not chosen or tested on another version's truth")
 
 
 def credit(kind, brain, raw, whole=False):
@@ -514,6 +533,7 @@ def choose(options, run, table, kind):
     if searched_with(run) != score_of(evaluator.score_entry(kind)):
         sys.exit(f"{run.name} was searched with another score than the evaluator's present {kind} score "
                  f"({searched_with(run)}, now {score_of(evaluator.score_entry(kind))}): its recorded scores are not this score's")
+    same_metric(run, [*evaluator.SEARCH, *evaluator.CHOICE])
     steps = new_bests(table, options.top)
     if not steps:
         sys.exit("the run has no working solution")
@@ -609,6 +629,7 @@ def test(run, summary, member=False):
     for brain in evaluator.TEST:
         if not (evaluator.brain_folder(brain) / "truth" / "meta.json").exists():
             sys.exit(f"the test brain {brain} is not prepared: bash candidate/discovery/prepare_test_brain.sh {brain}")
+    same_metric(run, evaluator.TEST)
     note_use(run, "test of a member, beside the set's test" if member else "test", evaluator.TEST, [summary["chosen_step"]])
     rows = []
     for line, (name, constants) in LINES[kind].items():

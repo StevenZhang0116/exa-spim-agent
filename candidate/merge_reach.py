@@ -23,10 +23,16 @@ Written: ``<results>/merge_reach.csv``, one row per site and node (``site``: the
 the capsule's ``original_merge_sites.csv`` of the unedited graph, counted from 0; ``merge_id``;
 ``node_id``; ``path_um``), and ``merge_reach.json``.
 
+``--metric`` (``capsule_version.py``) reads the sites of another version of the package and writes
+the two files into the brain's folder of that version. The two distances above were measured with
+the capsule's own version only: for another version they are an assumption, and its record says
+which commit the sites are of.
+
 Run on a compute node in panda, from the repository root, after the capsule's run on the unedited
 graph (step 4):
 
     python -u candidate/merge_reach.py --brain 802449
+    python -u candidate/merge_reach.py --brain 802449 --metric new
 """
 import argparse
 import heapq
@@ -41,6 +47,7 @@ import pandas as pd
 REPO = Path(__file__).resolve().parents[1]
 RESULTS = Path(__file__).resolve().parent / "results"
 sys.path.insert(0, str(REPO / "evaluation"))
+import capsule_version  # noqa: E402
 from compare_capsule_runs import site_positions  # noqa: E402
 from cut_merge_sites import ARBORIST_RADIUS_UM, within  # noqa: E402
 from export_cache_fragments import load_cache  # noqa: E402
@@ -55,6 +62,7 @@ def parse_args():
     parser.add_argument("--brain", required=True)
     parser.add_argument("--mcl", type=int, default=100)
     parser.add_argument("--results", type=Path, default=None, help="the brain's folder (default candidate/results/<brain>)")
+    capsule_version.add_option(parser)
     return parser.parse_args()
 
 
@@ -122,22 +130,25 @@ def reach(graph, sites):
 def main():
     options = parse_args()
     results = options.results or RESULTS / options.brain
-    sites = pd.read_csv(results / "unedited/capsule/original/original_merge_sites.csv", dtype={"Fragment_Name": str})
+    chosen = capsule_version.version(options.metric)
+    capsule, out = capsule_version.capsule_of(results / "unedited", chosen), capsule_version.tables_of(results, chosen)
+    sites = pd.read_csv(capsule / "original/original_merge_sites.csv", dtype={"Fragment_Name": str})
     cache, payload = load_cache(options.brain, options.mcl)
     stored = json.loads((results / "candidates.json").read_text())["cache"]
     if stored["bytes"] != cache.stat().st_size:
         sys.exit(f"{results / 'candidates.json'} was not computed from the present cache file")
     table, record = reach(payload["fragments_graph"], sites)
-    table.to_csv(results / "merge_reach.csv", index=False)
+    table.to_csv(out / "merge_reach.csv", index=False)
     branch = record["degree"] >= 3
     summary = {"brain": options.brain, "date": datetime.now().astimezone().isoformat(timespec="seconds"),
+               **capsule_version.record_of(chosen),
                "cache": {key: stored[key] for key in ("bytes", "modified", "sha256") if key in stored},
                "on_a_path_um": ON_A_PATH_UM, "at_a_branch_um": AT_A_BRANCH_UM,
                "sites": len(record), "sites_at_a_branch": int(branch.sum()), "sites_on_a_path": int((~branch).sum()),
                "rows": len(table), "nodes_per_site_at_a_branch": float(record.loc[branch, "nodes"].mean()) if branch.any() else None,
                "nodes_per_site_on_a_path": float(record.loc[~branch, "nodes"].mean()) if (~branch).any() else None,
                "farthest_site_from_its_node_um": float(record["um_to_node"].max()) if len(record) else None}
-    (results / "merge_reach.json").write_text(json.dumps(summary, indent=2))
+    (out / "merge_reach.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2), flush=True)
 
 
