@@ -175,6 +175,75 @@ ground-truth nodes at the edge of each of those places. No file of this snapshot
 installed packages is changed, and the capsule's results are the same with and without the
 option.
 
+## Second local environment `arborist_eval_4d3b20a` (2026-12-15)
+
+The capsule fixes `segmentation_skeleton_metrics` at `478aede`. Since then the package's repository
+has replaced its merge search (`c738326`) and added a count of self merges (`5fef934`); `4d3b20a`
+(2026-12-08, version 5.11.0) was the newest commit of its `main` on 2026-12-14. To set that version
+beside the capsule's, it has an environment of its own, and `arborist_eval` stays as it is:
+
+```text
+/allen/programs/mindscope/workgroups/auto-model/zihan.zhang/exaspim-agent/conda_envs/arborist_eval_4d3b20a
+```
+
+It is a copy of `arborist_eval` in which that one package was installed again (5.9.11 to 5.11.0).
+The other four first-party commits and every third-party version are those of the section above:
+`arborist_eval_4d3b20a.freeze.txt` beside the environment differs from `arborist_eval.freeze.txt` in
+one of its 119 lines.
+
+Recipe (compute node). It was run as two batch jobs, because the first one stopped at the comparison
+of the two package lists; the commands below are the same steps in one pass and were not run in
+exactly this form:
+
+```bash
+ENVS=/allen/programs/mindscope/workgroups/auto-model/zihan.zhang/exaspim-agent/conda_envs
+OLD=$ENVS/arborist_eval
+NEW=$ENVS/arborist_eval_4d3b20a
+CONDA=/shared/utils.x86_64/anaconda3-2024.10/bin/conda
+export PYTHONNOUSERSITE=1 PIP_NO_CACHE_DIR=1
+export CONDA_PKGS_DIRS=$ENVS/.pkgs TMPDIR=$ENVS/.tmp_arborist_eval_4d3b20a
+mkdir -p $TMPDIR
+$CONDA create -y -p $NEW --clone $OLD
+PY=$NEW/bin/python
+$PY -s -m pip uninstall -y setuptools        # twice, until pip finds no copy
+$PY -s -m pip install --no-deps setuptools==78.1.0
+diff <($OLD/bin/python -s -m pip list --format=freeze | LC_ALL=C sort) \
+     <($PY -s -m pip list --format=freeze | LC_ALL=C sort)      # no difference before the next step
+$PY -s -m pip install --no-deps --force-reinstall \
+  "segmentation_skeleton_metrics @ git+https://github.com/AllenNeuralDynamics/segmentation-skeleton-metrics.git@4d3b20aa4ddb16c0fff0829b4e96dd116c06cc8d"
+$PY -s -m pip check
+$CONDA env config vars set PYTHONNOUSERSITE=1 -p $NEW
+rm -rf $ENVS/.pkgs $TMPDIR
+```
+
+Two points of the recipe matter:
+
+- `conda create --clone` does not copy an environment as it is. It copies one by one the files that
+  no conda package owns (42,628 here, everything pip installed; the clone took an hour and a half
+  on this file system) and installs the conda packages anew. In `arborist_eval` pip had replaced
+  conda's setuptools by 78.1.0, so the clone held conda's 84.2.1 again beside the metadata of
+  78.1.0. Compare the two environments' `pip list` after a clone.
+- conda's package cache and pip's build folder are put beside the environments (`CONDA_PKGS_DIRS`,
+  `TMPDIR`) and removed at the end; the home directory has too little free space for them.
+
+Checked on n240: `pip check` reports no broken requirement; the two environments' `pip list` differ
+in the one line; compared file by file (57,288 and 57,289 entries, `__pycache__` and `conda-meta`
+left out) they differ only under the package's own folders and in an empty `REQUESTED` marker that
+pip wrote for setuptools, with its line in `RECORD`; no entry of `arborist_eval` changed after the
+clone began, and its package list is the one it had before.
+
+The new package does not run under the capsule's `main.py` as it is. `main.py` wraps
+`MergeCountMetric.record_merge_site` to drop the sites of a reviewed ignore list, and the package
+now calls that method with a further argument (`component_id`) that the wrapper does not take.
+[evaluation/run_capsule_latest.py](../../../evaluation/run_capsule_latest.py) runs
+`run_capsule_original.py` in this environment and puts the package's own method back first; our
+runs have no ignore list, so the wrapper only passed every site on. No file of this snapshot or of
+a package is changed, the run's `run_info.json` names the adaptation, and the script stops in an
+environment that holds another commit of the package. What the two versions count on four brains is
+in [evaluation/README.md](../../../evaluation/README.md) ("The newest metric version beside the
+capsule's"). Whether the capsule on CodeOcean has moved to the newer package was not checked; this
+snapshot fixes `478aede`.
+
 ## Data paths and relationship to this repository
 
 The main evaluator constructs its GT path as

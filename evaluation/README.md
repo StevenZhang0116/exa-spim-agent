@@ -8,7 +8,8 @@ of the capsule:
 1. a data audit of brain **794495**: are the ground-truth tracings and the image that this
    repository uses the same data as the capsule's (2026-11-04);
 2. the capsule's own skeleton metrics, computed on our inputs for the unproofread
-   segmentation of 794495 (2026-11-18);
+   segmentation of 794495 (2026-11-18), and, on four other brains, the newest version of the
+   metric package beside the capsule's (2026-12-15);
 3. the first steps toward judging edits with those metrics (841260, 2026-11-18): the
    fragment graph of a labeled cache, written out and evaluated by the capsule; then the
    same graph cut at the merge candidates that ground truth labels as merges, and then
@@ -36,6 +37,7 @@ which records how the final policy of a finished evolution run scores on 794495.
 |---|---|---|
 | `compare_794495_sources.py` | the source comparison script | yes |
 | `run_capsule_original.py` | runs the capsule's `main.py` on our inputs, "original" step; `--fragments` evaluates another fragment set; `--segments-only` (2026-11-26, for [`candidate/`](../candidate/README.md)) stops after writing the list of segments under ground truth, without reading a fragment; `--split-places` (2026-11-28, for `candidate/`) also writes `<out>/split_places.csv`, the places the capsule's split count is made of with the fragments at their sides (the capsule's files hold the count per neuron only; its results are the same with and without the option, and the run stops unless the places number its splits for every neuron) and, since 2026-12-01, `<out>/split_sides.csv`, the labeled ground-truth nodes at the edge of each of those places (for [`candidate/discovery/`](../candidate/discovery/README.md), which measures where the two nodes of a split candidate lie) | yes |
+| `run_capsule_latest.py` | the same run with the newest `segmentation_skeleton_metrics` (`4d3b20a`, 2026-12-15) in a second environment, `arborist_eval_4d3b20a`; the options of `run_capsule_original.py`, an `--out` of its own ([result](#the-newest-metric-version-beside-the-capsules-2026-12-15-four-brains)) | yes |
 | `export_cache_fragments.py` | writes fragments of a labeled cache as SWCs the capsule reads | yes |
 | `cut_merge_sites.py` | cuts the cache's fragment graph at merge candidates (`--sites oracle`, or `--sites policy --scores --top` for a run's stored scores; rules `remove`, `detach`) and writes it for the capsule | yes |
 | `join_split_candidates.py` | after those cuts (`--merge-sites oracle` or `policy`), joins split candidates: the pairs ground truth names, enumerated again on the cut graph (`--joins oracle`; `--truth labels` or `graph`, `--min-support-um`), or the pool rows a run's stored scores rank highest (`--joins policy --scores --top`, a simplified split stage) | yes |
@@ -351,6 +353,76 @@ without scaling, so its lengths are not in um (N001: 354,311 against 294,442).
 
 The per-neuron table of this comparison was `results/794495_capsule_original_20261118/comparison_with_reference_20261014.txt`;
 the folder was deleted on 2026-11-28 with the other results of the replaced segmentations.
+
+### The newest metric version beside the capsule's (2026-12-15, four brains)
+
+The capsule fixes `segmentation_skeleton_metrics` at `478aede`. Its repository has since replaced the
+merge search and added a count of self merges (`4d3b20a`, version 5.11.0, 2026-12-08).
+`run_capsule_latest.py` runs the capsule with that version in an environment of its own,
+`arborist_eval_4d3b20a`, which differs from `arborist_eval` in that one package;
+`run_capsule_original.py` in `arborist_eval` is the control, and each arm writes to a folder of its
+own. The environment, and the one call of the capsule that had to be adapted, are in the
+[capsule README](../external/codeocean/capsule_6960813/README.md#second-local-environment-arborist_eval_4d3b20a-2026-12-15).
+
+```bash
+ENV=/allen/programs/mindscope/workgroups/auto-model/zihan.zhang/exaspim-agent/conda_envs/arborist_eval_4d3b20a
+OUT=candidate/results/754610/unedited
+PYTHONNOUSERSITE=1 $ENV/bin/python -s -u evaluation/run_capsule_latest.py --brain 754610 --overwrite \
+    --split-places --fragments $OUT/fragments.zip --out $OUT/capsule_4d3b20a      # arborist_eval_4d3b20a
+python evaluation/compare_capsule_runs.py old=$OUT/capsule new=$OUT/capsule_4d3b20a \
+    --out $OUT/capsule_4d3b20a/against_capsule.txt                                # panda
+```
+
+Run on the unedited cache graphs of the four search brains of
+[`candidate/discovery/`](../candidate/discovery/README.md) (n243 and n245, 2 to 18 minutes a brain).
+The control's outputs are those of 2026-11-28 (`candidate/results/<brain>/unedited/capsule/`, not
+written again); the new ones lie beside them in `capsule_4d3b20a/` (1.7 GB), each with its comparison,
+`against_capsule.txt`. Merge sites are matched one to one within 20 um; the edge figures and ERL are
+unweighted means over a brain's neurons, `478aede` first.
+
+| | 754610 | 754612 | 754613 | 802449 | all |
+|---|---:|---:|---:|---:|---:|
+| Ground-truth neurons | 10 | 10 | 6 | 38 | 64 |
+| Merges, `478aede` | 54 | 29 | 17 | 162 | 262 |
+| Merges, `4d3b20a` | 147 | 63 | 33 | 318 | 561 |
+| Merge sites in both | 41 | 21 | 13 | 149 | 224 |
+| only `478aede` | 13 | 8 | 4 | 13 | 38 |
+| only `4d3b20a` | 106 | 42 | 20 | 169 | 337 |
+| of these, under 100 um of added cable | 60 | 17 | 9 | 145 | 231 |
+| Splits, both versions | 3,091 | 2,754 | 1,955 | 18,678 | 26,478 |
+| Truncations, both versions | 396 | 298 | 260 | 1,893 | 2,847 |
+| Self merges, `4d3b20a` | 74 | 101 | 55 | 657 | 887 |
+| % merged edges | 4.11 to 11.58 | 2.25 to 10.69 | 3.97 to 12.63 | 2.78 to 14.22 | |
+| Edge accuracy | 73.00 to 65.52 | 64.73 to 56.30 | 75.91 to 67.25 | 77.85 to 66.41 | |
+| ERL, um | 2,857 to 2,086 | 3,740 to 3,271 | 4,757 to 3,761 | 1,080 to 811 | |
+
+* **Only the merge side differs.** Splits and truncations are the same for every one of the 64
+  neurons, split and omitted edges to four decimals, and both arms read the same inputs (the counts
+  of `run_info.json`: neurons, ground-truth nodes, segments, fragments, split places).
+* **Twice the merges, most of the old sites among them.** 224 of the 262 sites of `478aede` (85%)
+  have a site of `4d3b20a` within 20 um; 38 have none, and whether those moved further or are gone
+  was not looked at. Of the 337 sites that only `4d3b20a` reports, 231 add less than 100 um of
+  cable. The old search asks for a part of a fragment more than 10 um from the neuron that ends in a
+  tip more than 100 um away; the new one (read in the installed source) marks every place where a
+  fragment leaves the neuron, a node within 5 um of it beside one further off, and counts the place
+  when the part that leaves gets more than 50 um away. So 7 of the old version's 262 sites add less
+  than 100 um of cable (the smallest 92 um) and 233 of the new version's 561 (the smallest 45 um).
+  The other 106 sites that only `4d3b20a` reports add 100 um or more; what they are was not looked
+  at.
+* **Self merges are a count of their own**, listed in `original_self_merge_sites.csv` and not part
+  of "# Merges": a fragment that joins two places of one neuron whose path along the tracing is more
+  than 100 um longer than the fragment's own.
+* **Merged edges, edge accuracy and ERL do not compare across the two versions.** Both count every
+  ground-truth edge of a fragment with a merge as merged, and the new version flags the fragment of
+  a self merge as well (its `_record_site`, read in the installed source). The share of merged edges
+  rises by 7.5 to 11.4 points on the four brains and edge accuracy falls by as much, also where no
+  merge is counted: on 802449, N033 has no merge in either version and 39 self merges, and its
+  merged edges go from 0.00% to 39.72% (N039: none, 22, 0.00% to 33.99%).
+* **Limits.** One run a brain with the new version, so whether its counts repeat was not checked.
+  Four brains: the brains that choose in the candidate discovery and 794495 were not run. Nothing
+  else was moved to the new version: [`candidate/`](../candidate/README.md) (its merge sites,
+  `merge_reach.py`, every score of the rule searches) and every other figure of this file are of
+  `478aede`.
 
 ## Edits judged by the capsule: status and open problems
 
