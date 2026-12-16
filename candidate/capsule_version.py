@@ -26,7 +26,9 @@ in the environment, by which ``candidate/discovery/rule_evaluator.py`` names the
 packs and of the reference lines (the evaluator cannot import this module: inside a search's
 boundary it is the one file of the repository that can be read). A script that starts something
 takes ``--metric`` and calls ``use``; a script that reads runs calls ``use_of_runs``, which takes
-the version from the runs' ``engine.json`` and stops when they are of several.
+the version from the runs' ``engine.json`` and stops when they are of several. ``combine_runs.py``,
+which takes every run of a kind unless some are named, is told the version with ``--metric`` and
+leaves the runs of another out (2026-12-16).
 
 Run as a program it prints what ``run_brain.sh`` needs, on one line: the python of the version's
 environment, its script in ``evaluation/`` and the name of the capsule's output folder:

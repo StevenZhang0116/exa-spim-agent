@@ -65,6 +65,15 @@ brain, logged, and made once for a set of runs: when the table holds the runs th
 the figure is drawn. Run it for the test brain again when another merge run has been tested, and
 the table and the figure hold that run too (README, "The pairs several split rules return").
 
+``--metric old|new`` names the version of the capsule's metric package whose runs take part, the
+capsule's own without it: the runs searched on packs of that version, counted against its packs and
+its reference lines. Runs of two versions are never counted together, their errors being other
+errors: a run of the other version is left out, and one named with ``--trials`` stops the script. A
+combination is named by its trial numbers, which no two runs share, and its tables name another
+version than the capsule's own (``metric``); the table and the figure of ``--sites`` carry that
+version's commit after the brain (``<kind>_sites_by_rule_<brain>_4d3b20a``), so those of the
+capsule's own version stay.
+
 Run it with the engines' environment and ``-I -B``; it changes nothing in a run's folder.
 """
 import argparse
@@ -188,7 +197,21 @@ def parse_args():
                         "chosen rules reach it (results/combined/<kind>_sites_by_rule_<BRAIN>.csv; on a brain that chooses and on "
                         "the test brain a use of it, logged, once for a set of runs) and draw figures_combined/<kind>_sites_by_rule_"
                         "<BRAIN>.png, the brain's errors by the number of rules that reach them (several brains: a panel each)")
+    capsule_version.add_option(parser)
     return parser.parse_args()
+
+
+def in_use():
+    """The entry of the version of the capsule's metric package whose packs are read here: the one
+    ``main`` named from ``--metric``, or the capsule's own in a script that imports this module and
+    names none."""
+    packs = evaluator.of_metric("")
+    return next(entry for entry in map(capsule_version.version, capsule_version.VERSIONS) if entry["packs"] == packs)
+
+
+def sites_table(kind, brain):
+    """The table ``count_sites`` writes of a brain; another version than the capsule's own has its commit after the brain."""
+    return COMBINED / f"{evaluator.of_metric(f'{kind}_sites_by_rule_{brain}')}.csv"
 
 
 def why_not(run, kind):
@@ -199,9 +222,10 @@ def why_not(run, kind):
     summary, now = json.loads(path.read_text()), score_of(evaluator.score_entry(kind))
     if searched_with(run) != now or score_of(summary) != now:
         return f"was searched or chosen with another score than the present {kind} score"
-    told = run / "engine.json"                           # the packs read here are those of the capsule's own version
-    if capsule_version.of_record(json.loads(told.read_text()) if told.exists() else {}) != capsule_version.of_record({}):
-        return "was searched on packs of another version of the capsule's metric package, whose errors are other errors"
+    told = run / "engine.json"                           # the packs read here are those of one version (--metric)
+    if capsule_version.of_record(json.loads(told.read_text()) if told.exists() else {}) != in_use()["commit"]:
+        return (f"was searched on packs of another version of the capsule's metric package than --metric {in_use()['name']} "
+                "reads, whose errors are other errors")
     if not summary.get("found"):
         return "found no rule"
     step = summary["chosen_step"]
@@ -315,7 +339,8 @@ def without_masks(rows, brains):
 def record_of(kind, group, taken, least, how, members, by_m, neurons, declared):
     """What is written for a group of brains: the table, and the combination of ``least`` beside every rule."""
     brains = evaluator.GROUPS[group]
-    return {"kind": kind, "group": GROUP_WORDS[group], "date": datetime.now().astimezone().isoformat(timespec="seconds"),
+    return {"kind": kind, **capsule_version.record_of(in_use()),     # another version than the capsule's own: its commit
+            "group": GROUP_WORDS[group], "date": datetime.now().astimezone().isoformat(timespec="seconds"),
             "runs": [{"run": run.name, "step": step} for run, step in taken.values()], "least": least, "least_from": how,
             "declared": declared,
             "rules": {name: without_masks(rows, brains) for name, rows in members.items()},
@@ -548,7 +573,7 @@ def table_runs(path):
 
 
 def count_sites(kind, brain, taken, note):
-    """``results/combined/<kind>_sites_by_rule_<brain>.csv``: for every merge site of one brain, which
+    """``results/combined/<kind>_sites_by_rule_<brain>.csv`` (``sites_table``): for every merge site of one brain, which
     of the chosen rules reach it (a column ``trial<NN>`` a rule, 1 where its candidates reach the
     site), with the declared rule, whether the site is at a branch point and how many nodes reach it.
     Counted from the candidates each chosen rule left on the brain, as the evaluator scores them; no
@@ -559,7 +584,7 @@ def count_sites(kind, brain, taken, note):
     and nothing is counted or logged. Prints each rule's sites, what the nodes any rule returns
     reach and cost, and the sites not every rule reaches."""
     import pandas as pd
-    path = COMBINED / f"{kind}_sites_by_rule_{brain}.csv"
+    path = sites_table(kind, brain)
     if path.exists() and table_runs(path) == list(taken):
         print(f"{path.name} holds these {len(taken)} runs: nothing is counted or logged")
         return
@@ -576,7 +601,7 @@ def count_sites(kind, brain, taken, note):
             sys.exit(f"{run.name} holds no candidates of its chosen rule on brain {brain}")
         evaluator.of_present_graph(brain, stored(run, step))    # before the use is logged
     if group != "search":
-        note_use(Path(f"{kind}_sites_by_rule"), "per site, which chosen rules reach it, and what any of them reaches, counted from "
+        note_use(Path(evaluator.of_metric(f"{kind}_sites_by_rule")), "per site, which chosen rules reach it, and what any of them reaches, counted from "
                  "their stored candidates (combine_runs.py --sites), once for these runs" + (f"; {note}" if note else ""), (brain,),
                  [f"{step} of {run.name}" for run, step in taken.values()])
     folder = evaluator.brain_folder(brain)
@@ -643,10 +668,11 @@ def plot_sites(kind, brains):
     errors over it. Drawn from the tables of ``count_sites``, a row for every error of a brain and a
     column ``trial<NN>`` for every rule, 1 where the rule's candidates reach the error. Nothing is
     counted here; a table must hold as many errors as the brain's pack names, and the tables of
-    several brains the same rules."""
+    several brains the same rules. By another version of the metric package than the capsule's own
+    the figure's name ends in the version's commit, and the note under it names the version."""
     panels = []
     for brain in brains:
-        path = COMBINED / f"{kind}_sites_by_rule_{brain}.csv"
+        path = sites_table(kind, brain)
         if not path.exists():
             sys.exit(f"{path} is not there: the figure is drawn from that table")
         with path.open(newline="") as table:
@@ -669,7 +695,8 @@ def plot_sites(kind, brains):
     import matplotlib.pyplot as plt
     from plot_trial import CHOSEN, INK, PAPER, QUIET     # the folder's figures: one face, one set of colours
     strong, _, _ = CHOSEN[kind]
-    name = f"{kind}_sites_by_rule_{'_'.join(brains)}.png"
+    name = evaluator.of_metric(f"{kind}_sites_by_rule_{'_'.join(brains)}") + ".png"
+    counted = f"; errors by the metric package at {in_use()['commit'][:7]}" if in_use()["packs"] else ""
     with plt.rc_context(PAPER):
         if len(panels) == 1:
             figure, ax = plt.subplots(figsize=(7.0, 3.0))
@@ -702,7 +729,7 @@ def plot_sites(kind, brains):
                 ax.set_xlabel(f"Rules that reach the error, of {len(rules)}")
             ax.set_ylabel(f"{ERRORS[kind].capitalize()} (%)")
             ax.text(0, 1.045, f"{ROLE[group]}: {brain} ({errors:,} {ERRORS[kind]})", transform=ax.transAxes, fontsize=8, va="bottom")
-        axes[-1].annotate(f"the rules chosen in {named}; in grey over a bar, the number of errors", (0.5, 0), xycoords="axes fraction",
+        axes[-1].annotate(f"the rules chosen in {named}; in grey over a bar, the number of errors{counted}", (0.5, 0), xycoords="axes fraction",
                           xytext=(0, -31), textcoords="offset points", ha="center", va="top", fontsize=6.4, color=QUIET,
                           style="italic")
         FIGURES.mkdir(exist_ok=True)
@@ -716,11 +743,13 @@ def plot_sites(kind, brains):
 
 def main():
     options = parse_args()
+    chosen = capsule_version.use(options.metric)         # the runs, the packs and the reference lines of this version
     kind = options.kind
+    note = "; ".join(filter(None, [f"by the metric package at {chosen['commit'][:7]}" if chosen["packs"] else "", options.note]))
     if options.sites:                                    # a count of its own: no combination is made
         taken = runs_of(kind, options.trials)
         for brain in options.sites:
-            count_sites(kind, brain, taken, options.note)
+            count_sites(kind, brain, taken, note)
         plot_sites(kind, options.sites)
         return
     taken = runs_of(kind, options.trials)
@@ -754,7 +783,7 @@ def main():
         verify(kind, name, text, rows[least])
     for group in ("choice", "test"):
         if getattr(options, group):
-            outside(kind, group, name, taken, least, how, options.note)
+            outside(kind, group, name, taken, least, how, note)
     if options.plot:
         plot(kind, stem)
 

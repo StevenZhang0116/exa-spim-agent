@@ -36,7 +36,10 @@ no search; with ``--api`` it also sends short requests to the model.
 
 ``--findings <file>`` puts the file's text into the task text as a section of its own, before
 "Limits": what an analysis of the search brains found before the search (``run_autodiscovery.py``),
-checked by our own code. Without it the task text is the same to the byte.
+checked by our own code. Without it the task text is the same to the byte. The file is that of the
+version of the metric package the search reads (``--metric``), named as a task text is
+(``findings_<kind>_4d3b20a.md`` for ``new``, no such ending for the capsule's own): its figures were
+measured against that version's truth, and the file of another version stops the script.
 
 The run's ``engine.json`` says what the search had: the engine, the model, the score, the findings
 and (since 2026-12-15, ``metric``) the commit of the capsule's metric package that the truth of its
@@ -95,7 +98,8 @@ def parse_args():
     parser.add_argument("--steps", type=int, default=40, help="the number of solutions the engine writes and has scored")
     parser.add_argument("--model", default=MODEL, help="the model that writes the solutions")
     parser.add_argument("--findings", type=Path, default=None, help="a text file that becomes a section of the task text, "
-                        "before Limits (what an analysis of the search brains found)")
+                        "before Limits (what an analysis of the search brains found); the file of the --metric version, "
+                        "whose name ends in _<commit> for another version than the capsule's own")
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--api", action="store_true", help="with --self-test: short requests to the model")
     capsule_version.add_option(parser)
@@ -184,6 +188,19 @@ def task_text(kind, engine, tokens):
     return text
 
 
+def of_version(path, chosen):
+    """Stops unless a findings file is that of the version of the metric package in use. A file is
+    named as a task text is: ``<name>_<commit>.md`` for another version than the capsule's own, whose
+    file has no such ending. Its figures were measured against the errors of that version."""
+    endings = [ending for name in capsule_version.VERSIONS if (ending := capsule_version.version(name)["packs"])]
+    named = next((ending for ending in endings if path.stem.endswith(ending)), "")
+    if named != chosen["packs"]:
+        def words(ending):
+            return f"the metric package at {ending[1:]}" if ending else "the capsule's own version of the metric package"
+        sys.exit(f"{path.name} holds findings measured by {words(named)}, and --metric {chosen['name']} reads the packs of "
+                 f"{words(chosen['packs'])}: give the findings file of that version")
+
+
 def with_findings(task, path):
     """The task text with the text of ``path`` as a section before "Limits", and what the run's
     ``engine.json`` says of it."""
@@ -253,6 +270,8 @@ def main():
     metric = capsule_version.of_packs([visible / brain for brain in evaluator.SEARCH])
     if metric != chosen["commit"]:
         sys.exit(f"the packs of {visible} are of {capsule_version.PACKAGE} at {metric[:7]}, not of --metric {chosen['name']}")
+    if options.findings:
+        of_version(options.findings, chosen)             # before the run's folder is made
     (run / "tmp").mkdir(parents=True, exist_ok=True)
     task, findings = task_text(options.kind, options.engine, engine.task_tokens(options.kind)), {}
     if options.findings:
