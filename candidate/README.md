@@ -940,17 +940,22 @@ the same graphs by `478aede`; the joins and the split counts are those of sectio
 
 Limits of this section:
 
-* **The reach distances are an assumption here.** 12 um at a branch point and 50 um on a path
-  (Definitions) were measured by cuts judged with `478aede` only; no cut was judged with
-  `4d3b20a`, and `merge_reach.json` of this version says which commit its sites are of. Every site
-  of the new version lies within 2.3 um of a node of its fragment.
+* **The reach distances were measured with `478aede` and hold for `4d3b20a`.** 12 um at a branch
+  point and 50 um on a path (Definitions): cut at the nearest candidate and judged by the new
+  version, 371 of the 372 sites counted as reached lose their merge
+  ([discovery/README.md](discovery/README.md), "What a cut beside a merge site does", 2026-12-15).
+  `merge_reach.json` of this version says which commit its sites are of. Every site of the new
+  version lies within 2.3 um of a node of its fragment.
 * The self merges that `4d3b20a` also counts (887 on these brains, in a file of their own) are
   not sites here.
-* Four brains, one run a graph (5.1 GB). The brains that choose and 794495 were not run with
-  `4d3b20a`. [discovery/](discovery/README.md) reads `478aede` only: its truth, its packs and
-  every score of a search. Since the same day its packs and its runs record the version, and a
-  run is not chosen or tested on packs of another version than its own ("The task" there); no
-  pack of `4d3b20a` is kept and no search has read one.
+* Four brains, one run a graph (5.1 GB). A second run of the four unedited graphs gave the same
+  sites and totals (two of the 318 sites of 802449 under another neuron's name). The brains that
+  choose and 794495 have the unedited graph alone by `4d3b20a`, made for the rule search (841260
+  with the 13 neurons of its cache: the bucket holds 100 since,
+  [docs/dataset_artifact_dependencies.md](../docs/dataset_artifact_dependencies.md)); they have no
+  row in `summary_4d3b20a.csv` and no number in this section.
+  [discovery/](discovery/README.md) can search by either version since the same day ("The task"
+  there); every search made read `478aede`.
 
 ### What this says about the candidate stage
 

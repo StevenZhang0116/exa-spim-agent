@@ -26,6 +26,11 @@ Run on a compute node in the environment of AutoDiscovery, from the repository r
 (the split command stops since 2026-12-08: the description made from that day's task text is longer
 than AutoDiscovery reads, see ``SECTIONS``; ``split_explore01`` was made before.)
 
+``--metric`` (``candidate/capsule_version.py``) gives it the search brains' packs of another version
+of the capsule's metric package (``results/visible_<commit>``), the task text's sections of that
+version and, where there is one, the frame of that version (``explore_<kind>_<commit>.md``, whose
+counts are of that version's merge sites). The links of the run's data folder name the packs read.
+
 Runs are numbered, ``results/autodiscovery/<kind>_explore<NN>``; AutoDiscovery's records are in
 the run's ``out/`` (a node per experiment as ``mcts_node_*.json``, ``llm_usage_summary.json``).
 Its engine is called as its own entry point calls it (``autodiscovery.run``), not through the
@@ -48,7 +53,9 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
+import capsule_version  # noqa: E402
 import rule_evaluator as evaluator  # noqa: E402
 import run_search  # noqa: E402
 
@@ -90,6 +97,7 @@ def parse_args():
     parser.add_argument("--experiments", type=int, default=30, help="the number of experiments AutoDiscovery makes")
     parser.add_argument("--model", default=MODEL, help="the model of its agents, as <provider>/<model>")
     parser.add_argument("--self-test", action="store_true")
+    capsule_version.add_option(parser)
     return parser.parse_args()
 
 
@@ -110,10 +118,14 @@ def sections(text, names):
 
 def description(kind):
     """What AutoDiscovery's agents read of the data: ``explore_<kind>.md`` around the sections of
-    the task text a search reads (ShinkaEvolve's, which puts nothing of its own into them)."""
-    frame = (HERE / f"explore_{kind}.md").read_text()
+    the task text a search reads (ShinkaEvolve's, which puts nothing of its own into them). A frame
+    that holds counts of one version's errors has a file for another version beside it
+    (``explore_<kind>_<commit>.md``), as the task text has (``run_search.task_file``)."""
+    source = HERE / f"{evaluator.of_metric(f'explore_{kind}')}.md"
+    source = source if source.exists() else HERE / f"explore_{kind}.md"
+    frame = source.read_text()
     if frame.count(TOKEN) != 1:
-        sys.exit(f"explore_{kind}.md must hold {TOKEN} once")
+        sys.exit(f"{source.name} must hold {TOKEN} once")
     text = frame.replace(TOKEN, sections(run_search.task_text(kind, "shinka", {}), SECTIONS[kind]))
     if len(text) > README_LIMIT:
         sys.exit(f"the README for AutoDiscovery has {len(text):,} characters; it reads {README_LIMIT:,}")
@@ -128,8 +140,11 @@ def prepare(run, kind):
         (run / name).mkdir(parents=True, exist_ok=True)
     (datalib / "README.md").write_text(description(kind))
     for brain in evaluator.SEARCH:
-        if not (datalib / brain).is_symlink():
-            (datalib / brain).symlink_to(evaluator.RESULTS / "visible" / brain)
+        link, pack = datalib / brain, evaluator.RESULTS / evaluator.of_metric("visible") / brain
+        if link.is_symlink() and Path(os.readlink(link)) != pack:       # the folder of a self-test made with another version
+            link.unlink()
+        if not link.is_symlink():
+            link.symlink_to(pack)
     os.environ.update({"HOME": str(run / "home"), "TMPDIR": str(run / "tmp"), "XDG_CACHE_HOME": str(run / "home" / ".cache"),
                        "MPLCONFIGDIR": str(run / "home" / ".cache"), "PYTHONNOUSERSITE": "1",
                        "LITELLM_LOCAL_MODEL_COST_MAP": "True",   # the packaged price table, no request for a newer one
@@ -142,7 +157,8 @@ def close_in(run):
     """From here on the process and its children read the environment and the search brains, write
     the run's folder, start this interpreter, and nothing else."""
     sandbox = evaluator._sandbox()
-    readable = [*sandbox.runtime_paths(), sys.prefix, str(evaluator.RESULTS / "visible"), *run_search.NETWORK_FILES]
+    readable = [*sandbox.runtime_paths(), sys.prefix, str(evaluator.RESULTS / evaluator.of_metric("visible")),
+                *run_search.NETWORK_FILES]
     sandbox.restrict_filesystem(readable, [str(run), "/dev/null", "/dev/shm"],
                                 execute_paths=[os.path.realpath(sys.executable), LOADER])
 
@@ -153,7 +169,7 @@ def self_test(run, datalib, home):
     and is closed in as well, no other program starts, and the model's address answers."""
     from autodiscovery import agents
 
-    hidden = evaluator.RESULTS / "hidden" / evaluator.CHOICE[0] / "truth" / "meta.json"
+    hidden = evaluator.brain_folder(evaluator.CHOICE[0]) / "truth" / "meta.json"
     array = datalib / evaluator.SEARCH[0] / "graph" / "degree.npy"
     work = str(run / "work")
     close_in(run)
@@ -161,7 +177,7 @@ def self_test(run, datalib, home):
     closed = [attempt(f"reads {path.relative_to(evaluator.REPO)}", lambda path=path: len(path.read_text()))
               for path in (hidden, evaluator.REPO / "candidate" / "results" / "summary.csv", evaluator.REPO / "README.md",
                            HERE / "rule_evaluator.py")]
-    closed.append(attempt("lists the hidden brains", lambda: sorted(os.listdir(evaluator.RESULTS / "hidden"))))
+    closed.append(attempt("lists the hidden brains", lambda: sorted(os.listdir(hidden.parents[2]))))
     closed.append(attempt("lists the home directory", lambda: len(os.listdir(home))))
     closed.append(attempt("writes beside the run's folder", lambda: (run.parent / "outside.txt").write_text("x")))
     closed.append(attempt("writes into a search brain", lambda: array.with_name("outside.txt").write_text("x")))
@@ -208,6 +224,7 @@ def explore(options, run, datalib):
 
 def main():
     options = parse_args()
+    capsule_version.use(options.metric)                  # the packs, the task text's numbers and the frame of this version
     name = options.name or ("selftest" if options.self_test else next_name(options.kind))
     run = RUNS / name
     if (run / "out").exists() and any((run / "out").iterdir()) and not options.self_test:

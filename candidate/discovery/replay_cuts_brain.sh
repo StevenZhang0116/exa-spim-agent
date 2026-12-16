@@ -17,26 +17,38 @@
 #         > candidate/discovery/results/logs/replay_cuts_<merge run>_754613.log 2>&1
 #
 # and afterwards: python candidate/discovery/replay_cuts.py --summarize --run <merge run>
+#
+# A third argument names the version of segmentation_skeleton_metrics (candidate/capsule_version.py:
+# old, the capsule's own, when it is absent, or new; "" as the second argument for no run). The sites,
+# the pack and the capsule that judges are then of that version, under results/replay_cuts_<commit>/:
+#
+#     bash candidate/discovery/replay_cuts_brain.sh 754613 "" new \
+#         > candidate/discovery/results/logs/replay_cuts_4d3b20a_754613.log 2>&1
+#
+# and afterwards: python candidate/discovery/replay_cuts.py --summarize --metric new
 set -euo pipefail
 
 BRAIN=$1
 RUN=${2:-}
+METRIC=${3:-old}
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
-OUT=$REPO/candidate/discovery/results/replay_cuts/${RUN:+$RUN/}$BRAIN
+PANDA=${PANDA_PYTHON:-/home/zihan.zhang/.conda/envs/panda/bin/python}
+# The python of the version's environment, its script in evaluation/ and the capsule's output folder.
+read -r ENVIRONMENT SCRIPT FOLDER < <("$PANDA" "$REPO/candidate/capsule_version.py" "$METRIC")
+CAPSULE=${CAPSULE_PYTHON:-$ENVIRONMENT}
+OUT=$REPO/candidate/discovery/results/replay_cuts${FOLDER#capsule}/${RUN:+$RUN/}$BRAIN
 GRAPHS="at_site near"
 if [ -n "$RUN" ]; then GRAPHS="won kept"; fi
-PANDA=${PANDA_PYTHON:-/home/zihan.zhang/.conda/envs/panda/bin/python}
-CAPSULE=${CAPSULE_PYTHON:-/allen/programs/mindscope/workgroups/auto-model/zihan.zhang/exaspim-agent/conda_envs/arborist_eval/bin/python}
 # The capsule's Python must not see ~/.local; a few numerical threads per run, so that runs can go side by side.
 export PYTHONNOUSERSITE=1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
 
 cd "$REPO"
 printf '\n===== %s  %s  the cut graphs =====\n' "$BRAIN" "$(date '+%F %T')"
-"$PANDA" -u candidate/discovery/replay_cuts.py --brain "$BRAIN" ${RUN:+--run "$RUN"}
+"$PANDA" -u candidate/discovery/replay_cuts.py --brain "$BRAIN" ${RUN:+--run "$RUN"} --metric "$METRIC"
 
 judge() {       # the capsule on one cut graph; its console goes to capsule.log beside the graph
     local graph=$OUT/$1
-    if "$CAPSULE" -s -u evaluation/run_capsule_original.py --brain "$BRAIN" --overwrite \
+    if "$CAPSULE" -s -u "evaluation/$SCRIPT" --brain "$BRAIN" --overwrite \
             --fragments "$graph/fragments.zip" --out "$graph/capsule" > "$graph/capsule.log" 2>&1; then
         rm -rf "$graph/capsule/original/original_fragments" "$graph/capsule/original/original_fragments_with_merges.zip" \
             "$graph/fragments.zip"

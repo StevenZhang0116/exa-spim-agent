@@ -47,7 +47,7 @@ def prepare(options, run, task):
     """AIDE's configuration for the run, and its requests and replies into ``aide.log``."""
     from aide.utils.config import load_cfg
 
-    sys.argv = [sys.argv[0], f"data_dir={evaluator.RESULTS / 'visible'}", f"desc_file={run / 'task.md'}",
+    sys.argv = [sys.argv[0], f"data_dir={evaluator.RESULTS / evaluator.of_metric('visible')}", f"desc_file={run / 'task.md'}",
                 f"log_dir={run / 'logs'}", f"workspace_dir={run / 'workspaces'}", f"exp_name={options.kind}",
                 "copy_data=false", "preprocess_data=false", "generate_report=false",
                 f"exec.timeout={evaluator.SEARCH_TIMEOUT_S + 600}", f"agent.steps={options.steps}",

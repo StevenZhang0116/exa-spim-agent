@@ -21,16 +21,25 @@ the commit as ``metric``; a record from before the entry is of the capsule's own
 ``results/visible_<commit>/`` and ``results/hidden_<commit>/``, and ``choose_and_test.py`` refuses a
 run whose packs were of another version than those it would be chosen or tested on.
 
+Which packs the rule search reads is said once, by ``use`` (2026-12-15): it sets ``CANDIDATE_METRIC``
+in the environment, by which ``candidate/discovery/rule_evaluator.py`` names the folders of the
+packs and of the reference lines (the evaluator cannot import this module: inside a search's
+boundary it is the one file of the repository that can be read). A script that starts something
+takes ``--metric`` and calls ``use``; a script that reads runs calls ``use_of_runs``, which takes
+the version from the runs' ``engine.json`` and stops when they are of several.
+
 Run as a program it prints what ``run_brain.sh`` needs, on one line: the python of the version's
 environment, its script in ``evaluation/`` and the name of the capsule's output folder:
 
     python candidate/capsule_version.py new
 """
 import json
+import os
 import sys
 from pathlib import Path
 
-ENVIRONMENTS = Path("/allen/programs/mindscope/workgroups/auto-model/zihan.zhang/exaspim-agent/conda_envs")
+ENVIRONMENT = "CANDIDATE_METRIC"        # how rule_evaluator.py is told the version: unset or "" for the capsule's own, "_<commit>"
+ENVIRONMENTS =Path("/allen/programs/mindscope/workgroups/auto-model/zihan.zhang/exaspim-agent/conda_envs")
 PACKAGE = "segmentation_skeleton_metrics"
 VERSIONS = {
     "old": {"commit": "478aedeb6c072281f64c611c92e35f0fbde9343a", "environment": "arborist_eval",
@@ -101,6 +110,28 @@ def of_packs(folders):
         sys.exit(f"the packs hold the truth of several versions of {PACKAGE}: "
                  + ", ".join(f"{brain} {commit[:7]}" for brain, commit in found.items()))
     return next(iter(found.values()))
+
+
+def use(name):
+    """From here on ``candidate/discovery/`` reads the packs and the reference lines of this version,
+    in this process and in those it starts (``rule_evaluator.of_metric``); returns the version's entry."""
+    chosen = version(name)
+    os.environ[ENVIRONMENT] = chosen["packs"]
+    return chosen
+
+
+def use_of_runs(runs):
+    """``use`` for the version the searches of these runs had (``of_record`` of each run's
+    ``engine.json``; a run without the file is of the capsule's own version). Runs of several
+    versions were scored against different merge sites and are not read together: stops."""
+    found = {}
+    for run in runs:
+        path = Path(run) / "engine.json"
+        found[Path(run).name] = of_record(json.loads(path.read_text()) if path.exists() else {})
+    if len(set(found.values())) > 1:
+        sys.exit(f"the runs were searched on packs of several versions of {PACKAGE}, whose scores do not compare: "
+                 + ", ".join(f"{run} {commit[:7]}" for run, commit in found.items()))
+    return use(next(iter(found.values()), VERSIONS[DEFAULT]["commit"])[:7])
 
 
 if __name__ == "__main__":

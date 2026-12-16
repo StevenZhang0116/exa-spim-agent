@@ -49,7 +49,8 @@ writes the summaries of the runs chosen with the earlier merge scores as they we
 capsule's metric package than the packs it would be chosen or tested on (``same_metric``: the
 entry ``metric`` of the run's ``engine.json`` and of a pack's ``truth/meta.json``,
 ``candidate/capsule_version.py``; a record from before the entry, 2026-12-15, is of the capsule's
-own version).
+own version). The packs and the reference lines read are those of the version the runs were
+searched with (``capsule_version.use_of_runs``); runs of several versions are not a set.
 
 For each group of brains the summary also says what the chosen rule and the declared rule leave
 without a candidate by class of error, how many kept candidates the two share and, for split, how
@@ -108,6 +109,7 @@ sys.path.insert(0, str(HERE))
 import capsule_version  # noqa: E402
 import rule_evaluator as evaluator  # noqa: E402
 from reference_lines import LINES, RULES, line_folder, line_score, same_as_stored, with_constants  # noqa: E402
+from reference_lines import table as references_table  # noqa: E402
 
 DRAWS = 2000
 SAME = 5e-7                 # a recorded score is printed with six decimals
@@ -628,7 +630,8 @@ def test(run, summary, member=False):
         sys.exit(f"{run.name} was chosen with another score than the evaluator's present {kind} score")
     for brain in evaluator.TEST:
         if not (evaluator.brain_folder(brain) / "truth" / "meta.json").exists():
-            sys.exit(f"the test brain {brain} is not prepared: bash candidate/discovery/prepare_test_brain.sh {brain}")
+            sys.exit(f"the test brain {brain} is not prepared for the run's version of the metric package: "
+                     f"bash candidate/discovery/prepare_test_brain.sh {brain} [{'|'.join(capsule_version.VERSIONS)}]")
     same_metric(run, evaluator.TEST)
     note_use(run, "test of a member, beside the set's test" if member else "test", evaluator.TEST, [summary["chosen_step"]])
     rows = []
@@ -656,7 +659,7 @@ def test(run, summary, member=False):
 
 def markdown(summary):
     kind, rows = summary["kind"], pd.DataFrame(summary["rows"])
-    references = pd.read_csv(evaluator.RESULTS / f"references_{kind}.csv", dtype={"brain": str})
+    references = pd.read_csv(references_table(kind), dtype={"brain": str})
     rows = pd.concat([references[rows.columns.intersection(references.columns)], rows], ignore_index=True)
     rows["brain"] = rows["brain"].astype(str)
     group = {brain: name for name, members in evaluator.GROUPS.items() for brain in members}
@@ -819,6 +822,7 @@ def main():
     if len(set(options.run)) != len(options.run):
         sys.exit("a run is named twice")
     runs = [evaluator.RESULTS / "runs" / name for name in options.run]
+    capsule_version.use_of_runs(runs)                    # the packs and the reference lines of the version the runs were searched with
     tables, kinds, summaries = {}, {}, {}
     for run in runs:
         tables[run.name], kinds[run.name] = solutions(run)

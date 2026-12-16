@@ -179,9 +179,43 @@ Follow-up of 2026-11-28, on the user's decisions:
   counts the splits a candidate reaches; a brain whose unedited run predates the option has that
   table left out until the run is made again. Since 2026-12-15 a brain can also hold the same
   by another version of the metric package (`run_brain.sh <brain> new`, then
-  `compare_with_capsule.py --metric new`; the four search brains): its folders
+  `compare_with_capsule.py --metric new`; the four search brains, and for the unedited graph
+  alone the four brains that choose and 794495): its folders
   (`<graph>/capsule_4d3b20a/`, `metric_4d3b20a/`, `summary_4d3b20a.*`) are made from the graphs
   of the brain's own run and are made again after it, in that order.
+
+Ground truth changed in the bucket (found 2026-12-15, when the capsule was run again on the
+graphs of 2026-11-28): `gs://allen-nd-goog/ground_truth_tracings/841260/world/` holds 100 neurons
+(28,358,279 nodes) where it held 13 (3,447,287), and the 22 neurons of 794495 have 7,092,607
+nodes where they had 7,094,284 (two segments no longer label a node; two splits fewer). The seven
+other brains of `candidate/` load as many neurons and nodes as on 2026-11-28, labeled by the same
+segments. Nothing was
+rebuilt: the caches, labels, pools and `candidate/results/` of both brains are of the earlier
+ground truth, and a cache rebuild of either is the user's decision. Until then a capsule run on
+841260 must name the cache's 13 neurons (`--gt-names`, which `run_brain.sh` does not pass:
+without it the run reads all 100, evaluates the graph of the 13 against them and
+`build_packs.py` stops); the run of 794495 with `4d3b20a` was made on the changed tracings.
+
+The 87 added tracings of 841260, checked as files the same day (user request; a scratch script,
+one line of the log of hidden use; no capsule figure): written to `voxel/` and `world/` in one
+upload on 2026-12-04, named like the 13 (twelve tracers, six of them among the seven of the 13).
+Every file of the 100 is one tree with one soma root, unique ids and no missing parent, the same
+node spacing (median edge 1.0 to 1.06 um, 99th percentile 1.95) and `world` = `voxel` x (0.748,
+0.748, 1); the 13 are unchanged. No two
+neurons are one traced twice (at most 3.5% of a neuron's 5 um cells shared with another, the
+nearest two roots 149 um apart). They lie on the cache graph as the 13 do: 79.3% of their nodes
+have a graph node within 5 um against 80.1% (per neuron 0.44 to 0.93 against 0.60 to 0.87; five
+of the 87 below the lowest of the 13). Five neurons hold one or two edges over 20 um, the
+longest of each 340 to 570 um, a jump inside the tracing (seven edges; N481 of the 13 is one of
+the five). The capsule's loader read all 100 that day (24 minutes; 148,941 segments label their
+nodes, 5.3 a thousand nodes against 5.1 for the 13). Not checked: whether the upload is final,
+which only the tracers can say, and no site was looked at in the image.
+Using them means 8.2 times the ground-truth nodes (26,267 mm of cable added to 3,641) and about
+56,000 fragments of the cache graph with a node within 5 um of a tracing for 7,000 (a quarter of
+the graph's nodes for 3%): the
+cache of 841260, its labels and pools, `candidate/results/841260`, its packs of both metric
+versions and its reference lines made again, after which no figure of 841260 made before
+compares, the stored choices of the kept runs included.
 
 Not redone: no evolution run has yet been made on the new validation pools, and the two default
 frozen detectors are still those fitted on 794495 in 2026-10, on the segmentation it had then
@@ -361,11 +395,14 @@ older than the cache makes `plot_merge_blind_sites.py` stop with "the census pre
   `build_packs.py --brain <b> --merge-truth` and `reference_lines.py --kind merge`; the split
   side of every pack and result stays as it is. Since 2026-12-15 a pack and a search's
   `engine.json` name the commit of the capsule's metric package the truth is of (`metric`; absent
-  before, when every pack was of the capsule's own `478aede`), and `choose_and_test.py` refuses a
-  run whose packs were of another version than those it would use. A pack of another version
+  before, when every pack was of the capsule's own `478aede`), and `choose_and_test.py` reads the
+  packs of the version a run was searched with. A pack of another version
   (`build_packs.py --metric new`, from that version's capsule runs and `merge_reach` files in the
   brain's `candidate/results/`) goes to `results/visible_<commit>/` or `results/hidden_<commit>/`
-  and is made again after them; none is kept.
+  and is made again after them, and after it the version's merge reference lines
+  (`reference_lines.py --kind merge --metric new`: `results/references_<commit>_merge.csv`,
+  `results/references_<commit>/`) and cut replay (`results/replay_cuts_<commit>/`). The nine
+  brains hold those of `4d3b20a` since 2026-12-15.
 - **Documents quoting numbers**: `proofreader_evolve/TODO.md` (pool counts in its data section;
   its section 9 quotes dated figures of `candidate/`),
   `notebooks/merge_label_shadow_findings.md`, the feature specifications (item 5).

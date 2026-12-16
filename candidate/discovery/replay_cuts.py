@@ -30,12 +30,19 @@ This asks of a found rule what the measurement above asked of the declared rule:
 after a cut at a node that the score counts as reaching it. Everything of such a replay is
 written under ``results/replay_cuts/<run>/``.
 
+``--metric`` (``candidate/capsule_version.py``) asks the same of another version of the capsule's
+metric package: its merge sites of the unedited graph and its pack of the brain are read, the
+shell script judges the cut graphs with that version, and everything is written under
+``results/replay_cuts_<commit>/``. With ``--run`` the version must be the one the run was searched
+with.
+
 Run on a compute node in panda, from the repository root (normally through the shell script):
 
     python -u candidate/discovery/replay_cuts.py --brain 754613
     python candidate/discovery/replay_cuts.py --summarize
     python -u candidate/discovery/replay_cuts.py --brain 754613 --run <merge run>
     python candidate/discovery/replay_cuts.py --summarize --run <merge run>
+    python -u candidate/discovery/replay_cuts.py --brain 754613 --metric new
 """
 import argparse
 import heapq
@@ -50,8 +57,9 @@ from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-for folder in (REPO, REPO / "evaluation", HERE):
+for folder in (REPO, REPO / "evaluation", HERE.parent, HERE):
     sys.path.insert(0, str(folder))
+import capsule_version  # noqa: E402
 import rule_evaluator as evaluator  # noqa: E402
 from compare_capsule_runs import load, match_sites, site_positions  # noqa: E402
 from cut_merge_sites import ARBORIST_RADIUS_UM, apply_cuts, removal  # noqa: E402
@@ -59,6 +67,7 @@ from export_cache_fragments import cache_record, load_cache, read_segments, writ
 from plot_merge_policy_cuts import totals  # noqa: E402
 
 OUT = evaluator.RESULTS / "replay_cuts"
+CHOSEN = capsule_version.version(capsule_version.DEFAULT)      # the version of the metric package; main() sets it and OUT
 GRAPHS = {"at_site": "the sites with a declared candidate within 20 um, cut at the nearest",
           "near": "the other sites, cut at the nearest declared candidate of their segment"}
 RUN_GRAPHS = {"won": "the sites the declared rule does not reach by the score, cut at a node of the run's rule",
@@ -80,6 +89,7 @@ def parse_args():
     parser.add_argument("--summarize", action="store_true", help="write summary.csv and summary.md from the capsule runs")
     parser.add_argument("--run", help="cut at nodes of this run's chosen merge rule (its stored list on the search brains) in "
                                       "place of the declared candidates; written under results/replay_cuts/<run>/")
+    capsule_version.add_option(parser)
     options = parser.parse_args()
     if options.summarize == bool(options.brain):
         parser.error("either --summarize or --brain")
@@ -145,7 +155,7 @@ def build(options):
     xyz = np.asarray(graph.node_xyz, dtype=float)
     segment, degree = np.load(folder / "graph" / "segment.npy"), np.load(folder / "graph" / "degree.npy")
     kept = evaluator.kept_candidates("merge", np.load(folder / "truth" / "declared_merge.npy"), segment, truth.kept)
-    stored = pd.read_csv(source / "unedited/capsule/original/original_merge_sites.csv")
+    stored = pd.read_csv(capsule_version.capsule_of(source / "unedited", CHOSEN) / "original/original_merge_sites.csv")
     position = truth.errors[["x_um", "y_um", "z_um"]].to_numpy(dtype=float)
     if len(stored) != len(position) or not np.allclose(site_positions(stored), position, atol=1e-6):
         sys.exit(f"{brain}: the capsule's sites of the unedited graph are not the sites of {folder}")
@@ -255,7 +265,7 @@ def judged(brain):
     sites["graph"] = sites["graph"].fillna("")
     sites["counted"] = [(site, int(node)) in reach for site, node in zip(sites["site"], sites["cut_node"])]
     sites["reached_by_the_score"] = by_the_score
-    base_results, base_sites = load(source / "unedited/capsule")
+    base_results, base_sites = load(capsule_version.capsule_of(source / "unedited", CHOSEN))
     before = site_positions(base_sites)
     if len(before) != len(sites) or not np.allclose(before, sites[["x_um", "y_um", "z_um"]].to_numpy(dtype=float), atol=1e-6):
         sys.exit(f"{brain}: sites.csv does not hold the capsule's sites of the unedited graph")
@@ -307,6 +317,14 @@ def counted(part):
     return " | ".join(f"{int((part['state'] == state).sum())}" for state in STATES)
 
 
+def version_words():
+    """A sentence for the summary of a replay judged by another version of the metric package than the capsule's own."""
+    if CHOSEN["name"] == capsule_version.DEFAULT:
+        return ""
+    return (f" The merge sites are those of {capsule_version.PACKAGE} at {CHOSEN['commit'][:7]} and the cut graphs were "
+            "judged by the capsule with that version.")
+
+
 def graph_tables(table, effects):
     """The lines of two tables that every replay has: the sites a graph was not cut for, and what
     the cuts of each graph did to a brain."""
@@ -341,7 +359,7 @@ def markdown_run(table, effects, run):
             f"removes the nodes within {ARBORIST_RADIUS_UM:g} um of path around its node (`remove`). A site is `still found` when "
             f"the capsule finds a site within {SAME_PLACE_UM:g} um on the cut graph (one to one), `found at another node` when it "
             f"finds another site of the segment within {MOVED_UM:g} um, and `gone` otherwise. `on the neuron`: the cut's node lies "
-            f"within {ON_NEURON_UM:g} um of the site's neuron in the cache's ground truth.", "",
+            f"within {ON_NEURON_UM:g} um of the site's neuron in the cache's ground truth." + version_words(), "",
             f"Of the {len(sites)} sites the rule's list reaches {len(cut)} by the score and the declared rule's candidates "
             f"{int(sites['reached_by_the_score'].sum())}.", "",
             "| Graph | Sites | Sites cut | " + " | ".join(STATES) + " |", "|---|---|---:|---:|---:|---:|"]
@@ -372,7 +390,8 @@ def markdown(table, effects):
     text = ["# Capsule merge sites after a cut at the nearest declared candidate", "",
             f"Brains: {brains}. A cut removes the nodes within {ARBORIST_RADIUS_UM:g} um of path around a declared candidate "
             f"(`remove`). A site is `still found` when the capsule finds a site within {SAME_PLACE_UM:g} um on the cut graph (one to "
-            f"one), `found at another node` when it finds another site of the segment within {MOVED_UM:g} um, and `gone` otherwise.",
+            f"one), `found at another node` when it finds another site of the segment within {MOVED_UM:g} um, and `gone` otherwise."
+            + version_words(),
             "", "## By the distance of the cut from the site", "",
             "| Graph | Cut from the site, um | Sites cut | " + " | ".join(STATES) + " |", "|---|---|---:|---:|---:|---:|"]
     cut = table[table["cut_here"]]
@@ -420,9 +439,13 @@ def markdown(table, effects):
 
 
 def main():
-    global OUT, GRAPHS
+    global OUT, GRAPHS, CHOSEN
     options = parse_args()
+    CHOSEN = capsule_version.use(options.metric)    # the version's packs, its sites of the unedited graph, a folder of its own
+    OUT = evaluator.RESULTS / ("replay_cuts" + CHOSEN["packs"])
     if options.run:                                 # the same steps at a rule's nodes, in a folder of the run
+        if capsule_version.use_of_runs([evaluator.RESULTS / "runs" / options.run])["commit"] != CHOSEN["commit"]:
+            sys.exit(f"{options.run} was not searched on packs of --metric {CHOSEN['name']}: give the run's version")
         OUT, GRAPHS = OUT / options.run, RUN_GRAPHS
     if options.summarize:
         summarize(options.run)

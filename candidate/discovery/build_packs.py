@@ -86,8 +86,7 @@ def parse_args():
 def pack_folder(brain, chosen):
     """Where a brain's pack of a version is: the evaluator's folder for the capsule's own version, a
     folder beside it for another (``visible_<commit>``, ``hidden_<commit>``)."""
-    folder = evaluator.brain_folder(brain, visible=evaluator.RESULTS / "visible")
-    return folder.parent.with_name(folder.parent.name + chosen["packs"]) / brain
+    return evaluator.RESULTS / (("visible" if brain in evaluator.SEARCH else "hidden") + chosen["packs"]) / brain
 
 
 def write_graph(payload, out):
@@ -139,9 +138,18 @@ def write_truth(source, out, chosen):
     places["segments"] = [";".join(sorted({segment_of(side) for side in sides.split(";") if side}, key=int))
                           for sides in places["sides"].fillna("")]
     places.drop(columns="sides").to_csv(out / "split_places.csv", index=False)
-    evaluated = read_segments(source / "capsule_segments/segments_under_gt.txt")
-    if evaluated != read_segments(capsule / "segments_under_gt.txt"):
-        sys.exit("the capsule did not evaluate the same segments in its two runs")
+    # The segments the capsule evaluated: those of this version's run on the unedited graph. The segments-only run
+    # (step 2 of candidate/) is of the capsule's own version, whose two runs must name the same segments. A run of
+    # another version is made later, and the bucket's ground truth may have changed since: a list that lost
+    # segments is said and kept (794495 on 2026-12-15: a tracing had lost nodes, 2 of 22,424 segments gone); one
+    # that names further segments was made with other neurons than the graph was (841260 that day: 100 neurons
+    # in the bucket, 13 when its graph was written; run the capsule with --gt-names) and stops.
+    evaluated, first = read_segments(capsule / "segments_under_gt.txt"), read_segments(source / "capsule_segments/segments_under_gt.txt")
+    if evaluated != first:
+        if chosen["name"] == capsule_version.DEFAULT or not evaluated <= first:
+            sys.exit("the capsule did not evaluate the same segments in its two runs")
+        print(f"--metric {chosen['name']}: {len(evaluated):,} of the {len(first):,} segments of the segments-only run are "
+              "evaluated; the pack holds those", flush=True)
     (out / "evaluated_segments.txt").write_text("\n".join(sorted(evaluated, key=int)) + "\n")
     merge = pd.read_csv(source / "merge_candidates.csv.gz", usecols=["node_id"])["node_id"].to_numpy(dtype=np.int64)
     split = pd.read_csv(source / "split_candidates.csv.gz", usecols=["node_id_a", "node_id_b"]).to_numpy(dtype=np.int64)

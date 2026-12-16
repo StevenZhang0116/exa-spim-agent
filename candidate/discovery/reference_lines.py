@@ -22,9 +22,15 @@ brain, and every line's candidates in the order its file returns them,
 ``results/references/<kind>/<line>/<brain>/candidates.npy``. ``choose_and_test.py`` reads those
 for the recall at other numbers of candidates than the declared rule's, so they are kept.
 
+``--metric`` (``candidate/capsule_version.py``) scores the lines against the packs of another
+version of the capsule's metric package; table and lists then lie beside those of the capsule's
+own version, as ``results/references_<commit>_<kind>.csv`` and ``results/references_<commit>/``
+(``table`` and ``line_folder`` name them for the version in use).
+
 Run on a compute node, from the repository root (the environment of the search engine, or panda):
 
     python -u candidate/discovery/reference_lines.py --kind split
+    python -u candidate/discovery/reference_lines.py --kind merge --metric new
 """
 import argparse
 import sys
@@ -34,7 +40,9 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
+import capsule_version  # noqa: E402
 import rule_evaluator as evaluator  # noqa: E402
 
 RULES = HERE / "rules"
@@ -46,9 +54,14 @@ LINES = {"split": {"declared": ("declared_split.py", {}),
                    "random nodes": ("random_merge.py", {})}}
 
 
+def table(kind):
+    """The table of a kind's reference lines, of the version of the metric package in use."""
+    return evaluator.RESULTS / f"{evaluator.of_metric('references')}_{kind}.csv"
+
+
 def line_folder(kind, line):
     """Where a reference line's candidates on the search brains and the brains that choose are kept."""
-    return evaluator.RESULTS / "references" / kind / line.replace(" ", "_")
+    return evaluator.RESULTS / evaluator.of_metric("references") / kind / line.replace(" ", "_")
 
 
 def line_score(kind, line, brains):
@@ -85,7 +98,9 @@ def main():
     parser.add_argument("--kind", required=True, choices=evaluator.KINDS)
     parser.add_argument("--brains", nargs="+", default=["search", "choice"])
     parser.add_argument("--out", default=None, help="the table's name under results/ (default references_<kind>.csv)")
+    capsule_version.add_option(parser)
     options = parser.parse_args()
+    capsule_version.use(options.metric)
     brains = [brain for name in options.brains for brain in evaluator.GROUPS.get(name, (name,))]
     rows = []
     for line, (name, constants) in LINES[options.kind].items():
@@ -102,10 +117,10 @@ def main():
             rows.append({"line": line, "brain": brain, "group": group, **{key: counts[key] for key in (
                 "errors", "reached", "recall", "kept", "kept_evaluated", "at_error", "precision", "returned", "seconds")}})
         print(f"{line}: done" + (", candidates identical to the stored ones on every brain" if line == "declared" else ""), flush=True)
-    table = pd.DataFrame(rows)
-    table.to_csv(evaluator.RESULTS / (options.out or f"references_{options.kind}.csv"), index=False)
-    print(table.pivot(index="brain", columns="line", values="recall").loc[brains].round(4).to_string())
-    print(table.groupby(["group", "line"])["recall"].mean().unstack().round(4).to_string())
+    written = pd.DataFrame(rows)
+    written.to_csv(evaluator.RESULTS / options.out if options.out else table(options.kind), index=False)
+    print(written.pivot(index="brain", columns="line", values="recall").loc[brains].round(4).to_string())
+    print(written.groupby(["group", "line"])["recall"].mean().unstack().round(4).to_string())
 
 
 if __name__ == "__main__":

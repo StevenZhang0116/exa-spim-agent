@@ -81,7 +81,9 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
+import capsule_version  # noqa: E402
 import rule_evaluator as evaluator  # noqa: E402
 from choose_and_test import DRAWS, SAME, WORK, note_use, score_of, searched_with, test_folder  # noqa: E402
 from reference_lines import line_folder  # noqa: E402
@@ -197,6 +199,9 @@ def why_not(run, kind):
     summary, now = json.loads(path.read_text()), score_of(evaluator.score_entry(kind))
     if searched_with(run) != now or score_of(summary) != now:
         return f"was searched or chosen with another score than the present {kind} score"
+    told = run / "engine.json"                           # the packs read here are those of the capsule's own version
+    if capsule_version.of_record(json.loads(told.read_text()) if told.exists() else {}) != capsule_version.of_record({}):
+        return "was searched on packs of another version of the capsule's metric package, whose errors are other errors"
     if not summary.get("found"):
         return "found no rule"
     step = summary["chosen_step"]

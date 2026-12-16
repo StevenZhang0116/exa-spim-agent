@@ -37,7 +37,9 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
+import capsule_version  # noqa: E402
 import rule_evaluator as evaluator  # noqa: E402
 from choose_and_test import DRAWS, GROUP_WORDS, WHOLE, WORK, score_of  # noqa: E402
 
@@ -48,6 +50,7 @@ def compare(first, second):
     """What the docstring of the module lists, as ``{"kind", "runs", "words", "groups": {group: ...}}``."""
     names = (first, second)
     runs = {name: evaluator.RESULTS / "runs" / name for name in names}
+    capsule_version.use_of_runs(runs.values())           # the packs of the version both were searched with; two versions: stops
     summaries = {name: json.loads((run / "summary.json").read_text()) for name, run in runs.items()}
     kind = summaries[first]["kind"]
     if summaries[second]["kind"] != kind:

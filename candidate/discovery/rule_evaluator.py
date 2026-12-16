@@ -58,6 +58,11 @@ of the score does not show. For that the errors each rule reached are kept in a 
 (``CANDIDATE_REACHED``, set by ``run_search.py``) under the hash of the rule's source; an
 evaluation outside a search has no such folder and no such line.
 
+The packs read are those of the capsule's own metric package (``results/visible``, ``results/hidden``)
+unless the environment names another version's (``CANDIDATE_METRIC``, set by
+``candidate/capsule_version.use``; ``of_metric``): the packs, and the reference lines scored against
+them, then have that version's commit at the end of their names (2026-12-15).
+
 A rule never sees what it is scored against. Each brain is run in a process of its own that loads
 the graph, then closes itself in with the repository's sandbox (no other file readable, no
 network, no child process; ``proofreader_evolve/harness/model_sandbox.py``) and only then executes
@@ -149,12 +154,21 @@ def score_entry(kind):
     return {"score": {"price": PRICE[kind], "per": PER}} if kind in PRICE else {"score_shares": [1.0]}
 
 
+def of_metric(name):
+    """A name under ``results/`` that holds the truth of one version of the capsule's metric package
+    (``visible``, ``hidden``, ``references``): the name itself for the capsule's own version, with
+    ``_<commit>`` after it for another. The environment says which (``CANDIDATE_METRIC``, set by
+    ``candidate/capsule_version.use`` from a script's ``--metric`` or from a run's record), so the
+    processes a search starts read the same packs."""
+    return name + os.environ.get("CANDIDATE_METRIC", "")
+
+
 def brain_folder(brain, visible=None):
     """Where a brain's arrays and truth tables are. The search brains are in the folder the search
     engine may read; every other brain is outside it."""
     if brain in SEARCH:
-        return Path(visible or os.environ.get("CANDIDATE_VISIBLE") or RESULTS / "visible") / brain
-    return RESULTS / "hidden" / brain
+        return Path(visible or os.environ.get("CANDIDATE_VISIBLE") or RESULTS / of_metric("visible")) / brain
+    return RESULTS / of_metric("hidden") / brain
 
 
 def load_graph(folder):

@@ -42,6 +42,11 @@ The run's ``engine.json`` says what the search had: the engine, the model, the s
 and (since 2026-12-15, ``metric``) the commit of the capsule's metric package that the truth of its
 packs is of, read from the packs (``candidate/capsule_version.py``). A run from before that entry
 was searched on packs of the capsule's own version.
+
+``--metric old|new`` (2026-12-15) names that version: the packs of the search brains, the reference
+lines and the readable folder of the boundary are the version's (``results/visible_4d3b20a`` for
+``new``), and the task text is ``task_<kind>_4d3b20a.md`` where the kind has one (merge: what a merge
+site is differs; split has one text). The choice and the test follow a run's ``engine.json``.
 """
 import argparse
 import hashlib
@@ -63,6 +68,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import capsule_version  # noqa: E402
+import reference_lines  # noqa: E402
 import rule_evaluator as evaluator  # noqa: E402
 from reference_lines import LINES, line_folder, line_score  # noqa: E402
 
@@ -92,6 +98,7 @@ def parse_args():
                         "before Limits (what an analysis of the search brains found)")
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--api", action="store_true", help="with --self-test: short requests to the model")
+    capsule_version.add_option(parser)
     return parser.parse_args()
 
 
@@ -118,10 +125,20 @@ def for_engine(text, engine):
     return "".join(kept)
 
 
+def task_file(kind):
+    """The file of a kind's task text. Where another version of the capsule's metric package counts
+    an error by another definition, the text of that version stands beside the first, as
+    ``task_<kind>_<commit>.md`` (merge at ``4d3b20a``: the paragraph that says what a merge site is);
+    a kind without such a file has one text for every version."""
+    own = HERE / f"{evaluator.of_metric(f'task_{kind}')}.md"
+    return own if own.exists() else HERE / f"task_{kind}.md"
+
+
 def task_text(kind, engine, tokens):
     """The task description for an engine, with the numbers of the search brains. ``tokens`` are
     the engine's own entries (``engine.task_tokens``). The scores of the declared rule and of the
-    reference lines are the evaluator's, read from their stored candidates."""
+    reference lines are the evaluator's, read from their stored candidates. Packs, lines and text
+    are those of the version of the metric package in use (``capsule_version.use``)."""
     rows, recalls, missed = [], [], {}
     for brain in evaluator.SEARCH:
         folder = evaluator.brain_folder(brain)
@@ -136,17 +153,20 @@ def task_text(kind, engine, tokens):
         for name, (lost, total) in evaluator.missed_by_class(kind, truth, reached).items():
             before = missed.get(name, (0, 0))
             missed[name] = (before[0] + lost, before[1] + total)
-    references = pd.read_csv(evaluator.RESULTS / f"references_{kind}.csv", dtype={"brain": str})
+    if not reference_lines.table(kind).exists():
+        sys.exit(f"{reference_lines.table(kind)} is missing: run reference_lines.py for the kind and the version first")
+    references = pd.read_csv(reference_lines.table(kind), dtype={"brain": str})
     references = references[references["group"] == "search"]
     declared = references.loc[references["line"] == "declared", "recall"].mean()
     if abs(declared - np.mean(recalls)) > 1e-9:
-        sys.exit("results/references_<kind>.csv is not of the present packs: run reference_lines.py again")
+        sys.exit(f"results/{reference_lines.table(kind).name} is not of the present packs: run reference_lines.py again")
     scores = {line: line_score(kind, line, evaluator.SEARCH)[0] for line in LINES[kind]}    # from the lines' stored candidates
     lines = [f"- {REFERENCE_WORDS[line]}: {scores[line]:.4f}" for line in LINES[kind] if line != "declared"]
     priced = kind in evaluator.PRICE                     # scored by all a rule returns, not with N kept
     reference = ("For comparison, " + ("by the same score" if priced else "with the same number of candidates kept") + ":\n\n"
                  + "\n".join(lines) + "\n\nA rule is of interest only if it beats the present rule and these lines.")
-    text = for_engine((HERE / f"task_{kind}.md").read_text(), engine)
+    source = task_file(kind)
+    text = for_engine(source.read_text(), engine)
     shared = {"<<BRAIN_TABLE>>": "\n".join(rows), "<<DECLARED_SCORE>>": f"{scores['declared']:.4f}",
               "<<REFERENCE_LINES>>": reference, "<<TIME_LIMIT>>": str(evaluator.SEARCH_TIMEOUT_S // 60),
               "<<MISSED>>": "; ".join(f"{name} {lost:,} of {total:,}" for name, (lost, total) in missed.items())}
@@ -156,11 +176,11 @@ def task_text(kind, engine, tokens):
             evaluator.stored_rows(kind, evaluator.SEARCH, lambda brain: stored / brain / "candidates.npy"))
     for token, value in {**shared, **tokens}.items():
         if token not in text:
-            sys.exit(f"task_{kind}.md has no {token} for the engine {engine}")
+            sys.exit(f"{source.name} has no {token} for the engine {engine}")
         text = text.replace(token, value)
     left = re.findall(r"<<[A-Z_]+>>|\[\[(?:only [a-z ]+|end)\]\]", text)
     if left:
-        sys.exit(f"task_{kind}.md keeps {sorted(set(left))} for the engine {engine}")
+        sys.exit(f"{source.name} keeps {sorted(set(left))} for the engine {engine}")
     return text
 
 
@@ -180,7 +200,7 @@ def close_in(run):
     modules they need, write the run's folder, and nothing else."""
     sandbox = evaluator._sandbox()
     readable = [*sandbox.runtime_paths(), sys.prefix, *(str(HERE / name) for name in MODULES), str(evaluator.SANDBOX),
-                str(evaluator.RESULTS / "visible"), *NETWORK_FILES]
+                str(evaluator.RESULTS / evaluator.of_metric("visible")), *NETWORK_FILES]
     sandbox.restrict_filesystem(readable, [str(run), "/dev/null", "/dev/shm"])
 
 
@@ -196,14 +216,14 @@ def attempt(label, action):
 def self_test(options, run, engine, state):
     """The boundary from the inside: what must be closed is closed, the model's address answers, the
     declared rule gets its known score through the evaluator, and the engine's own test passes."""
-    hidden = evaluator.RESULTS / "hidden" / evaluator.CHOICE[0] / "truth" / "meta.json"
+    hidden = evaluator.brain_folder(evaluator.CHOICE[0]) / "truth" / "meta.json"
     stored = evaluator.REPO / "candidate" / "results" / "summary.csv"
     source = (HERE / "rules" / f"declared_{options.kind}.py").read_text()
     expected, _ = line_score(options.kind, "declared", ["754613"])
     close_in(run)
     closed = [attempt(f"reads {path.relative_to(evaluator.REPO)}", lambda path=path: len(path.read_text()))
               for path in (hidden, stored, evaluator.REPO / "README.md")]
-    closed.append(attempt("lists the hidden brains", lambda: sorted(os.listdir(evaluator.RESULTS / "hidden"))))
+    closed.append(attempt("lists the hidden brains", lambda: sorted(os.listdir(hidden.parents[2]))))
     closed.append(attempt("lists the home directory", lambda: len(os.listdir(Path.home()))))
 
     def reach():
@@ -223,13 +243,16 @@ def self_test(options, run, engine, state):
 
 def main():
     options = parse_args()
+    chosen = capsule_version.use(options.metric)         # the packs, the reference lines and the task text of this version
     engine = importlib.import_module(f"engine_{options.engine}")
     name = options.name or ("selftest" if options.self_test else next_name(options.kind))
     run = evaluator.RESULTS / "runs" / name
     if ((run / "engine.json").exists() or (run / "logs").exists()) and not options.self_test:
         sys.exit(f"{run} holds a run already; give another --name")
-    visible = evaluator.RESULTS / "visible"              # the packs of the search brains: all the search reads of them
+    visible = evaluator.RESULTS / evaluator.of_metric("visible")     # the packs of the search brains: all the search reads of them
     metric = capsule_version.of_packs([visible / brain for brain in evaluator.SEARCH])
+    if metric != chosen["commit"]:
+        sys.exit(f"the packs of {visible} are of {capsule_version.PACKAGE} at {metric[:7]}, not of --metric {chosen['name']}")
     (run / "tmp").mkdir(parents=True, exist_ok=True)
     task, findings = task_text(options.kind, options.engine, engine.task_tokens(options.kind)), {}
     if options.findings:

@@ -131,7 +131,10 @@ from matplotlib.patches import Patch, Rectangle
 from matplotlib.ticker import MultipleLocator
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
+import capsule_version  # noqa: E402
+import reference_lines  # noqa: E402
 import rule_evaluator as evaluator  # noqa: E402
 from choose_and_test import SAME, WHOLE, engine_of, line_folders, paid_by, score_of, searched_with, solutions  # noqa: E402
 
@@ -214,7 +217,7 @@ def load_run(name):
     counted from its stored output (``whole_output``)."""
     run = evaluator.RESULTS / "runs" / name
     summary = json.loads((run / "summary.json").read_text())
-    references = pd.read_csv(evaluator.RESULTS / f"references_{summary['kind']}.csv", dtype={"brain": str})
+    references = pd.read_csv(reference_lines.table(summary["kind"]), dtype={"brain": str})
     table = pd.concat([references, pd.DataFrame(summary["rows"]).astype({"brain": str})], ignore_index=True)
     if price_of(summary) is not None:
         table.loc[table["line"] == "chosen", "line"] = EVERYTHING
@@ -1069,6 +1072,14 @@ def main():
         parser.error("give --run, --progress, --cost or --shares")
     if (options.tested or options.out) and not options.progress:
         parser.error("--tested and --out go with --progress")
+    # The packs and reference lines of the version of the metric package the runs were searched with; runs of two
+    # versions are not drawn together (use_of_runs stops). The figures of several runs have their names from the kind
+    # and the score alone, which runs of another version than the capsule's own would take from the runs kept.
+    named = [*([options.run] if options.run else []), *(options.progress or []), *options.tested, *(options.shares or [])]
+    chosen = capsule_version.use_of_runs([evaluator.RESULTS / "runs" / name for name in named])
+    if chosen["name"] != capsule_version.DEFAULT and (options.shares or (options.progress and not options.out)):
+        parser.error(f"the runs are of the metric package at {chosen['commit'][:7]}: give --progress a file of its own with "
+                     "--out; --shares is not drawn for them yet")
     if options.cost:
         print(cost_figure().relative_to(evaluator.REPO))
     if options.shares:
