@@ -310,12 +310,16 @@ day, when every pack was of the capsule's own `478aede`: all twenty-nine runs ke
 (`split_trial01`, the first, has no `engine.json` and is read the same way), and so are seven
 of the nine packs of `results/visible/` and `results/hidden/` (those of 841260 and 794495 were
 built again on 2026-12-15 and name `478aede`). An exploration (`run_autodiscovery.py`)
-records no version; those kept read the packs of the four search brains.
+records no version; the links of its `datalib/` name the packs of the four search brains it
+read: those of `478aede` for the three kept of 2026-12-04 to 12-07, those of `4d3b20a` for
+`merge_explore02` (2026-12-16).
 
 **A merge search by the newer version `4d3b20a` is set up since 2026-12-15 and none has been
 made** (the user's "do 1,2, for 3: create a new .md file and let the code to read the new one,
 but still keep the old one, do 4 and 5 (follow the original design)"). What the version changes
-in the capsule's figures: [../README.md](../README.md), section 6.
+in the capsule's figures: [../README.md](../README.md), section 6. The exploration in front of
+such a search was made and audited on 2026-12-16, and its section is agreed ("An exploration
+before a search", "Merge by the newer metric version").
 
 * **The switch.** `--metric new` of `run_search.py`, `run_autodiscovery.py`, `reference_lines.py`,
   `replay_cuts.py` and `build_packs.py` names the version; the choice, the test and the figures
@@ -355,7 +359,8 @@ in the capsule's figures: [../README.md](../README.md), section 6.
 * **Left out**: reference lines of split by the version (a split search with `--metric new`
   stops and asks for them); the capsule on the joined graphs of the brains outside the search;
   `findings_merge.md`, whose measurements are of the capsule's own version and belong to no
-  search by the new one; a combination of runs searched by the new version and their sites rule
+  search by the new one (that version has `findings_merge_4d3b20a.md` since 2026-12-16, "An
+  exploration before a search"); a combination of runs searched by the new version and their sites rule
   by rule (`combine_runs.py` takes runs of the capsule's own version alone), and their figure by
   the candidates kept (`plot_trial.py --shares`); `rule_parts.py`, `site_places.py`,
   `site_kinds.py`, `position_audit.py` and `replay_joins.py`, which read the capsule's own
@@ -446,8 +451,9 @@ returns; the declared rule returns exactly N.
 | `task_split.md`, `task_merge.md` | the task text of the search, with places for the numbers of the search brains; the parts that speak to one engine's way of working stand between `[[only <engine>]]` and `[[end]]` | yes |
 | `task_merge_4d3b20a.md` | the merge task text of a search on the packs of the metric package at `4d3b20a` (`run_search.py --metric new`): `task_merge.md` with the paragraph that says what a merge site is written for that version's merge search (2026-12-15, "The task"; no search has read it) | yes |
 | `run_search.py` | the search: the task text, the boundary and an engine inside it (`--engine aide` or `shinka`); `--findings <file>` puts the file's text into the task text as a section before "Limits" (2026-12-04, "An exploration before a search"); the run's `engine.json` names the version of the capsule's metric package its packs' truth is of, and `--metric` chooses that version: its packs, its reference lines and, for merge, its task text (2026-12-15) | yes |
-| `run_autodiscovery.py`, `explore_merge.md`, `explore_split.md` | AutoDiscovery on the four search brains inside the boundary of a search, and the description it is given of them, which stands around four sections of the merge task text or five of the split one (2026-12-04 and, for split, 2026-12-07, "An exploration before a search"; its own environment); with `--metric new` the packs and the task text's sections are those of `4d3b20a` and the frame is `explore_merge_4d3b20a.md`, `explore_merge.md` with its one count of missed sites made again on those packs (2026-12-15; no exploration has read it) | yes |
+| `run_autodiscovery.py`, `explore_merge.md`, `explore_split.md` | AutoDiscovery on the four search brains inside the boundary of a search, and the description it is given of them, which stands around four sections of the merge task text or five of the split one (2026-12-04 and, for split, 2026-12-07, "An exploration before a search"; its own environment); with `--metric new` the packs and the task text's sections are those of `4d3b20a` and the frame is `explore_merge_4d3b20a.md`, `explore_merge.md` with its one count of missed sites made again on those packs (2026-12-15; the exploration `merge_explore02` read it on 2026-12-16) | yes |
 | `findings_merge.md` | the section `--findings` adds to the task text of a merge search: the 36 families of nodes the exploration `merge_explore01` tested, in the order of its experiments, each setting with our own measurement of it on the search brains and no verdict (2026-12-05; the user agreed to its text that day; `merge_trial13` to `merge_trial16` and `merge_trial23` to `merge_trial28` read it, as did the deleted `merge_trial11` and `merge_trial12`) | yes |
+| `findings_merge_4d3b20a.md` | the same for a merge search by the newer metric version (`--metric new`), from the exploration `merge_explore02`: 52 families of nodes, each setting with our own measurement of it by that version's truth, a family's nodes as a percentage of the brain's nodes (2026-12-16; the user agreed to its text that day; no search has read it) | yes |
 | `findings_split.md` | the same for a split search, from the exploration `split_explore01`: 44 families of pairs (2026-12-07; the user agreed to its text that day; `split_trial06`, `07`, `10` and `11` read it) | yes |
 | `engine_aide.py`, `engine_shinka.py` | one module per engine with the same functions: its configuration, its self-test, the search, and the reading of a run's solutions for `choose_and_test.py` | yes |
 | `shinka_evaluate.py` | the evaluation ShinkaEvolve has made of a program: its source goes to `rule_evaluator`, with the code it was changed from (`original.py`), and the score, a few figures of the evaluation and the report come back in the two files the engine reads | yes |
@@ -488,7 +494,7 @@ returns; the declared rule returns exactly N.
 | `results/rule_parts/<run>/` | of `rule_parts.py`: `parts.csv` (per search brain and for the four together, the list after each part and what the part changed), `<brain>.npz` (the list after each part and the sites it reaches), `examples.csv` (the places drawn) and `work/` (the copy's output; safe to delete) | no |
 | `results/work/` | working folders of the evaluator's command line (`rule_evaluator.py --rule ...`) and of `combine_runs.py --verify` (`<name>_<kind>_verify`, removed when the check passes); made by a call, safe to delete | no |
 | `results/combined/` | what `combine_runs.py` writes: `<kind>_<trial numbers>_m<m>.py`, the rule file of a combination, with its table on the search brains (`.search.json`) and, once counted there, on the brains that choose (`.choice.json`) and on the test brain (`.test.json`). It holds the two combinations of seven split rules of 2026-12-09 (`split_06_07_08_09_10_11_13_m4` and `..._m2`; the three made before were deleted that day) and one of seven merge rules of 2026-12-10 (`merge_13_16_23_24_26_27_28_m2`), and beside them `merge_sites_by_rule_794495.csv`, the table of the count of 794495's merge sites rule by rule that `--sites` writes (a row a site, a column a rule; the one of 2026-12-10 is of the scratch script the option was made from and has two columns more), and the four tables of the brains that choose of the same day (`merge_sites_by_rule_<brain>.csv`); and the nine tables of `site_kinds.py` (`merge_site_kinds_<brain>.csv`, a row a merge site with its kind and what it was measured by) | no |
-| `results/autodiscovery/<run>/` | a run of `run_autodiscovery.py`: `datalib/` (the description as `README.md` and a link to each search brain), `out/` (AutoDiscovery's records), `work/`, `tmp/`, `home/`, and for `merge_explore01` `audit/` (our measurement of its families: `audit.md`, the listing `audit_listing.md` from which `findings_merge.md` is made, a ranking of our own `audit_rank.md`, `audit_by_brain.csv` and the code that makes and checks them), for `split_explore01` `audit/` likewise (`audit.md`, `audit_by_brain.csv`, `make_findings.py`, which writes and checks `findings_split.md`, and the code beside them); `selftest/` is made by its self-test and safe to delete | no |
+| `results/autodiscovery/<run>/` | a run of `run_autodiscovery.py`: `datalib/` (the description as `README.md` and a link to each search brain), `out/` (AutoDiscovery's records), `work/`, `tmp/`, `home/`, and for `merge_explore01` `audit/` (our measurement of its families: `audit.md`, the listing `audit_listing.md` from which `findings_merge.md` is made, a ranking of our own `audit_rank.md`, `audit_by_brain.csv` and the code that makes and checks them), for `split_explore01` `audit/` likewise (`audit.md`, `audit_by_brain.csv`, `make_findings.py`, which writes and checks `findings_split.md`, and the code beside them), for `merge_explore02` `audit/` too (`audit.md`, `measure_families.py` with its tables in `measured/`, and `make_findings.py`, which fills `findings_template.md` with their figures as `findings_merge_4d3b20a.md` and checks it); `selftest/` is made by its self-test and safe to delete | no |
 | `results/logs/` | the console logs of `build_packs.py` per brain, of `reference_lines.py` and of `prepare_test_brain.sh`; of the audit and the replays (steps 7 to 9); of the merge runs kept and of the split runs from `split_trial06` on, the chains that ran a search, a choice and a test one after the other (`<run>.chain.log`) and the engine's self-test on the node of a search (`<run>.selftest.log`), for those split runs also the batch job's output (`<run>.job.log`) | no |
 | `results/hidden_use.log` | every run of a search's rules on the brains that choose and on the test brain, the one score of a rule made of two of them, every count of `combine_runs.py --choice` and `--test`, every count of a hidden brain's merge sites rule by rule (`--sites`: 794495 first on 2026-12-10, the four brains that choose once that day), every run of `site_places.py` on the test brain (seven, two on 2026-12-10 and five on 2026-12-11: six of the four sites that none or one rule reaches and one of four sites every rule reaches), the one measurement of those four sites against the tracings (a scratch script, the same day), and every measurement of a hidden brain's merge sites by `site_kinds.py` (five, that night: the four brains that choose and the test brain); and, on 2026-12-15, the capsule's runs and the packs of the five by the metric package at `4d3b20a` (one line, and one for 841260 run again with the 13 neurons of its cache), the merge reference lines of that version on the four brains that choose (one line), a check of the bucket's 100 tracings of 841260 as files (one line) and four lines for the data made again on the bucket's present ground truth (the tracings of 794495 in the bucket's two folders; the candidate side of 841260 and 794495 with the reference lines of the brains that choose; the capsule on the raw SWCs of 794495; the rebuilt cache of 841260 against the reference metric) | no |
 
@@ -1088,7 +1094,8 @@ on the test brain), and on 2026-12-09 three of 200 programs with it, `merge_tria
 
 * **What AutoDiscovery is given.** The description was 6,144 characters of the 8,000 it reads
   of one (the exploration read that one; rendered on 2026-12-06 with the merge score's price of
-  nodes it is 6,590, and no exploration has read it). It shows the description whole in its
+  nodes it is 6,590, which no exploration has read: `merge_explore02` read the newer metric
+  version's, 6,837). It shows the description whole in its
   first experiment only, a fixed one that loads the data; the one sentence of intent (`INTENT`
   in `run_autodiscovery.py`) goes into every request for new hypotheses.
 * **The self-test** (`--self-test`, no request to a model) passes in AutoDiscovery's environment:
@@ -1149,6 +1156,53 @@ split searches, by a plan approved that day with the two texts AutoDiscovery is 
   It holds no recall, no change of score and none of AutoDiscovery's verdicts.
   `audit/make_findings.py` writes it from the table and checks it (`--check`); what it lists
   and what it leaves out is in `audit.md`.
+
+### Merge by the newer metric version (2026-12-16; explored and audited, read by no search)
+
+At the user's word of 2026-12-16 the merge exploration was made again on the truth of `4d3b20a`
+("The task", "A merge search by the newer version"), with 50 experiments, after they had agreed
+to the wording of the two texts of that version (`task_merge_4d3b20a.md`,
+`explore_merge_4d3b20a.md`).
+
+* **The exploration** (`merge_explore02`: `run_autodiscovery.py --kind merge --metric new
+  --experiments 50`, a batch job of 4 cores and 100 GB on n269; a description of 6,837 of the
+  8,000 characters) took 278 minutes and 773 requests (8,304,369 input and 1,896,156 output
+  tokens, 71.14 USD at the prices above). Fifty experiments followed the loading experiment,
+  all recorded as successful; five of them fitted a model to the merge sites of three brains
+  and are no family of nodes. Its analysis code ran without numba (not installed, and pip is
+  closed). After every one of the 50 its belief in the hypothesis was lower than before
+  (`belief_dir` in `out/mcts_nodes.csv`).
+* **The audit** (`results/autodiscovery/merge_explore02/audit/`; the account in `audit.md`):
+  125 settings of 47 experiments (those a hypothesis or its plan fixed, those an analysis names
+  as gaining, and one more to compare with an experiment's figures; of the five model
+  experiments the rankings of nodes by one quantity that two analyses name) were built again
+  from the graph arrays by code of our own (`measure_families.py`) and measured with the truth
+  tables of the four search brains in `results/visible_4d3b20a/`. No rule was run, no other
+  brain opened, nothing the exploration wrote was executed. Where a plan and an analysis leave
+  open how a family is built, it follows the experiment's code, read as text. Against the sizes
+  the experiments print, most families are equal to the node or within 0.1%, with the same
+  sites new or lost. Left different and written down: the ends of stretches beside another
+  segment (a third fewer nodes here), three families of a segment that comes near itself (some
+  hundreds of nodes, no or one site in both countings), one family that is thinned in a random
+  order there, the families of crowded nodes, whose sizes the experiments estimate from a
+  sample, and the four rankings (a site apart on a brain or two).
+* **A reading of our own**, in no text a search reads: the largest mean changes of score on the
+  search brains, each family alone beside the declared rule (0.6518 by this truth), are those
+  of a change of the path's texture (+0.1281 over 60 um and +0.1165 over 40 um, item 34), of a
+  sideways jump of a run's line (+0.0710 for an offset over 5 um and +0.0487 over 8 um,
+  item 24) and of a bend over two nodes (+0.0557, item 42).
+* **The section** (`findings_merge_4d3b20a.md`, 25,734 characters; the user agreed to its text
+  on 2026-12-16; no search has read it): the form of `findings_merge.md`, 52 quantities in the
+  order of the experiments, a quantity at the first experiment that tested it, 39 "Outside the
+  rule's list" and 13 "Inside the rule's list", with 120 lines of figures (75 "before" and 45
+  "after"). A line gives a family's nodes as a percentage of the brain's nodes, the unit of
+  the score's price, where `findings_merge.md` gives them in N (the user's choice of that
+  day), and the sites new or lost. `audit/make_findings.py` fills the hand-written
+  `audit/findings_template.md` with the figures of the tables and checks it (each line's
+  source and kind, every measured setting once, no change of score, no word of a verdict).
+  With the section the task text of a merge search by this version has 35,126 characters for
+  ShinkaEvolve in place of 9,391 and 41,537 for AIDE in place of 15,802, and differs by the
+  section alone (rendered without a run on 2026-12-16).
 
 ## Procedure
 
@@ -1301,7 +1355,10 @@ user, 2026-12-08) a chain's job asks 20 cores and 200 GB and its choice keeps th
 `split_trial10` to `split_trial13` ran that way (2026-12-09): the choice took 17 to 20 minutes
 for three of them and 165 for `split_trial12`, whose rules are slow (their section). So did
 `merge_trial26` to `merge_trial28` (2026-12-09 and 12-10, with `--findings`): their choices
-took 10 to 20 minutes.
+took 10 to 20 minutes. A merge search by the newer metric version takes `--metric new` in the
+self-test and in the search, and for the section
+`--findings candidate/discovery/findings_merge_4d3b20a.md`: `findings_merge.md` is measured by
+the other version's truth, and the code does not refuse it there.
 
 **The choice since 2026-12-02** (the first plan of that day; both kinds; the first five split runs
 were chosen the earlier way and are not chosen again). Three things changed in step 4.
