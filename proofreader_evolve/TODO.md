@@ -202,6 +202,21 @@ Concrete, each one met while switching seven brains to denoised images.
 
 ## 5. Data, labels and candidates
 
+- **Owed since 2026-12-15: everything of 841260 in this folder is of its earlier cache.** The
+  cache of 841260 was rebuilt that day for the 100 ground-truth neurons the bucket holds since
+  2026-12-04 (13 before; [docs/labeled_caches.md](../docs/labeled_caches.md)). By the user's
+  decision only `candidate/` followed; this folder is skipped for now and is to be updated later.
+  Before any run or post-analysis reads 841260: its raw pools and sidecars
+  (`feature_tables/841260/`), its raw descriptor bank, the raw preflight with the run's roles
+  (expected to refuse the brain until then, its tables being bound to the earlier cache; not
+  run), the site-dependent notebooks, a zero-generation re-scoring of a finished policy (that of
+  2026-11-27, `precision_20261127_174232_ptucfcr7`, is of the earlier pools) and the edit
+  experiments of `evaluation/` on 841260. Order and commands:
+  [docs/dataset_artifact_dependencies.md](../docs/dataset_artifact_dependencies.md). To decide
+  before the next run: by the candidates' labels 841260 goes from 145 to 988 merge positives and
+  from 4,051 to 33,906 split positives, about three quarters of the validation side's merge
+  positives and seven tenths of its split positives, so under positive-weighted aggregation the
+  promotion gate would mostly read this one brain.
 - **Three development brains read unprocessed images and have no denoised volume on their
   grid**: 802449 (TRAIN), 789202 and 794491 (validation). If AIND deletes one, there is no
   replacement and its image descriptors fail. The other nine brains read denoised pixels

@@ -253,6 +253,8 @@ def main():
     stored = [run / WORK[group].format(step=step) / brain / "candidates.npy" for run, step in taken.values()]
     if not all(file.exists() for file in stored):
         sys.exit(f"a run of the table no longer holds its chosen rule's candidates on brain {brain}")
+    for file in stored:                                  # before the use is logged: lists of an earlier graph are not drawn
+        evaluator.of_present_graph(brain, file)
     print(f"brain {brain} ({group}): sites {shown} of {len(table)}, reached by {[int(reached_by[site]) for site in shown]} of "
           f"{many} rules", flush=True)
     if group == "test":
@@ -266,7 +268,7 @@ def main():
         sys.exit(f"{path.name} does not hold the sites of the pack of brain {brain}")
     graph = SimpleNamespace(xyz=np.load(folder / "graph" / "xyz.npy"), edges=np.load(folder / "graph" / "edges.npy"),
                             segment=np.load(folder / "graph" / "segment.npy"), piece=np.load(folder / "graph" / "fragment.npy"))
-    lists = [np.load(file) for file in stored]
+    lists = [evaluator.stored_list(brain, file) for file in stored]
     reaching = {}
     for site in shown:                                       # the stored candidates give the table's rules at each site drawn
         cut_here = reach.loc[reach["site"] == site, "node_id"].to_numpy()

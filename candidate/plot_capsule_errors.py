@@ -25,8 +25,8 @@ A second, lighter bar (2026-12-08) has the same three figures from the capsule's
 brain's raw fragment SWCs: every fragment the bucket holds, where the cache graph keeps those of
 at least 100 um. They are that run's own numbers, the sums of ``# Merges`` and ``# Splits`` over
 the neurons of its ``original_results.csv`` and its omitted edges. The runs are
-``results/<brain>/raw_swcs`` and, for the two brains ``evaluation/`` had run before, its folders
-(RAW); one is made in the capsule's environment by
+``results/<brain>/raw_swcs`` and, for the test brain, beside its other steps in
+``discovery/results/test_source/<brain>/raw_swcs`` (RAW); one is made in the capsule's environment by
 
     python -s -u evaluation/run_capsule_original.py --brain <brain> --out candidate/results/<brain>/raw_swcs
 
@@ -79,8 +79,7 @@ SETS = {"cache": ("the cache graph: fragments of at least 100 um", 1.0, -0.19, I
         "raw": ("every fragment of the segmentation", 0.42, 0.19, QUIET, "normal")}
 THICK, THIN = 0.56, 0.34                  # rows: the height of a bar that stands alone, and of one of two
 # the capsule's run on a brain's raw fragment SWCs, where it is not results/<brain>/raw_swcs
-RAW = {brain: evaluator.REPO / "evaluation" / "results" / f"{brain}_baseline_alignment_20261127" / "raw_swcs"
-       for brain in ("841260", "794495")}
+RAW = {brain: evaluator.RESULTS / "test_source" / brain / "raw_swcs" for brain in evaluator.TEST}
 # group of rule_evaluator.GROUPS: the role's name and, in the lines under it, what the role is ({count}: its brains)
 ROLES = {"search": ("Training", ("the {count} search brains: a search of rules", "sees them and is scored on them")),
          "choice": ("Validation", ("the {count} brains that choose among", "the best rules of a search")),

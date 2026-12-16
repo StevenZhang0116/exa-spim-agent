@@ -218,7 +218,7 @@ def difference(kind, brains, work, whole=False):
     rng, per_brain, lengths, paid = np.random.default_rng(0), [], [], []
     for brain in brains:
         folder = evaluator.brain_folder(brain)
-        mine, truth, length = credit(kind, brain, np.load(work / brain / "candidates.npy"), whole)
+        mine, truth, length = credit(kind, brain, evaluator.stored_list(brain, work / brain / "candidates.npy"), whole)
         declared, _, _ = credit(kind, brain, np.load(folder / "truth" / f"declared_{kind}.npy"))
         lengths.append(length)
         if whole:                                        # the candidates beyond N, or short of it, at the price of the brain's nodes
@@ -274,7 +274,7 @@ def described(kind, brains, work, whole=False):
         arrays = {name: np.load(folder / "graph" / f"{name}.npy") for name in ("segment", "xyz")}
         sets = {}
         for name, path in (("chosen", work / brain / "candidates.npy"), ("declared", folder / "truth" / f"declared_{kind}.npy")):
-            raw = np.load(path)
+            raw = evaluator.stored_list(brain, path)
             all_kept = whole and name == "chosen"            # the rule's list is not cut; the declared rule's is its N
             _, reached, mine = evaluator.score(kind, raw, folder, truth, arrays, all_kept)
             for label, (lost, total) in evaluator.missed_by_class(kind, truth, reached).items():
@@ -348,7 +348,7 @@ def by_budget(kind, brains, folders, by_nodes=False):
             path = where / brain / "candidates.npy"
             if not path.exists():
                 sys.exit(f"{path} is missing: python -u candidate/discovery/reference_lines.py --kind {kind}")
-            raw = np.load(path)
+            raw = evaluator.stored_list(brain, path)
             rank, count = evaluator.first_reach(kind, raw, folder, truth, arrays)
             generated[line][brain] = int(count)
             if len(raw) >= (limit if line == "chosen" else min(limit, before)):

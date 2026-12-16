@@ -79,7 +79,7 @@ def compare(first, second):
                         for name, run in runs.items()}}
             rank, size, kept = {}, {}, {}
             for line, path in paths.items():
-                raw = np.load(path)
+                raw = evaluator.stored_list(brain, path)
                 rank[line], size[line] = evaluator.first_reach(kind, raw, folder, truth, arrays)
                 mine = evaluator.kept_candidates(kind, raw, arrays["segment"], truth.kept)
                 kept[line] = set(map(tuple, mine.reshape(len(mine), -1).tolist()))

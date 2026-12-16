@@ -124,7 +124,7 @@ def rule_cuts(run, brain, folder, truth, segment):
     summary = json.loads((evaluator.RESULTS / "runs" / run / "summary.json").read_text())
     if summary["kind"] != "merge":
         sys.exit(f"{run} is not a merge run")
-    raw = np.load(evaluator.RESULTS / "runs" / run / "rescored" / f"step_{summary['chosen_step']}" / brain / "candidates.npy")
+    raw = evaluator.stored_list(brain, evaluator.RESULTS / "runs" / run / "rescored" / f"step_{summary['chosen_step']}" / brain / "candidates.npy")
     arrays = {"segment": segment}
     reached, listed = evaluator.score("merge", raw, folder, truth, arrays, whole=True)[1:]
     reach = pd.read_csv(folder / "truth" / "merge_reach.csv", usecols=["site", "node_id", "path_um"])

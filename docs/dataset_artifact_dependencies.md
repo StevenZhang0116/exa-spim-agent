@@ -185,16 +185,68 @@ Follow-up of 2026-11-28, on the user's decisions:
   of the brain's own run and are made again after it, in that order.
 
 Ground truth changed in the bucket (found 2026-12-15, when the capsule was run again on the
-graphs of 2026-11-28): `gs://allen-nd-goog/ground_truth_tracings/841260/world/` holds 100 neurons
-(28,358,279 nodes) where it held 13 (3,447,287), and the 22 neurons of 794495 have 7,092,607
-nodes where they had 7,094,284 (two segments no longer label a node; two splits fewer). The seven
-other brains of `candidate/` load as many neurons and nodes as on 2026-11-28, labeled by the same
-segments. Nothing was
-rebuilt: the caches, labels, pools and `candidate/results/` of both brains are of the earlier
-ground truth, and a cache rebuild of either is the user's decision. Until then a capsule run on
-841260 must name the cache's 13 neurons (`--gt-names`, which `run_brain.sh` does not pass:
-without it the run reads all 100, evaluates the graph of the 13 against them and
-`build_packs.py` stops); the run of 794495 with `4d3b20a` was made on the changed tracings.
+graphs of 2026-11-28; the bucket's dates of all twelve brains were then set beside the caches):
+
+* 841260: `gs://allen-nd-goog/ground_truth_tracings/841260/` holds 100 neurons (28,358,279
+  nodes) where it held 13 (3,447,287), 87 tracings written to `voxel/` and `world/` on
+  2026-12-04.
+* 794495: `voxel/`, which the cache builder reads, is unchanged since 2026-09-01. In `world/`,
+  which the capsule reads, N001-794495-JT was written again on 2026-11-30 with a branch removed
+  (261,006 nodes for 262,683, 271.59 mm of cable for 273.30); the 21 other neurons are the same
+  trees in both folders. For that neuron the labels and the capsule no longer read one tracing.
+* No other brain's `voxel/` is newer than its cache. The seven other brains of `candidate/` load
+  as many neurons and nodes in the capsule as on 2026-11-28, labeled by the same segments.
+
+What was done that day, by the user's decisions (the 100 neurons are used and what was there is
+overwritten; no kept run of the rule search is chosen or tested again; `proofreader_evolve/` and
+`evaluation/` follow later):
+
+* **841260 made again:** the cache ([labeled_caches.md](labeled_caches.md)) and its alignment
+  receipt, the reference metric (`metrics_out/841260/`), every step of `candidate/` with the
+  capsule's run on the raw SWCs, steps 5 and 6 and the two figures of `candidate/` for its eight
+  brains, the brain's packs of both metric versions and the reference lines of split, merge and
+  merge by `4d3b20a`. The fragments are those of 2026-11-27, but **the rebuilt cache numbers the
+  nodes of the graph anew** (all five graph arrays of the pack differ from those of 2026-11-29).
+* **794495:** the cache was not rebuilt, its source being unchanged (a rebuild would give the
+  same labels and other node numbers). The capsule's side was made again on the present `world/`
+  tracings: `candidate/discovery/results/test_source/794495/` by both metric versions, both packs
+  and the run on the raw SWCs (83 merge sites for 82 and 7,734 splits for 7,736 by the capsule's
+  own version).
+* **Not made again, and of the earlier truth:** the choice and the test of every kept run of
+  `candidate/discovery/` (`results/runs/<run>/summary.json`, the figures and comparisons made of
+  them) and the combinations, site tables and site figures of `combine_runs.py`: counted on
+  841260 against 191 merge sites and 6,406 splits of 13 neurons, on 794495 against 82 sites and
+  7,736 splits. **A kept run's stored lists of 841260 (`choice/step_<n>/841260/candidates.npy`)
+  are node numbers of the earlier graph**, and nothing in a list records which graph it is of:
+  counted against the rebuilt pack they would give wrong numbers without an error. Since that
+  evening (the user's word) every script of `candidate/discovery/` reads a stored list through
+  `rule_evaluator.stored_list`, which stops at a list written before the cache file the brain's
+  pack is built from (`cache.modified` in the pack's `truth/meta.json`; `of_present_graph` is the
+  check alone, made before a use of a hidden brain is logged). It stops at the 29 lists of 841260
+  in the kept runs and reads their 303 others and the reference lines' 56. So a kept run's own
+  figures (`plot_trial.py --run`), `compare_runs.py`, `combine_runs.py --choice` and `--sites
+  841260` stop; what reads the search brains alone runs as before. The check goes by the
+  files' dates and can be wrong two ways: a stale list copied without its date is read, and after
+  a pack is built again from a cache file that was only rewritten, good lists are refused. A kept
+  run comes onto the present truth only by running its rule on the brain again, which is a use of
+  a hidden brain. The stored lists of 794495 are
+  of its present graph (the pack's graph arrays and declared candidates are the bytes of the day
+  before) and are read; its truth moved by one merge site and two splits, so a count of them made
+  now (`combine_runs.py --sites 794495`) is a new count against 83 sites, not the earlier record.
+  **That check is of the graph, not of the truth.** `plot_trial.py --progress` reads no stored
+  list: it takes a run's stars from its `summary.json` (the earlier truth) and the declared rule's
+  line from the packs (the present one). Drawn that night into a scratch file for `merge_trial26`
+  to `merge_trial28`, the figure had the same stars and the line at 76.9% for 76.6% on the brains
+  that choose and at 84.3% for 84.1% on the test brain. Since then (the user's word) it stops at a
+  run whose choice or test is dated, in its summary, before the truth of a brain of that group was
+  made again (`plot_trial.of_present_truth`: a pack's `date`, for merge also the date its
+  `merge_reach` was copied): all 29 kept runs, at 841260. A search without a choice has no star
+  there and is drawn. The tracked progress figures are the record of the kept runs.
+* **Owed:** for 841260 the raw pools and sidecars, the raw descriptor bank, the raw preflight,
+  the site-dependent notebooks, a re-scoring of a finished policy and the edit experiments of
+  `evaluation/` (`evaluation/results/841260_*_20261127/` are of the 13 neurons, those of 794495
+  of its tracings of that day): [proofreader_evolve/TODO.md](../proofreader_evolve/TODO.md),
+  section 5.
 
 The 87 added tracings of 841260, checked as files the same day (user request; a scratch script,
 one line of the log of hidden use; no capsule figure): written to `voxel/` and `world/` in one
@@ -212,10 +264,9 @@ nodes, 5.3 a thousand nodes against 5.1 for the 13). Not checked: whether the up
 which only the tracers can say, and no site was looked at in the image.
 Using them means 8.2 times the ground-truth nodes (26,267 mm of cable added to 3,641) and about
 56,000 fragments of the cache graph with a node within 5 um of a tracing for 7,000 (a quarter of
-the graph's nodes for 3%): the
-cache of 841260, its labels and pools, `candidate/results/841260`, its packs of both metric
-versions and its reference lines made again, after which no figure of 841260 made before
-compares, the stored choices of the kept runs included.
+the graph's nodes for 3%), and everything of 841260 made again (what was, and what is owed, is
+in the list above), after which no figure of 841260 made before compares, the stored choices of
+the kept runs included.
 
 Not redone: no evolution run has yet been made on the new validation pools, and the two default
 frozen detectors are still those fitted on 794495 in 2026-10, on the segmentation it had then
@@ -361,13 +412,15 @@ older than the cache makes `plot_merge_blind_sites.py` stop with "the census pre
 - **The rule search of `candidate/discovery/`** (2026-11-29): the arrays and truth tables its
   evaluator reads (`candidate/discovery/results/{visible,hidden}/<brain>/`) are made from the cache
   and from the brain's `candidate/results/<brain>/` (794495: `results/test_source/794495/` of that
-  folder), and `truth/meta.json` records the cache (path, size, date, SHA-256); nothing checks it
-  later. After a brain's cache changes, and after its `candidate/results/` are made again:
+  folder), and `truth/meta.json` records the cache (path, size, date, SHA-256); nothing checks a
+  pack against the cache later (since 2026-12-15 a stored list of candidates is checked against
+  that date, `rule_evaluator.stored_list`: "Ground truth changed in the bucket", above). After a
+  brain's cache changes, and after its `candidate/results/` are made again:
   `candidate/discovery/build_packs.py --brain <b>` (794495: `prepare_test_brain.sh 794495`), then
   `reference_lines.py --kind <kind>` (the table and the lines' kept candidates,
   `results/references/<kind>/`), and `candidate/plot_capsule_errors.py` (2026-12-02: the
   capsule's errors, the traced neurons and since 2026-12-08 its omitted edges per brain by role, on the cache graph and
-  on every fragment (the capsule's runs `candidate/results/<brain>/raw_swcs`), `candidate/figures/capsule_errors.png`,
+  on every fragment (the capsule's runs `candidate/results/<brain>/raw_swcs`; 794495: `results/test_source/794495/raw_swcs` of the discovery), `candidate/figures/capsule_errors.png`,
   drawn from the truth tables and in Git). The number of candidates the declared rule produces, by
   which every rule is measured (the cut of a list, for split until 2026-12-08; for merge the unit
   a list's length was priced in from 2026-12-03 to 2026-12-06; the unit a list's length is

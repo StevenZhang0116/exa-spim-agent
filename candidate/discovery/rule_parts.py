@@ -126,7 +126,7 @@ def staged_source():
 
 def checked(brain, lists, declared):
     """The last list is the rule's stored list and the first the declared rule's, or nothing is written."""
-    stored = np.load(STORED / brain / "candidates.npy")
+    stored = evaluator.stored_list(brain, STORED / brain / "candidates.npy")
     if len(lists) != len(PARTS):
         sys.exit(f"brain {brain}: {len(lists)} lists for {len(PARTS)} parts")
     if not np.array_equal(lists[-1], stored):
@@ -180,7 +180,7 @@ def measure():
         out = done[brain]
         if not (out / "candidates.npy").exists():
             sys.exit(f"brain {brain}: the copy failed:\n{(out / 'error.txt').read_text()[-1500:]}")
-        declared = np.load(DECLARED / brain / "candidates.npy")
+        declared = evaluator.stored_list(brain, DECLARED / brain / "candidates.npy")
         lists = SPEC.stage_lists(brain, np.load(out / "candidates.npy"), declared)
         checked(brain, lists, declared)
         brain_rows, brain_kept, masks = scored(brain, lists)

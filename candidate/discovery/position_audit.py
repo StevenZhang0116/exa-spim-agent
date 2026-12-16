@@ -169,7 +169,7 @@ def measured(options):
                     sys.exit(f"{line} has no result on the {GROUP_WORDS[group]}")
                 else:
                     path = source[0] / WORK[group].format(step=source[1]["chosen_step"]) / brain / "candidates.npy"
-                raw = np.load(path)
+                raw = evaluator.stored_list(brain, path)
                 table = audit(raw, truth, segment, xyz, edges)
                 _, reached, _ = evaluator.score("split", raw, folder, truth, {"segment": segment})
                 if not np.array_equal(np.flatnonzero(reached), table["place"].to_numpy()):

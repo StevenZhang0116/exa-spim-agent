@@ -86,6 +86,7 @@ import signal
 import sys
 import time
 import traceback
+from datetime import datetime
 from itertools import combinations
 from pathlib import Path
 from types import SimpleNamespace
@@ -432,6 +433,27 @@ def by_brain(rows):
             f"score {np.mean([row['score'] for row in rows.values()]):.4f}")
 
 
+def of_present_graph(brain, path):
+    """Stops unless the candidates stored at ``path`` are of the graph the brain's pack holds now. A
+    stored list names nodes by their numbers in the graph, a cache that is built again numbers them
+    anew (841260 on 2026-12-15), and a list does not say which graph it is of: so one written before
+    the cache file the pack was built from (``cache`` of its ``truth/meta.json``) is refused. Such a
+    list cannot be read any more; its rule has to be run on the brain again."""
+    cache = json.loads((brain_folder(brain) / "truth" / "meta.json").read_text())["cache"]
+    written = datetime.fromtimestamp(Path(path).stat().st_mtime).astimezone()
+    if written < datetime.fromisoformat(cache["modified"]):
+        sys.exit(f"brain {brain}: {path} was written on {written.isoformat(timespec='seconds')}, before the cache file the "
+                 f"brain's pack is built from ({cache['modified']}). Its nodes are numbered in an earlier graph of the brain, so "
+                 "it cannot be read against the present pack: the rule has to be run on the brain again")
+
+
+def stored_list(brain, path):
+    """The candidates stored at ``path`` for a brain, once they are known to be of its present graph
+    (``of_present_graph``). Every script that reads a stored list reads it through this."""
+    of_present_graph(brain, path)
+    return np.load(path)
+
+
 def stored_rows(kind, brains, candidates, at_n=False):
     """``{brain: {"score", "recall"}}`` of candidates that are stored: no rule is run.
     ``candidates(brain)`` is the file of a brain's candidates. They are scored as ``evaluate`` scores
@@ -443,7 +465,7 @@ def stored_rows(kind, brains, candidates, at_n=False):
     for brain in brains:
         folder = brain_folder(brain)
         truth, arrays = load_truth(folder, kind), {"segment": np.load(folder / "graph" / "segment.npy")}
-        raw = np.load(candidates(brain))
+        raw = stored_list(brain, candidates(brain))
         counts, reached, _ = score(kind, raw, folder, truth, arrays, whole)
         places = along_list(kind, raw, folder, truth, reached, arrays, whole)[0]
         rows[brain] = {"score": brain_score(kind, places, at_n), "recall": counts["recall"]}

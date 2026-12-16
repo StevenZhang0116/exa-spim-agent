@@ -104,6 +104,15 @@ average precision of 0.1696 (0.1520 on the earlier pools; 789202 0.0147, 841260 
 average precision of 0.9081 (0.8694; 789202 0.9213, 841260 0.9148), against raw heuristics 0.0427
 and 0.8767 on the same pools. The next run sets its own seed baseline.
 
+Ground truth of 841260 (2026-12-15): its cache was rebuilt for the 100 traced neurons the bucket
+holds since 2026-12-04 (13 before; [labeled caches](labeled_caches.md)). By the user's decision
+only `candidate/` followed that day. The raw pools, sidecars and descriptor bank of 841260 are
+still those of the cache of 2026-11-27, so the figures of 841260 above are of the earlier cache,
+the raw preflight is expected to refuse the brain (not run), and no run can start with 841260
+among its validation brains until they are prepared again
+([proofreader_evolve/TODO.md](../proofreader_evolve/TODO.md), section 5;
+[artifact dependencies](dataset_artifact_dependencies.md)).
+
 **794495 has no role inside an evolution run.** Do not use it for training (including
 auxiliary fitting), selection/OOF, tuning, ablations, or development validation and
 promotion. From 2026-11-04 it was reserved for an independent validation whose protocol

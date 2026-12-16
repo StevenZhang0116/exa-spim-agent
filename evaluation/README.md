@@ -30,6 +30,18 @@ On 2026-11-27 the user replaced the segmentation of 794495 and of 841260 by
 the third piece were run again on the rebuilt caches that day, with the same policy scored again on
 the new candidate pools, and the figures in this file are those of the new segmentation.
 
+**Since 2026-12-15 every figure of 841260 in this file is of ground truth the brain no longer
+has**: its cache was rebuilt with the 100 traced neurons the bucket now holds (13 before), and the
+edit experiments were not made again (unedited graph then: 191 merges and 6,406 splits; now 1,279
+and 54,354, [`candidate/`](../candidate/README.md)). The stored scores they used are of the
+earlier pools, and the rebuilt cache numbers the nodes of the graph anew, so
+`results/841260_*_20261127/` cannot be continued, only made again. One tracing of 794495 was
+edited in the bucket's `world/` folder, which the capsule reads: its unedited graph now has 83
+merges and 7,734 splits where this file says 82 and 7,736. What is owed is listed in
+[proofreader_evolve/TODO.md](../proofreader_evolve/TODO.md), section 5; what changed, in
+[docs/dataset_artifact_dependencies.md](../docs/dataset_artifact_dependencies.md), "Ground truth
+changed in the bucket".
+
 It is a different thing from [`proofreader_evolve/evaluation/`](../proofreader_evolve/evaluation/README.md),
 which records how the final policy of a finished evolution run scores on 794495.
 
@@ -698,7 +710,8 @@ of the older version's 620 and the capsule's 755). A policy trained and measured
 group only; relabeling by the capsule's rule would put a candidate within 20 um of 156 of the
 191 sites (`candidate/` takes the capsule's sites as its standard since 2026-11-28 and counts
 this on eight brains in its section 3: 563 of 755 sites by that radius; since 2026-12-01 it counts a
-candidate where a cut removes the site's merge, 604 of 755). (A policy's cuts do remove some sites of
+candidate where a cut removes the site's merge, 604 of 755, and 1,547 of 1,843 with the 100 neurons
+841260 has since 2026-12-15). (A policy's cuts do remove some sites of
 the second group all the same: see the section on a policy's cuts.)
 
 Limits: one brain here (the cut of every labeled merge with the Arborist rule was repeated on

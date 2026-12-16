@@ -257,7 +257,7 @@ def build(options):
         summary = json.loads((run / "summary.json").read_text())
         if summary["kind"] != "split":
             sys.exit(f"{name} is not a split run")
-        rows, labels = read(name, np.load(run / WORK["search"].format(step=summary["chosen_step"]) / brain / "candidates.npy"))
+        rows, labels = read(name, evaluator.stored_list(brain, run / WORK["search"].format(step=summary["chosen_step"]) / brain / "candidates.npy"))
         out = OUT / (name + CONTROL if options.random_place else name) / brain
         out.mkdir(parents=True, exist_ok=True)
         (out / "labels.json").write_text(json.dumps({"brain": brain, "run": name, "chosen_step": summary["chosen_step"], **labels},

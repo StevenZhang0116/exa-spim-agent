@@ -175,6 +175,26 @@ The rebuilt caches agree with the reference metrics as the earlier ones did
 (`notebooks/verify_add_cache_metrics.py`, `notebooks/split_canonical_gap.py`): of the canonical
 pairs whose segments are both in the fragments graph the caches hold 98.5%, 99.4% and 97.2%.
 
+On 2026-12-15 the cache of 841260 was rebuilt for the ground truth the bucket holds since
+2026-12-04: 100 neurons (28,358,279 nodes) where it held 13 (3,447,287); the user's decision, the
+earlier cache overwritten. `--rebuild-base`, 4 h 2 min with 20 cores: 53 min for the base stage
+and 3 h 8 min for the label stage, which prints nothing and mostly waits for the segmentation's
+chunks (log `notebooks/log/labeled_cache_841260_gt_20261215.log`). The sources are those of
+2026-11-27, so the fragment graph has the same 20,654,298 nodes in 315,887 fragments and the
+declared rules produce as many candidates (merge 130,601, split 571,197); what changed is what
+ground truth can judge. Merge sites of the cache 167 to 1,161; merge candidates judgeable 4,929
+to 39,498 and labeled 1 145 to 988; split candidates labeled 1 4,051 to 33,906 (95,913
+judgeable). Nothing measured on 841260 before that day compares. The alignment receipt was
+recorded again (`figs/candidate_image_alignment_20261215`); what else was made again and what is
+still of the earlier cache is in
+[dataset_artifact_dependencies.md](dataset_artifact_dependencies.md) ("Ground truth changed in
+the bucket"). Against the reference metric run of the same day
+(`notebooks/verify_add_cache_metrics.py`, no failed check): the same 100 neurons, split counts
+r = 1.000, merged edges r = 0.989 (mean difference 0.38 points), edge accuracy r = 0.986,
+geometric merge sites 1,075 against 1,120 (4.0%); its three warnings are the merge counts
+neuron by neuron (mean difference 2.53, at most 11 more in the cache) and the share of split
+edges (r = 0.488).
+
 ## A4. Verify the labeled cache
 
 Run [notebooks/verify_add_cache_metrics.py](../notebooks/verify_add_cache_metrics.py)

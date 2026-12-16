@@ -265,10 +265,10 @@ def count_group(kind, group, taken, only=None):
         truth, segment = evaluator.load_truth(folder, kind), np.load(folder / "graph" / "segment.npy")
         names, index = np.unique(truth.errors["neuron"].to_numpy(), return_inverse=True)
         neurons[brain] = (index, len(names))
-        declared[brain] = scored(kind, brain, np.load(lines / brain / "candidates.npy"), truth, segment)
+        declared[brain] = scored(kind, brain, evaluator.stored_list(brain, lines / brain / "candidates.npy"), truth, segment)
         lists = []
         for run, step in taken.values():
-            lists.append(np.load(run / WORK[group].format(step=step) / brain / "candidates.npy"))
+            lists.append(evaluator.stored_list(brain, run / WORK[group].format(step=step) / brain / "candidates.npy"))
             members[run.name][brain] = scored(kind, brain, lists[-1], truth, segment)
         kept, count = votes(kind, lists, segment)
         for m in by_m:
@@ -392,6 +392,9 @@ def outside(kind, group, name, taken, least, how, note):
             if "test" not in json.loads((run / "summary.json").read_text()) or not all(
                     (run / WORK["test"] / brain / "candidates.npy").exists() for brain in evaluator.TEST):
                 sys.exit(f"{run.name} holds no candidates of its chosen rule on the test brain: its own test was not made")
+    for run, step in taken.values():                     # before the use is logged: lists of an earlier graph are not counted
+        for brain in evaluator.GROUPS[group]:
+            evaluator.of_present_graph(brain, run / WORK[group].format(step=step) / brain / "candidates.npy")
     note_use(Path(name), "combination of chosen rules counted from their stored candidates (combine_runs.py), once"
              + (f"; {note}" if note else ""), evaluator.GROUPS[group], [f"{step} of {run.name}" for run, step in taken.values()])
     members, by_m, neurons, _, declared = count_group(kind, group, taken, least)
@@ -571,6 +574,7 @@ def count_sites(kind, brain, taken, note):
     for run, step in taken.values():
         if (group == "test" and "test" not in json.loads((run / "summary.json").read_text())) or not stored(run, step).exists():
             sys.exit(f"{run.name} holds no candidates of its chosen rule on brain {brain}")
+        evaluator.of_present_graph(brain, stored(run, step))    # before the use is logged
     if group != "search":
         note_use(Path(f"{kind}_sites_by_rule"), "per site, which chosen rules reach it, and what any of them reaches, counted from "
                  "their stored candidates (combine_runs.py --sites), once for these runs" + (f"; {note}" if note else ""), (brain,),
@@ -589,13 +593,13 @@ def count_sites(kind, brain, taken, note):
           f"of the nodes); a site is {100 / many:.2f} points of recall, the price of {100 / many / price:.3f}% of the nodes "
           f"({nodes / many / price:,.0f} nodes)")
     lines = test_folder(next(iter(taken.values()))[0], "declared") if group == "test" else line_folder(kind, "declared")
-    declared = scored(kind, brain, np.load(lines / brain / "candidates.npy"), truth, segment)
+    declared = scored(kind, brain, evaluator.stored_list(brain, lines / brain / "candidates.npy"), truth, segment)
     sites["declared"] = declared["reached"].astype(int)
     print(f"  {'the declared rule':16s} reaches {int(declared['reached'].sum()):3d}  {declared['share']:.2f}% of the nodes  "
           f"score {declared['score']:.4f}")
     lists, columns = [], [f"trial{number:02d}" for number in taken]
     for column, (run, step) in zip(columns, taken.values()):
-        lists.append(np.load(stored(run, step)))
+        lists.append(evaluator.stored_list(brain, stored(run, step)))
         row = scored(kind, brain, lists[-1], truth, segment)
         if group == "test" and len(evaluator.TEST) == 1:  # one brain: the run's recorded score there is this brain's
             recorded = json.loads((run / "summary.json").read_text())["test"].get("score")

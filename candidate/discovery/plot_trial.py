@@ -70,7 +70,9 @@ more than five runs there the four panels grow wider, and the figure with them, 
 keeps its room. Each panel names the value of N on its brains, from the brains' packs, on two
 lines where the panel is too narrow for one. A search is read from its engine's own record
 (``search_record``), so a run needs no choice or test to be drawn, and an engine needs no code
-here. A run whose task text held the findings of an exploration (``run_search.py --findings``) is
+here. A run whose choice or test is dated before the truth of a brain of that group was made again
+is not drawn (``of_present_truth``): its stars would stand beside the declared rule by another
+truth. A run whose task text held the findings of an exploration (``run_search.py --findings``) is
 named so in the legend. The scores in panel a are the search's own and only rise along a line.
 The numbers behind the figure are printed as a table, with the counts of new bests and of
 solutions that scored as an earlier one.
@@ -108,6 +110,10 @@ Run on a compute node in panda, from the repository root:
     python candidate/discovery/plot_trial.py --shares split_trial06 split_trial07 split_trial08 split_trial09 split_trial10 split_trial11 split_trial12 split_trial13
     python candidate/discovery/plot_trial.py --shares merge_trial13 merge_trial14 merge_trial15 merge_trial16 merge_trial17 merge_trial18 merge_trial19 merge_trial20 merge_trial21 merge_trial22 merge_trial23 merge_trial24 merge_trial25 merge_trial26 merge_trial27 merge_trial28
 
+The runs named in these lines were chosen and tested before 2026-12-15, when the truth of 841260 and
+794495 was made again: ``--run`` and ``--progress`` stop for them (``rule_evaluator.stored_list``,
+``of_present_truth``), and their figures in ``figures/`` are the record.
+
 From other code: ``run, summary, table = load_run(name)``, then either of the first two functions;
 ``progress_figure(names, tested)`` takes the runs' names.
 """
@@ -117,6 +123,7 @@ import math
 import re
 import sys
 import textwrap
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -287,7 +294,7 @@ def whole_output(run, summary, whole=True):
         work = line_folders(run, summary, group)["chosen"]
         for brain in brains:
             folder = evaluator.brain_folder(brain)
-            truth, raw = evaluator.load_truth(folder, kind), np.load(work / brain / "candidates.npy")
+            truth, raw = evaluator.load_truth(folder, kind), evaluator.stored_list(brain, work / brain / "candidates.npy")
             if whole:
                 truth.kept = len(raw)                    # every candidate of the output counts
             counts, _, _ = evaluator.score(kind, raw, folder, truth)
@@ -594,6 +601,33 @@ def legend_columns(handles, width, most=4):
     return 1
 
 
+def of_present_truth(name):
+    """Stops unless a run's choice and its test were counted against the truth its brains' packs hold
+    now. The figure of the searches takes a run's stars from its summary and the declared rule beside
+    them from the packs, and a pack whose truth was made again since (841260 and 794495 on 2026-12-15,
+    with other ground truth) is not the truth of that summary: the two would stand in one panel as if
+    they were of one. So a run whose choice or test is dated before the truth of a brain of that group
+    (a pack's ``date``; for merge also the date its ``merge_reach`` was copied) is not drawn. A run
+    without a choice has no star outside the search brains and passes."""
+    file = evaluator.RESULTS / "runs" / name / "summary.json"
+    summary = json.loads(file.read_text()) if file.exists() else {}
+    counted = {"choice": summary.get("date"), "test": summary.get("test", {}).get("date")}
+    for group, when in counted.items():
+        if group not in summary:
+            continue
+        for brain in evaluator.GROUPS[group]:
+            pack = evaluator.brain_folder(brain) / "truth" / "meta.json"
+            if not pack.exists():
+                continue                                 # a brain that is not prepared has no declared rule in the figure
+            meta = json.loads(pack.read_text())
+            made = max([meta["date"]] + ([meta["merge_reach"]["copied"]] if summary["kind"] == "merge" and "merge_reach" in meta else []),
+                       key=datetime.fromisoformat)
+            if when is None or datetime.fromisoformat(when) < datetime.fromisoformat(made):
+                sys.exit(f"{name}: its {group} is dated {when}, before the truth of brain {brain} was made again ({made}). The figure "
+                         "would set the declared rule by the brain's present truth beside this run's rule by the earlier one, so the "
+                         "run is not drawn: its rule has to be chosen and tested against the present truth first")
+
+
 def progress_figure(names, tested=(), out=None):
     """The searches of runs of one kind step by step, set the way a paper's figures are
     (``figures/<kind>_search_progress.png``). Panel a: every solution a search wrote at its score on
@@ -623,6 +657,8 @@ def progress_figure(names, tested=(), out=None):
     ``out``: the figure's file, where the runs of a score have more than one figure. A run has the
     colour of its place among all runs of its score; where those are more than the colours, the
     runs of the figure take the colours in their own order."""
+    for name in dict.fromkeys([*names, *tested]):        # before anything is read: a run of an earlier truth of its brains is not drawn
+        of_present_truth(name)
     records = [search_record(name) for name in names]
     shown = sorted(records + [search_record(name) for name in tested if name not in names],
                    key=lambda record: record.name)                                         # those of the panels after a
