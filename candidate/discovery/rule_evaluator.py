@@ -190,8 +190,10 @@ def load_truth(folder, kind):
     if kind == "merge":
         errors = pd.read_csv(truth / "merge_sites.csv", dtype={"neuron": str})
         if not (truth / "merge_reach.csv").exists():
+            version = meta["metric"][:7] if "metric" in meta else "old"    # as --metric takes it; a pack without the entry is the capsule's own
             raise FileNotFoundError(f"{truth / 'merge_reach.csv'} is missing: candidate/merge_reach.py for the brain, then "
-                                    f"candidate/discovery/build_packs.py --brain {Path(folder).name} --merge-truth")
+                                    f"candidate/discovery/build_packs.py --brain {Path(folder).name} --merge-truth, "
+                                    f"both with --metric {version}")
         pairs = pd.read_csv(truth / "merge_reach.csv", usecols=["site", "node_id"])
         reach = (pairs["site"].to_numpy(dtype=np.int64), pairs["node_id"].to_numpy(dtype=np.int64))
     else:
