@@ -1,8 +1,9 @@
 """The merge sites of a brain that few of the chosen rules reach, or some that all of them reach,
 each in three panels.
 
-``combine_runs.py --kind merge --sites <brain>`` counts for every merge site of a brain which of
-the chosen merge rules reach it (``results/combined/merge_sites_by_rule_<brain>.csv``) and draws
+``combine_runs.py --kind merge --sites <brain> --metric old`` counts for every merge site of a
+brain which of the chosen merge rules reach it, for the runs searched by the capsule's own metric
+version (``results/combined/merge_sites_by_rule_<brain>.csv``), and draws
 the brain's errors by that number. This script shows the sites at the low end of that figure, the
 ones at most ``--most`` rules reach (1 unless given: the sites no rule reaches, then those one
 rule reaches, each in the order of the table), a column each, in
@@ -227,7 +228,7 @@ def main():
         sys.exit("--field: widths in um, at most 512")
     path = COMBINED / f"{KIND}_sites_by_rule_{brain}.csv"
     if not path.exists():
-        sys.exit(f"{path} is not there: combine_runs.py --kind {KIND} --sites {brain} counts it")
+        sys.exit(f"{path} is not there: combine_runs.py --kind {KIND} --sites {brain} --metric old counts it")
     group = next((name for name, brains in evaluator.GROUPS.items() if brain in brains), None)
     if group not in ("search", "test"):
         sys.exit(f"{brain} is neither a search brain nor the test brain")

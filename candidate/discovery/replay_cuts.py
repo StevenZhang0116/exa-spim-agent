@@ -30,19 +30,20 @@ This asks of a found rule what the measurement above asked of the declared rule:
 after a cut at a node that the score counts as reaching it. Everything of such a replay is
 written under ``results/replay_cuts/<run>/``.
 
-``--metric`` (``candidate/capsule_version.py``) asks the same of another version of the capsule's
-metric package: its merge sites of the unedited graph and its pack of the brain are read, the
-shell script judges the cut graphs with that version, and everything is written under
+``--metric`` (``candidate/capsule_version.py``) names the version of the capsule's metric package:
+``old``, the capsule's own, with the files named above, or ``new``, which it is without the option
+since 2026-12-16. For ``new`` its merge sites of the unedited graph and its pack of the brain are
+read, the shell script judges the cut graphs with that version, and everything is written under
 ``results/replay_cuts_<commit>/``. With ``--run`` the version must be the one the run was searched
 with.
 
 Run on a compute node in panda, from the repository root (normally through the shell script):
 
+    python -u candidate/discovery/replay_cuts.py --brain 754613 --metric old
+    python candidate/discovery/replay_cuts.py --summarize --metric old
+    python -u candidate/discovery/replay_cuts.py --brain 754613 --run <merge run> --metric old
+    python candidate/discovery/replay_cuts.py --summarize --run <merge run> --metric old
     python -u candidate/discovery/replay_cuts.py --brain 754613
-    python candidate/discovery/replay_cuts.py --summarize
-    python -u candidate/discovery/replay_cuts.py --brain 754613 --run <merge run>
-    python candidate/discovery/replay_cuts.py --summarize --run <merge run>
-    python -u candidate/discovery/replay_cuts.py --brain 754613 --metric new
 """
 import argparse
 import heapq
@@ -67,7 +68,7 @@ from export_cache_fragments import cache_record, load_cache, read_segments, writ
 from plot_merge_policy_cuts import totals  # noqa: E402
 
 OUT = evaluator.RESULTS / "replay_cuts"
-CHOSEN = capsule_version.version(capsule_version.DEFAULT)      # the version of the metric package; main() sets it and OUT
+CHOSEN = capsule_version.version(capsule_version.OWN)          # the version of the metric package; main() sets it and OUT
 GRAPHS = {"at_site": "the sites with a declared candidate within 20 um, cut at the nearest",
           "near": "the other sites, cut at the nearest declared candidate of their segment"}
 RUN_GRAPHS = {"won": "the sites the declared rule does not reach by the score, cut at a node of the run's rule",
@@ -88,7 +89,8 @@ def parse_args():
     parser.add_argument("--brain", choices=evaluator.SEARCH)
     parser.add_argument("--summarize", action="store_true", help="write summary.csv and summary.md from the capsule runs")
     parser.add_argument("--run", help="cut at nodes of this run's chosen merge rule (its stored list on the search brains) in "
-                                      "place of the declared candidates; written under results/replay_cuts/<run>/")
+                                      "place of the declared candidates; written under <run>/ in the version's folder "
+                                      "(results/replay_cuts/ for old)")
     capsule_version.add_option(parser)
     options = parser.parse_args()
     if options.summarize == bool(options.brain):
@@ -319,7 +321,7 @@ def counted(part):
 
 def version_words():
     """A sentence for the summary of a replay judged by another version of the metric package than the capsule's own."""
-    if CHOSEN["name"] == capsule_version.DEFAULT:
+    if CHOSEN["name"] == capsule_version.OWN:
         return ""
     return (f" The merge sites are those of {capsule_version.PACKAGE} at {CHOSEN['commit'][:7]} and the cut graphs were "
             "judged by the capsule with that version.")

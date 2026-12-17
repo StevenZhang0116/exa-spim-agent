@@ -3,34 +3,37 @@
 # capsule (candidate/discovery/replay_cuts.py), on a compute node, from anywhere:
 #
 #     bash candidate/discovery/replay_cuts_brain.sh 754613 \
-#         > candidate/discovery/results/logs/replay_cuts_754613.log 2>&1
+#         > candidate/discovery/results/logs/replay_cuts_4d3b20a_754613.log 2>&1
 #
 # The two cut graphs are written in panda, then the capsule runs on both in its own environment
 # (never mix the two), side by side with four threads each. After a run only its small files stay:
 # the capsule's fragment archives and the cut graph are deleted, and the same command writes them
 # again. Afterwards, for all brains: python candidate/discovery/replay_cuts.py --summarize
 #
-# With the name of a merge run as a second argument the cuts are made at nodes of that run's chosen
-# rule (replay_cuts.py --run), on the graphs won and kept, under results/replay_cuts/<run>/:
+# A third argument names the version of segmentation_skeleton_metrics (candidate/capsule_version.py;
+# "" as the second argument for no run): new when it is absent, as the option --metric of the
+# scripts since 2026-12-16, or old, the capsule's own. The sites, the pack and the capsule that
+# judges are of that version, under results/replay_cuts_4d3b20a/ for new and results/replay_cuts/
+# for old:
 #
-#     bash candidate/discovery/replay_cuts_brain.sh 754613 <merge run> \
+#     bash candidate/discovery/replay_cuts_brain.sh 754613 "" old \
+#         > candidate/discovery/results/logs/replay_cuts_754613.log 2>&1
+#
+# and afterwards: python candidate/discovery/replay_cuts.py --summarize --metric old
+#
+# With the name of a merge run as a second argument the cuts are made at nodes of that run's chosen
+# rule (replay_cuts.py --run), on the graphs won and kept, in a folder <run>/ under that of the
+# version, which must be the one the run was searched with:
+#
+#     bash candidate/discovery/replay_cuts_brain.sh 754613 <merge run> old \
 #         > candidate/discovery/results/logs/replay_cuts_<merge run>_754613.log 2>&1
 #
-# and afterwards: python candidate/discovery/replay_cuts.py --summarize --run <merge run>
-#
-# A third argument names the version of segmentation_skeleton_metrics (candidate/capsule_version.py:
-# old, the capsule's own, when it is absent, or new; "" as the second argument for no run). The sites,
-# the pack and the capsule that judges are then of that version, under results/replay_cuts_<commit>/:
-#
-#     bash candidate/discovery/replay_cuts_brain.sh 754613 "" new \
-#         > candidate/discovery/results/logs/replay_cuts_4d3b20a_754613.log 2>&1
-#
-# and afterwards: python candidate/discovery/replay_cuts.py --summarize --metric new
+# and afterwards: python candidate/discovery/replay_cuts.py --summarize --run <merge run> --metric old
 set -euo pipefail
 
 BRAIN=$1
 RUN=${2:-}
-METRIC=${3:-old}
+METRIC=${3:-new}
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 PANDA=${PANDA_PYTHON:-/home/zihan.zhang/.conda/envs/panda/bin/python}
 # The python of the version's environment, its script in evaluation/ and the capsule's output folder.

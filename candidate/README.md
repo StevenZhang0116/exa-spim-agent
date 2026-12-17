@@ -27,8 +27,10 @@ evolution runs follow the older version; every table keeps them, as what the pol
 and scored on, and no longer as the truth the candidates are measured against. Only this folder's
 reading changes with that: the caches, their labels, the pools and the runs are as they were.
 Since 2026-12-15 steps 4 and 5 can also read the capsule's runs with a newer version of its metric
-package (`--metric new`, section 6); the standard, and every number outside that section, stay
-those of the version the capsule fixes.
+package (`4d3b20a`, section 6), and since 2026-12-16 that version is what the scripts read when
+none is named (`--metric`, default `new`; the user's request). Only the option's default moved:
+the capsule itself still fixes `478aede`, every number outside section 6 is of that version, and
+`--metric old` gives it again.
 
 Nothing here feeds an evolution run, and no cache, pool table or file of the capsule is changed.
 
@@ -165,20 +167,20 @@ size, date, SHA-256 of the site list) into `reference_comparison.json`.
 | `merge_reach.py` | step 4, after the capsule's run on the unedited graph: per capsule merge site the nodes at which a cut removes it, which is what "a candidate at a capsule merge site" means here and in `discovery/` | yes |
 | `compare_with_capsule.py` | step 5: the candidates by the capsule (its merge sites and its splits with and without a candidate, the candidates at one and their labels), the capsule's counts before and after the joins, and the tables of all brains | yes |
 | `compare_with_reference.py` | step 6: the reference metric (the older version of the capsule's package, which the labels follow) beside the candidates and the capsule: its merge sites against the merge candidates and the capsule's merge sites, and its split count before and after the joins against the capsule's | yes |
-| `plot_precision_recall.py` | the figure: recall and precision of the candidates by the capsule, per brain and per kind, from `results/summary.csv`; it states that the candidates come from heuristic rules and gives each rule in a sentence, written from the parameters in the brains' `candidates.json`; with `--metric new` the same figure from `results/summary_4d3b20a.csv`, written to `figures/precision_recall_4d3b20a.png` (2026-12-16, section 6) | yes |
-| `plot_capsule_errors.py` | a second figure: how many merge sites and splits the capsule counts on each brain, how many traced neurons it judged the brain against and (since 2026-12-08) the share of their edges that no fragment covers, the capsule's `% Omit Edges`, each on the cache graph and, as a lighter bar, on every fragment SWC of the brain (`results/<brain>/raw_swcs`), with the brain's role in the rule search of `discovery/` (training, validation, test); nine brains, the folder's eight and the search's test brain 794495, from the rows of the truth tables in `discovery/results/` and of the capsule's results they were made from; with `--metric new` the same figure from that version's packs and capsule runs (`unedited/capsule_4d3b20a`, `raw_swcs/capsule_4d3b20a`), written to `figures/capsule_errors_4d3b20a.png` (2026-12-16, section 6) | yes |
+| `plot_precision_recall.py` | the figure: recall and precision of the candidates by the capsule, per brain and per kind, from `results/summary.csv` (`--metric old`); it states that the candidates come from heuristic rules and gives each rule in a sentence, written from the parameters in the brains' `candidates.json`; with `--metric new`, the default since 2026-12-16, the same figure from `results/summary_4d3b20a.csv`, written to `figures/precision_recall_4d3b20a.png` (section 6) | yes |
+| `plot_capsule_errors.py` | a second figure: how many merge sites and splits the capsule counts on each brain, how many traced neurons it judged the brain against and (since 2026-12-08) the share of their edges that no fragment covers, the capsule's `% Omit Edges`, each on the cache graph and, as a lighter bar, on every fragment SWC of the brain (`results/<brain>/raw_swcs`), with the brain's role in the rule search of `discovery/` (training, validation, test); nine brains, the folder's eight and the search's test brain 794495, from the rows of the truth tables in `discovery/results/` and of the capsule's results they were made from (`--metric old`); with `--metric new`, the default since 2026-12-16, the same figure from that version's packs and capsule runs (`unedited/capsule_4d3b20a`, `raw_swcs/capsule_4d3b20a`), written to `figures/capsule_errors_4d3b20a.png` (section 6) | yes |
 | `run_brain.sh` | steps 1 to 4 for one brain, each in its environment; with a second argument that names another version of the metric package (`new`), step 4 alone in that version's environment | yes |
-| `capsule_version.py` | the versions of `segmentation_skeleton_metrics` whose capsule runs a step can read (2026-12-15): `old`, the capsule's own `478aede`, the default and the folder's standard, and `new`, `4d3b20a`; for each its environment, its script in `evaluation/` and the names of its files. It is the option `--metric` of `merge_reach.py`, `compare_with_capsule.py`, the two figures' scripts (2026-12-16) and `discovery/build_packs.py` and the second argument of `run_brain.sh` (section 6), and it reads the version a pack or a run of `discovery/` records | yes |
+| `capsule_version.py` | the versions of `segmentation_skeleton_metrics` whose capsule runs a step can read (2026-12-15): `old`, the capsule's own `478aede` and the version of sections 1 to 5, and `new`, `4d3b20a`, which `--metric` is without a value since 2026-12-16; for each its environment, its script in `evaluation/` and the names of its files. It is the option `--metric` of `merge_reach.py`, `compare_with_capsule.py`, the two figures' scripts (2026-12-16) and `discovery/build_packs.py` and the second argument of `run_brain.sh` (section 6), and it reads the version a pack or a run of `discovery/` records | yes |
 | `discovery/` | candidate rules found by a search and judged by the capsule: code, task texts, figure and results of its own ([discovery/README.md](discovery/README.md)); it reads this folder's `results/<brain>/` and writes only inside `discovery/` | yes (its `results/` is ignored) |
 | `README.md` | this file, with the results | yes |
-| `figures/precision_recall.png` | the figure of `plot_precision_recall.py`, shown at the head of the results | yes |
-| `figures/capsule_errors.png` | the figure of `plot_capsule_errors.py`, shown after it | yes |
+| `figures/precision_recall.png` | the figure of `plot_precision_recall.py --metric old`, shown at the head of the results | yes |
+| `figures/capsule_errors.png` | the figure of `plot_capsule_errors.py --metric old`, shown after it | yes |
 | `figures/precision_recall_4d3b20a.png`, `figures/capsule_errors_4d3b20a.png` | the two figures by the metric package at `4d3b20a` (`--metric new` of their scripts, 2026-12-16), shown at the end of section 6 | yes |
 | `figures/search_workflow.png` | the workflow of [discovery/](discovery/README.md) as a picture, shown at the head of that README (2026-12-03, last revised 2026-12-08, when the split score's line followed that score; the brains of each stage are named in it since 2026-12-07; drawn by hand, no script) | yes |
 | `figures/search_algorithms.png` | the three algorithms of [discovery/](discovery/README.md) much simplified, at the user's word of 2026-12-08: AutoDiscovery, which reads the data and gives findings, and the two search engines, AIDE (a tree of programs) and ShinkaEvolve (an archive of programs on two islands), each with what it sees of the data by its own design and in our runs: ShinkaEvolve sees only what an evaluator returns by design, AIDE's programs read the data by design and are kept here to the evaluator's score and report and a short optional analysis (drawn by hand, no script; shown in no section yet) | yes |
 | `figures/combine_runs.png` | how `discovery/combine_runs.py` makes one rule of the rules of several searches, in the style of `search_workflow.png` (2026-12-08, the test brain's count added 2026-12-09; drawn by hand, no script, no result in it); shown in "The pairs several split rules return" of [discovery/](discovery/README.md) | yes |
 | `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`; `unedited/capsule/split_places.csv`, the places of the capsule's splits); `merge_reach.csv`, `merge_reach.json`; `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `split_places_vs_candidates.csv`, `split_candidates_at_capsule_splits.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json`; `raw_swcs/` (2026-12-08, seven brains; 841260's of 2026-12-15, with its 100 neurons): the capsule on the brain's raw fragment SWCs, for the lighter bars of `figures/capsule_errors.png`; for another version of the metric package (section 6): `capsule_4d3b20a/` beside each of the three `capsule/` folders (the four search brains and the unedited graphs of the four others on 2026-12-15, the joined graphs of 789202, 794491 and 794493 and `joined_s50` of 841260 on 2026-12-16) and inside `raw_swcs/` (2026-12-16, for the lighter bars of `figures/capsule_errors_4d3b20a.png`), and `metric_4d3b20a/` with that version's `merge_reach` files, its tables of step 5 and `comparison.json` | no (`results/` is ignored) |
-| `results/summary.csv`, `results/summary.md` | one row per brain with every number; the tables of sections 1 to 4 below | no |
+| `results/summary.csv`, `results/summary.md` | one row per brain with every number (`compare_with_capsule.py --metric old`); the tables of sections 1 to 4 below | no |
 | `results/summary_4d3b20a.csv`, `results/summary_4d3b20a.md` | the same by another version of the metric package (`compare_with_capsule.py --metric new`; the four search brains on 2026-12-15, the eight brains since 2026-12-16); section 6 | no |
 | `results/reference_summary.csv`, `results/reference_summary.md` | the same for step 6; the tables of section 5 | no |
 | `results/<brain>.log`, `results/<brain>.enumerate.log`, `results/<brain>.places.log`, `results/<brain>.raw_swcs.log` | the console log of a brain; for the six brains measured on 2026-11-26, the log of step 1 run a second time that day, which added the neuron names to the tables (the candidates came out identical); the log of the capsule on the unedited graph run again on 2026-11-28 with `--split-places`; the log of the capsule on the raw fragment SWCs (2026-12-08); 841260, whose steps ran side by side as jobs on 2026-12-15, has a log per step instead (`841260.<step>.log`) | no |
@@ -188,33 +190,35 @@ size, date, SHA-256 of the site list) into `reference_comparison.json`.
 ```bash
 # on a compute node, from the repository root; one brain (10 to 30 minutes; 802449, with 38 ground-truth neurons, an hour)
 bash candidate/run_brain.sh 802449 > candidate/results/802449.log 2>&1
-# all brains side by side, then the comparison (panda)
+# all brains side by side, then the comparison (panda). --metric names the version of the capsule's metric
+# package (candidate/capsule_version.py): old, the capsule's own, which sections 1 to 5 report, or new, which
+# the scripts read since 2026-12-16 when the option is absent (section 6)
 for b in 754610 754612 754613 802449 789202 794491 794493 841260; do
     bash candidate/run_brain.sh $b > candidate/results/$b.log 2>&1 &
 done; wait
-python candidate/compare_with_capsule.py
-# the same by another version of the metric package (candidate/capsule_version.py; section 6): step 4 alone,
-# in that version's environment and into folders of its own, then step 5 with the same name
+python candidate/compare_with_capsule.py --metric old
+# the same by the newer version (section 6), after the brain's run above: step 4 alone, in that version's
+# environment and into folders of its own, then step 5
 bash candidate/run_brain.sh 754613 new > candidate/results/754613.new.log 2>&1
-python candidate/compare_with_capsule.py --metric new
+python candidate/compare_with_capsule.py
 # the reference metric's merge sites and split count beside both (panda; loads the eight caches side by side, 2 minutes)
 python candidate/compare_with_reference.py
 # the figure of recall and precision by the capsule, from the summary of step 5 (panda, seconds)
-python candidate/plot_precision_recall.py
+python candidate/plot_precision_recall.py --metric old
 # the capsule's errors and the traced neurons per brain, with the brains' roles in the rule search
 # (panda, seconds; needs the truth tables of candidate/discovery/, steps 1 and 4 of its procedure).
 # Its lighter bars need, once per brain, the capsule on the brain's raw fragment SWCs (the capsule's
 # environment, a batch job each; 25 to 40 minutes and under 100 GB, 802449 about 110 GB: the package
 # reads the archives in as many processes as the node has cores)
 python -s -u evaluation/run_capsule_original.py --brain 802449 --out candidate/results/802449/raw_swcs
-python candidate/plot_capsule_errors.py
-# both figures by another version of the metric package (section 6), written to figures/<name>_4d3b20a.png:
-# after step 5 with the same name, and for the lighter bars the capsule of that version on the raw
-# fragment SWCs (that version's environment), into a folder inside the capsule's own run (23 to 87
-# minutes a brain; 802449 ran out of 100 GB and was given 220 GB)
+python candidate/plot_capsule_errors.py --metric old
+# both figures by the newer version (section 6), written to figures/<name>_4d3b20a.png: after step 5
+# by that version, and for the lighter bars the capsule of that version on the raw fragment SWCs (that
+# version's environment), into a folder inside the capsule's own run (23 to 87 minutes a brain; 802449
+# ran out of 100 GB and was given 220 GB)
 python -s -u evaluation/run_capsule_latest.py --brain 802449 --out candidate/results/802449/raw_swcs/capsule_4d3b20a
-python candidate/plot_precision_recall.py --metric new
-python candidate/plot_capsule_errors.py --metric new
+python candidate/plot_precision_recall.py
+python candidate/plot_capsule_errors.py
 ```
 
 1. **Candidates** (`enumerate_candidates.py`, panda). `candidate_rules.build_universe` under the
@@ -246,7 +250,8 @@ python candidate/plot_capsule_errors.py --metric new
    brains at once: which of the capsule's merge sites and of its splits have a candidate, which
    candidates are at one and what label they carry, and the capsule's counts before and after the
    joins. Steps 4 and 5 take the version of the capsule's metric package as an option and write
-   another version's results into files of its own (`--metric`, section 6).
+   another version's results into files of its own (`--metric`, section 6; since 2026-12-16 the
+   option is `new` when it is absent, and `--metric old` gives the version of sections 1 to 5).
 6. **The reference metric** (`compare_with_reference.py`, panda), for all brains at once. The
    labels follow the repository's reference metric, the older `segmentation_skeleton_metrics` of
    panda (`notebooks/evaluate_skeleton_metrics.py`, run on every fragment SWC;
@@ -944,13 +949,17 @@ The capsule fixes `segmentation_skeleton_metrics` at `478aede` (5.9.11). The pac
 got another merge search (`4d3b20a`, 5.11.0); what that changes in the capsule's own figures is in
 [evaluation/README.md](../evaluation/README.md) ("The newest metric version beside the
 capsule's"). Steps 4 and 5 take the version as an option (the user's request, for both kinds):
-`--metric old`, the default and the version of every other section, or `--metric new`; the short
-commits are accepted as names, and `capsule_version.py` holds what belongs to each (environment,
-script in `evaluation/`, file names). The files of `new` stand beside those of `old` and replace
-none (Files), and a capsule output is read only when its `run_info.json` names the version's
-commit. Without the option both steps write what they wrote before (checked in a scratch tree:
-`merge_reach.csv` of 754613 and the 24 files of step 5 of the four brains below to the byte,
-their four rows of `summary.csv` in all 97 columns).
+`--metric old`, the capsule's own and the version of every other section, or `--metric new`,
+which the option is when absent since 2026-12-16 (the user's request; `old` until then, and the
+capsule itself still fixes `478aede`); the short commits are accepted as names, and
+`capsule_version.py` holds what belongs to each (environment, script in `evaluation/`, file
+names). The files of `new` stand beside those of `old` and replace none (Files), and a capsule
+output is read only when its `run_info.json` names the version's commit. With `--metric old`
+both steps write what they wrote before the option existed (checked in a scratch tree on
+2026-12-15 and again when the default moved: `merge_reach.csv` of 754613 and the 24 files of
+step 5 of the four brains below to the byte, their four rows of `summary.csv` in all 97
+columns; without the option, the files of `new` the same way, the rows of
+`summary_4d3b20a.csv` equal in every cell).
 
 Measured first on the four search brains of [discovery/](discovery/README.md); the four brains
 that choose follow in "All eight brains" below (2026-12-16). The capsule's runs

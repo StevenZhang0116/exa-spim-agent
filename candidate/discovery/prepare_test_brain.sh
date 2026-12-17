@@ -11,7 +11,9 @@
 # truth tables (build_packs.py). No rule of a search is evaluated here.
 #
 # A second argument names the version of segmentation_skeleton_metrics the capsule counts with
-# (candidate/capsule_version.py: old, the capsule's own, when it is absent, or new):
+# (candidate/capsule_version.py: old, the capsule's own, when it is absent, or new; the absent
+# argument stays old here, as in candidate/run_brain.sh, though the scripts' option --metric is new
+# without a value since 2026-12-16: the other version's run stands on the brain's own):
 #
 #     bash candidate/discovery/prepare_test_brain.sh 794495 new > candidate/discovery/results/logs/prepare_794495_new.log 2>&1
 #

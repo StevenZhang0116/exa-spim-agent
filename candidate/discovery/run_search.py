@@ -26,7 +26,7 @@ scores the solutions again from their code.
 
 Run on a compute node in the engine's environment, from the repository root:
 
-    python -u candidate/discovery/run_search.py --kind split --engine aide --steps 40
+    python -u candidate/discovery/run_search.py --kind split --engine aide --steps 40 --metric old
 
 Runs are numbered: ``<kind>_trial<NN>``. A name is used once; without ``--name`` the run takes the
 number after the highest one in ``results/runs``.
@@ -50,6 +50,9 @@ was searched on packs of the capsule's own version.
 lines and the readable folder of the boundary are the version's (``results/visible_4d3b20a`` for
 ``new``), and the task text is ``task_<kind>_4d3b20a.md`` where the kind has one (merge: what a merge
 site is differs; split has one text). The choice and the test follow a run's ``engine.json``.
+Without the option the version is ``new`` since 2026-12-16 (``old``, the capsule's own, until then:
+every run kept until that day). A split search takes ``--metric old``: reference lines of split
+exist by that version alone, and the script stops without them.
 """
 import argparse
 import hashlib
@@ -158,12 +161,14 @@ def task_text(kind, engine, tokens):
             before = missed.get(name, (0, 0))
             missed[name] = (before[0] + lost, before[1] + total)
     if not reference_lines.table(kind).exists():
-        sys.exit(f"{reference_lines.table(kind)} is missing: run reference_lines.py for the kind and the version first")
+        sys.exit(f"{reference_lines.table(kind)} is missing: run reference_lines.py for the kind and the version first, "
+                 "or name with --metric the version that has the kind's lines")
     references = pd.read_csv(reference_lines.table(kind), dtype={"brain": str})
     references = references[references["group"] == "search"]
     declared = references.loc[references["line"] == "declared", "recall"].mean()
     if abs(declared - np.mean(recalls)) > 1e-9:
-        sys.exit(f"results/{reference_lines.table(kind).name} is not of the present packs: run reference_lines.py again")
+        sys.exit(f"results/{reference_lines.table(kind).name} is not of the present packs: run reference_lines.py again "
+                 "for the kind and the version (--metric)")
     scores = {line: line_score(kind, line, evaluator.SEARCH)[0] for line in LINES[kind]}    # from the lines' stored candidates
     lines = [f"- {REFERENCE_WORDS[line]}: {scores[line]:.4f}" for line in LINES[kind] if line != "declared"]
     priced = kind in evaluator.PRICE                     # scored by all a rule returns, not with N kept

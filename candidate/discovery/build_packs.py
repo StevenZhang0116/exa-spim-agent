@@ -29,7 +29,8 @@ split truth and the pack's date stay as they are, so what was measured for split
 The cache is not loaded for it.
 
 ``--metric`` (``candidate/capsule_version.py``) names the version of the capsule's metric package
-whose runs the truth is read from: the capsule's own unless given. ``meta.json`` records its commit
+whose runs the truth is read from: ``old``, the capsule's own, or ``new``, which it is without the
+option since 2026-12-16. ``meta.json`` records its commit
 (``metric``; a pack made before 2026-12-15 has no such entry and is of the capsule's own version).
 A pack of another version is written beside the evaluator's packs, to ``results/visible_<commit>/``
 or ``results/hidden_<commit>/``, and replaces none of them; its counts must be those of that
@@ -37,9 +38,9 @@ version's ``candidate/results/summary_<commit>.csv``.
 
 Run on a compute node in panda, from the repository root:
 
+    python -u candidate/discovery/build_packs.py --brain 802449 --metric old
+    python -u candidate/discovery/build_packs.py --brain 802449 --metric old --merge-truth
     python -u candidate/discovery/build_packs.py --brain 802449
-    python -u candidate/discovery/build_packs.py --brain 802449 --merge-truth
-    python -u candidate/discovery/build_packs.py --brain 802449 --metric new
 """
 import argparse
 import json
@@ -146,7 +147,7 @@ def write_truth(source, out, chosen):
     # in the bucket, 13 when its graph was written; run the capsule with --gt-names) and stops.
     evaluated, first = read_segments(capsule / "segments_under_gt.txt"), read_segments(source / "capsule_segments/segments_under_gt.txt")
     if evaluated != first:
-        if chosen["name"] == capsule_version.DEFAULT or not evaluated <= first:
+        if chosen["name"] == capsule_version.OWN or not evaluated <= first:
             sys.exit("the capsule did not evaluate the same segments in its two runs")
         print(f"--metric {chosen['name']}: {len(evaluated):,} of the {len(first):,} segments of the segments-only run are "
               "evaluated; the pack holds those", flush=True)

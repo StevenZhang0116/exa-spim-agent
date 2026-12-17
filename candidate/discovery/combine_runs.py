@@ -65,9 +65,10 @@ brain, logged, and made once for a set of runs: when the table holds the runs th
 the figure is drawn. Run it for the test brain again when another merge run has been tested, and
 the table and the figure hold that run too (README, "The pairs several split rules return").
 
-``--metric old|new`` names the version of the capsule's metric package whose runs take part, the
-capsule's own without it: the runs searched on packs of that version, counted against its packs and
-its reference lines. Runs of two versions are never counted together, their errors being other
+``--metric old|new`` names the version of the capsule's metric package whose runs take part: the
+runs searched on packs of that version, counted against its packs and its reference lines. Without
+it the version is ``new`` since 2026-12-16; every run kept until that day, and so each command
+above for those runs, is of ``--metric old``, the capsule's own. Runs of two versions are never counted together, their errors being other
 errors: a run of the other version is left out, and one named with ``--trials`` stops the script. A
 combination is named by its trial numbers, which no two runs share, and its tables name another
 version than the capsule's own (``metric``); the table and the figure of ``--sites`` carry that

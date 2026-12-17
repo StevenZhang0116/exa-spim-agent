@@ -47,16 +47,17 @@ for all brains ``candidate/results/summary.csv`` and ``summary.md``. A brain wit
 results keeps its candidate counts in both; one whose capsule run on a joined graph has not been
 made (2026-12-16) keeps that graph's columns empty, which the notes of ``summary.md`` name.
 
-``--metric`` (``capsule_version.py``) reads the capsule's runs of another version of the package for
-both kinds: its merge sites with their ``merge_reach.csv``, its split places, and its runs on the two
-joined graphs. The per-brain files then go to the brain's folder of that version
-(``<brain>/metric_<commit>/``) and the tables of all brains to ``summary_<commit>.csv`` and ``.md``;
-no file of the capsule's own version is written.
+``--metric`` (``capsule_version.py``) names the version of the package whose capsule runs are read
+for both kinds: its merge sites with their ``merge_reach.csv``, its split places, and its runs on
+the two joined graphs. ``old`` is the capsule's own and writes the files named above. For ``new``
+the per-brain files go to the brain's folder of that version (``<brain>/metric_<commit>/``) and the
+tables of all brains to ``summary_<commit>.csv`` and ``.md``; no file of the capsule's own version
+is written. Without the option it is ``new`` since 2026-12-16.
 
 Run on a compute node in panda, from the repository root:
 
+    python candidate/compare_with_capsule.py --metric old
     python candidate/compare_with_capsule.py
-    python candidate/compare_with_capsule.py --metric new
 """
 import argparse
 import json
@@ -270,7 +271,8 @@ def compare(brain, results, chosen):
     reach, reach_record = pd.read_csv(out / "merge_reach.csv"), json.loads((out / "merge_reach.json").read_text())
     named = reach.drop_duplicates("site").set_index("site")["merge_id"].reindex(range(len(sites)))
     if reach_record["cache"]["bytes"] != record["cache"]["bytes"] or named.tolist() != sites["Merge_ID"].tolist():
-        sys.exit(f"{brain}: merge_reach.csv is not of the present cache and capsule sites; run merge_reach.py again")
+        sys.exit(f"{brain}: merge_reach.csv is not of the present cache and capsule sites; run merge_reach.py again "
+                 f"(--metric {chosen['name']})")
     site_table, positives, merge = merge_overlap(sites, candidates, cache_sites, reach)
     at_sites, by_capsule = at_capsule_sites(sites, candidates, listed, reach)
     merge.update({"sites_with_a_candidate": merge["capsule_sites"] - merge["sites_none"], **by_capsule,

@@ -1,10 +1,18 @@
 """The version of ``segmentation_skeleton_metrics`` whose figures a step of this folder reads.
 
-The capsule fixes the package at ``478aede``. That is ``old``, the default and the folder's standard:
-every number of ``candidate/`` and of ``candidate/discovery/`` is of it unless it says otherwise.
-``new`` is ``4d3b20a`` (2026-12-08: another merge search and a count of self merges), run beside it
-in an environment of its own (``evaluation/run_capsule_latest.py``; ``evaluation/README.md``, "The
-newest metric version beside the capsule's").
+The capsule fixes the package at ``478aede``. That is ``old``, the capsule's own version (``OWN``):
+its files have the names without a commit, and a record that names no version is of it. ``new`` is
+``4d3b20a`` (2026-12-08: another merge search and a count of self merges), run beside it in an
+environment of its own (``evaluation/run_capsule_latest.py``; ``evaluation/README.md``, "The newest
+metric version beside the capsule's").
+
+Since 2026-12-16 ``--metric`` without a value given is ``new`` (``DEFAULT``; the user's request).
+Until that day it was ``old``: sections 1 to 5 of ``candidate/README.md`` and every rule search made
+until then are of ``old``, and ``--metric old`` gives them again. Only the option's default moved:
+no file changed its name or its place, the capsule itself still fixes ``478aede``, and whatever takes
+no option reads what it read (the base run of ``run_brain.sh`` and ``prepare_test_brain.sh``, on
+which the run of another version stands; ``rule_evaluator.py`` and the scripts of
+``candidate/discovery/`` that name no version; a run's own record).
 
 ``run_brain.sh <brain> [old|new]``, ``merge_reach.py --metric`` and ``compare_with_capsule.py
 --metric`` take the name, or the first seven characters of its commit, and read both kinds, merge
@@ -51,14 +59,16 @@ VERSIONS = {
     "new": {"commit": "4d3b20aa4ddb16c0fff0829b4e96dd116c06cc8d", "environment": "arborist_eval_4d3b20a",
             "script": "run_capsule_latest.py"},
 }
-DEFAULT = "old"
+OWN = "old"         # the version the capsule fixes: its files have no commit in their names, and a record without one is of it
+DEFAULT = "new"     # --metric without a value given (2026-12-16; "old" until then)
 NAMES = {**{name: name for name in VERSIONS}, **{entry["commit"][:7]: name for name, entry in VERSIONS.items()}}
 
 
 def add_option(parser):
     parser.add_argument("--metric", default=DEFAULT, choices=list(NAMES),
                         help="the version of segmentation_skeleton_metrics whose capsule runs are read, by name or by "
-                             f"the first seven characters of its commit (default {DEFAULT}, the capsule's own)")
+                             f"the first seven characters of its commit (default {DEFAULT}, {VERSIONS[DEFAULT]['commit'][:7]}; "
+                             f"{OWN} is the capsule's own, {VERSIONS[OWN]['commit'][:7]})")
 
 
 def version(name):
@@ -66,7 +76,7 @@ def version(name):
     if name not in NAMES:
         sys.exit(f"{name}: not a version of {PACKAGE} known here ({', '.join(NAMES)})")
     name = NAMES[name]
-    entry, own = VERSIONS[name], name == DEFAULT
+    entry, own = VERSIONS[name], name == OWN
     short = entry["commit"][:7]
     return {"name": name, **entry, "python": ENVIRONMENTS / entry["environment"] / "bin/python",
             "capsule": "capsule" if own else f"capsule_{short}",
@@ -97,13 +107,13 @@ def tables_of(results, chosen):
 
 def record_of(chosen):
     """What a written record says of the version: nothing for the capsule's own, the commit of another."""
-    return {} if chosen["name"] == DEFAULT else {"metric": chosen["commit"]}
+    return {} if chosen["name"] == OWN else {"metric": chosen["commit"]}
 
 
 def of_record(record):
     """The commit a record of ``candidate/discovery/`` is of (a pack's ``truth/meta.json``, a run's
     ``engine.json``): its entry ``metric``, or the capsule's own for a record from before the entry."""
-    return record.get("metric", VERSIONS[DEFAULT]["commit"])
+    return record.get("metric", VERSIONS[OWN]["commit"])
 
 
 def of_packs(folders):
@@ -126,8 +136,9 @@ def use(name):
 
 def use_of_runs(runs):
     """``use`` for the version the searches of these runs had (``of_record`` of each run's
-    ``engine.json``; a run without the file is of the capsule's own version). Runs of several
-    versions were scored against different merge sites and are not read together: stops."""
+    ``engine.json``; a run without the file is of the capsule's own version, and so is the call
+    that names no run). Runs of several versions were scored against different merge sites and are
+    not read together: stops."""
     found = {}
     for run in runs:
         path = Path(run) / "engine.json"
@@ -135,7 +146,7 @@ def use_of_runs(runs):
     if len(set(found.values())) > 1:
         sys.exit(f"the runs were searched on packs of several versions of {PACKAGE}, whose scores do not compare: "
                  + ", ".join(f"{run} {commit[:7]}" for run, commit in found.items()))
-    return use(next(iter(found.values()), VERSIONS[DEFAULT]["commit"])[:7])
+    return use(next(iter(found.values()), VERSIONS[OWN]["commit"])[:7])
 
 
 if __name__ == "__main__":

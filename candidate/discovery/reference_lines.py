@@ -22,15 +22,18 @@ brain, and every line's candidates in the order its file returns them,
 ``results/references/<kind>/<line>/<brain>/candidates.npy``. ``choose_and_test.py`` reads those
 for the recall at other numbers of candidates than the declared rule's, so they are kept.
 
-``--metric`` (``candidate/capsule_version.py``) scores the lines against the packs of another
-version of the capsule's metric package; table and lists then lie beside those of the capsule's
-own version, as ``results/references_<commit>_<kind>.csv`` and ``results/references_<commit>/``
-(``table`` and ``line_folder`` name them for the version in use).
+``--metric`` (``candidate/capsule_version.py``) names the version of the capsule's metric package
+whose packs the lines are scored against: ``old``, the capsule's own, or ``new``, which it is
+without the option since 2026-12-16. The table and the lists of another version lie beside those
+of the capsule's own, as ``results/references_<commit>_<kind>.csv`` and
+``results/references_<commit>/`` (``table`` and ``line_folder`` name them for the version in use).
+The lines of ``new`` are made for merge alone: those of split would be a count on the brains that
+choose that has not been made, so name ``--metric old`` for split.
 
 Run on a compute node, from the repository root (the environment of the search engine, or panda):
 
-    python -u candidate/discovery/reference_lines.py --kind split
-    python -u candidate/discovery/reference_lines.py --kind merge --metric new
+    python -u candidate/discovery/reference_lines.py --kind split --metric old
+    python -u candidate/discovery/reference_lines.py --kind merge
 """
 import argparse
 import sys

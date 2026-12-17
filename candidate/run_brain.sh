@@ -7,17 +7,19 @@
 # list of the nodes that reach each merge site, which follows the capsule's first run of step 4, in
 # panda again.
 # Steps 5 and 6, the comparisons of all brains, are run once afterwards:
-# candidate/compare_with_capsule.py, then candidate/compare_with_reference.py.
+# candidate/compare_with_capsule.py --metric old, then candidate/compare_with_reference.py.
 #
 # A second argument names the version of segmentation_skeleton_metrics the capsule counts with
-# (candidate/capsule_version.py: old, the capsule's own, when it is absent, or new):
+# (candidate/capsule_version.py: old, the capsule's own, when it is absent, or new). Here the absent
+# argument stays old, though the option --metric of the scripts is new without a value since
+# 2026-12-16: the run without it is the brain's own run, on which that of another version stands.
 #
 #     bash candidate/run_brain.sh 802449 new > candidate/results/802449.new.log 2>&1
 #
 # For another version than the capsule's own only step 4 is run, in that version's environment and
 # into folders of its own beside the capsule's. Steps 1 to 3 (candidates, segments, graphs) are
 # those of the brain's run without the argument, which no version of the metric changes; step 5
-# then takes the same name (compare_with_capsule.py --metric).
+# then takes the same name (compare_with_capsule.py --metric new, or no option).
 set -euo pipefail
 
 BRAIN=$1

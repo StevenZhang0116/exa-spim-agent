@@ -56,7 +56,7 @@ from position_audit import EDGES, STRETCHES, class_of, kept_nodes  # noqa: E402
 from proofreader_evolve.harness import candidate_pools  # noqa: E402
 
 OUT = evaluator.RESULTS / "replay"
-OWN = capsule_version.version(capsule_version.DEFAULT)      # the replays are judged by the capsule's own version of its metric package
+OWN = capsule_version.version(capsule_version.OWN)          # the replays are judged by the capsule's own version of its metric package
 # graph: (the column that selects its joins; in labels.json, the kept candidates it joins and the capsule's splits with one; in words)
 GRAPHS = {"joined": ("named_on_pieces", "labeled_1", "places_labeled_1", "label 1"),
           "joined_s50": ("supported", "supported", "places_supported", f"label 1, {SUPPORT_UM:g} um on both pieces"),

@@ -346,8 +346,10 @@ def by_budget(kind, brains, folders, by_nodes=False):
         ranks = {}
         for line, where in folders.items():
             path = where / brain / "candidates.npy"
-            if not path.exists():
-                sys.exit(f"{path} is missing: python -u candidate/discovery/reference_lines.py --kind {kind}")
+            if not path.exists():                        # the lines of the version in use, which the option does not default to
+                version = next(name for name in capsule_version.VERSIONS
+                               if capsule_version.version(name)["packs"] == evaluator.of_metric(""))
+                sys.exit(f"{path} is missing: python -u candidate/discovery/reference_lines.py --kind {kind} --metric {version}")
             raw = evaluator.stored_list(brain, path)
             rank, count = evaluator.first_reach(kind, raw, folder, truth, arrays)
             generated[line][brain] = int(count)

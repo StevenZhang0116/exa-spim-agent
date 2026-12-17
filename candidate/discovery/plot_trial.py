@@ -1113,7 +1113,7 @@ def main():
     # and the score alone, which runs of another version than the capsule's own would take from the runs kept.
     named = [*([options.run] if options.run else []), *(options.progress or []), *options.tested, *(options.shares or [])]
     chosen = capsule_version.use_of_runs([evaluator.RESULTS / "runs" / name for name in named])
-    if chosen["name"] != capsule_version.DEFAULT and (options.shares or (options.progress and not options.out)):
+    if chosen["name"] != capsule_version.OWN and (options.shares or (options.progress and not options.out)):
         parser.error(f"the runs are of the metric package at {chosen['commit'][:7]}: give --progress a file of its own with "
                      "--out; --shares is not drawn for them yet")
     if options.cost:

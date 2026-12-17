@@ -26,8 +26,10 @@ Run on a compute node in the environment of AutoDiscovery, from the repository r
 (the split command stops since 2026-12-08: the description made from that day's task text is longer
 than AutoDiscovery reads, see ``SECTIONS``; ``split_explore01`` was made before.)
 
-``--metric`` (``candidate/capsule_version.py``) gives it the search brains' packs of another version
-of the capsule's metric package (``results/visible_<commit>``), the task text's sections of that
+``--metric`` (``candidate/capsule_version.py``) names the version of the capsule's metric package:
+``old``, the capsule's own, or ``new``, which it is without the option since 2026-12-16
+(``merge_explore01`` and ``split_explore01`` are of ``old``). For ``new`` it is given the search
+brains' packs of that version (``results/visible_<commit>``), the task text's sections of that
 version and, where there is one, the frame of that version (``explore_<kind>_<commit>.md``, whose
 counts are of that version's merge sites). The links of the run's data folder name the packs read.
 

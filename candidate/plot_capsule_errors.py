@@ -39,8 +39,9 @@ The brains stand in the three groups of ``discovery/rule_evaluator.GROUPS``, the
 roles are declared: the search brains (training), the brains that choose among a search's best
 rules (validation) and the test brain.
 
-``--metric`` (``capsule_version.py``, 2026-12-16) draws the same figure from another version of the
-capsule's metric package: the truth tables of that version's packs
+``--metric`` (``capsule_version.py``, 2026-12-16) names the version of the capsule's metric package:
+``old``, the capsule's own, or ``new``, which it is without the option. For another version than
+the capsule's own the same figure is drawn from the truth tables of that version's packs
 (``discovery/results/visible_<commit>/`` and ``hidden_<commit>/``), the capsule's run on the
 unedited graph they were made from (``unedited/capsule_<commit>``) and its run on the raw fragment
 SWCs, which lies inside the folder of the capsule's own run (``raw_swcs/capsule_<commit>``; the
@@ -53,8 +54,8 @@ version of the metric package.
 
 Run on a compute node in panda, from the repository root:
 
+    python candidate/plot_capsule_errors.py --metric old
     python candidate/plot_capsule_errors.py
-    python candidate/plot_capsule_errors.py --metric new
 """
 import argparse
 import re

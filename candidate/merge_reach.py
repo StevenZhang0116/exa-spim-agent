@@ -23,16 +23,17 @@ Written: ``<results>/merge_reach.csv``, one row per site and node (``site``: the
 the capsule's ``original_merge_sites.csv`` of the unedited graph, counted from 0; ``merge_id``;
 ``node_id``; ``path_um``), and ``merge_reach.json``.
 
-``--metric`` (``capsule_version.py``) reads the sites of another version of the package and writes
-the two files into the brain's folder of that version. The two distances above were measured with
-the capsule's own version only: for another version they are an assumption, and its record says
-which commit the sites are of.
+``--metric`` (``capsule_version.py``) names the version of the package whose sites are read:
+``old``, the capsule's own, whose two files lie in the brain's folder, or ``new``, whose files go
+into the brain's folder of that version and whose record says which commit the sites are of.
+Without the option it is ``new`` since 2026-12-16. The two distances above were measured with the
+capsule's own version only: for another version they are an assumption.
 
-Run on a compute node in panda, from the repository root, after the capsule's run on the unedited
-graph (step 4):
+Run on a compute node in panda, from the repository root, after the capsule's run of the version
+on the unedited graph (step 4):
 
+    python -u candidate/merge_reach.py --brain 802449 --metric old
     python -u candidate/merge_reach.py --brain 802449
-    python -u candidate/merge_reach.py --brain 802449 --metric new
 """
 import argparse
 import heapq

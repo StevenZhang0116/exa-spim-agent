@@ -1,7 +1,8 @@
 """Draw the recall and the precision of the candidates by the capsule, per brain and per kind.
 
-Reads ``candidate/results/summary.csv`` (step 5) and the rules that each brain's
-``candidates.json`` records (step 1); nothing is counted again here.
+Reads the summary of step 5 (``candidate/results/summary.csv``, or that of the version ``--metric``
+names) and the rules that each brain's ``candidates.json`` records (step 1); nothing is counted
+again here.
 
 The candidates are chosen by a heuristic: one fixed geometric rule per kind, read off the fragment
 graph alone (``candidate_rules.py``, declared in ``proofreader_evolve/candidate_pools.json``). No
@@ -22,9 +23,10 @@ Precision: of the candidates the capsule could judge, the share that is at one o
 
 The labels play no part: a candidate counts in both whether its label is 1, 0 or empty.
 
-``--metric`` (``capsule_version.py``, 2026-12-16) draws the same figure from step 5 by another
-version of the capsule's metric package (``results/summary_<commit>.csv``, written by
-``compare_with_capsule.py --metric``). The figure names the version beside its title and in its
+``--metric`` (``capsule_version.py``, 2026-12-16) names the version of the capsule's metric package:
+``old``, the capsule's own, or ``new``, which it is without the option. For another version than
+the capsule's own the figure is drawn from that version's step 5 (``results/summary_<commit>.csv``,
+written by ``compare_with_capsule.py --metric``), names the version beside its title and in its
 last line, and its file has the commit after its name; the figure of the capsule's own version is
 not written.
 
@@ -33,8 +35,8 @@ another version of the metric package.
 
 Run on a compute node in panda, from the repository root:
 
+    python candidate/plot_precision_recall.py --metric old
     python candidate/plot_precision_recall.py
-    python candidate/plot_precision_recall.py --metric new
 """
 import argparse
 import json

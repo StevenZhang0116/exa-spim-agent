@@ -436,7 +436,8 @@ unweighted means over a brain's neurons, `478aede` first.
   figure of this file, and every score of a rule search made, are of `478aede`. Since the same day
   two steps of `candidate/` can read the new version's runs beside that (`--metric new`, with the
   capsule also run on the two joined graphs of the four brains), and a rule search can be made by
-  either version; what the present rules' candidates reach of its sites is in section 6 of
+  either version (since 2026-12-16 the new one where that option is not given; the capsule and
+  this file stay at `478aede`); what the present rules' candidates reach of its sites is in section 6 of
   [`candidate/README.md`](../candidate/README.md), since 2026-12-16 on that folder's eight brains
   and with the version's runs on the raw fragment SWCs of the nine.
 

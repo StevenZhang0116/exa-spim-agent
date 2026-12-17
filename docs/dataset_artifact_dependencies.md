@@ -184,7 +184,11 @@ Follow-up of 2026-11-28, on the user's decisions:
   (`<graph>/capsule_4d3b20a/`, `raw_swcs/capsule_4d3b20a/`, `metric_4d3b20a/`,
   `summary_4d3b20a.*`) are made from the graphs of the brain's own run and are made again after
   it, in that order, and then the two figures `candidate/figures/*_4d3b20a.png` (`--metric new`
-  of the two plot scripts).
+  of the two plot scripts). Since 2026-12-16 `new` is what `--metric` is when it is not given
+  (`candidate/capsule_version.py`; the user's request): the commands of this item that name no
+  version (`compare_with_capsule.py`, `plot_precision_recall.py`) take `--metric old` for the
+  files of the capsule's own version. `run_brain.sh <brain>` without a second argument stays the
+  brain's own run.
 
 Ground truth changed in the bucket (found 2026-12-15, when the capsule was run again on the
 graphs of 2026-11-28; the bucket's dates of all twelve brains were then set beside the caches):
@@ -227,14 +231,16 @@ overwritten; no kept run of the rule search is chosen or tested again; `proofrea
   check alone, made before a use of a hidden brain is logged). It stops at the 29 lists of 841260
   in the kept runs and reads their 303 others and the reference lines' 56. So a kept run's own
   figures (`plot_trial.py --run`), `compare_runs.py`, `combine_runs.py --choice` and `--sites
-  841260` stop; what reads the search brains alone runs as before. The check goes by the
+  841260` (with `--metric old`, the kept runs' version, since 2026-12-16) stop; what reads the
+  search brains alone runs as before. The check goes by the
   files' dates and can be wrong two ways: a stale list copied without its date is read, and after
   a pack is built again from a cache file that was only rewritten, good lists are refused. A kept
   run comes onto the present truth only by running its rule on the brain again, which is a use of
   a hidden brain. The stored lists of 794495 are
   of its present graph (the pack's graph arrays and declared candidates are the bytes of the day
   before) and are read; its truth moved by one merge site and two splits, so a count of them made
-  now (`combine_runs.py --sites 794495`) is a new count against 83 sites, not the earlier record.
+  now (`combine_runs.py --sites 794495 --metric old`) is a new count against 83 sites, not the
+  earlier record.
   **That check is of the graph, not of the truth.** `plot_trial.py --progress` reads no stored
   list: it takes a run's stars from its `summary.json` (the earlier truth) and the declared rule's
   line from the packs (the present one). Drawn that night into a scratch file for `merge_trial26`
@@ -457,7 +463,12 @@ older than the cache makes `plot_merge_blind_sites.py` stop with "the census pre
   and is made again after them, and after it the version's merge reference lines
   (`reference_lines.py --kind merge --metric new`: `results/references_<commit>_merge.csv`,
   `results/references_<commit>/`) and cut replay (`results/replay_cuts_<commit>/`). The nine
-  brains hold those of `4d3b20a` since 2026-12-15.
+  brains hold those of `4d3b20a` since 2026-12-15. Since 2026-12-16 `--metric` is `new` when it
+  is not given: `build_packs.py`, `reference_lines.py`, `replay_cuts.py` and
+  `plot_capsule_errors.py` as this item names them without a version take `--metric old` for
+  the packs, lines, replay and figure of the capsule's own version, and are run a second time
+  without it for those of `4d3b20a` (split has no reference lines of that version).
+  `prepare_test_brain.sh 794495` without a second argument stays the brain's own preparation.
 - **Documents quoting numbers**: `proofreader_evolve/TODO.md` (pool counts in its data section;
   its section 9 quotes dated figures of `candidate/`),
   `notebooks/merge_label_shadow_findings.md`, the feature specifications (item 5).
