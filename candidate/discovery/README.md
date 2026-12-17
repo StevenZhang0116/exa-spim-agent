@@ -56,7 +56,8 @@ its cache was rebuilt: by the capsule's own version 1,279 merge sites for 191 an
 for 6,406), and one tracing of 794495 was edited in the bucket (83 merge sites for 82, 7,734
 splits for 7,736). By the user's decision the data were made ready, the packs of both brains by
 both metric versions and the reference lines, and none of those runs was chosen or tested again. Every
-choice, test, combination, site table and figure of theirs below is of the earlier truth: its numbers for
+choice, test and figure of theirs below is of the earlier truth (as their combinations and site
+tables were, deleted on 2026-12-17): its numbers for
 the brains that choose, for 841260 and for 794495 do not compare with a run made since
 (`merge_trial29` to `merge_trial32`, which are of the newer metric version as well).
 **Such a run's figures, comparisons and combinations cannot be made again from its stored lists:
@@ -373,8 +374,7 @@ before a search", "Merge by the newer metric version").
   them unless it is given `--metric old`, the version of the thirteen split runs kept); the capsule on the joined graphs of 794495 and on 841260's graph
   joined without the 50 um condition (the other joined graphs of the brains that choose were run
   on 2026-12-16 for the figures of [`candidate/`](../README.md), section 6 there);
-  the figure of runs searched by the new version by the candidates kept (`plot_trial.py
-  --shares`); `rule_parts.py`, `site_places.py`, `position_audit.py` and
+  `rule_parts.py`, `site_places.py`, `position_audit.py` and
   `replay_joins.py`, which read the capsule's own version whatever a run was searched with
   (`site_kinds.py` was a fifth until 2026-12-17, when it got the option).
 * **A findings file and a combination keep to one version** (2026-12-16, at the user's word).
@@ -385,7 +385,8 @@ before a search", "Merge by the newer metric version").
   searched by that version and counts them against its packs and reference lines: a run of the
   other version is left out, and one named with `--trials` stops the script. The table and the
   figure of `--sites` by the new version carry its commit after the brain
-  (`merge_sites_by_rule_794495_4d3b20a`), so those of the sixteen kept runs stay; a
+  (`merge_sites_by_rule_794495_4d3b20a`), apart from those of the sixteen kept runs (deleted on
+  2026-12-17); a
   combination is named by its trial numbers, which no two runs share, and its tables name the
   version. Checked without a model request and on the search brains alone: the four pairings
   of a version and a findings file through the self-test (two refused, as is a split search
@@ -396,7 +397,8 @@ before a search", "Merge by the newer metric version").
   the made-up runs are counted against the 147 sites of 754610 into files of their own, and a
   run of either version named beside one of the other stops. No run searched by the new
   version existed then; the four made since were each chosen and tested and counted site by
-  site on 794495 (their section), and no combination of them has been made.
+  site on 794495 (their section), and the nodes at least two of them return were counted as one
+  combination ("The pairs several split rules return").
 * **The default of `--metric` is the newer version since 2026-12-16** (the user's request). In
   `candidate/capsule_version.py` the capsule's own version (`OWN`, `old`: the files without a
   commit in their names, a record that names no version) and the option's default (`DEFAULT`,
@@ -519,7 +521,7 @@ returns; the declared rule returns exactly N.
 | `engine_aide.py`, `engine_shinka.py` | one module per engine with the same functions: its configuration, its self-test, the search, and the reading of a run's solutions for `choose_and_test.py` | yes |
 | `shinka_evaluate.py` | the evaluation ShinkaEvolve has made of a program: its source goes to `rule_evaluator`, with the code it was changed from (`original.py`), and the score, a few figures of the evaluation and the report come back in the two files the engine reads | yes |
 | `choose_and_test.py` | for a run, or several runs as one set: the solutions scored again, the choice with the declared rule taking part (the solutions of a stage several at a time, `--jobs`), the test (`--test`; `--test-member` for one further member of a set, beside the set's test); what the chosen rule and the declared rule each leave without a candidate; the recall of every line with fewer or more candidates than the declared rule's number; a run searched with another score than the present one is refused; the packs and the reference lines read are those of the version of the capsule's metric package the runs were searched with, and runs of two versions are no set (2026-12-15) | yes |
-| `plot_trial.py` | the figures of a run of either kind, from its `summary.json`, `budget_curve.csv` and the chosen rule's stored output (panda; no rule is run): recall and precision per brain and role in three bars, the declared rule, the chosen rule with as many candidates and the chosen rule with all it generates, each with the number of candidates it stands for; and recall by the number of candidates kept. With `--progress`, the searches of several runs of one kind and one score step by step in one figure (the recall with N kept, or all a rule returns at a price; searches scored at four lengths are not drawn since 2026-12-06), read from each engine's own record of its search, so a run needs no choice or test for it; beside the searches stand the chosen rules on the brains outside the search, in two panels for the brains that choose (the mean of their recalls) and two for the test brain, and `--tested` names more runs for those four panels alone, whatever their score; a run searched with `--findings` is named so in its legend. `load_run`, `comparison_figure`, `budget_figure`, `whole_output`, `search_record` and `progress_figure` can be called from other code. For a run searched with a merge score since 2026-12-03 the summary counts all its rule returns, the first N of the list are counted here from the stored output, and the words of the figures follow (`price_of`, and `price_for` for what the price is for; the searches at the price of nodes have a figure of their own, `figures/merge_search_progress_nodes.png`, in which the order of the colours starts again: the merge kind has more runs than there are colours, and a run of the other order that `--tested` puts into a figure has a grey star there; `--out` names another file for a further figure of one score, as for the eight searches of 80 programs and the three of 200). A split run of the score of 2026-12-08 is drawn the same way, its price named for every pair per 100 nodes of a brain, and the eight such searches stand in `figures/split_search_progress_nodes.png`; `--cost` draws `figures_summary/search_cost.png`, and `--shares` with runs of one kind `figures_summary/<kind>_recall_by_share.png`. The packs and reference lines read are those of the version of the capsule's metric package the named runs were searched with; runs of two versions are not drawn together, and for runs of another version than the capsule's own `--progress` needs `--out` and `--shares` is not drawn (2026-12-15). Since that day `--progress` also stops at a run whose choice or test is dated before the truth of a brain of that group was made again (`of_present_truth`; all the runs kept, at 841260) | yes |
+| `plot_trial.py` | the figures of a run of either kind, from its `summary.json`, `budget_curve.csv` and the chosen rule's stored output (panda; no rule is run): recall and precision per brain and role in three bars, the declared rule, the chosen rule with as many candidates and the chosen rule with all it generates, each with the number of candidates it stands for; and recall by the number of candidates kept. With `--progress`, the searches of several runs of one kind and one score step by step in one figure (the recall with N kept, or all a rule returns at a price; searches scored at four lengths are not drawn since 2026-12-06), read from each engine's own record of its search, so a run needs no choice or test for it; beside the searches stand the chosen rules on the brains outside the search, in two panels for the brains that choose (the mean of their recalls) and two for the test brain, and `--tested` names more runs for those four panels alone, whatever their score; a run searched with `--findings` is named so in its legend. `load_run`, `comparison_figure`, `budget_figure`, `whole_output`, `search_record` and `progress_figure` can be called from other code. For a run searched with a merge score since 2026-12-03 the summary counts all its rule returns, the first N of the list are counted here from the stored output, and the words of the figures follow (`price_of`, and `price_for` for what the price is for; the searches at the price of nodes have a figure of their own, `figures/merge_search_progress_nodes.png`, in which the order of the colours starts again: the merge kind has more runs than there are colours, and a run of the other order that `--tested` puts into a figure has a grey star there; `--out` names another file for a further figure of one score, as for the eight searches of 80 programs and the three of 200). A split run of the score of 2026-12-08 is drawn the same way, its price named for every pair per 100 nodes of a brain, and the eight such searches stand in `figures/split_search_progress_nodes.png`; `--cost` draws `figures_summary/search_cost.png` (every run kept, or the runs named after it alone), and `--shares` with runs of one kind `figures_summary/<kind>_recall_by_share.png`. The packs and reference lines read are those of the version of the capsule's metric package the named runs were searched with; runs of two versions are not drawn together, and for runs of another version than the capsule's own `--progress` needs `--out` (2026-12-15), while the two figures of `figures_summary/` keep their names and say the version under their titles (2026-12-17). Since that day `--progress` also stops at a run whose choice or test is dated before the truth of a brain of that group was made again (`of_present_truth`; all the runs kept, at 841260) | yes |
 | `compare_runs.py` | two runs side by side, counted from the stored outputs of their chosen rules (panda; no rule is run): recall per brain and group with an interval of the difference between the runs, what each rule never generates and what it places after the cut, and what the two kept lists share; prints Markdown. Not made yet for a run searched by all a rule returns (merge since 2026-12-03, split since 2026-12-08; it says so and stops); two runs searched on packs of different versions of the capsule's metric package are refused (2026-12-15) | yes |
 | `combine_runs.py` | several runs of one kind made one rule: the candidates at least m of their chosen rules return (a pair of segments for split, a node for merge), counted for every m from the rules' stored candidates on the search brains (the engines' environment; no rule is run), with m the one that scores highest there or the one `--least` gives (a smaller m returns more and reaches more); every run of the kind that found a rule by the present score on packs of one version of the metric package takes part, the capsule's own or the one `--metric` names, or those of `--trials` (runs of two versions are never counted together, their errors being other errors: a run of the other version is left out, and one named with `--trials` stops the script; 2026-12-15, the option 2026-12-16). A combination that scores above each of its rules, or whose m was given, is written as a rule file with its table (`results/combined/`); `--verify` runs that file on the search brains, `--choice` counts the combination on the brains that choose, once, and logs it, `--test` does the same on the test brain after it, and `--plot` draws `figures_combined/<kind>_<trial numbers>.png` from those counts, a row for every m counted; `--sites <brain> [<brain> ...]` makes no combination: for every merge site of a brain it counts which chosen rules reach it (on a brain that chooses and on the test brain a use of it, logged, once for a set of runs) and draws `figures_combined/<kind>_sites_by_rule_<brain>.png`, a panel a brain ("The pairs several split rules return"); by the newer version the table and the figure are `..._<brain>_4d3b20a` | yes |
 | `position_audit.py` | where the two nodes of a split candidate lie, for the declared rule and the chosen rules, from their stored candidates on the search brains (panda; no rule is run) | yes |
@@ -527,22 +529,18 @@ returns; the declared rule returns exactly N.
 | `replay_cuts.py`, `replay_cuts_brain.sh` | the cache graph of a search brain cut at the declared merge candidate nearest to each capsule merge site and judged by the capsule: does a cut beside a site remove the merge; `replay_cuts.py --summarize` writes the tables (panda, and the capsule's environment for its runs; no rule is run). With `--run <run>` (the shell script's second argument) the cuts are made at nodes of that run's chosen merge rule, from its stored list, at every site the list reaches; `--metric` (the shell script's third argument) names the version of the capsule's metric package whose sites are taken and which judges the cuts: `new` when absent since 2026-12-16, in `results/replay_cuts_4d3b20a/`, or `old`, the capsule's own, in `results/replay_cuts/` | yes |
 | `rule_parts.py` | a found merge rule taken apart, on the four search brains (`--run <run>`; it does not find the parts, it reads them from the run's file of `rule_parts_runs/`): `--measure` runs the rule once more with a copy of its `propose()` that returns the nodes of every part and scores the list after each part; `--plot` draws the figure of the parts and, one place per part, the image, the skeleton and the ground truth (panda; the cache of each brain a place is drawn on, the image from S3) | yes |
 | `rule_parts_runs/<run>.py` | the parts of one rule, written by hand from its `propose()` and bound to that text by its SHA-256: their names and words, the copy of `propose()` that keeps the nodes of every part, the lists after each part, and the layout of the figures. Two rules have one: those of `merge_trial16` and `merge_trial23` | yes |
-| `site_places.py` | the merge sites of a brain that few of the chosen rules reach, or some that all of them reach, a column each in the three panels of the places of `rule_parts.py` (the image with the skeleton, the skeleton, the ground truth; here all three in one box around the site, 150 um across unless `--field` gives other widths, a figure for each width in one run, a width other than 150 in the figure's name), with the nodes the rules return there and, unlike those figures, every fragment in view in a colour (the site's own dark blue, the others in four colours that stay apart, two fragments of one colour kept apart): `--sites <brain>` takes the sites at most `--most` rules reach (1 unless given) from the table of `combine_runs.py --sites`, or with `--every N` N of the sites every rule reaches, drawn at random (`--seed`, 0 unless given), and the nodes from the candidates the rules left on the brain; nothing is counted and no rule is run (panda; the brain's cache, the image from S3, a box wider than the 256 um of one read in eight reads); when `site_kinds.py` has measured the brain, a column's header also names the site's kind. A search brain or the test brain; on the test brain a look at it, made at the user's word only, a line of the log of hidden use for every run of the script | yes |
-| `site_kinds.py` | what the fragment does at every merge site of a brain, measured against the whole tracing of the site's neuron by the capsule's thresholds (the capsule measures against the tracing's nodes with the fragment's label): six kinds, from "stays within 10 um" to "leaves at the site"; `--metric` names the version of the metric package whose packs, record of the sites and merge rule are used (since 2026-12-17; `new` when absent: within 5 um, a part that gets over 50 um away; `old`, the capsule's own and that of the figure of 2026-12-10: within 10 um, a part with a tip over 100 um away), and a kind by one version is not the kind by the other; `--brains` writes `results/combined/merge_site_kinds_<brain>.csv` (by the newer version `..._<brain>_4d3b20a.csv`) from the pack, the cache's tracings and the capsule's record of the sites (panda; no candidates of a search's rule, no rule run; a table that is there is kept; a brain that chooses or the test brain only at the user's word, `--note`, a line of the log of hidden use), `--plot` draws `figures_combined/merge_site_kinds.png` (`merge_site_kinds_4d3b20a.png`) from the tables and prints each group's table ("The pairs several split rules return") | yes |
+| `site_places.py` | the merge sites of a brain that few of the chosen rules reach, or some that all of them reach, a column each in the three panels of the places of `rule_parts.py` (the image with the skeleton, the skeleton, the ground truth; here all three in one box around the site, 150 um across unless `--field` gives other widths, a figure for each width in one run, a width other than 150 in the figure's name), with the nodes the rules return there and, unlike those figures, every fragment in view in a colour (the site's own dark blue, the others in four colours that stay apart, two fragments of one colour kept apart): `--sites <brain>` takes the sites at most `--most` rules reach (1 unless given) from the table of `combine_runs.py --sites`, or with `--every N` N of the sites every rule reaches, drawn at random (`--seed`, 0 unless given), and the nodes from the candidates the rules left on the brain; nothing is counted and no rule is run (panda; the brain's cache, the image from S3, a box wider than the 256 um of one read in eight reads); when `site_kinds.py` has measured the brain, a column's header also names the site's kind. A search brain or the test brain; on the test brain a look at it, made at the user's word only, a line of the log of hidden use for every run of the script. It reads the site table and the kinds' table of the capsule's own metric version alone; those were deleted on 2026-12-17 with its four figures, so it runs again only once `combine_runs.py --kind merge --sites <brain> --metric old` has counted a brain again | yes |
+| `site_kinds.py` | what the fragment does at every merge site of a brain, measured against the whole tracing of the site's neuron by the capsule's thresholds (the capsule measures against the tracing's nodes with the fragment's label): six kinds, from "stays within 5 um" (10 um by the capsule's own version) to "leaves at the site"; `--metric` names the version of the metric package whose packs, record of the sites and merge rule are used (since 2026-12-17; `new` when absent: within 5 um, a part that gets over 50 um away; `old`, the capsule's own, whose tables and figure of 2026-12-10 were deleted on 2026-12-17: within 10 um, a part with a tip over 100 um away), and a kind by one version is not the kind by the other; `--brains` writes `results/combined/merge_site_kinds_<brain>_4d3b20a.csv` (without the commit by the capsule's own version) from the pack, the cache's tracings and the capsule's record of the sites (panda; no candidates of a search's rule, no rule run; a table that is there is kept; a brain that chooses or the test brain only at the user's word, `--note`, a line of the log of hidden use), `--plot` draws `figures_combined/merge_site_kinds_4d3b20a.png` from the tables and prints each group's table ("The pairs several split rules return") | yes |
 | `prepare_test_brain.sh` | the test brain through steps 1 to 4 of `candidate/`, written under this folder; with a second argument that names another version of the capsule's metric package (`new`), the capsule of that version on the graph that is there, its merge reach and its pack alone (a measurement on the test brain: at the user's word, with a line of the log of hidden use) | yes |
 | `figures/<run>.png`, `figures/<run>_budget.png`, `figures/split_search_progress.png`, `figures/split_search_progress_nodes.png`, `figures/merge_search_progress_nodes.png`, `figures/merge_search_progress_nodes_80.png`, `figures/merge_search_progress_nodes_200.png`, `figures/merge_search_progress_nodes_4d3b20a.png` | the figures of `plot_trial.py`, shown in the results; the last six, the searches of a kind step by step, are set as a paper's figure, each with the chosen rules on the brains that choose and on the test brain: the five split searches with N kept; the eight split searches by the present score (`split_trial06` to `split_trial13`); the merge searches `merge_trial13` to `merge_trial19` (drawn again on 2026-12-08 without the stars of the deleted runs); the eight merge searches of 80 programs (`merge_trial15`, `16` and `20` to `25`); the three of 200 programs (`merge_trial26` to `merge_trial28`); and the four merge searches by the newer metric version (`merge_trial29` to `merge_trial32`, two of 40 programs and two of 100; no figures of their own, `figures/<run>.png`, are drawn for these four) | yes |
 | `policy_illustration/<run>_parts.png`, `policy_illustration/<run>_parts_removed.png`, `policy_illustration/<run>_parts_added.png` | the figures of `rule_parts.py`, in the folder of the figures that show what a found rule does (since 2026-12-08, at the user's word; the figures of the trials stay in `figures/`): what each part of a rule does to the list, and one place per part, for `merge_trial16` and `merge_trial23` ("The rule of `merge_trial16`, part by part" and the subsection of that name for `merge_trial23`) | yes |
-| `figures_combined/<kind>_<trial numbers>.png` | the combinations of `combine_runs.py` outside the search (`--plot`, from their stored counts and the declared rule's N in the brains' packs; no graph is read and nothing is counted): the declared rule, each run's rule and every combination of those runs that has both counts (a row for each m, with where the m is from, read from the combination's table of the search brains: the m of the highest score there, or another given by hand) on the brains that choose and on the test brain, by recall, by the number of candidates returned (a row's brains together) and by the score; the title of each of the two gives the number of errors of the kind the capsule counts on its brains, from the packs too; `split_06_07_08_09_10_11_13.png` and `merge_13_16_23_24_26_27_28.png` are shown in "The pairs several split rules return" | yes |
-| `figures_combined/merge_sites_by_rule_794495.png` | of the 82 merge sites of 794495, the share that none, one, ... all of the sixteen merge rules reach, a bar for each number of rules (`combine_runs.py --kind merge --sites 794495 --metric old`, from `results/combined/merge_sites_by_rule_794495.csv`; the sites are counted again only when the merge runs of that version that take part are no longer those of the table: step 12 of the Procedure, after every further merge run's test); shown in the same section | yes |
-| `figures_combined/merge_sites_by_rule_789202_794491_794493_841260.png` | the same for the four brains that choose, a panel a brain (`combine_runs.py --kind merge --sites 789202 794491 794493 841260 --metric old`, from their four tables in `results/combined/`; counted once, on 2026-12-10 at the user's word, and not part of step 12); shown in the same section | yes |
-| `figures_combined/merge_sites_by_rule_794495_places.png`, `figures_combined/merge_sites_by_rule_794495_places_300um.png` | the four of those sites that none or one of the sixteen rules reaches, a column each, its three panels one box around the site, 150 um across in the first figure and 300 um in the second: the image with the skeleton, the skeleton, a colour a fragment, with the nodes the rules return there, and the ground truth, each site's kind (`site_kinds.py`) in its column's header (`site_places.py --sites 794495 --field 150 300`, 2026-12-10 and, for the kinds, the one field and the second width, 2026-12-11, at the user's word; not part of step 12: drawn again only when the user asks, each run a look at the test brain); shown in the same section | yes |
-| `figures_combined/merge_sites_by_rule_794495_places_every_rule.png`, `figures_combined/merge_sites_by_rule_794495_places_every_rule_300um.png` | the same for four of the 68 sites that all sixteen rules reach, drawn at random with seed 0 (sites 18, 40, 52 and 67; `site_places.py --sites 794495 --every 4 --field 150 300`, once, 2026-12-11, at the user's word; not part of step 12); shown in the same section | yes |
-| `figures_combined/merge_site_kinds.png` | the merge sites of the search brains, of the brains that choose and of the test brain by what the site's fragment does against the neuron's whole tracing, a bar a group: the share of a group's sites of each kind, the share of a kind's sites the declared rule misses, and the share of the cable the capsule counts as added, by the capsule's own metric version (`site_kinds.py --plot`, which is `--plot --metric old` since 2026-12-17, from that version's nine tables in `results/combined/`; the brains outside the search were measured once, in the night of 2026-12-10 at the user's word, and are measured again only at their word; the tables of 841260 and 794495 are of the ground truth those brains had then, so the command stops at them since 2026-12-15 and the figure is the record); shown in the same section | yes |
-| `figures_combined/merge_site_kinds_4d3b20a.png` | the same figure by the newer metric version, its sites and its merge rule (`site_kinds.py --plot`, from that version's nine tables; the brains outside the search measured once, on 2026-12-17 at the user's word); shown in the same section | yes |
+| `figures_combined/<kind>_<trial numbers>.png` | the combinations of `combine_runs.py` outside the search (`--plot`, from their stored counts and the declared rule's N in the brains' packs; no graph is read and nothing is counted): the declared rule, each run's rule and every combination of those runs that has both counts (a row for each m, with where the m is from, read from the combination's table of the search brains: the m of the highest score there, or another given by hand) on the brains that choose and on the test brain, by recall, by the number of candidates returned (a row's brains together) and by the score; the title of each of the two gives the number of errors of the kind the capsule counts on its brains, from the packs too; a figure by the newer metric version names it under its middle column; `merge_29_30_31_32.png`, by the newer version (2026-12-17), is shown in "The pairs several split rules return" | yes |
+| `figures_combined/merge_site_kinds_4d3b20a.png` | the merge sites of the search brains, of the brains that choose and of the test brain by what the site's fragment does against the neuron's whole tracing, a bar a group: the share of a group's sites of each kind, the share of a kind's sites the declared rule misses, and the share of the cable the capsule counts as added, by the newer metric version, its sites and its merge rule (`site_kinds.py --plot`, from that version's nine tables in `results/combined/`; the brains outside the search measured once, on 2026-12-17 at the user's word, and again only at their word); shown in "The pairs several split rules return" | yes |
 | `figures_combined/merge_sites_by_rule_794495_4d3b20a.png` | of the 128 merge sites of 794495 by the newer metric version, the share that none, one, ... all of the four merge rules searched by that version reach (`merge_trial29` to `merge_trial32`; `combine_runs.py --kind merge --sites 794495`, from `results/combined/merge_sites_by_rule_794495_4d3b20a.csv`; step 12 of the Procedure for the runs of that version); shown in the same section | yes |
-| `figures_summary/search_cost.png` | what the searches cost by their rounds, a panel for split and one for merge (`plot_trial.py --cost`, from the runs' records; no brain read): a dot a run, at the programs its search wrote and at what its requests cost in USD by the engine's accounting (the last total of ShinkaEvolve's `evolution_run.log`); runs of one length share a place on the axis, and two lengths too near for both labels under their marks have them to either side (the 180 programs of `merge_trial27`, which its cost limit ended, and 200). The twenty-seven ShinkaEvolve runs kept until 2026-12-16 are drawn (the four merge runs made since are not in the figure); the two AIDE runs, `split_trial01` and `split_trial03`, record no cost and are left out. The three figures of this folder are set as a run's own two figures are (since 2026-12-10, at the user's word; until then as the figures of the searches): a title with grey lines under it, panels of the width of a budget figure's without a frame, the legend in a row, the declared rule grey, and where the numbers are from at the foot | yes |
-| `figures_summary/split_recall_by_share.png` | the chosen rules of `split_trial06` to `split_trial13` with 0.1 N, 0.2 N, ... of their lists kept, each list in its own order and each line to where its list has ended (`plot_trial.py --shares` and those runs, from the runs' `budget_curve.csv`; no rule run): the mean recall of the brains that choose and the recall on the test brain, a line a run in its colour of `figures/split_search_progress_nodes.png` with a dot at its end, the declared rule grey and thicker, as in a run's budget figure, drawn over them, to N, and a dashed line at the highest recall of the panel, of any run at any length. These searches were scored by all a rule returns, not by the order of its list | yes |
-| `figures_summary/merge_recall_by_share.png` | the same for the sixteen merge runs `merge_trial13` to `merge_trial28` (`--shares` and those runs). The stored curves end at 2 N: of a longer list the end alone is drawn beyond, with the recall of all the rule returns, joined to the point at 2 N by a dotted line. The runs are more than the eleven colours: `merge_trial24` to `merge_trial28` take the first five again with a broken line | yes |
+| `figures_combined/merge_sites_by_rule_789202_794491_794493_841260_4d3b20a.png` | the same for the four brains that choose by the newer metric version, a panel a brain, for the same four rules (`combine_runs.py --kind merge --sites 789202 794491 794493 841260`, from their four tables in `results/combined/`; counted once, on 2026-12-17 at the user's word, and not part of step 12); shown in the same section | yes |
+| nine figures of `figures_combined/` deleted by the user on 2026-12-17 | those of the runs kept until 2026-12-16, by the capsule's own metric version and the ground truth of their day: `split_06_07_08_09_10_11_13.png` and `merge_13_16_23_24_26_27_28.png` (`combine_runs.py --plot`), `merge_sites_by_rule_794495.png` and `merge_sites_by_rule_789202_794491_794493_841260.png` (`combine_runs.py --kind merge --sites ... --metric old`), `merge_sites_by_rule_794495_places.png`, `..._places_300um.png`, `..._places_every_rule.png` and `..._places_every_rule_300um.png` (`site_places.py --sites 794495`), `merge_site_kinds.png` (`site_kinds.py --plot --metric old`). The Git history up to `176a1e2` holds them; their write-ups, and the site tables and kinds' tables of that version in `results/combined/`, were deleted the same day at the user's word ("Write-ups deleted on 2026-12-17" in "The pairs several split rules return") | no |
+| `figures_summary/search_cost.png` | what searches cost by their rounds, a panel for each kind that has a run (`plot_trial.py --cost` and the runs, or every run kept when none is named; from the runs' records, no brain read): a dot a run, at the programs its search wrote and at what its requests cost in USD by the engine's accounting (the last total of ShinkaEvolve's `evolution_run.log`); runs of one length share a place on the axis. **Since 2026-12-17, at the user's word, the two figures of this folder hold the four merge runs searched by the newer metric version alone** (`merge_trial29` to `merge_trial32`; a line under each title names the version): this one was the twenty-seven ShinkaEvolve runs kept until 2026-12-16, in a panel for split and one for merge (the Git history up to `176a1e2`). An AIDE run records no cost and is left out. The figures of this folder are set as a run's own two figures are (since 2026-12-10, at the user's word; until then as the figures of the searches): a title with grey lines under it, panels of the width of a budget figure's without a frame, the legend in a row, the declared rule grey, and where the numbers are from at the foot | yes |
+| `figures_summary/merge_recall_by_share.png` | the chosen rules of `merge_trial29` to `merge_trial32` with 0.1 N, 0.2 N, ... of their lists kept, each list in its own order and each line to where its list has ended (`plot_trial.py --shares` and those runs, from the runs' `budget_curve.csv`; no rule run): the mean recall of the brains that choose and the recall on the test brain, a line a run in its colour of `figures/merge_search_progress_nodes_4d3b20a.png` with a dot at its end, the declared rule grey and thicker, as in a run's budget figure, drawn over them, to N, and a dashed line at the highest recall of the panel, of any run at any length. The stored curves end at 2 N: of a longer list the end alone is drawn beyond, with the recall of all the rule returns, joined to the point at 2 N by a dotted line. These searches were scored by all a rule returns, not by the order of its list. Until 2026-12-17 the figure was that of the sixteen merge runs `merge_trial13` to `merge_trial28` (the Git history up to `176a1e2`); the figure of the eight split runs `split_trial06` to `split_trial13`, `figures_summary/split_recall_by_share.png`, was deleted that day by the user | yes |
 | `../figures/search_workflow.png` | the workflow of this folder as a picture: the search, the optional exploration before it (dashed, added 2026-12-05), the choice, the test and the two scores (2026-12-03; the merge score's line as it is since 2026-12-06 and the split score's since 2026-12-08; under each stage's name the brains it uses, since 2026-12-07; drawn by hand as an SVG that is not kept in the repository) | yes |
 | `../figures/combine_runs.png` | what `combine_runs.py` does, as a picture in the same style (2026-12-08, the test brain's count added 2026-12-09; drawn for four searches and the m of the score, no result in it): the rules of K searches, the count on the search brains of how many rules return each candidate, the candidates at least m rules return as one rule file, and the one count on the brains that choose and on the test brain; shown in "The pairs several split rules return" (drawn by hand as an SVG that is not kept in the repository) | yes |
 | `results/visible/<brain>/`, `results/hidden/<brain>/` | `graph/*.npy` and `truth/` (the capsule's merge sites and splits, the nodes that reach each merge site, the evaluated segments, the declared candidates, `meta.json`, which names the commit of the capsule's metric package the truth is of when the pack was made since 2026-12-15); the packs of another version than the capsule's own lie in `results/visible_<commit>/` and `results/hidden_<commit>/`: those of `4d3b20a` for all nine brains since 2026-12-15 | no (`results/` is ignored) |
@@ -556,10 +554,10 @@ returns; the declared rule returns exactly N.
 | `results/replay_cuts/` | per search brain `sites.csv` (every capsule merge site with the cut made for it) and, per cut graph, its record and the capsule's results; `summary.csv` and `summary.md`; under `<run>/` the same for the cuts at the nodes of a run's rule (none is kept: those of `merge_trial10` went with the run on 2026-12-08); `results/replay_cuts_4d3b20a/` holds the same cuts at that version's sites, judged by it (2026-12-15) | no |
 | `results/rule_parts/<run>/` | of `rule_parts.py`: `parts.csv` (per search brain and for the four together, the list after each part and what the part changed), `<brain>.npz` (the list after each part and the sites it reaches), `examples.csv` (the places drawn) and `work/` (the copy's output; safe to delete) | no |
 | `results/work/` | working folders of the evaluator's command line (`rule_evaluator.py --rule ...`) and of `combine_runs.py --verify` (`<name>_<kind>_verify`, removed when the check passes); made by a call, safe to delete | no |
-| `results/combined/` | what `combine_runs.py` writes: `<kind>_<trial numbers>_m<m>.py`, the rule file of a combination, with its table on the search brains (`.search.json`) and, once counted there, on the brains that choose (`.choice.json`) and on the test brain (`.test.json`). It holds the two combinations of seven split rules of 2026-12-09 (`split_06_07_08_09_10_11_13_m4` and `..._m2`; the three made before were deleted that day) and one of seven merge rules of 2026-12-10 (`merge_13_16_23_24_26_27_28_m2`), and beside them `merge_sites_by_rule_794495.csv`, the table of the count of 794495's merge sites rule by rule that `--sites` writes (a row a site, a column a rule; the one of 2026-12-10 is of the scratch script the option was made from and has two columns more), and the four tables of the brains that choose of the same day (`merge_sites_by_rule_<brain>.csv`; a table by the newer metric version is `..._<brain>_4d3b20a.csv`: that of 794495, for `merge_trial29` to `merge_trial32`); and the tables of `site_kinds.py`, nine by each metric version (`merge_site_kinds_<brain>.csv` and `merge_site_kinds_<brain>_4d3b20a.csv`, a row a merge site with its kind and what it was measured by) | no |
+| `results/combined/` | what `combine_runs.py` writes: `<kind>_<trial numbers>_m<m>.py`, the rule file of a combination, with its table on the search brains (`.search.json`) and, once counted there, on the brains that choose (`.choice.json`) and on the test brain (`.test.json`). It holds one combination, of the four merge rules searched by the newer metric version, of 2026-12-17 (`merge_29_30_31_32_m2`, its tables naming the version; the two of seven split rules of 2026-12-09 and the one of seven merge rules of 2026-12-10 were deleted on 2026-12-17 at the user's word, the three made before them on 2026-12-09), and beside it the tables that `--sites` writes, a row a site and a column a rule, by the newer metric version (`merge_sites_by_rule_<brain>_4d3b20a.csv`: that of 794495 and those of the four brains that choose, for `merge_trial29` to `merge_trial32`), and the nine tables of `site_kinds.py` by that version (`merge_site_kinds_<brain>_4d3b20a.csv`, a row a merge site with its kind and what it was measured by); the tables of both scripts by the capsule's own metric version, five and nine, of 2026-12-10, were deleted on 2026-12-17 at the user's word | no |
 | `results/autodiscovery/<run>/` | a run of `run_autodiscovery.py`: `datalib/` (the description as `README.md` and a link to each search brain), `out/` (AutoDiscovery's records), `work/`, `tmp/`, `home/`, and for `merge_explore01` `audit/` (our measurement of its families: `audit.md`, the listing `audit_listing.md` from which `findings_merge.md` is made, a ranking of our own `audit_rank.md`, `audit_by_brain.csv` and the code that makes and checks them), for `split_explore01` `audit/` likewise (`audit.md`, `audit_by_brain.csv`, `make_findings.py`, which writes and checks `findings_split.md`, and the code beside them), for `merge_explore02` `audit/` too (`audit.md`, `measure_families.py` with its tables in `measured/`, and `make_findings.py`, which fills `findings_template.md` with their figures as `findings_merge_4d3b20a.md` and checks it); `selftest/` is made by its self-test and safe to delete | no |
 | `results/logs/` | the console logs of `build_packs.py` per brain, of `reference_lines.py` and of `prepare_test_brain.sh`; of the audit and the replays (steps 7 to 9); of the merge runs kept and of the split runs from `split_trial06` on, the chains that ran a search, a choice and a test one after the other (`<run>.chain.log`) and the engine's self-test on the node of a search (`<run>.selftest.log`), for those split runs also the batch job's output (`<run>.job.log`) | no |
-| `results/hidden_use.log` | every run of a search's rules on the brains that choose and on the test brain, the one score of a rule made of two of them, every count of `combine_runs.py --choice` and `--test`, every count of a hidden brain's merge sites rule by rule (`--sites`: 794495 first on 2026-12-10, the four brains that choose once that day, 794495 twice on 2026-12-17 for the runs by the newer metric version), every run of `site_places.py` on the test brain (seven, two on 2026-12-10 and five on 2026-12-11: six of the four sites that none or one rule reaches and one of four sites every rule reaches), the one measurement of those four sites against the tracings (a scratch script, the same day), and every measurement of a hidden brain's merge sites by `site_kinds.py` (five that night, the four brains that choose and the test brain, and the same five by the newer metric version on 2026-12-17); and, on 2026-12-15, the capsule's runs and the packs of the five by the metric package at `4d3b20a` (one line, and one for 841260 run again with the 13 neurons of its cache), the merge reference lines of that version on the four brains that choose (one line), a check of the bucket's 100 tracings of 841260 as files (one line) and four lines for the data made again on the bucket's present ground truth (the tracings of 794495 in the bucket's two folders; the candidate side of 841260 and 794495 with the reference lines of the brains that choose; the capsule on the raw SWCs of 794495; the rebuilt cache of 841260 against the reference metric) | no |
+| `results/hidden_use.log` | every run of a search's rules on the brains that choose and on the test brain, the one score of a rule made of two of them, every count of `combine_runs.py --choice` and `--test`, every count of a hidden brain's merge sites rule by rule (`--sites`: 794495 first on 2026-12-10, the four brains that choose once that day, 794495 twice and the four brains that choose once on 2026-12-17 for the runs by the newer metric version), every run of `site_places.py` on the test brain (seven, two on 2026-12-10 and five on 2026-12-11: six of the four sites that none or one rule reaches and one of four sites every rule reaches), the one measurement of those four sites against the tracings (a scratch script, the same day), and every measurement of a hidden brain's merge sites by `site_kinds.py` (five that night, the four brains that choose and the test brain, and the same five by the newer metric version on 2026-12-17); and, on 2026-12-15, the capsule's runs and the packs of the five by the metric package at `4d3b20a` (one line, and one for 841260 run again with the 13 neurons of its cache), the merge reference lines of that version on the four brains that choose (one line), a check of the bucket's 100 tracings of 841260 as files (one line) and four lines for the data made again on the bucket's present ground truth (the tracings of 794495 in the bucket's two folders; the candidate side of 841260 and 794495 with the reference lines of the brains that choose; the capsule on the raw SWCs of 794495; the rebuilt cache of 841260 against the reference metric) | no |
 
 The environment of AIDE is separate from panda:
 `/allen/programs/mindscope/workgroups/auto-model/zihan.zhang/exaspim-agent/conda_envs/aide_candidate`
@@ -1317,11 +1315,12 @@ $PY -u candidate/discovery/choose_and_test.py --run $RUN --test > $RUNS/$RUN.tes
 #    day beside a later one
 $PANDA candidate/discovery/plot_trial.py --run $RUN
 $PANDA candidate/discovery/plot_trial.py --progress split_trial01 split_trial02 split_trial03 split_trial04 split_trial05
-#    and the figures of figures_summary/, which hold the runs of a kind together and are drawn again
-#    with a new run (seconds): what the searches cost by their rounds, and the chosen rules by the
-#    candidates kept (the runs of the kind's present score, the new one with them)
-$PANDA candidate/discovery/plot_trial.py --cost
-$PANDA candidate/discovery/plot_trial.py --shares split_trial06 split_trial07 split_trial08 split_trial09 split_trial10 split_trial11 split_trial12 split_trial13 $RUN
+#    and, for a merge run searched by the newer metric version, the two figures of figures_summary/,
+#    which since 2026-12-17 hold those runs alone and are drawn again with a new one (seconds): what
+#    the searches cost by their rounds, and the chosen rules by the candidates kept. --cost without
+#    a run draws every run kept; no such figures are kept for split or for the runs of before
+$PANDA candidate/discovery/plot_trial.py --cost merge_trial29 merge_trial30 merge_trial31 merge_trial32
+$PANDA candidate/discovery/plot_trial.py --shares merge_trial29 merge_trial30 merge_trial31 merge_trial32
 # 6. beside an earlier run, from the stored outputs of the two chosen rules (panda, four minutes)
 $PANDA candidate/discovery/compare_runs.py split_trial01 $RUN > $RUNS/$RUN/against_split_trial01.md
 # 7. where the nodes of the candidates lie, on the search brains (no rule is run). Once per
@@ -1387,13 +1386,14 @@ $ENVS/shinka_candidate/bin/python -I -B candidate/discovery/combine_runs.py --ki
 # 12. after the test of every further merge run: the merge sites of 794495 by the number of chosen
 #     rules that reach them, counted again with that run from the candidates the runs' tests left
 #     (no rule is run; a minute; a use of 794495, one line of the log, once for a set of runs),
-#     and figures_combined/merge_sites_by_rule_794495.png drawn again (the user, 2026-12-10: the
+#     and the figure of it drawn again (the user, 2026-12-10: the
 #     figure is to hold every merge run made). Then the numbers of its paragraph in "The pairs
 #     several split rules return", from what the command prints. The same figure of the four
 #     brains that choose (2026-12-10) is not part of this: counted again only at the user's word.
 #     The command counts the runs searched by the newer metric version (--metric new, which it is
 #     when absent) into a table and a figure of their own (merge_sites_by_rule_794495_4d3b20a); the
-#     figure of the sixteen runs kept until 2026-12-16 is that of --metric old and stays as it is
+#     figure of the sixteen runs kept until 2026-12-16, that of --metric old, was deleted by the
+#     user on 2026-12-17, and its table at their word
 $ENVS/shinka_candidate/bin/python -I -B candidate/discovery/combine_runs.py --kind merge --sites 794495
 ```
 
@@ -1568,7 +1568,7 @@ deleted since: `merge_trial01` (2026-12-01, 40 programs, scored by the 20 um rad
 score had until that day; it found no better rule and was deleted at the user's word that day)
 and `merge_trial02` to `merge_trial12` (deleted on 2026-12-08; three of them a set, with three
 choices, the set's test and, with `--test-member`, the tests of its two other members). Their
-lines stay in `results/hidden_use.log`, which has one hundred and thirty-six (forty-four are no run's:
+lines stay in `results/hidden_use.log`, which has one hundred and forty-two (fifty are no run's:
 on 2026-12-08 the pairs that the rules of `split_trial07` and `split_trial09` both return were
 scored once on the brains that choose, 794495 not used, and that night `combine_runs.py
 --choice` counted the same score there again from the two runs' stored candidates; on
@@ -1583,7 +1583,8 @@ of the sites all sixteen rules reach were drawn once that day) and measured once
 tracings,
 and the merge sites of the four brains that choose were counted the same way, a line a brain,
 and that night the fragment at every merge site of those four brains and of 794495 was measured
-against the tracings, a line a brain; "The pairs several split rules return"; on 2026-12-15
+against the tracings, a line a brain (written up in "The pairs several split rules return"
+until 2026-12-17, when those write-ups were deleted at the user's word); on 2026-12-15
 eight lines: the capsule and the packs of the five by the metric package at `4d3b20a`, the merge
 reference lines of that version on the brains that choose, the capsule on 841260 once more with
 the 13 neurons of its cache, a check of the 100 tracings the bucket holds for 841260 as
@@ -1592,10 +1593,13 @@ in the bucket's two folders set side by side, the candidate side of 841260 and 7
 three reference lines on the brains that choose, the capsule on the raw SWCs of 794495, and the
 rebuilt cache of 841260 against the reference metric; on 2026-12-16 one line, the capsule at
 `4d3b20a` on the joined graphs of the brains that choose and on the raw SWCs of the brains
-outside the search, for the figures of [`candidate/`](../README.md); on 2026-12-17 seven
+outside the search, for the figures of [`candidate/`](../README.md); on 2026-12-17 thirteen
 lines, the merge sites of 794495 site by site for the runs searched by the newer metric
-version, twice, and the fragment at every merge site of the four brains that choose and of
-794495 measured against the tracings by that version, a line a brain;
+version, twice, those of the four brains that choose once, a line a brain, the fragment
+at every merge site of the four brains that choose and of
+794495 measured against the tracings by that version, a line a brain, and the nodes at least
+two of those four merge rules return, counted once on the brains that choose and once on
+794495, for their figure;
 `split_trial12` has four lines, two of them for the solutions evaluated again by themselves), and
 the next runs are `merge_trial33` and `split_trial14`.
 
@@ -3579,8 +3583,8 @@ Per brain: [merge_trial26](figures/merge_trial26.png), [merge_trial27](figures/m
 [merge_trial28](figures/merge_trial28.png); by the number of candidates kept:
 [merge_trial26](figures/merge_trial26_budget.png), [merge_trial27](figures/merge_trial27_budget.png),
 [merge_trial28](figures/merge_trial28_budget.png). The sixteen chosen rules by the candidates
-kept are in `figures_summary/merge_recall_by_share.png`, and what the searches cost in
-`figures_summary/search_cost.png`.
+kept and what the searches cost were the two figures of `figures_summary/` until 2026-12-17
+(the Git history up to `176a1e2`); those now hold the four runs by the newer metric version.
 
 * **On the search brains all three end above every earlier search: 0.9096 to 0.9230, where the
   highest of the thirteen before was 0.9045 (`merge_trial23`).** The best score after a number
@@ -3711,7 +3715,8 @@ kept are in `figures_summary/merge_recall_by_share.png`, and what the searches c
   rules (2026-12-09), once for a combination of merge rules, once for its merge sites rule by
   rule, twice for a drawing of four of those sites with the image and the tracings and once
   for a measurement of those four against the tracings
-  (2026-12-10; "The pairs several split rules return"); setting runs side by side on it
+  (2026-12-10; their write-ups in "The pairs several split rules return" were deleted on
+  2026-12-17); setting runs side by side on it
   describes them and chooses nothing.
 
 ## Results: `merge_trial29` to `merge_trial32`, four merge trials by the newer metric version with the findings, two of 40 programs and two of 100 (2026-12-16 and 12-17)
@@ -3781,13 +3786,24 @@ table is read as those of the sections before:
 * **The searches.** 7, 8, 27 and 18 programs set a new best and 5, 7, 9 and 35 repeat an
   earlier score (the count of the table `plot_trial.py --progress` prints); none of the 280
   programs failed. 5 h 47 min, 2 h 9 min, 4 h 32 min and 7 h 41 min; 19.17, 17.42, 41.35 and
-  62.31 USD by the last total of the engine's log, 140.25 together (0.48, 0.44, 0.41 and 0.62
-  a program).
-* **Site by site on 794495, and what the fragment does at a site by this version**: "The
-  pairs several split rules return" (the sites the four rules reach; the kinds of the sites).
+  62.31 USD by the count the engine's limit reads, 140.25 together (19.50, 17.73, 41.67 and
+  62.85 by the last total of its log, the number of
+  [`figures_summary/search_cost.png`](figures_summary/search_cost.png), 141.75 together); a
+  program cost 0.48, 0.44, 0.41 and 0.62 USD.
+* **By the candidates kept**
+  ([`figures_summary/merge_recall_by_share.png`](figures_summary/merge_recall_by_share.png),
+  each list in its own order): at every tenth of N each of the four lists reaches more than
+  the declared rule's. With N kept they reach 73.9% to 76.1% on the brains that choose
+  for its 69.6% and 72.7% to 74.2% on the test brain for 69.5%; with 2 N 77.9% to 80.7% and
+  78.9% to 81.2%. Beyond 2 N the end of a list alone is stored: 79.9% to 81.3% for three and
+  85.2% for `32` on the brains that choose, 81.2% to 86.7% on the test brain.
+* **Site by site, the four rules as one, and what the fragment does at a site by this
+  version**: "The pairs several split rules return" (the sites the four rules reach, on 794495
+  and on the brains that choose; the nodes at least two of the four return, which score above
+  two of the four and below two; the kinds of the sites).
 * **Not made, not shown.** The four rules were not read (no `rule_in_words.txt`) and a run's
-  own two figures were not drawn (`plot_trial.py --run`); the figures of `figures_summary/`
-  do not hold these runs; no rule was taken apart and no combination of the four was made. No
+  own two figures were not drawn (`plot_trial.py --run`);
+  no rule was taken apart. No
   search by this version was run without the findings, so nothing is shown of what the
   findings are worth by it. That the candidates gained are of use to a policy. 794495 has now
   been looked at for forty-five runs, the thirty-three kept and twelve deleted since; every
@@ -4008,12 +4024,8 @@ number of candidates kept: [split_trial10](figures/split_trial10_budget.png),
   165 and 20 minutes) and the test (5 to 8 minutes) a chain took 6 h 10 min, 6 h 22 min,
   15 h 7 min and 6 h 19 min.
 * **Beside the pairs several rules return.** The rule of `split_trial12` is not among the seven
-  rules combined on 2026-12-09 (its search had not ended). By itself it scores above the pairs
-  at least four of the seven return, 0.8908 against 0.8808 on the brains that choose and 0.8967
-  against 0.8858 on the test brain, with 0.5 and 0.9 points less recall and 2.79 and 2.80 pairs
-  for every 100 nodes against 3.54 and 3.80; the pairs at least two of the seven return reach
-  2.1 points more than it on both, with 5.03 and 5.41 pairs ("The pairs several split rules
-  return"). No combination with it has been counted.
+  rules combined on 2026-12-09 (its search had not ended), and no combination with it has been
+  counted.
 * **Not shown**: what the findings are worth to a split search (four runs a setting, and the
   runs of one setting farther apart than the settings). Why one search of the four found the
   build of `split_trial12` (one run; another run of its setting ended 2 points below). What a
@@ -4052,7 +4064,7 @@ integrated policy that have a high recall rate overall" from the runs made, "one
 and small m". The rules are those of `split_trial06` to `09` and of `split_trial10`, `11` and
 `13` (searches of 100 programs of 2026-12-09, the first two with the findings);
 `split_trial12` was still searching and was left out ("just run the combined results using
-existed runs"; its rule beside these combinations: its section, above). On the search brains, from the rules' stored lists (mean of the brains):
+existed runs"). On the search brains, from the rules' stored lists (mean of the brains):
 
 | Pairs kept | recall | pairs per 100 nodes | score |
 |---|---|---|---|
@@ -4066,66 +4078,24 @@ existed runs"; its rule beside these combinations: its section, above). On the s
 | by at least two | 0.9683 | 5.03 | 0.8676 |
 | by any | 0.9753 | 7.05 | 0.8344 |
 
-Two of them were written as rules, `results/combined/split_06_07_08_09_10_11_13_m4.py` (the m of
-the score) and `..._m2.py` (given, for recall), and each was counted once on the brains that
+Two of them were written as rules, the pairs at least four return (the m of the score) and those
+at least two return (given, for recall), and each was counted once on the brains that
 choose and once on 794495, from the candidates each run's own choice and test left there; no
-rule was run, and each count is a line of `results/hidden_use.log`:
+rule was run, and each count is a line of `results/hidden_use.log`. The rule files, the records
+of the counts, their figure, their table and the paragraphs on them were deleted on 2026-12-17
+("Write-ups deleted on 2026-12-17", below).
 
-![On the four brains that choose (mean) and on the test brain 794495: recall, number of candidates returned (of the four brains together, and of the test brain) and score of the declared rule, of the rules of split_trial06 to split_trial11 and split_trial13, and of the pairs at least four and at least two of the seven rules return; at least four has the rules' recall with fewer pairs than all but one of them and scores above each on both; at least two reaches more than every rule, returns more pairs and scores at the rules' level; under each combination's name stands where its m is from, chosen on the search brains (four) or given by hand (two), and neither on the brains shown](figures_combined/split_06_07_08_09_10_11_13.png)
-
-| Pairs kept | brains that choose: recall | pairs per 100 nodes | score | 794495: recall | pairs per 100 nodes | score |
-|---|---|---|---|---|---|---|
-| the declared rule | 0.8576 | 3.10 | 0.7956 | 0.8460 | 3.31 | 0.7798 |
-| the rule of `split_trial06` | 0.9543 | 4.23 | 0.8697 | 0.9570 | 4.56 | 0.8658 |
-| of `split_trial07` | 0.9505 | 4.04 | 0.8696 | 0.9563 | 4.45 | 0.8674 |
-| of `split_trial08` | 0.9548 | 4.61 | 0.8627 | 0.9652 | 4.95 | 0.8662 |
-| of `split_trial09` | 0.9495 | 4.14 | 0.8668 | 0.9599 | 4.33 | 0.8734 |
-| of `split_trial10` | 0.9434 | 3.69 | 0.8696 | 0.9545 | 4.03 | 0.8739 |
-| of `split_trial11` | 0.9491 | 3.74 | 0.8743 | 0.9594 | 4.07 | 0.8779 |
-| of `split_trial13` | 0.9391 | 3.35 | 0.8722 | 0.9519 | 3.49 | 0.8822 |
-| returned by at least four of the seven | 0.9516 | 3.54 | 0.8808 | 0.9619 | 3.80 | 0.8858 |
-| returned by at least two of the seven | 0.9676 | 5.03 | 0.8670 | 0.9734 | 5.41 | 0.8652 |
-
-* **At least two: more of the splits than any rule reaches.** Its recall is above each of the
-  seven rules by 1.3 to 2.8 points on the brains that choose and by 0.8 to 2.2 on 794495 (1.0 to
-  3.3 on the search brains), and above all seven on each of the nine brains: it leaves 3.2% and
-  2.7% of the splits where the declared rule leaves 14.2% and 15.4%. It returns 9% to 55% more
-  pairs than the rules: 3.95 M on the four brains that choose together against 2.62 M to 3.62 M
-  (1.61 of the declared rule's N there) and 494 K on 794495 against 318 K to 452 K (1.63 N). By
-  the score it is at the rules' level and not above it: on the brains that choose above `08`,
-  level with `09` and 0.3 to 0.7 points under the other five; on 794495 under all seven, by 0.1
-  to 1.7 points (the intervals against `06`, `07` and `08` hold zero).
-* **At least four: the rules' recall from fewer pairs, and the highest score.** Its score less
-  each rule's is +0.0064 to +0.0181 on the brains that choose and +0.0036 to +0.0199 on 794495
-  (+0.0039 to +0.0149 on the search brains), every interval over resampled neurons above zero but
-  the one against `13` on 794495, the highest rule there (+0.0000 to +0.0075). Its recall is
-  above five of the rules on the brains that choose and above six on 794495 (under `06` and `08`
-  by 0.3 points, under `08` by 0.3), and it returns 4% to 24% fewer pairs than six of the rules
-  and 5% and 9% more than `13`: 2.76 M and 347 K (1.12 N and 1.15 N).
-* **What a point of recall costs.** From at least four to at least two the recall rises by 1.60
-  points on the brains that choose and by 1.15 on 794495, for 43% and 42% more pairs and 1.4 and
-  2.1 points of the score. On the search brains the pairs any rule returns add 0.7 points to at
-  least two for 40% more pairs again, and 2.5% of the splits are reached by no rule.
-* **By brain.** At least four scores 0.9162, 0.8641, 0.8801 and 0.8626 on the brains that choose
-  (789202, 794491, 794493, 841260), above all seven rules on each. At least two scores 0.9229,
-  0.8319, 0.8498 and 0.8635: above all seven on 789202 and 841260, under all seven on 794491 and
-  794493; its recall there is 0.9731, 0.9725, 0.9760 and 0.9486.
 * **The rule files** returned the counted rows on every search brain (`--verify`; 0.8803 and
-  0.8676 there) and take the seven rules' time, one rule after another: 1,035, 429, 393 and
+  0.8676 there) and took the seven rules' time, one rule after another: 1,035, 429, 393 and
   1,173 s (754610, 754612, 754613, 802449) for at least four and 1,039, 407, 388 and 1,155 s for
   at least two, 0.72 to 0.82 of the seven rules' recorded seconds together. On 794491 those are
   5,324 s together: more than the 3,600 s a brain the evaluator allowed until 2026-12-09, and
   within the 10,800 s it allows since ("Several solutions at a time"); a file was not run
-  there. The rule of `split_trial08` in them reads the clock (its section, above).
+  there. The rule of `split_trial08`, one of the seven, reads the clock (its section, above).
 * **What the counts on 794495 are.** Both combinations were fixed before a hidden brain was
   read, one by the score of the search brains and one by hand, and the two counts describe two
   working points. They choose nothing: counting several combinations there to keep the best
   would make 794495 a brain that chooses.
-* **Not shown**: at least three, or any rule's pairs, outside the search brains. The rule files
-  run outside the search brains (the counts are of stored candidates). A combination with the
-  rule of `split_trial12`, which by itself scores above both. Whether a search that starts from a combined rule finds more. What joining
-  the pairs gained does ("Where the candidates lie, what the labels say of them, and what
-  joining them does").
 
 **Why runs, and why split (2026-12-08; search brains).**
 
@@ -4146,7 +4116,7 @@ rule was run, and each count is a line of `results/hidden_use.log`:
   set 3 new bests, 0.36 points in all.
 * **For merge the same count shows no gain** (the stored lists on the search brains of the
   thirteen merge rules kept on 2026-12-09, `merge_trial13` to `merge_trial25`; counted again
-  with the sixteen on 2026-12-10, below): the highest single rule scores 0.9044
+  with the sixteen on 2026-12-10, to the same end): the highest single rule scores 0.9044
   (`merge_trial23`), the nodes at
   least three of the seven rules searched with the findings return 0.8825, those at least three
   of the thirteen return 0.8655, the best pair's common nodes 0.8740 and the best pair's nodes
@@ -4155,58 +4125,37 @@ rule was run, and each count is a line of `results/hidden_use.log`:
   the nodes any rule returns are returned by at least seven. Not tried: agreement of merge rules
   by place, not by node.
 
-**Seven merge rules at m = 2, and the merge sites of 794495 one by one (2026-12-10, at the
-user's word).** With the sixteen merge rules kept, no vote scores above its best rule on the
-search brains, `merge_trial27` by itself (0.9230): of all sixteen the highest is the nodes at
-least four return, 0.8781; of the six, seven and eight rules that score highest there by
-themselves (`16`, `23`, `24`, `26`, `27`, `28`; with `13`; with `15`) the nodes at least two
-return, 0.8897, 0.8940 and 0.8902. The user asked for the figure with six to eight of the runs
-and chose the seven with m = 2. The runs were picked by the search brains alone, and so was
-the m: of the seven's votes it scores highest there (m = 1 to 7: 0.7949, 0.8940, 0.8882,
-0.8195, 0.6949, 0.5626, 0.2067). It was passed with `--least`, without which the script writes
-no combination that is not above its best rule
-(`results/combined/merge_13_16_23_24_26_27_28_m2.py`; the file was not run), and the
-combination was counted once on the brains that choose and once on 794495:
+**Four merge rules by the newer metric version at m = 2 (2026-12-17, at the user's word).** The
+user asked for the figure of a combination with `merge_trial29` to `merge_trial32`, every merge
+run of that version. On the search brains no vote of the four scores above `merge_trial32` by
+itself (0.8519): m = 1 to 4 score 0.8230, 0.8317, 0.8057 and 0.6638. The m is the highest there,
+2, counted before any other brain and passed with `--least`, without which the script writes no
+combination that is not above its best rule
+(`combine_runs.py --kind merge --trials 29 30 31 32 --least 2 --choice --test --plot`;
+`results/combined/merge_29_30_31_32_m2.py`; the file was not run), and the combination was
+counted once on the brains that choose and once on 794495, a line of the log each:
 
-![On the four brains that choose (mean; 493 merge errors together) and on the test brain 794495 (82 merge errors): recall, number of nodes returned and score of the declared rule, of the rules of merge_trial13, 16, 23, 24, 26, 27 and 28, and of the nodes at least two of the seven rules return, the m that scores highest on the search brains; on both the combination lies among its rules and below the best of them](figures_combined/merge_13_16_23_24_26_27_28.png)
+![By the newer metric version, on the four brains that choose (mean; 2,173 merge errors together) and on the test brain 794495 (128 merge errors): recall, number of nodes returned and score of the declared rule, of the rules of merge_trial29, 30, 31 and 32, and of the nodes at least two of the four rules return, the m that scores highest on the search brains; on both the combination lies among its rules, above two of them and below two](figures_combined/merge_29_30_31_32.png)
 
-| The nodes at least two of the seven return | search brains | brains that choose | 794495 |
+| The nodes at least two of the four return | search brains | brains that choose | 794495 |
 |---|---|---|---|
-| recall | 0.9583 | 0.8937 | 0.9268 |
-| % of the nodes | 1.61 | 1.86 | 1.49 |
-| score | 0.8940 | 0.8195 | 0.8673 |
-| the seven rules by themselves, score | 0.8850 to 0.9230 | 0.7953 to 0.8715 | 0.8355 to 0.8856 |
-| the highest of them | `27` | `27` | `26` |
+| recall | 0.9042 | 0.8086 | 0.8281 |
+| % of the nodes | 1.81 | 1.92 | 1.67 |
+| score | 0.8317 | 0.7317 | 0.7613 |
+| the four rules by themselves, score | 0.8130 to 0.8519 | 0.7238 to 0.7552 | 0.7472 to 0.7828 |
+| the highest of them | `32` | `32` | `31` |
 
-On every group the combination lies among its rules and below the best of them (less
-`merge_trial27` on the brains that choose: -0.0521, -0.0932 to -0.0232). The rules reach a site
-by different nodes, as above: the nodes all seven return have a recall of 0.21 on the search
-brains.
+On every group the combination lies above `merge_trial29` and `30` and below `31` and `32`
+(less `merge_trial32` on the brains that choose: -0.0236, -0.0510 to -0.0047; on 794495 the
+interval of its difference from each rule holds zero). The nodes all four return have a recall
+of 0.69 on the search brains.
 
-Whether the rules miss the same sites of 794495 was then counted once, site by site, from the
-candidates the sixteen runs' own tests left there (by a scratch script that is now
-`combine_runs.py --kind merge --sites 794495 --metric old`; table
-`results/combined/merge_sites_by_rule_794495.csv`; one line of the log; counted again after
-every further merge run's test, step 12 of the Procedure):
-
-![Of the 82 merge sites of the test brain 794495, the share reached by none, one, ... all sixteen of the chosen rules of merge_trial13 to merge_trial28: all sixteen reach 82.9% (68 sites), ten to fifteen 8.5% (7), one to five 6.1% (5), none 2.4% (2)](figures_combined/merge_sites_by_rule_794495.png)
-
-Of the brain's 82 merge sites a rule reaches 71 to
-77 and the declared rule 69; all sixteen reach 68, and the nodes any of them returns reach 80.
-That list is 10.7 N long (6.68% of the nodes) and scores 0.7086, below every rule (0.8355 to
-0.8888): a site there is 1.22 points of recall, the price of 0.305% of the nodes (27,812). Two
-sites no rule reaches, both on one neuron and on an unbranched path, 23 nodes reaching each;
-five more are reached by one to five rules, all on a path, three of them by `merge_trial26` to
-`28` alone. Of the 61 sites at a branch point every rule reaches 59, of the 21 on a path 9. So
-a rule misses 5 to 11 sites and only two of them are missed by all, and those two have nodes
-that reach them, which no rule returns.
-
-For the four runs searched by the newer metric version the same count has a table and a
-figure of its own (`combine_runs.py --kind merge --sites 794495`;
-`results/combined/merge_sites_by_rule_794495_4d3b20a.csv`; counted on 2026-12-17 after the
-tests of `merge_trial29` and `merge_trial30` and again with `merge_trial31` and
-`merge_trial32`, a line of the log each time). The sites are that version's by the brain's
-present tracings, 128 where the figure above has 82, so the two figures do not compare:
+Whether the four rules miss the same sites of 794495 is counted site by site, from the candidates
+the runs' own tests left there (`combine_runs.py --kind merge --sites 794495`; table
+`results/combined/merge_sites_by_rule_794495_4d3b20a.csv`; counted on 2026-12-17 after the tests
+of `merge_trial29` and `merge_trial30` and again with `merge_trial31` and `merge_trial32`, a line
+of the log each time; counted again after every further merge run's test, step 12 of the
+Procedure):
 
 ![Of the 128 merge sites of the test brain 794495 by the newer metric version, the share reached by none, one, two, three and all four of the chosen rules of merge_trial29 to merge_trial32: all four reach 78.1% (100 sites), three 3.1% (4), two 3.1% (4), one 5.5% (7), none 10.2% (13)](figures_combined/merge_sites_by_rule_794495_4d3b20a.png)
 
@@ -4219,179 +4168,52 @@ reached by one to three rules, all on a path. Of the 72 sites at a branch point 
 reaches 71, of the 56 on a path 29. Every site that not all four reach is one the declared
 rule misses: of its 39, all four reach 11 and none reaches 13.
 
-The count of the sixteen rules was then made on the four brains that choose, at the user's word (2026-12-10;
-`combine_runs.py --kind merge --sites 789202 794491 794493 841260`, with `--metric old` since
-2026-12-16; from the candidates each
-run's choice left there, no rule run; a table a brain in `results/combined/` and a line a brain
+The same count was made on the four brains that choose, at the user's word (2026-12-17;
+`combine_runs.py --kind merge --sites 789202 794491 794493 841260`, from the candidates each
+run's choice left there, no rule run; four tables `..._<brain>_4d3b20a.csv` and a line a brain
 in the log; not part of step 12, counted again only at the user's word):
 
-![Of the merge sites of each of the four brains that choose (789202 with 27, 794491 with 179, 794493 with 96, 841260 with 191), the share reached by none, one, ... all sixteen of the chosen rules of merge_trial13 to merge_trial28, a panel a brain: all sixteen reach 55.6% (15 sites), 81.0% (145), 75.0% (72) and 84.8% (162), none 3.7% (1), 2.2% (4), no site and 3.7% (7)](figures_combined/merge_sites_by_rule_789202_794491_794493_841260.png)
+![Of the merge sites of each of the four brains that choose by the newer metric version (789202 with 75, 794491 with 316, 794493 with 228, 841260 with 1,554), the share reached by none, one, two, three and all four of the chosen rules of merge_trial29 to merge_trial32, a panel a brain: all four reach 42.7% (32 sites), 89.9% (284), 81.6% (186) and 91.0% (1,414), none 34.7% (26), 4.4% (14), 3.9% (9) and 5.1% (80)](figures_combined/merge_sites_by_rule_789202_794491_794493_841260_4d3b20a.png)
 
-Of the 493 merge sites of the four brains all sixteen rules reach 394 (79.9%), none reaches 12
-(1, 4, 0 and 7 by brain) and one rule reaches 3; the nodes any rule returns reach 481. A rule
-reaches 16 to 25 of the 27 sites of 789202, 158 to 171 of 179, 76 to 93 of 96 and 171 to 179 of
-191, the declared rule 16, 150, 75 and 163. As on 794495, every site that no rule reaches is on
-an unbranched path and is one the declared rule misses too (it misses 89): of the 293 sites at
-a branch point every rule reaches 282, of the 200 on a path 112. No site of these brains was
-looked at, and the count takes no part in a choice.
+Of the 2,173 sites all four rules reach 1,916 (88.2%), none reaches 129 (26, 14, 9 and 80 by
+brain) and one to three reach 128; the nodes any rule returns reach 2,044. A rule reaches 35
+to 44 of the 75 sites of 789202, 291 to 298 of 316, 198 to 214 of 228 and 1,431 to 1,463 of
+1,554, the declared rule 29, 264, 160 and 1,336. 789202 stands apart: no rule reaches 26 of
+its 75 sites (34.7%), all of them on a path, where the three other brains have 3.9% to 5.1%.
+Sites at a branch point are among those no rule reaches (37 of the
+129: none, 6, 1 and 30 by brain), and the declared rule reaches five of the 129 (one of
+794491, four of 841260). Of the 1,354 sites at a branch point every rule reaches 1,303, of the
+819 on a path 613. No site of these brains was looked at, and the count takes no part in a
+choice.
 
-The four sites that no rule or one rule reaches were then drawn, at the user's word
-(`site_places.py --sites 794495`; a look at the test brain's image and tracings at these four
-places, drawn twice that day, the second time for the fragments' colours, and four times on
-2026-12-11: for each site's kind in its column's header (the kinds of "Why the capsule counts
-such sites", below), twice for one field in all three rows (300 um across, then the 150 um
-the user had meant), and once more for a second figure with a wider field, both written by
-one run (`--field 150 300`); six more lines of the log; no rule run and nothing counted). The
-field is 150 um across in the first figure and 300 um in the second:
-
-![The four merge sites of the test brain 794495 that none of the sixteen chosen merge rules reaches (sites 41 and 43, on neuron N012-794495-YZ, of the kind "stays within 10 um of its neuron's tracing") or one of them (sites 26 and 27, on N011-794495-PP, the rule of merge_trial26, of the kind "strays beyond 10 um, no tip past 100 um: along another neuron's tracing"), a column each in three panels, each the box of 150 um around the site: the image with the skeleton, the skeleton, a colour a fragment, with the nodes the rules return there, and the ground truth](figures_combined/merge_sites_by_rule_794495_places.png)
-
-![The same four merge sites of the test brain 794495 in the same three panels, each the box of 300 um around the site](figures_combined/merge_sites_by_rule_794495_places_300um.png)
-
-A column a site, in the three panels of the places of `rule_parts.py` ("The rule of
-`merge_trial16`, part by part"), here all three of one field, a box around the site that is
-150 um across in the first figure (75 um to each side on every axis; the user, 2026-12-11) and
-300 um across in the second (the figures of `rule_parts.py` have the image and the ground
-truth in a box of 100 um and the skeleton in one of 300 um): the image (XY maximum projection
-of the box) with the skeleton, the skeleton with the nodes the rules return, and the ground
-truth. The ring is the site, a star another site in view, the nodes at which a cut removes a
-site's merge are yellow, a black dot is a node at least one of the sixteen rules returns, a
-blue plus a node by which a rule reaches the column's site. The site's own fragment is dark
-blue, and every other fragment in view has one of four colours, given so that two fragments of
-one colour lie apart (1, 2, 7 and 5 fragments in the four views of 150 um and 3, 4, 18 and 12
-in those of 300 um, the site's own among them). The sites are the table's and not picked by
-eye. Sites 41 and 43, which no rule reaches, are each on a fragment with one tracing along it,
-the only tracing in either box; no rule returns a node within the 150 um box of either, and
-within the 300 um boxes none around site 41 and four around site 43, all on other fragments.
-Sites 26 and 27 are 63 um apart on one fragment, along a fibre that two tracings follow side
-by side between them (the two tracings in the box of 150 um; that of 300 um holds a third);
-the rule of `merge_trial26` returns two nodes there, both within the reach of site 27 and one
-within that of site 26, and the nodes the other rules return on that fragment lie outside
-both. Not shown: the depth (the panels project along z), the segmentation, and any other site;
-why the capsule counts the four sites is measured below ("Why the capsule counts such sites").
-
-For comparison, four of the 68 sites that all sixteen rules reach were drawn the same way, at
-the user's word (2026-12-11; `site_places.py --sites 794495 --every 4 --field 150 300`: one
-draw at random with seed 0, the seed fixed before the draw and no second draw made; sites 18,
-40, 52 and 67; one line of the log):
-
-![Four of the 68 merge sites of the test brain 794495 that all sixteen chosen merge rules reach, drawn at random (sites 18, 40, 52 and 67, each at a branch point of its fragment, of the kinds "leaves at the site, onto another neuron's tracing" and, site 52, "leaves at the site, onto no tracing"), a column each in the same three panels, each the box of 150 um around the site](figures_combined/merge_sites_by_rule_794495_places_every_rule.png)
-
-![The same four merge sites that all sixteen rules reach, each in the box of 300 um around the site](figures_combined/merge_sites_by_rule_794495_places_every_rule_300um.png)
-
-All four are at a branch point of their fragment (a cut at one of 10, 7, 6 and 9 nodes
-removes the merge) and of a kind "leaves at the site": at sites 18, 40 and 67 a second tracing
-meets the neuron's at the site and the fragment's branches go on along both, at site 52 one
-branch goes on where the box holds no tracing. The rules reach the four sites by 3, 2, 2 and 1
-of those nodes, and return 18, 15, 12 and 2 further nodes in the boxes of 150 um (59, 58, 24
-and 13 in those of 300 um; 4, 2, 2 and 2 fragments in view, then 6, 3, 3 and 5). Beside them,
-the four sites above lie on a plain path with no branch at the site. Four sites of 68 in one
-draw: an illustration, from which no share is to be read (the shares by kind are those of
-`site_kinds.py`, below). None of the four figures is part of step 12 of the Procedure: they
-are drawn again only at the user's word, each run of the script a look at the test brain.
-
-Why the capsule counts such sites, and how many sites are of their kind (2026-12-10, by the
-capsule's own metric version; `site_kinds.py`, with `--metric old` since 2026-12-17, which
-gives again, site by site, the tables of the scratch scripts this was first counted with; the
-script by the newer version is the last paragraph of this part). The capsule measures a fragment against the
-nodes of the tracing that carry the fragment's label, not against the tracing (`MergeCountMetric`:
-a part of the fragment more than 10 um from those nodes, a run of under 50 um along them counted
-as away, that ends in a tip more than 100 um from them), so a site can stand where the tracing's
-labels end while the fragment goes on beside the tracing. The same rule was applied with the
-neuron's whole tracing in place of the labelled nodes (the distance to its polyline in the
-cache) to the fragment of every merge site of the four search brains:
-
-| What the site's fragment does, measured against its neuron's whole tracing | Sites | At a branch point | On a path | The declared rule misses | Of the cable the capsule counts as added |
-|---|---|---|---|---|---|
-| stays within 10 um of it (at most 50 um of its cable beyond) | 46 | 0 | 46 | 27 | 6.0% |
-| lies beyond 10 um for more cable than that, with no tip beyond 100 um, along another tracing | 10 | 5 | 5 | 0 | 3.0% |
-| the same, along no other tracing | 77 | 37 | 40 | 15 | 14.7% |
-| leaves it at the site, onto another tracing | 21 | 15 | 6 | 2 | 30.5% |
-| leaves it at the site, onto no tracing | 101 | 75 | 26 | 17 | 43.0% |
-| leaves it elsewhere on the fragment | 7 | 2 | 5 | 1 | 2.8% |
-| all | 262 | 134 | 128 | 62 | |
-
-"Leaves it at the site": a part the rule counts (over 10 um from the whole tracing, a tip over
-100 um from it) begins within 50 um of path of the site; "along" or "onto another tracing": at
-least half of the cable beyond 10 um, or of that part's nodes, lies within 10 um of another
-neuron's tracing. So 46 of the 262 sites (18%, all on a path, 27 of the 62 the declared rule
-misses) are on a fragment that does not leave its neuron's tracing by more than the capsule's
-10 um, and at 87 more it leaves by less than the rule counts. Over the 46, the fragment is a
-median 1.0 um from the tracing beside nodes with its label (the cache's labels), 3.7 um beside
-nodes with no label and 6.2 um beside nodes with another segment's label; at 44 of them at
-least 50 um of the fragment lies beside nodes without its label, at 21 mostly beside nodes
-with none and at 23 mostly beside nodes with another segment's. The four sites of 794495 that
-none or one rule reaches, measured the same way once (one more line of the log; no candidates
-read): 41 and
-43 are of the first row (on one side of the site the fragment is 0.6 to 3.8 um from the
-tracing, medians of every 20 um of path, and the tracing carries its label there; on the
-other, 109 and 166 um long, 6.4 to 9.6 um from it, at most 10.9, beside nodes with no label
-or with that of segments too short for the graph; the nearest other tracing over 400 um
-away), 26 and 27 of the second (their fragment, 570 um long, lies under 2 um, medians again,
-from the tracing of another neuron, N018-794495-YZ, from tip to tip; the tracing of the
-sites' own neuron runs within 4 um of it for about 60 um between the two sites and lies up
-to 81 um away beyond them). Not shown: whether a second fibre lies beside the tracing where a
-fragment keeps 6 to 10 um from it (no image was read for this), and a count with the capsule's
-own labels (the cache's are not the capsule's: at one of the 46 sites the cache gives the
-segment's label to no node of the tracing).
-
-The same was then measured at every merge site of the four brains that choose and of 794495, at
-the user's word (the night of 2026-12-10; `site_kinds.py --brains <brain> --note ...`, to which
-`--metric old` belongs since 2026-12-17, a line a
-brain in the log; the pack's graph and sites, the cache's tracings and the capsule's record of
-the sites are read, no candidates of a search's rule, no image, and no rule is run):
-
-![The merge errors of the search brains (262), of the brains that choose (493) and of the test brain 794495 (82) by what the error's fragment does against the whole tracing of its neuron, a bar a group in three panels: the share of a group's errors of each kind, the share of a kind's errors that the present rule misses, and the share of the cable the capsule counts as added. The fragment stays within 10 um at 17.6%, 8.1% and 3.7% of the errors; it leaves at the site onto no tracing at 38.5%, 45.0% and 34.1%, and onto another neuron's tracing at 8.0%, 7.1% and 32.9%, with 30.5%, 14.3% and 85.8% of the added cable](figures_combined/merge_site_kinds.png)
-
-| What the site's fragment does, measured against its neuron's whole tracing | Brains that choose: sites | At a branch point | On a path | The declared rule misses | Of the added cable | Test brain: sites | At a branch point | On a path | The declared rule misses | Of the added cable |
-|---|---|---|---|---|---|---|---|---|---|---|
-| stays within 10 um of it (at most 50 um of its cable beyond) | 40 | 1 | 39 | 13 | 1.0% | 3 | 0 | 3 | 2 | 0.1% |
-| lies beyond 10 um for more cable than that, with no tip beyond 100 um, along another tracing | 4 | 3 | 1 | 0 | 0.3% | 4 | 2 | 2 | 2 | 0.3% |
-| the same, along no other tracing | 174 | 80 | 94 | 42 | 9.4% | 19 | 12 | 7 | 6 | 1.5% |
-| leaves it at the site, onto another tracing | 35 | 28 | 7 | 5 | 14.3% | 27 | 25 | 2 | 0 | 85.8% |
-| leaves it at the site, onto no tracing | 222 | 173 | 49 | 27 | 72.8% | 28 | 21 | 7 | 3 | 12.2% |
-| leaves it elsewhere on the fragment | 18 | 8 | 10 | 2 | 2.3% | 1 | 1 | 0 | 0 | 0.1% |
-| all | 493 | 293 | 200 | 89 | | 82 | 61 | 21 | 13 | |
-
-The first row is a smaller share outside the search: 8% of the sites of the brains that choose
-(5, 10, 23 and 2 by brain) and 4% of 794495's, against 18% on the search brains, where 35 of
-the 46 are 802449's; in every group it is the kind the declared rule misses most often (27 of
-46, 13 of 40, 2 of 3). The sites at which the fragment leaves the tracing at the site are 47%,
-52% and 67% of a group's sites and carry 74%, 87% and 98% of the cable the capsule counts as
-added; on 794495 the 27 at which it goes onto another neuron's tracing carry 86% alone, and the
-declared rule reaches each of them. The sites of rows two and three, where the fragment lies
-farther than 10 um without a tip that the rule would count, are 33%, 36% and 28% of the sites
-and hold 15 of the 62, 42 of the 89 and 8 of the 13 sites the declared rule misses. The four
-sites of 794495 that none or one rule reaches are in the rows the first measurement gave them.
-The tables are kept (`results/combined/merge_site_kinds_<brain>.csv`), and the figure is drawn
-from them (`site_kinds.py --plot --metric old`) without a further look at a brain; a brain is
-measured again only at the user's word. The tables of 841260 and 794495 are of the ground truth
-those brains had until 2026-12-15 (191 and 82 sites): the command stops at them since, as the
-packs name other sites, and the figure and the tables above are the record of that truth.
-Nothing of these brains' sites goes into a task text, a findings file
-or a rule. Not shown: why a fragment lies where it does (no image was read), the capsule's own
-labels, and which of the chosen rules reach the sites of a kind (the two kinds of table were
-not joined).
-
-**The script by the newer metric version (2026-12-17, at the user's word).** `site_kinds.py`
-takes `--metric` since that day and without it measures by the metric package at `4d3b20a`:
-that version's packs and record of the sites, and its merge rule in place of the one above,
-again with the neuron's whole tracing in place of the labelled nodes. By that rule
-(`_partition_nodes` and `find_merge_junctions` of its `MergeCountMetric`; "What a merge site
-is" under "A merge search by the newer version") a node within 5 um of the tracing is along
-it, a gap of under 5 um of cable between two such nodes is bridged, a run along the tracing
-whose longest path is under 50 um counts as away, and a part away from the tracing is a
-merge's when it begins at a run along the tracing and holds a node over 50 um from it, with or
-without a tip. The six kinds keep their names with 5 um in place of 10 and "not past 50 um"
-in place of "no tip past 100 um", so a kind by one version is not the kind by the other and
-the shares of the two versions do not compare. Checked on the search brains before another
-brain was read: on the same fragment and distances the script's rule returns the nodes the
-package's own two functions return in 390 of 390 cases (195 fragments of 754610, 754612 and
-754613, by the distances to the whole tracing and to its labelled part), and with
-`--metric old` the stored tables of 754612 and 754613 come out to the byte. All nine brains
-were then measured, the five outside the search once and with a line a brain in the log, into
-tables and a figure of their own (`results/combined/merge_site_kinds_<brain>_4d3b20a.csv`,
-`figures_combined/merge_site_kinds_4d3b20a.png`), which replace nothing:
+**What the fragment does at a merge site (2026-12-17, at the user's word; `site_kinds.py`).** The
+capsule measures a fragment against the nodes of the tracing that carry the fragment's label, not
+against the tracing, so a site can stand where the tracing's labels end while the fragment goes
+on beside the tracing. `site_kinds.py` applies the merge rule of the metric package at `4d3b20a`
+(`--metric`, that version when absent: its packs and its record of the sites) with the neuron's
+whole tracing in place of the labelled nodes (the distance to its polyline in the cache) to the
+fragment of every merge site. By that rule (`_partition_nodes` and `find_merge_junctions` of its
+`MergeCountMetric`; "What a merge site is" under "A merge search by the newer version") a node
+within 5 um of the tracing is along it, a gap of under 5 um of cable between two such nodes is
+bridged, a run along the tracing whose longest path is under 50 um counts as away, and a part
+away from the tracing is a merge's when it begins at a run along the tracing and holds a node
+over 50 um from it, with or without a tip. A site's kind is what its fragment does by that rule.
+It stays when it has no such part and at most 50 um of its cable lies beyond 5 um of the tracing.
+With more cable than that beyond 5 um and no such part, it lies along another tracing when at
+least half of that cable is within 5 um of another neuron's tracing, and along none otherwise. It
+leaves at the site when such a part begins within 50 um of path of the site, onto another tracing
+when at least half of the part's nodes lie within 5 um of another neuron's tracing. It leaves
+elsewhere when such a part begins farther from the site. Checked on the search brains before
+another brain was read: on the same fragment and distances the script's rule returns the nodes
+the package's own two functions return in 390 of 390 cases (195 fragments of 754610, 754612 and
+754613, by the distances to the whole tracing and to its labelled part). All nine brains were
+then measured, the five outside the search once and with a line a brain in the log
+(`results/combined/merge_site_kinds_<brain>_4d3b20a.csv`,
+`figures_combined/merge_site_kinds_4d3b20a.png`; the pack's graph and sites, the cache's tracings
+and the capsule's record of the sites are read, no candidates of a search's rule, no image, and
+no rule is run). The rule of the capsule's own version (`--metric old`: 10 um, and a part with a
+tip over 100 um away) is another, so a kind by one version is not the kind by the other; the
+tables and the figure by it, of 2026-12-10, are among the write-ups deleted on 2026-12-17:
 
 ![The merge errors of the search brains (561), of the brains that choose (2,173) and of the test brain 794495 (128) by the newer metric version, by what the error's fragment does against the whole tracing of its neuron by that version's rule, a bar a group in three panels: the share of a group's errors of each kind, the share of a kind's errors that the present rule misses, and the share of the cable the capsule counts as added. The fragment stays within 5 um at 17.8%, 1.9% and 10.2% of the errors; it leaves at the site onto no tracing at 36.5%, 51.9% and 44.5%, and onto another neuron's tracing at 6.1%, 23.7% and 25.0%, with 27.7%, 40.7% and 89.3% of the added cable](figures_combined/merge_site_kinds_4d3b20a.png)
 
@@ -4414,10 +4236,27 @@ reaches all but one. The first row is 18%, 2% and 10% of the sites (90 of the se
 kind the declared rule misses most often (72 of 100, 33 of 42, 10 of 13); with rows two and
 three, where the fragment lies beyond 5 um without getting 50 um away, it is 55%, 22% and
 29% of the sites and holds 142 of the 189, 162 of the 384 and 26 of the 39 sites the
-declared rule misses. As above, nothing of the sites of the brains outside the search goes
+declared rule misses. Nothing of the sites of the brains outside the search goes
 into a task text, a findings file or a rule, and a brain is measured again only at the
 user's word. Not shown: which of the four rules of this version reach the sites of a kind
 (the two kinds of table were not joined), and why a fragment lies where it does.
+
+**Write-ups deleted on 2026-12-17 at the user's word**, with their nine figures in
+`figures_combined/` and, in `results/combined/`, the site tables and the kinds' tables of the
+capsule's own metric version (the Git history up to `176a1e2` holds the text and the figures;
+the tables are gone): what the two combinations of seven split rules scored on the brains that
+choose and on 794495 (2026-12-09); the combination of seven merge rules at m = 2 (2026-12-10);
+the merge sites of 794495 and of the four brains that choose by the number of the sixteen merge
+rules of `merge_trial13` to `merge_trial28` that reach them; four sites of 794495 that none or
+one of those rules reaches and four that all of them reach, drawn with the image and the
+tracings (2026-12-10 and 12-11); and what the fragment does at every merge site of the nine
+brains by the capsule's own metric version (2026-12-10). All were of the runs kept until
+2026-12-16 and of the ground truth 841260 and 794495 had until 2026-12-15. Their lines stay in
+`results/hidden_use.log`. The rule files and the records of the three combinations (two of seven
+split rules, one of seven merge rules; `results/combined/`, not in Git) were deleted the same
+day, also at the user's word, with the sentences elsewhere that quoted their counts.
+`combine_runs.py` prints a stored count instead of counting again; with the records gone it
+would count such a combination anew, which is a new look at the brains outside the search.
 
 **Earlier combinations, deleted on 2026-12-09 at the user's word** (rule files, records and
 figure; their four lines stay in `results/hidden_use.log`). The pairs the rules of `07` and `09`

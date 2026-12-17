@@ -82,7 +82,8 @@ solutions that scored as an earlier one.
 length: a panel for split and one for merge, a dot for every run kept whose records hold a cost,
 at the rounds of its search (the programs it wrote) and at what its requests cost in USD by the
 engine's accounting (``cost_of``: the last total of ShinkaEvolve's log; an AIDE run records no
-cost and is left out). Runs of one length share a place on the axis; dots that lie on each other darken.
+cost and is left out). With runs named after ``--cost`` those alone are drawn and named under the
+title, a panel for each kind that has one. Runs of one length share a place on the axis; dots that lie on each other darken.
 Two lengths too near on the axis for both labels under their marks (180 and 200 programs) have them to
 either side. The figures of ``figures_summary/`` are set as a run's own two figures are (the user,
 2026-12-10; ``summary_page``, ``summary_panel``): a title with grey lines under it, panels of the width
@@ -97,7 +98,9 @@ over them, to N, and a dashed line at the highest recall of the panel, of any ru
 from the runs' ``budget_curve.csv``, which ends at 2 N: of a longer list (merge runs have them) the end
 alone is drawn beyond, with the recall of all the rule returns, joined to the point at 2 N by a dotted
 line. Where the runs are more than the colours, the last take the colours again with a broken line.
-A panel's axis ends with its own longest list. The numbers are printed.
+A panel's axis ends with its own longest list. Runs searched by another version of the metric package
+than the capsule's own take their colours among the runs of their version, and a line under the title
+names the version. The numbers are printed.
 
 Run on a compute node in panda, from the repository root:
 
@@ -108,14 +111,16 @@ Run on a compute node in panda, from the repository root:
     python candidate/discovery/plot_trial.py --progress merge_trial15 merge_trial16 merge_trial20 merge_trial21 merge_trial22 merge_trial23 merge_trial24 merge_trial25 --out candidate/discovery/figures/merge_search_progress_nodes_80.png
     python candidate/discovery/plot_trial.py --progress merge_trial26 merge_trial27 merge_trial28 --out candidate/discovery/figures/merge_search_progress_nodes_200.png
     python candidate/discovery/plot_trial.py --progress merge_trial29 merge_trial30 merge_trial31 merge_trial32 --out candidate/discovery/figures/merge_search_progress_nodes_4d3b20a.png
-    python candidate/discovery/plot_trial.py --cost
-    python candidate/discovery/plot_trial.py --shares split_trial06 split_trial07 split_trial08 split_trial09 split_trial10 split_trial11 split_trial12 split_trial13
-    python candidate/discovery/plot_trial.py --shares merge_trial13 merge_trial14 merge_trial15 merge_trial16 merge_trial17 merge_trial18 merge_trial19 merge_trial20 merge_trial21 merge_trial22 merge_trial23 merge_trial24 merge_trial25 merge_trial26 merge_trial27 merge_trial28
+    python candidate/discovery/plot_trial.py --cost merge_trial29 merge_trial30 merge_trial31 merge_trial32
+    python candidate/discovery/plot_trial.py --shares merge_trial29 merge_trial30 merge_trial31 merge_trial32
 
 The runs named in these lines, but for ``merge_trial29`` to ``merge_trial32`` (2026-12-16 and 12-17, by
 the newer metric version), were chosen and tested before 2026-12-15, when the truth of 841260 and
 794495 was made again: ``--run`` and ``--progress`` stop for them (``rule_evaluator.stored_list``,
-``of_present_truth``), and their figures in ``figures/`` are the record.
+``of_present_truth``), and their figures in ``figures/`` are the record. The two figures of
+``figures_summary/`` are those of the four runs by the newer version alone since 2026-12-17 (the user's
+word): until then ``--cost`` without a run and ``--shares`` with the sixteen merge runs before them had
+drawn the two, and ``--shares`` with the eight split runs of the present score a third, deleted that day.
 
 From other code: ``run, summary, table = load_run(name)``, then either of the first two functions;
 ``progress_figure(names, tested)`` takes the runs' names.
@@ -913,17 +918,26 @@ def cost_of(run):
     return float(found[-1].replace(",", "")) if found else None
 
 
+def metric_of(run):
+    """The commit of the capsule's metric package a run was searched by: that of its ``engine.json``, the
+    capsule's own where the record names none (``capsule_version.of_record``)."""
+    path = run / "engine.json"
+    return capsule_version.of_record(json.loads(path.read_text()) if path.exists() else {})
+
+
+OWN_METRIC = capsule_version.VERSIONS[capsule_version.OWN]["commit"]
 SUMMARY = SimpleNamespace(width=8.2, left=0.66, panel=3.3, step=3.816)      # inches: a panel and its place as in a run's budget figure
 
 
-def summary_page(height, title, lines, below, source):
+def summary_page(height, title, lines, below, source, centre=0.5):
     """A figure of ``figures_summary/``, set as a run's own two figures are (the user, 2026-12-10): the title, the
-    grey lines under it, the words under the panels and, last, where the numbers are from. ``height`` in inches."""
+    grey lines under it, the words under the panels (at ``centre`` of the figure's width) and, last, where the
+    numbers are from. ``height`` in inches."""
     figure, edge = plt.figure(figsize=(SUMMARY.width, height)), 0.36 / SUMMARY.width
     figure.text(edge, 1 - 0.33 / height, title, color=INK, fontsize=13.5, fontweight="bold")
     for index, words in enumerate(lines):
         figure.text(edge, 1 - (0.60 + 0.19 * index) / height, words, color=QUIET, fontsize=9)
-    figure.text(0.5, 0.30 / height, below, color=QUIET, fontsize=9, ha="center")
+    figure.text(centre, 0.30 / height, below, color=QUIET, fontsize=9, ha="center")
     figure.text(edge, 0.08 / height, source, color=QUIET, fontsize=8)
     return figure
 
@@ -943,12 +957,15 @@ def summary_panel(figure, column, top, tall, height, words):
     return ax
 
 
-def cost_figure(out=None):
+def cost_figure(names=(), out=None):
     """What the searches cost by their length (``figures_summary/search_cost.png``): a panel for each kind, a dot
     for every run kept under ``results/runs`` whose records hold a cost, at the rounds of its search (the programs
     it wrote, ``done.json``) and at ``cost_of`` it. A run without a recorded cost is left out and named under the
-    title and in the printed table."""
-    runs = sorted(folder for folder in (evaluator.RESULTS / "runs").glob("*_trial[0-9][0-9]") if (folder / "done.json").exists())
+    title and in the printed table. ``names``: these runs alone, named under the title with the version of the
+    metric package they were searched by where that is not the capsule's own (``main`` stops at runs of several
+    versions); a kind without a run has no panel."""
+    runs = ([evaluator.RESULTS / "runs" / name for name in names] if names else
+            sorted(folder for folder in (evaluator.RESULTS / "runs").glob("*_trial[0-9][0-9]") if (folder / "done.json").exists()))
     rows, left_out = [], []
     for run in runs:
         done, cost = json.loads((run / "done.json").read_text()), cost_of(run)
@@ -962,11 +979,15 @@ def cost_figure(out=None):
              "Searches of one length share a place on the axis; dots that lie on each other darken."]
     if left_out:
         lines.append("Not drawn, no cost in their records: " + ", ".join(left_out) + ".")
+    if names:
+        metric = metric_of(runs[0])
+        lines.append("Only " + ", ".join(names) + ("" if metric == OWN_METRIC else f", searched by the metric package at {metric[:7]}") + ".")
     top, tall = 1.02 + 0.19 * len(lines), 2.3            # inches: from the figure's top to the panels, and their height
     height = top + tall + 0.90
     figure = summary_page(height, "Cost of the searches by their length", lines, "Rounds of a search (the programs it wrote)",
                           "Numbers of done.json and the last total of the engine's log in each run's folder under "
-                          "candidate/discovery/results/runs.")
+                          "candidate/discovery/results/runs.",              # one panel: its words under it, not under the page
+                          centre=0.5 if len(kinds) > 1 else (SUMMARY.left + SUMMARY.panel / 2) / SUMMARY.width)
     ceiling = 50 * math.ceil((table["cost"].max() + 2) / 50)
     marks = list(range(0, ceiling + 1, 50))
     for column, kind in enumerate(kinds):
@@ -1013,10 +1034,12 @@ def shares_figure(names, out=None):
         curve = pd.read_csv(folder / "budget_curve.csv")
         curve["share"] = curve["share"].round(2)
         curves[name] = curve[curve["share"].isin(grid)]
-    # a run's colour: its place among the runs of the kind searched with its score, as in the figure of the searches
-    how = searched_with(folders[names[0]])[0]
+    # a run's colour: its place among the runs of the kind searched with its score and by its version of the metric
+    # package, as in the figure of the searches (where the runs of a figure of their own take the colours in order)
+    how, metric = searched_with(folders[names[0]])[0], metric_of(folders[names[0]])
     known = sorted(path.name for path in (evaluator.RESULTS / "runs").iterdir() if path.is_dir() and path.name.startswith(f"{kind}_"))
-    order = [name for name in known if searched_with(evaluator.RESULTS / "runs" / name)[0] == how]
+    order = [name for name in known if searched_with(evaluator.RESULTS / "runs" / name)[0] == how
+             and metric_of(evaluator.RESULTS / "runs" / name) == metric]
     if not all(name in order for name in names) or len(order) > 2 * len(RUN_COLOURS):
         order = sorted(names)                            # runs of several scores, or too many of one: the figure's own order
     if len(order) > 2 * len(RUN_COLOURS):
@@ -1046,6 +1069,8 @@ def shares_figure(names, out=None):
     if scored[0][0] in WHOLE and all(one == scored[0] for one in scored):
         lines.append(f"A search scored a rule by the recall of all it returns less {scored[0][1]:g} for every {price_for(scored[0], kind)}, "
                      "not by its order.")
+    if metric != OWN_METRIC:                             # main() has stopped at runs of several versions
+        lines.append(f"The capsule's errors are counted by the metric package at {metric[:7]}.")
     entries = [("line", DECLARED, "declared rule (heuristic)")]
     entries += [(dict(linewidth=1.6, linestyle=look(name)["linestyle"]), look(name)["color"], f"trial {re.search(r'[0-9]+$', name).group()}")
                 for name in sorted(names)]
@@ -1101,26 +1126,27 @@ def main():
     parser.add_argument("--tested", nargs="+", metavar="RUN", default=[], help="with --progress: more runs of the kind for the panels "
                         "of the brains outside the search alone (their chosen rules there), whatever score they were searched with")
     parser.add_argument("--out", help="with --progress: the figure's file, where the runs of a score have more than one figure")
-    parser.add_argument("--cost", action="store_true", help="figures_summary/search_cost.png: what the searches of each kind cost "
-                        "by their rounds, the runs whose records hold a cost")
+    parser.add_argument("--cost", nargs="*", metavar="RUN", help="figures_summary/search_cost.png: what the searches of each kind cost "
+                        "by their rounds: the runs named, or with no name every run kept whose records hold a cost")
     parser.add_argument("--shares", nargs="+", metavar="RUN", help="runs of one kind: figures_summary/<kind>_recall_by_share.png, the "
                         "recall of their chosen rules with 0.1 N, 0.2 N, ... of the list kept, to the list's end, on the brains that choose "
                         "and on the test brain")
     options = parser.parse_args()
-    if not options.run and not options.progress and not options.cost and not options.shares:
+    if not options.run and not options.progress and options.cost is None and not options.shares:
         parser.error("give --run, --progress, --cost or --shares")
     if (options.tested or options.out) and not options.progress:
         parser.error("--tested and --out go with --progress")
     # The packs and reference lines of the version of the metric package the runs were searched with; runs of two
-    # versions are not drawn together (use_of_runs stops). The figures of several runs have their names from the kind
-    # and the score alone, which runs of another version than the capsule's own would take from the runs kept.
-    named = [*([options.run] if options.run else []), *(options.progress or []), *options.tested, *(options.shares or [])]
+    # versions are not drawn together (use_of_runs stops). The figure of the searches has its name from the kind and
+    # the score alone, which runs of another version than the capsule's own would take from the runs kept: --out.
+    # The figures of figures_summary/ have one name each and say under their titles which version their runs are of.
+    named = [*([options.run] if options.run else []), *(options.progress or []), *options.tested, *(options.shares or []),
+             *(options.cost or [])]
     chosen = capsule_version.use_of_runs([evaluator.RESULTS / "runs" / name for name in named])
-    if chosen["name"] != capsule_version.OWN and (options.shares or (options.progress and not options.out)):
-        parser.error(f"the runs are of the metric package at {chosen['commit'][:7]}: give --progress a file of its own with "
-                     "--out; --shares is not drawn for them yet")
-    if options.cost:
-        print(cost_figure().relative_to(evaluator.REPO))
+    if chosen["name"] != capsule_version.OWN and options.progress and not options.out:
+        parser.error(f"the runs are of the metric package at {chosen['commit'][:7]}: give --progress a file of its own with --out")
+    if options.cost is not None:
+        print(cost_figure(options.cost).relative_to(evaluator.REPO))
     if options.shares:
         print(shares_figure(options.shares).relative_to(evaluator.REPO))
     if options.progress:

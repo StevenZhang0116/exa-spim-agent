@@ -443,7 +443,8 @@ def plot(kind, stem):
     score on the search brains or a hand, read from the combination's table of the search brains:
     an m passed with ``--least`` that is the one of the highest score there is the score's (a
     combination not above its best rule is written only so). A note says that the brains shown
-    choose no m."""
+    choose no m, and another, by another version of the metric package than the capsule's own, names
+    the version."""
     counted = {}
     for path in COMBINED.glob(f"{stem}_m*.choice.json"):
         match = re.fullmatch(rf"{re.escape(stem)}_m(\d+)\.choice\.json", path.name)
@@ -488,6 +489,8 @@ def plot(kind, stem):
     priced = f"recall less {100 * evaluator.PRICE[kind]:g} points for every\n{PRICED[kind]}"
     summed = "; ".join(f"{'ab'[line]}: the {len(evaluator.GROUPS[group])} brains together"
                        for line, group in enumerate(records) if len(evaluator.GROUPS[group]) > 1)
+    if in_use()["packs"]:                                # another version of the metric package than the capsule's own: named
+        summed += ("\n" if summed else "") + f"errors by the metric package at {in_use()['commit'][:7]}"
     height, between = 1.02 + 0.21 * (places[-1] + 1.4) * len(records), 0.37      # inches: the figure, and between two rows of panels
     with plt.rc_context(PAPER):
         figure, axes = plt.subplots(len(records), len(columns), figsize=(7.0, height))

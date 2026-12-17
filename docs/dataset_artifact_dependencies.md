@@ -220,7 +220,8 @@ overwritten; no kept run of the rule search is chosen or tested again; `proofrea
   own version).
 * **Not made again, and of the earlier truth:** the choice and the test of every kept run of
   `candidate/discovery/` (`results/runs/<run>/summary.json`, the figures and comparisons made of
-  them) and the combinations, site tables and site figures of `combine_runs.py`: counted on
+  them) and the combinations, site tables and site figures of `combine_runs.py` (those of the
+  kept runs were deleted on 2026-12-17 at the user's word): counted on
   841260 against 191 merge sites and 6,406 splits of 13 neurons, on 794495 against 82 sites and
   7,736 splits. **A kept run's stored lists of 841260 (`choice/step_<n>/841260/candidates.npy`)
   are node numbers of the earlier graph**, and nothing in a list records which graph it is of:

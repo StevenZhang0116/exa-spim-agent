@@ -121,15 +121,11 @@ reach (94.7% and 95.3% of the splits) with fewer pairs than the declared rule re
 it cuts its list by the price. Another search of its setting ended 1.5 to 1.9 points below it
 there, so nothing is given to the setting (their section there). Several such rules are made one by the pairs of segments at least m of them return,
 counted from the runs' stored candidates with no search ("The pairs several split rules return"
-there). Of seven rules (those four and three from searches of 100 programs of 2026-12-09) the
-pairs at least four return score above each rule, 0.881 on the brains that choose and 0.886 on
-the test brain, with the rules' recall from fewer pairs than six of them return; the pairs at
-least two return reach
-96.8% and 97.3% of the splits, 0.8 to 2.8 points more than any of the rules, with 9% to 55%
-more pairs. The rule of `split_trial12`, not among the seven, scores above both combinations
-by itself. For merge the same vote stays below its best rule (2026-12-10; the nodes at least
-two of seven rules return score 0.819 on the brains that choose and 0.867 on the test brain,
-the best of the seven 0.872 and 0.886). The five split rules found before
+there). Of seven split rules (those four and three from searches of 100 programs of 2026-12-09) the
+pairs at least four return score above each rule on the search brains; for merge the same vote
+stays below its best rule there. What such combinations scored on the brains that choose and on
+the test brain was taken out of the documents on 2026-12-17 at the user's word, with their rule
+files and records. The five split rules found before
 were then measured as section 4 measures the declared rule, on the four search brains
 (2026-12-01): where their candidates lie, what the labels say of them and what joining them does.
 Joined at every capsule split a found rule removes 91.8% to 94.0% of the capsule's splits against

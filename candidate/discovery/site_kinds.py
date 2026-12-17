@@ -21,7 +21,7 @@ which only the labels along the tracing change. A site's kind:
 ``new``, ``4d3b20a``, when it is absent, as for the folder's other scripts since 2026-12-16): the
 packs, the capsule's record of the sites and the rule are that version's. The sentences above are
 the rule at ``478aede``, the capsule's own version (``--metric old``), which the figure of
-2026-12-10 is of. At ``4d3b20a`` (``_partition_nodes`` and ``find_merge_junctions`` of
+2026-12-10 was of. At ``4d3b20a`` (``_partition_nodes`` and ``find_merge_junctions`` of
 ``MergeCountMetric``) a node within 5 um of the tracing is along it, a gap under 5 um of cable
 between two such nodes is bridged, a run along the tracing whose longest path is under 50 um counts
 as away, and a part away from the tracing is a merge's when it begins at a run along the tracing
@@ -36,8 +36,9 @@ read, no rule is run) and writes ``results/combined/merge_site_kinds_<brain>.csv
 A table that is there is kept: nothing is measured again. On a brain that chooses and on the test
 brain the measurement is a look at the brain, made at the user's word only (``--note``): a use of
 it, one line of ``results/hidden_use.log``, written before anything of the brain is read.
-``--plot`` draws ``figures_combined/merge_site_kinds.png`` from the tables, the brains of a group
-together (a group takes part when each of its brains has a table), and prints each group's table.
+``--plot`` draws the figure of the version in ``figures_combined/`` from the tables, the brains of
+a group together (a group takes part when each of its brains has a table), and prints each group's
+table.
 
 Run on a compute node from the repository root, in panda, one brain a process (a brain's cache
 takes up to 12 GB):
@@ -45,9 +46,10 @@ takes up to 12 GB):
     python -I -B candidate/discovery/site_kinds.py --brains 802449
     python -I -B candidate/discovery/site_kinds.py --plot
 
-With ``--metric old`` these are the commands of the figure of 2026-12-10. Its tables of 841260 and
-794495 are of the truth those brains had then: ``--plot --metric old`` stops at them (the packs
-name other sites since 2026-12-15), and the figure in ``figures_combined/`` is the record.
+With ``--metric old`` these were the commands of the figure of 2026-12-10, which was deleted on
+2026-12-17 with that version's tables (the Git history up to ``176a1e2`` holds the figure). By
+that version a brain would now be measured again, against the truth its pack has today, and for a
+brain outside the search that is a new look at it.
 """
 import argparse
 import ast
@@ -395,8 +397,8 @@ def parse_args():
     parser.add_argument("--brains", nargs="+", default=[], help="measure every merge site of these brains (a table that is there is kept)")
     parser.add_argument("--note", default="", help="at whose word a brain that chooses or the test brain is read (goes into the log)")
     parser.add_argument("--plot", action="store_true", help="draw the figure from the tables and print each group's table")
-    parser.add_argument("--out", default=None, help="the figure's file, when it is not figures_combined/merge_site_kinds.png "
-                        "(merge_site_kinds_<commit>.png for another version than the capsule's own)")
+    parser.add_argument("--out", default=None, help="the figure's file, when it is not the version's in figures_combined/ "
+                        "(merge_site_kinds_<commit>.png; no commit in the name by the capsule's own version)")
     capsule_version.add_option(parser)
     options = parser.parse_args()
     if not options.brains and not options.plot:

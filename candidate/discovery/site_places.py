@@ -32,6 +32,10 @@ brain, as the table. On the test brain the figure is a look at the brain, made a
 only: a use of it, one line of ``results/hidden_use.log`` for every run of the script, written
 before anything of the brain is read.
 
+The script reads the tables of the capsule's own metric version alone. Those of 2026-12-10 were
+deleted on 2026-12-17 with the four figures made from them, so it runs again only after
+``combine_runs.py --kind merge --sites <brain> --metric old`` has counted a brain again.
+
 Run on a compute node from the repository root, in panda (it loads the brain's labelled cache,
 over 20 GB, and reads the image from S3):
 

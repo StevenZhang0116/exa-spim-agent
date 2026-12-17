@@ -165,8 +165,11 @@ and that night the fragment at each of its merge sites was measured against the 
 (the same section).
 On 2026-12-17, for the four merge rules searched by the newer version of the capsule's metric
 package, its merge sites by that version were counted site by site twice (after two of the
-runs and after all four), and the fragment at each of those sites was measured against the
-tracings once (the same section).
+runs and after all four), the fragment at each of those sites was measured against the
+tracings once, and the nodes at least two of the four rules return were counted on it once (a
+combination fixed beforehand on the search brains; the same section). The write-ups of the looks
+of 2026-12-09 to 12-11 were deleted from that section on 2026-12-17 at the user's word, with
+their figures, tables and rule files; their lines stay in that folder's log of hidden use.
 That folder made its own candidates and capsule run from the brain's cache and changed none of its
 artifacts.
 794495 was used in discovery and detector fitting,
