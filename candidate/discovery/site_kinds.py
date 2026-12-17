@@ -17,6 +17,19 @@ which only the labels along the tracing change. A site's kind:
   leaves_none   the same, with fewer of its nodes beside another tracing
   elsewhere     the fragment has such a part, farther from the site than that
 
+``--metric`` names the version of the capsule's metric package (``candidate/capsule_version.py``;
+``new``, ``4d3b20a``, when it is absent, as for the folder's other scripts since 2026-12-16): the
+packs, the capsule's record of the sites and the rule are that version's. The sentences above are
+the rule at ``478aede``, the capsule's own version (``--metric old``), which the figure of
+2026-12-10 is of. At ``4d3b20a`` (``_partition_nodes`` and ``find_merge_junctions`` of
+``MergeCountMetric``) a node within 5 um of the tracing is along it, a gap under 5 um of cable
+between two such nodes is bridged, a run along the tracing whose longest path is under 50 um counts
+as away, and a part away from the tracing is a merge's when it begins at a run along the tracing
+and holds a node over 50 um from it (no tip is asked for); the kinds are the same with 5 um in
+place of 10. The tables and the figure of another version than the capsule's own carry its commit
+(``merge_site_kinds_<brain>_4d3b20a.csv``, ``merge_site_kinds_4d3b20a.png``) and never replace the
+others, and a kind by one version's rule is not the kind by the other's.
+
 ``--brains`` measures every merge site of the brains named from the brain's pack, the tracings of
 its labelled cache and the capsule's record of the sites (no candidates of a search's rule are
 read, no rule is run) and writes ``results/combined/merge_site_kinds_<brain>.csv``, a row a site.
@@ -31,6 +44,10 @@ takes up to 12 GB):
 
     python -I -B candidate/discovery/site_kinds.py --brains 802449
     python -I -B candidate/discovery/site_kinds.py --plot
+
+With ``--metric old`` these are the commands of the figure of 2026-12-10. Its tables of 841260 and
+794495 are of the truth those brains had then: ``--plot --metric old`` stops at them (the packs
+name other sites since 2026-12-15), and the figure in ``figures_combined/`` is the record.
 """
 import argparse
 import ast
@@ -53,23 +70,37 @@ from scipy.sparse.csgraph import connected_components, dijkstra
 from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
+import capsule_version  # noqa: E402
 import rule_evaluator as evaluator  # noqa: E402
 from choose_and_test import note_use  # noqa: E402
-from combine_runs import COMBINED, FIGURES  # noqa: E402
+from combine_runs import COMBINED, FIGURES, in_use  # noqa: E402
 from plot_trial import INK, PAPER, QUIET, saved  # noqa: E402
 
-NEAR_UM, FAR_UM, MIN_RUN_UM = 10.0, 100.0, 50.0  # the capsule's thresholds (MergeCountMetric)
+NEAR_UM, FAR_UM, MIN_RUN_UM = 10.0, 100.0, 50.0  # the capsule's thresholds (MergeCountMetric) at 478aede, its own version
+# The thresholds by the version of the metric package (--metric): how near the tracing a node is along it, how far a
+# merge's part gets from it (at 478aede a tip of the part, at 4d3b20a any node of it), the gap that is bridged at
+# 4d3b20a, and the words of the figure for a fragment without such a part. A run along the tracing is 50 um in both.
+RULES = {"old": {"near": NEAR_UM, "far": FAR_UM, "limit": "no tip past 100 um"},
+         "new": {"near": 5.0, "far": 50.0, "gap": 5.0, "limit": "not past 50 um"}}
 HERE_UM = 50.0                                   # a part that begins within this path of a site is the site's
-STAYS_UM = 50.0                                  # with at most this much cable over NEAR_UM from the tracing a fragment stays
+STAYS_UM = 50.0                                  # with at most this much cable beyond the version's near distance a fragment stays
 STEP_UM = 2.0                                    # the tracing's polyline is sampled this finely
 XYZ = ["x_um", "y_um", "z_um"]
-KINDS = (("stays", "stays within 10 um of its neuron's tracing\n(at most 50 um of its cable beyond)"),
-         ("strays_other", "strays beyond 10 um, no tip past 100 um:\nalong another neuron's tracing"),
-         ("strays_none", "strays beyond 10 um, no tip past 100 um:\nalong no other tracing"),
-         ("leaves_other", "leaves at the site,\nonto another neuron's tracing"),
-         ("leaves_none", "leaves at the site,\nonto no tracing"),
-         ("elsewhere", "leaves elsewhere on the fragment"))
+
+
+def kinds(near=NEAR_UM, limit=RULES["old"]["limit"]):
+    """The kinds and their words in the figure, with a version's thresholds."""
+    return (("stays", f"stays within {near:.0f} um of its neuron's tracing\n(at most 50 um of its cable beyond)"),
+            ("strays_other", f"strays beyond {near:.0f} um, {limit}:\nalong another neuron's tracing"),
+            ("strays_none", f"strays beyond {near:.0f} um, {limit}:\nalong no other tracing"),
+            ("leaves_other", "leaves at the site,\nonto another neuron's tracing"),
+            ("leaves_none", "leaves at the site,\nonto no tracing"),
+            ("elsewhere", "leaves elsewhere on the fragment"))
+
+
+KINDS = kinds()                                  # by the capsule's own version, whose tables site_places.py reads
 GROUP_WORDS = {"search": "Search brains", "choice": "Brains that choose", "test": "Test brain"}
 # A colour a group: 18 or more apart in OKLab x 100 for a normal eye and 14 or more under simulated protan and deutan
 # vision (measured 2026-12-10); the search brains, which every earlier table is of, in grey.
@@ -80,7 +111,7 @@ SMALL = 6.2                                      # the numbers at the bars, poin
 
 
 def table_path(brain):
-    return COMBINED / f"merge_site_kinds_{brain}.csv"
+    return COMBINED / f"{evaluator.of_metric(f'merge_site_kinds_{brain}')}.csv"
 
 
 def polyline_points(xyz, a, b):
@@ -114,6 +145,37 @@ def away_parts(count, a, b, length, degree, dist):
     return np.where(far & anchored[part], part, -1)
 
 
+def away_parts_new(count, a, b, length, dist, near, far_um, gap_um):
+    """The same for the merge search at 4d3b20a (``_partition_nodes``, ``find_merge_junctions``): a
+    gap of nodes away from the tracing with under ``gap_um`` of cable, between two nodes along it, is
+    bridged; a run along the tracing whose longest path is under 50 um counts as away; and a part
+    is a merge's when it begins at a run along the tracing and holds a node over ``far_um`` away."""
+    off = dist > near
+    gap = groups(count, a, b, off[a] & off[b])
+    inner, leaves = off[a] & off[b], off[a] != off[b]
+    out, back = np.where(off[a], a, b)[leaves], np.where(off[a], b, a)[leaves]   # an edge off the tracing: its node away, its node along
+    cable = (np.bincount(gap[a[inner]], weights=length[inner], minlength=count)
+             + np.bincount(gap[out], weights=length[leaves], minlength=count))
+    doors = np.bincount(np.unique(np.stack([gap[out], back], axis=1), axis=0)[:, 0], minlength=count)
+    off = off & ~((doors[gap] >= 2) & (cable[gap] < gap_um))
+    both = ~off[a] & ~off[b]
+    run = groups(count, a, b, both)
+    short = np.bincount(run[a[both]], weights=length[both], minlength=count) < MIN_RUN_UM
+    along = csr_matrix((length[both], (a[both], b[both])), shape=(count, count))
+    forks = np.bincount(np.concatenate([a[both], b[both]]), minlength=count) > 2
+    for label in np.unique(run[~off & forks & ~short[run]]):     # a run that branches: its longest path, not its cable
+        nodes = np.flatnonzero(run == label)
+        end = nodes[np.argmax(dijkstra(along, directed=False, indices=nodes[0])[nodes])]
+        short[label] = dijkstra(along, directed=False, indices=end)[nodes].max() < MIN_RUN_UM
+    off = off | short[run]
+    part = groups(count, a, b, off[a] & off[b])
+    leaves = off[a] != off[b]
+    begins, reaches = np.zeros(count, dtype=bool), np.zeros(count, dtype=bool)
+    begins[part[np.where(off[a], a, b)[leaves]]] = True
+    reaches[part[off & (dist > far_um)]] = True
+    return np.where(off & begins[part] & reaches[part], part, -1)
+
+
 def measure_brain(brain):
     """A row for every merge site of the brain's pack: where the site is, whether the declared rule
     reaches it, the cable the capsule counts as added there, what the site's fragment does against
@@ -122,6 +184,9 @@ def measure_brain(brain):
     from proofreader_evolve.harness.dataset import load_cached_graphs
     from proofreader_evolve.harness.native_pool import cache_path
 
+    version = in_use()                                   # the packs, the capsule's record and the rule of one version (--metric)
+    rule = RULES[version["name"]]
+    near = rule["near"]
     folder = evaluator.brain_folder(brain)
     sites = pd.read_csv(folder / "truth" / "merge_sites.csv")
     reach = pd.read_csv(folder / "truth" / "merge_reach.csv")
@@ -147,7 +212,7 @@ def measure_brain(brain):
 
     # the capsule's own record of the sites, for the cable it counts as added at each
     source = evaluator.RESULTS / "test_source" / brain if brain in evaluator.TEST else evaluator.REPO / "candidate" / "results" / brain
-    record_path = source / "unedited" / "capsule" / "original" / "original_merge_sites.csv"
+    record_path = source / "unedited" / version["capsule"] / "original" / "original_merge_sites.csv"
     recorded = pd.read_csv(record_path) if record_path.exists() else None
     world = None if recorded is None else np.array([ast.literal_eval(text) for text in recorded["World"]], dtype=float)
     own_of = {}
@@ -182,19 +247,20 @@ def measure_brain(brain):
         degree = np.bincount(np.concatenate([a, b]), minlength=len(nodes))
         here = int(np.searchsorted(nodes, start))
         away, _ = tree.query(xyz[nodes])
-        part = away_parts(len(nodes), a, b, length, degree, away)
+        part = (away_parts(len(nodes), a, b, length, degree, away) if version["name"] == capsule_version.OWN
+                else away_parts_new(len(nodes), a, b, length, away, near, rule["far"], rule["gap"]))
         along = dijkstra(csr_matrix((length, (a, b)), shape=(len(nodes), len(nodes))), directed=False, indices=here)
         record.update(where="branch" if degree[here] > 2 else "path", fragment_nodes=len(nodes), fragment_um=float(length.sum()),
-                      site_um=float(away[here]), farthest_um=float(away.max()), within_share=float((away <= NEAR_UM).mean()))
-        # cable of the fragment by node (half of each edge at a node): how much of it is over 10 um from the tracing, how much
-        # of that within 10 um of another tracing, and what the nearest node of the tracing carries (the fragment's label,
-        # none, another)
+                      site_um=float(away[here]), farthest_um=float(away.max()), within_share=float((away <= near).mean()))
+        # cable of the fragment by node (half of each edge at a node): how much of it is over the near distance (10 um, or
+        # 5 at 4d3b20a) from the tracing, how much of that within it of another tracing, and what the nearest node of the
+        # tracing carries (the fragment's label, none, another)
         weight = np.bincount(np.concatenate([a, b]), weights=np.concatenate([length, length]) / 2, minlength=len(nodes))
-        off = away > NEAR_UM
+        off = away > near
         record.update(off_um=float(weight[off].sum()), off_other_um=0.0)
         if off.any():
             other_near = np.array([bool(set(point_component[found].tolist()) - set(components))
-                                   for found in everything.query_ball_point(xyz[nodes[off]], NEAR_UM)])
+                                   for found in everything.query_ball_point(xyz[nodes[off]], near)])
             record["off_other_um"] = float(weight[off][other_near].sum())
         carried = node_labels[node_tree.query(xyz[nodes])[1]]
         told = np.where(carried == int(row["segment_id"]), 0, np.where(carried == 0, 1, 2))
@@ -208,7 +274,7 @@ def measure_brain(brain):
             record.update(part_path_um=float(along[first]), part_um=float(length[members[a] & members[b]].sum()))
             if along[first] <= HERE_UM:
                 beside = [set(point_component[found].tolist()) - set(components)
-                          for found in everything.query_ball_point(xyz[nodes[members]], NEAR_UM)]
+                          for found in everything.query_ball_point(xyz[nodes[members]], near)]
                 share = float(np.mean([bool(found) for found in beside]))
                 most = Counter(component for found in beside for component in found).most_common(1)
                 record.update(kind="leaves_other" if share >= 0.5 else "leaves_none", other_share=share,
@@ -307,7 +373,9 @@ def plot(out):
             axis.tick_params(length=0)
             for side in ("top", "right", "bottom"):
                 axis.spines[side].set_visible(False)
-        axes[0].set_yticks(levels, [words for _, words in KINDS])
+        version = in_use()
+        rule = RULES[version["name"]]
+        axes[0].set_yticks(levels, [words for _, words in kinds(rule["near"], rule["limit"])])
         axes[0].set_ylim(len(KINDS) - 0.5, -0.5)
         figure.legend([Patch(color=GROUP_COLOURS[group]) for group in rows],
                       [f"{GROUP_WORDS[group]}{' ' + evaluator.TEST[0] if group == 'test' else ''} ({len(held[group]):,} merge errors)"
@@ -315,8 +383,10 @@ def plot(out):
                       loc="upper left", bbox_to_anchor=(0.008, 0.995), ncol=len(rows), frameon=False, handlelength=1.0,
                       handleheight=0.9, columnspacing=1.8, handletextpad=0.5)
         figure.text(0.5, 0.026, "each merge error by what its fragment does against the whole tracing of its neuron, by the capsule's "
-                    "thresholds; in grey, the number of errors", ha="center", va="center", fontsize=6.5, color=QUIET, style="italic")
-        path = saved(figure, "", "", out or FIGURES / "merge_site_kinds.png", dpi=300)
+                    "thresholds; in grey, the number of errors"
+                    + (f"\nerrors and thresholds of the metric package at {version['commit'][:7]}" if version["packs"] else ""),
+                    ha="center", va="center", fontsize=6.5, color=QUIET, style="italic")
+        path = saved(figure, "", "", out or FIGURES / f"{evaluator.of_metric('merge_site_kinds')}.png", dpi=300)
     print(f"\nfigure: {path}")
 
 
@@ -325,7 +395,9 @@ def parse_args():
     parser.add_argument("--brains", nargs="+", default=[], help="measure every merge site of these brains (a table that is there is kept)")
     parser.add_argument("--note", default="", help="at whose word a brain that chooses or the test brain is read (goes into the log)")
     parser.add_argument("--plot", action="store_true", help="draw the figure from the tables and print each group's table")
-    parser.add_argument("--out", default=None, help="the figure's file, when it is not figures_combined/merge_site_kinds.png")
+    parser.add_argument("--out", default=None, help="the figure's file, when it is not figures_combined/merge_site_kinds.png "
+                        "(merge_site_kinds_<commit>.png for another version than the capsule's own)")
+    capsule_version.add_option(parser)
     options = parser.parse_args()
     if not options.brains and not options.plot:
         parser.error("name brains to measure (--brains), or ask for the figure (--plot)")
@@ -334,6 +406,8 @@ def parse_args():
 
 def main():
     options = parse_args()
+    chosen = capsule_version.use(options.metric)         # the packs, the capsule's record of the sites and the rule of this version
+    note = "; ".join(filter(None, [f"by the metric package at {chosen['commit'][:7]}" if chosen["packs"] else "", options.note]))
     group_of = {brain: group for group, brains in evaluator.GROUPS.items() for brain in brains}
     for brain in options.brains:
         if brain not in group_of:
@@ -345,9 +419,9 @@ def main():
             print(f"{table_path(brain).name} is there: nothing is measured or logged")
             continue
         if group_of[brain] != "search":
-            note_use(Path("merge_site_kinds"), "what the fragment does at each of the brain's merge sites, measured against the "
-                     "neuron's whole tracing by the capsule's thresholds (the pack's graph and sites, the cache's tracings, the "
-                     f"capsule's record of the sites; no candidates of a search's rule read, no rule run); {options.note}",
+            note_use(Path(evaluator.of_metric("merge_site_kinds")), "what the fragment does at each of the brain's merge sites, measured "
+                     "against the neuron's whole tracing by the capsule's thresholds (the pack's graph and sites, the cache's tracings, "
+                     f"the capsule's record of the sites; no candidates of a search's rule read, no rule run); {note}",
                      (brain,), ("none",))
         table = measure_brain(brain)
         COMBINED.mkdir(parents=True, exist_ok=True)

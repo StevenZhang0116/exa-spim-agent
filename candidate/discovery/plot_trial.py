@@ -47,8 +47,9 @@ every solution a search wrote at the score the search was given for it (the mean
 search brains with N candidates kept; for a merge run since 2026-12-03 the recall of all a
 solution returns less the price of their number: for every 1% of a brain's nodes, the score
 since 2026-12-06, in ``figures/merge_search_progress_nodes.png``, the eight such runs of 80
-programs in ``figures/merge_search_progress_nodes_80.png`` and the three of 200 in
-``figures/merge_search_progress_nodes_200.png``, by ``--out``; the merge runs searched
+programs in ``figures/merge_search_progress_nodes_80.png``, the three of 200 in
+``figures/merge_search_progress_nodes_200.png`` and the four searched by the newer metric version in
+``figures/merge_search_progress_nodes_4d3b20a.png``, by ``--out``; the merge runs searched
 before that day, with N kept, at four lengths of the list or at a price for every N, were
 deleted on 2026-12-08 with the figure of the last, ``merge_search_progress_priced.png``; for a
 split run since 2026-12-08 the same less a price for every pair per 100 nodes of a brain, in
@@ -106,11 +107,13 @@ Run on a compute node in panda, from the repository root:
     python candidate/discovery/plot_trial.py --progress merge_trial13 merge_trial14 merge_trial15 merge_trial16 merge_trial17 merge_trial18 merge_trial19
     python candidate/discovery/plot_trial.py --progress merge_trial15 merge_trial16 merge_trial20 merge_trial21 merge_trial22 merge_trial23 merge_trial24 merge_trial25 --out candidate/discovery/figures/merge_search_progress_nodes_80.png
     python candidate/discovery/plot_trial.py --progress merge_trial26 merge_trial27 merge_trial28 --out candidate/discovery/figures/merge_search_progress_nodes_200.png
+    python candidate/discovery/plot_trial.py --progress merge_trial29 merge_trial30 merge_trial31 merge_trial32 --out candidate/discovery/figures/merge_search_progress_nodes_4d3b20a.png
     python candidate/discovery/plot_trial.py --cost
     python candidate/discovery/plot_trial.py --shares split_trial06 split_trial07 split_trial08 split_trial09 split_trial10 split_trial11 split_trial12 split_trial13
     python candidate/discovery/plot_trial.py --shares merge_trial13 merge_trial14 merge_trial15 merge_trial16 merge_trial17 merge_trial18 merge_trial19 merge_trial20 merge_trial21 merge_trial22 merge_trial23 merge_trial24 merge_trial25 merge_trial26 merge_trial27 merge_trial28
 
-The runs named in these lines were chosen and tested before 2026-12-15, when the truth of 841260 and
+The runs named in these lines, but for ``merge_trial29`` to ``merge_trial32`` (2026-12-16 and 12-17, by
+the newer metric version), were chosen and tested before 2026-12-15, when the truth of 841260 and
 794495 was made again: ``--run`` and ``--progress`` stop for them (``rule_evaluator.stored_list``,
 ``of_present_truth``), and their figures in ``figures/`` are the record.
 

@@ -22,7 +22,7 @@ the skeleton in yellow, a black dot is a node at least one of the table's rules 
 blue plus a node by which a rule reaches the column's site. The skeleton of the site's own
 fragment is dark blue; every other fragment in view has one of four colours, given so that two
 fragments of one colour lie apart (``fragment_colours``). When ``site_kinds.py`` has measured the
-brain (its table in ``results/combined/``), a column's header also names the site's kind, what
+brain (its table by the capsule's own metric version in ``results/combined/``), a column's header also names the site's kind, what
 its fragment does against the whole tracing of its neuron, in that script's words.
 
 Nothing is counted and no rule is run: the sites are the table's, the nodes are those of the

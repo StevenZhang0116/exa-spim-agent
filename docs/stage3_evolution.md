@@ -145,8 +145,8 @@ members, once each beside it, on 2026-12-03 and 12-04 for the merge trials `merg
 to `merge_trial10`, on 2026-12-05 for `merge_trial11` and `merge_trial12`, on 2026-12-06 and
 12-07 for `merge_trial13` to `merge_trial16`, on 2026-12-07 and 12-08 for `merge_trial17` to
 `merge_trial25`, on 2026-12-08 for the split trials `split_trial06` to `split_trial09`, on
-2026-12-09 for `split_trial10` to `split_trial13` and on 2026-12-10 for the merge trials
-`merge_trial26` to `merge_trial28`, once
+2026-12-09 for `split_trial10` to `split_trial13`, on 2026-12-10 for the merge trials
+`merge_trial26` to `merge_trial28` and on 2026-12-17 for `merge_trial29` to `merge_trial32`, once
 each (the merge trials before `merge_trial13` were deleted on 2026-12-08;
 their uses stay in that folder's log of hidden use);
 setting searches side by side on it describes them, and
@@ -163,6 +163,10 @@ the sites all sixteen rules reach were drawn once that day), and measured agains
 once,
 and that night the fragment at each of its merge sites was measured against the tracings once
 (the same section).
+On 2026-12-17, for the four merge rules searched by the newer version of the capsule's metric
+package, its merge sites by that version were counted site by site twice (after two of the
+runs and after all four), and the fragment at each of those sites was measured against the
+tracings once (the same section).
 That folder made its own candidates and capsule run from the brain's cache and changed none of its
 artifacts.
 794495 was used in discovery and detector fitting,

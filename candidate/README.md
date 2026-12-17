@@ -47,8 +47,9 @@ run, the roles of the brains) is listed as deferred in
 candidate rules and an evaluator scores them by the capsule (the split trials below and the first
 merge trials at the number of candidates the declared rule produces on each brain; since then by
 all a rule returns at a price, below); the search sees the four TRAIN brains among the eight, the
-other four choose among its best rules, and 794495 is the test, once per run or set. Twenty-nine trials are kept:
-thirteen for split with two search engines, sixteen for merge. The first split trial's rule reaches 94.4%
+other four choose among its best rules, and 794495 is the test, once per run or set. Thirty-three trials are kept:
+thirteen for split with two search engines, twenty for merge (the last four, of 2026-12-16 and 12-17, by the
+newer metric version of section 6 and the present ground truth; below). The first split trial's rule reaches 94.4%
 of the capsule's splits on the test brain against the declared rule's 84.6%, and 92.9% against
 85.8% on the four brains the search never saw, mostly by reaching unlabeled stretches longer than
 the declared rule's 80 um; read the other way, it reaches the declared rule's recall with 46% of
@@ -96,7 +97,13 @@ tested by itself: the three searches end highest of the sixteen on the search br
 0.92 by that score) and all three found a rule, 0.81 to 0.87 on the brains that choose, where
 one is the highest of the sixteen and the three lie as far apart as runs of 80 programs did,
 and 0.8666 to 0.8856 on the test brain, each with an interval against the declared rule that
-includes zero (their section there). The report was extended once more on 2026-12-01
+includes zero (their section there). Four searches by the newer version of the capsule's
+metric package (section 6) followed on 2026-12-16 and 12-17, with the findings of that
+version's exploration, two of 40 programs and two of 100, each chosen and tested by itself on
+the present ground truth: all four found a rule, 0.72 to 0.76 by that score on the brains that
+choose against the declared rule's 0.65 and 0.75 to 0.78 on the test brain against 0.67, every
+interval against the declared rule above zero; the version counts other sites, so these do not
+compare with the sixteen before (their section there). The report was extended once more on 2026-12-01
 (what each class of errors costs of the score, and what a rule won and lost against the rule
 it was made from); the merge searches had it, no split search before those of 2026-12-08. Since
 2026-12-08 a split rule is scored as a merge rule is, by all it returns: the recall less 0.02 for
