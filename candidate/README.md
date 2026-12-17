@@ -165,20 +165,21 @@ size, date, SHA-256 of the site list) into `reference_comparison.json`.
 | `merge_reach.py` | step 4, after the capsule's run on the unedited graph: per capsule merge site the nodes at which a cut removes it, which is what "a candidate at a capsule merge site" means here and in `discovery/` | yes |
 | `compare_with_capsule.py` | step 5: the candidates by the capsule (its merge sites and its splits with and without a candidate, the candidates at one and their labels), the capsule's counts before and after the joins, and the tables of all brains | yes |
 | `compare_with_reference.py` | step 6: the reference metric (the older version of the capsule's package, which the labels follow) beside the candidates and the capsule: its merge sites against the merge candidates and the capsule's merge sites, and its split count before and after the joins against the capsule's | yes |
-| `plot_precision_recall.py` | the figure: recall and precision of the candidates by the capsule, per brain and per kind, from `results/summary.csv`; it states that the candidates come from heuristic rules and gives each rule in a sentence, written from the parameters in the brains' `candidates.json` | yes |
-| `plot_capsule_errors.py` | a second figure: how many merge sites and splits the capsule counts on each brain, how many traced neurons it judged the brain against and (since 2026-12-08) the share of their edges that no fragment covers, the capsule's `% Omit Edges`, each on the cache graph and, as a lighter bar, on every fragment SWC of the brain (`results/<brain>/raw_swcs`), with the brain's role in the rule search of `discovery/` (training, validation, test); nine brains, the folder's eight and the search's test brain 794495, from the rows of the truth tables in `discovery/results/` and of the capsule's results they were made from | yes |
+| `plot_precision_recall.py` | the figure: recall and precision of the candidates by the capsule, per brain and per kind, from `results/summary.csv`; it states that the candidates come from heuristic rules and gives each rule in a sentence, written from the parameters in the brains' `candidates.json`; with `--metric new` the same figure from `results/summary_4d3b20a.csv`, written to `figures/precision_recall_4d3b20a.png` (2026-12-16, section 6) | yes |
+| `plot_capsule_errors.py` | a second figure: how many merge sites and splits the capsule counts on each brain, how many traced neurons it judged the brain against and (since 2026-12-08) the share of their edges that no fragment covers, the capsule's `% Omit Edges`, each on the cache graph and, as a lighter bar, on every fragment SWC of the brain (`results/<brain>/raw_swcs`), with the brain's role in the rule search of `discovery/` (training, validation, test); nine brains, the folder's eight and the search's test brain 794495, from the rows of the truth tables in `discovery/results/` and of the capsule's results they were made from; with `--metric new` the same figure from that version's packs and capsule runs (`unedited/capsule_4d3b20a`, `raw_swcs/capsule_4d3b20a`), written to `figures/capsule_errors_4d3b20a.png` (2026-12-16, section 6) | yes |
 | `run_brain.sh` | steps 1 to 4 for one brain, each in its environment; with a second argument that names another version of the metric package (`new`), step 4 alone in that version's environment | yes |
-| `capsule_version.py` | the versions of `segmentation_skeleton_metrics` whose capsule runs a step can read (2026-12-15): `old`, the capsule's own `478aede`, the default and the folder's standard, and `new`, `4d3b20a`; for each its environment, its script in `evaluation/` and the names of its files. It is the option `--metric` of `merge_reach.py`, `compare_with_capsule.py` and `discovery/build_packs.py` and the second argument of `run_brain.sh` (section 6), and it reads the version a pack or a run of `discovery/` records | yes |
+| `capsule_version.py` | the versions of `segmentation_skeleton_metrics` whose capsule runs a step can read (2026-12-15): `old`, the capsule's own `478aede`, the default and the folder's standard, and `new`, `4d3b20a`; for each its environment, its script in `evaluation/` and the names of its files. It is the option `--metric` of `merge_reach.py`, `compare_with_capsule.py`, the two figures' scripts (2026-12-16) and `discovery/build_packs.py` and the second argument of `run_brain.sh` (section 6), and it reads the version a pack or a run of `discovery/` records | yes |
 | `discovery/` | candidate rules found by a search and judged by the capsule: code, task texts, figure and results of its own ([discovery/README.md](discovery/README.md)); it reads this folder's `results/<brain>/` and writes only inside `discovery/` | yes (its `results/` is ignored) |
 | `README.md` | this file, with the results | yes |
 | `figures/precision_recall.png` | the figure of `plot_precision_recall.py`, shown at the head of the results | yes |
 | `figures/capsule_errors.png` | the figure of `plot_capsule_errors.py`, shown after it | yes |
+| `figures/precision_recall_4d3b20a.png`, `figures/capsule_errors_4d3b20a.png` | the two figures by the metric package at `4d3b20a` (`--metric new` of their scripts, 2026-12-16), shown at the end of section 6 | yes |
 | `figures/search_workflow.png` | the workflow of [discovery/](discovery/README.md) as a picture, shown at the head of that README (2026-12-03, last revised 2026-12-08, when the split score's line followed that score; the brains of each stage are named in it since 2026-12-07; drawn by hand, no script) | yes |
 | `figures/search_algorithms.png` | the three algorithms of [discovery/](discovery/README.md) much simplified, at the user's word of 2026-12-08: AutoDiscovery, which reads the data and gives findings, and the two search engines, AIDE (a tree of programs) and ShinkaEvolve (an archive of programs on two islands), each with what it sees of the data by its own design and in our runs: ShinkaEvolve sees only what an evaluator returns by design, AIDE's programs read the data by design and are kept here to the evaluator's score and report and a short optional analysis (drawn by hand, no script; shown in no section yet) | yes |
 | `figures/combine_runs.png` | how `discovery/combine_runs.py` makes one rule of the rules of several searches, in the style of `search_workflow.png` (2026-12-08, the test brain's count added 2026-12-09; drawn by hand, no script, no result in it); shown in "The pairs several split rules return" of [discovery/](discovery/README.md) | yes |
-| `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`; `unedited/capsule/split_places.csv`, the places of the capsule's splits); `merge_reach.csv`, `merge_reach.json`; `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `split_places_vs_candidates.csv`, `split_candidates_at_capsule_splits.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json`; `raw_swcs/` (2026-12-08, seven brains; 841260's of 2026-12-15, with its 100 neurons): the capsule on the brain's raw fragment SWCs, for the lighter bars of `figures/capsule_errors.png`; for another version of the metric package (section 6): `capsule_4d3b20a/` beside each of the three `capsule/` folders on the four search brains and beside `unedited/capsule/` alone on the four others (2026-12-15), and `metric_4d3b20a/` with that version's `merge_reach` files and, where step 5 was run with it, its tables and `comparison.json` | no (`results/` is ignored) |
+| `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`; `unedited/capsule/split_places.csv`, the places of the capsule's splits); `merge_reach.csv`, `merge_reach.json`; `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `split_places_vs_candidates.csv`, `split_candidates_at_capsule_splits.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json`; `raw_swcs/` (2026-12-08, seven brains; 841260's of 2026-12-15, with its 100 neurons): the capsule on the brain's raw fragment SWCs, for the lighter bars of `figures/capsule_errors.png`; for another version of the metric package (section 6): `capsule_4d3b20a/` beside each of the three `capsule/` folders (the four search brains and the unedited graphs of the four others on 2026-12-15, the joined graphs of 789202, 794491 and 794493 and `joined_s50` of 841260 on 2026-12-16) and inside `raw_swcs/` (2026-12-16, for the lighter bars of `figures/capsule_errors_4d3b20a.png`), and `metric_4d3b20a/` with that version's `merge_reach` files, its tables of step 5 and `comparison.json` | no (`results/` is ignored) |
 | `results/summary.csv`, `results/summary.md` | one row per brain with every number; the tables of sections 1 to 4 below | no |
-| `results/summary_4d3b20a.csv`, `results/summary_4d3b20a.md` | the same by another version of the metric package (`compare_with_capsule.py --metric new`); section 6 | no |
+| `results/summary_4d3b20a.csv`, `results/summary_4d3b20a.md` | the same by another version of the metric package (`compare_with_capsule.py --metric new`; the four search brains on 2026-12-15, the eight brains since 2026-12-16); section 6 | no |
 | `results/reference_summary.csv`, `results/reference_summary.md` | the same for step 6; the tables of section 5 | no |
 | `results/<brain>.log`, `results/<brain>.enumerate.log`, `results/<brain>.places.log`, `results/<brain>.raw_swcs.log` | the console log of a brain; for the six brains measured on 2026-11-26, the log of step 1 run a second time that day, which added the neuron names to the tables (the candidates came out identical); the log of the capsule on the unedited graph run again on 2026-11-28 with `--split-places`; the log of the capsule on the raw fragment SWCs (2026-12-08); 841260, whose steps ran side by side as jobs on 2026-12-15, has a log per step instead (`841260.<step>.log`) | no |
 
@@ -195,7 +196,7 @@ python candidate/compare_with_capsule.py
 # the same by another version of the metric package (candidate/capsule_version.py; section 6): step 4 alone,
 # in that version's environment and into folders of its own, then step 5 with the same name
 bash candidate/run_brain.sh 754613 new > candidate/results/754613.new.log 2>&1
-python candidate/compare_with_capsule.py --metric new --brains 754610 754612 754613 802449
+python candidate/compare_with_capsule.py --metric new
 # the reference metric's merge sites and split count beside both (panda; loads the eight caches side by side, 2 minutes)
 python candidate/compare_with_reference.py
 # the figure of recall and precision by the capsule, from the summary of step 5 (panda, seconds)
@@ -207,6 +208,13 @@ python candidate/plot_precision_recall.py
 # reads the archives in as many processes as the node has cores)
 python -s -u evaluation/run_capsule_original.py --brain 802449 --out candidate/results/802449/raw_swcs
 python candidate/plot_capsule_errors.py
+# both figures by another version of the metric package (section 6), written to figures/<name>_4d3b20a.png:
+# after step 5 with the same name, and for the lighter bars the capsule of that version on the raw
+# fragment SWCs (that version's environment), into a folder inside the capsule's own run (23 to 87
+# minutes a brain; 802449 ran out of 100 GB and was given 220 GB)
+python -s -u evaluation/run_capsule_latest.py --brain 802449 --out candidate/results/802449/raw_swcs/capsule_4d3b20a
+python candidate/plot_precision_recall.py --metric new
+python candidate/plot_capsule_errors.py --metric new
 ```
 
 1. **Candidates** (`enumerate_candidates.py`, panda). `candidate_rules.build_universe` under the
@@ -257,7 +265,9 @@ not, so it is drawn again whenever step 5 has been run again. The second figure
 (`plot_capsule_errors.py`, `figures/capsule_errors.png`) is the one thing here that reads
 `discovery/`: the brains' roles from `discovery/rule_evaluator.py` and the truth tables of
 `discovery/results/`, which `discovery/build_packs.py` makes from this folder's results (for
-794495 from the discovery's own capsule run). It is drawn again whenever those tables are.
+794495 from the discovery's own capsule run). It is drawn again whenever those tables are. Both
+scripts take `--metric` and then draw the figure of another version of the metric package into a
+file of its own (section 6).
 
 ## Definitions
 
@@ -321,7 +331,8 @@ the two figures below with their tables, "841260 with 100 traced neurons" after 
 says about the candidate stage" and "Limits". **Sections 1 to 5 were not written again: they are
 the measurement the next paragraph describes, with 13 neurons on 841260, and their rows of 841260
 and of all brains are not the present ones**, which are in `results/summary.md` and
-`results/reference_summary.md`. Section 6 is of the four search brains and stands.
+`results/reference_summary.md`. Section 6 is of the four search brains and stands; its part "All
+eight brains" (2026-12-16) is of the present truth.
 
 Run on n08 at commit `b7f66e5` (plus this folder and the `--segments-only` option of the
 capsule runner, not committed then), with the rules `junction+tip_to_shaft|nms=20|gap=20|k=2|r=150`
@@ -941,7 +952,8 @@ commit. Without the option both steps write what they wrote before (checked in a
 `merge_reach.csv` of 754613 and the 24 files of step 5 of the four brains below to the byte,
 their four rows of `summary.csv` in all 97 columns).
 
-Measured on the four search brains of [discovery/](discovery/README.md) only. The capsule's runs
+Measured first on the four search brains of [discovery/](discovery/README.md); the four brains
+that choose follow in "All eight brains" below (2026-12-16). The capsule's runs
 on the unedited graphs are those `evaluation/README.md` reports; the runs on the two joined
 graphs were made for this section, at commit `b611f0c` plus the option. Every number is in
 `results/summary_4d3b20a.csv` beside `results/summary.csv`. Each cell: `478aede` / `4d3b20a`.
@@ -994,6 +1006,51 @@ the same graphs by `478aede`; the joins and the split counts are those of sectio
   old version it rose 1.4-fold to 4.6-fold. The joins add 197 merge sites (127 by the old
   version), 46 with the 50 um condition (29).
 
+**All eight brains and the two figures by `4d3b20a` (2026-12-16, the user's request for the
+figures).** The capsule by `4d3b20a` was run on the joined graphs of the four brains that choose
+(of 841260 the one with the 50 um condition alone, last bullet) and on the raw fragment SWCs of
+the nine brains (`raw_swcs/capsule_4d3b20a/`), and step 5 by the version for the eight brains;
+the four search brains' rows and tables came out as they were. The two figures of the head of
+the results, drawn from that (`--metric new` of their scripts; the figures of the capsule's own
+version are not touched):
+
+![Recall and precision of the heuristic candidates by the capsule with the metric package at 4d3b20a](figures/precision_recall_4d3b20a.png)
+
+![Errors the capsule counts on each brain with the metric package at 4d3b20a](figures/capsule_errors_4d3b20a.png)
+
+The four brains that choose and all eight, each cell `478aede` / `4d3b20a`:
+
+| | 789202 | 794491 | 794493 | 841260 | all eight |
+|---|---:|---:|---:|---:|---:|
+| Capsule merge sites | 27 / 75 | 179 / 316 | 96 / 228 | 1,279 / 1,554 | 1,843 / 2,734 |
+| at a branch point | 9 / 18 | 117 / 171 | 37 / 75 | 879 / 1,090 | 1,176 / 1,581 |
+| on a path | 18 / 57 | 62 / 145 | 59 / 153 | 400 / 464 | 667 / 1,153 |
+| Sites with a candidate | 16 / 29 | 150 / 264 | 75 / 160 | 1,106 / 1,336 | 1,547 / 2,161 |
+| share of the sites | 59% / 39% | 84% / 84% | 78% / 70% | 86% / 86% | 84% / 79% |
+| Sites on a segment without any candidate | 5 / 35 | 8 / 15 | 7 / 16 | 58 / 86 | 109 / 242 |
+| Merge candidates at a site | 16 / 29 | 158 / 276 | 77 / 170 | 1,136 / 1,374 | 1,597 / 2,234 |
+
+* **Merge recall of the present rule on the eight brains: 79.0% by the new version (2,161 of
+  2,734 sites) for 83.9% (1,547 of 1,843).** It falls by 8 to 21 points on six brains, most on
+  789202 (35 of its 75 sites are on a segment without any candidate), and by half a point or less
+  on 794491 and 841260, which have 1,870 of the 2,734 sites.
+* **Merge precision: 2.8% for 2.0%** (2,234 for 1,597 candidates at a site, of the same 78,517 on
+  segments the capsule evaluated).
+* **The split side is the same on the eight brains**: every split column of the two summaries,
+  so both split panels of the figure are those of the capsule's own version.
+* **The second figure differs in its merge sites alone**: 2,862 on the cache graphs of the nine
+  brains (1,926 by `478aede`; by role 561, 2,173 and 128 for 262, 1,581 and 83) and 3,162 with
+  every fragment (2,122); traced neurons, splits and omitted edges are the same brain by brain on
+  both sets of fragments. Merge sites, cache graph / every fragment: 754610 147 / 170, 754612
+  63 / 69, 754613 33 / 37, 802449 318 / 357, 789202 75 / 91, 794491 316 / 338, 794493 228 / 254,
+  841260 1,554 / 1,711, 794495 128 / 135.
+* The joined graphs of the brains that choose are in `results/summary_4d3b20a.md` and not
+  discussed here. **841260's graph joined without the 50 um condition has no run of the version**:
+  the version's merge search takes hours on that brain's joined graphs (100 neurons; the run with
+  the condition took 3 h 4 min, the one without stood at its second neuron after two hours and was
+  stopped at the user's word). Step 5 leaves a graph without a run empty for the brain and names
+  it in the summary's notes (`compare_with_capsule.py`, since 2026-12-16).
+
 Limits of this section:
 
 * **The reach distances were measured with `478aede` and hold for `4d3b20a`.** 12 um at a branch
@@ -1002,15 +1059,15 @@ Limits of this section:
   ([discovery/README.md](discovery/README.md), "What a cut beside a merge site does", 2026-12-15).
   `merge_reach.json` of this version says which commit its sites are of. Every site of the new
   version lies within 2.3 um of a node of its fragment.
-* The self merges that `4d3b20a` also counts (887 on these brains, in a file of their own) are
-  not sites here.
-* Four brains, one run a graph (5.1 GB). A second run of the four unedited graphs gave the same
-  sites and totals (two of the 318 sites of 802449 under another neuron's name). The brains that
-  choose and 794495 have the unedited graph alone by `4d3b20a`, made for the rule search (841260
-  with its 100 neurons since 2026-12-15: 1,554 merge sites for the 1,279 of `478aede`, a candidate
-  at 1,336 of them, 86.0% for 86.5%, and the same 54,354 splits); they have no
-  row in `summary_4d3b20a.csv` and no number in this section.
-  [discovery/](discovery/README.md) can search by either version since the same day ("The task"
+* The self merges that `4d3b20a` also counts (887 on the four search brains, in a file of their
+  own) are not sites here.
+* One run a graph (27 GB of capsule output by the version: 17 GB on the three graphs of the
+  eight brains, 10 GB on the raw SWCs of the nine). A second run of the four unedited graphs of
+  the search brains gave the same sites and totals (two of the 318 sites of 802449 under another
+  neuron's name). The tables and bullets before "All eight brains" are of the four search brains.
+  794495 has the unedited graph and the raw SWCs alone by `4d3b20a` and, not being one of this
+  folder's eight brains, no row in `summary_4d3b20a.csv`.
+  [discovery/](discovery/README.md) can search by either version since 2026-12-15 ("The task"
   there); every search made read `478aede`.
 
 ### What this says about the candidate stage

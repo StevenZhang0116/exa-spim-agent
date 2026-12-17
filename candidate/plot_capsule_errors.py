@@ -39,12 +39,24 @@ The brains stand in the three groups of ``discovery/rule_evaluator.GROUPS``, the
 roles are declared: the search brains (training), the brains that choose among a search's best
 rules (validation) and the test brain.
 
-Written: ``candidate/figures/capsule_errors.png``.
+``--metric`` (``capsule_version.py``, 2026-12-16) draws the same figure from another version of the
+capsule's metric package: the truth tables of that version's packs
+(``discovery/results/visible_<commit>/`` and ``hidden_<commit>/``), the capsule's run on the
+unedited graph they were made from (``unedited/capsule_<commit>``) and its run on the raw fragment
+SWCs, which lies inside the folder of the capsule's own run (``raw_swcs/capsule_<commit>``; the
+command above with ``evaluation/run_capsule_latest.py``, that version's python and that ``--out``).
+The figure names the version beside its title and its file has the commit after its name; the
+figure of the capsule's own version is not written.
+
+Written: ``candidate/figures/capsule_errors.png``, or ``capsule_errors_<commit>.png`` for another
+version of the metric package.
 
 Run on a compute node in panda, from the repository root:
 
     python candidate/plot_capsule_errors.py
+    python candidate/plot_capsule_errors.py --metric new
 """
+import argparse
 import re
 import sys
 from pathlib import Path
@@ -62,9 +74,10 @@ from matplotlib.transforms import blended_transform_factory
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "discovery"))
+import capsule_version  # noqa: E402
 import rule_evaluator as evaluator  # noqa: E402
 
-FIGURE = HERE / "figures" / "capsule_errors.png"
+FIGURE = HERE / "figures" / "capsule_errors.png"         # another version of the metric package: its commit after the name
 INK, QUIET, BAND, EDGE = "#191919", "#666666", "#f3f3f3", "#8c8c8c"
 # column: its hue (a kind's is that of plot_precision_recall.py), its title, what is counted, and where it stands
 PANELS = {"neurons": ("#7f7f7f", "Traced neurons", "the capsule's ground truth", (0.285, 0.075)),
@@ -105,11 +118,19 @@ def capsule_run(folder, brain):
     return table, cable, share
 
 
-def counted():
+def raw_run(brain, chosen):
+    """The capsule's run on a brain's raw fragment SWCs: the folder itself for the capsule's own version of the
+    metric package, the version's folder inside it for another (read only when it was made with that commit)."""
+    folder = RAW.get(brain, HERE / "results" / brain / "raw_swcs")
+    return capsule_version.capsule_of(folder, chosen) if chosen["packs"] else folder
+
+
+def counted(chosen):
     """Per set of fragments (SETS), column and brain: the errors of each kind the capsule counts, the traced neurons
     it judged the fragments against and the share of their edges it counts as omitted; and per set and brain the
     cable of those neurons, the weight of that share. On the cache graph the errors are the rows of the brain's
-    truth tables and the run is the one the tables were made from."""
+    truth tables and the run is the one the tables were made from. ``chosen`` is the version of the capsule's
+    metric package (``capsule_version.use``, which has named the packs the evaluator reads)."""
     numbers, cable = {name: {} for name in SETS}, {name: {} for name in SETS}
     for brains in evaluator.GROUPS.values():
         for brain in brains:
@@ -121,8 +142,8 @@ def counted():
                     sys.exit(f"{brain}: the {kind} table has {len(truth.errors)} rows and its meta.json records {recorded}")
                 numbers["cache"][kind, brain] = len(truth.errors)
                 named |= set(truth.errors["neuron"])
-            folders = {"cache": Path(truth.meta["source"]) / "unedited" / "capsule",
-                       "raw": RAW.get(brain, HERE / "results" / brain / "raw_swcs")}
+            folders = {"cache": Path(truth.meta["source"]) / "unedited" / chosen["capsule"],
+                       "raw": raw_run(brain, chosen)}
             neurons = {}
             for name, folder in folders.items():
                 table, cable[name][brain], numbers[name][SHARE, brain] = capsule_run(folder, brain)
@@ -176,7 +197,7 @@ def how_many(count):
     return NUMBER_WORDS.get(count, str(count))
 
 
-def draw(numbers, cable):
+def draw(numbers, cable, chosen):
     groups, everything = layout()
     brains = [brain for group in groups for brain in group.places]
     figure = plt.figure(figsize=(14, 8.0))
@@ -249,6 +270,8 @@ def draw(numbers, cable):
         ax.text(0, 1.035, words, transform=ax.transAxes, color=QUIET, fontsize=8.5)
     figure.text(BAND_LEFT, 0.96, "Errors the capsule counts on each brain, by the brain's role in the rule search", color=INK,
                 fontsize=13.5, fontweight="bold")
+    if chosen["packs"]:                                    # another version than the capsule's own: named beside the title
+        figure.text(BAND_LEFT + BAND_WIDTH, 0.96, f"metric package at {chosen['commit'][:7]}", color=INK, fontsize=10, ha="right")
     figure.text(BAND_LEFT, 0.927, "Counted by the CodeOcean capsule against the neurons traced in each brain, on two sets of the "
                 "brain's fragments: its unedited cache graph, which a search of rules is scored on, and every fragment.",
                 color=INK, fontsize=9)
@@ -268,10 +291,14 @@ def draw(numbers, cable):
 
 
 def main():
-    numbers, cable = counted()
-    FIGURE.parent.mkdir(exist_ok=True)
-    draw(numbers, cable).savefig(FIGURE, dpi=200, facecolor="white")
-    print(f"{FIGURE.relative_to(evaluator.REPO)}")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    capsule_version.add_option(parser)
+    chosen = capsule_version.use(parser.parse_args().metric)     # the packs the evaluator reads from here on
+    numbers, cable = counted(chosen)
+    path = FIGURE.with_name(f"{FIGURE.stem}{chosen['packs']}{FIGURE.suffix}")
+    path.parent.mkdir(exist_ok=True)
+    draw(numbers, cable, chosen).savefig(path, dpi=200, facecolor="white")
+    print(f"{path.relative_to(evaluator.REPO)}")
     everyone = [brain for brains in evaluator.GROUPS.values() for brain in brains]
     for name, (words, *_) in SETS.items():
         print(f"{words}")

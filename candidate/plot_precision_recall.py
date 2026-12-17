@@ -22,12 +22,21 @@ Precision: of the candidates the capsule could judge, the share that is at one o
 
 The labels play no part: a candidate counts in both whether its label is 1, 0 or empty.
 
-Written: ``candidate/figures/precision_recall.png``.
+``--metric`` (``capsule_version.py``, 2026-12-16) draws the same figure from step 5 by another
+version of the capsule's metric package (``results/summary_<commit>.csv``, written by
+``compare_with_capsule.py --metric``). The figure names the version beside its title and in its
+last line, and its file has the commit after its name; the figure of the capsule's own version is
+not written.
+
+Written: ``candidate/figures/precision_recall.png``, or ``precision_recall_<commit>.png`` for
+another version of the metric package.
 
 Run on a compute node in panda, from the repository root:
 
     python candidate/plot_precision_recall.py
+    python candidate/plot_precision_recall.py --metric new
 """
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -39,9 +48,11 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.patches import Rectangle
 
+import capsule_version
+
 REPO = Path(__file__).resolve().parents[1]
 RESULTS = REPO / "candidate" / "results"
-FIGURE = REPO / "candidate" / "figures" / "precision_recall.png"
+FIGURE = REPO / "candidate" / "figures" / "precision_recall.png"     # another version of the metric package: its commit after the name
 
 INK, QUIET = "#191919", "#666666"
 # kind: the bar, the whole it is a share of, and the band of the kind's rule (one hue, three steps)
@@ -83,7 +94,7 @@ def recorded_rules(brains):
     return chosen
 
 
-def draw(table, rules):
+def draw(table, rules, chosen):
     names = table["brain"].tolist() + ["all brains"]
     rows = list(range(len(table))) + [len(table) + 0.5]        # the total stands apart, below the brains
     figure = plt.figure(figsize=(12, 8.4))
@@ -121,25 +132,31 @@ def draw(table, rules):
                 side.set_visible(False)
     figure.text(LEFT, 0.962, "Candidates chosen by heuristic rules: recall and precision by the capsule", color=INK,
                 fontsize=13.5, fontweight="bold")
+    if chosen["packs"]:                                        # another version than the capsule's own: named beside the title
+        figure.text(0.972, 0.962, f"metric package at {chosen['commit'][:7]}", color=INK, fontsize=10, ha="right")
     figure.text(LEFT, 0.930, "The candidates come from one fixed geometric rule per kind, read off the fragment graph "
                 "alone: no image, no ground truth, no learned model or policy.", color=INK, fontsize=9)
     figure.text(LEFT, 0.905, "Recall: of the errors the capsule counts, the share that has a candidate.    "
                 "Precision: of the candidates the capsule could judge, the share at one of its errors.",
                 color=QUIET, fontsize=9)
-    figure.text(LEFT, 0.02, "Every number is in candidate/results/summary.csv (step 5). The rules are those of "
+    figure.text(LEFT, 0.02, f"Every number is in candidate/results/{chosen['summary']}.csv (step 5). The rules are those of "
                 "candidate_rules.py, declared in proofreader_evolve/candidate_pools.json.", color=QUIET, fontsize=8)
     return figure
 
 
 def main():
-    table = pd.read_csv(RESULTS / "summary.csv", dtype={"brain": str})
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    capsule_version.add_option(parser)
+    chosen = capsule_version.version(parser.parse_args().metric)
+    table = pd.read_csv(RESULTS / f"{chosen['summary']}.csv", dtype={"brain": str})
     columns = [column for measures in PANELS.values() for counted, whole, _ in measures.values()
                for column in (counted, whole)]
     table = table.dropna(subset=columns)                       # a brain without capsule results has no share
     rules = recorded_rules(table["brain"])
-    FIGURE.parent.mkdir(exist_ok=True)
-    draw(table, rules).savefig(FIGURE, dpi=200, facecolor="white")
-    print(f"{FIGURE.relative_to(REPO)}: {len(table)} brains")
+    path = FIGURE.with_name(f"{FIGURE.stem}{chosen['packs']}{FIGURE.suffix}")
+    path.parent.mkdir(exist_ok=True)
+    draw(table, rules, chosen).savefig(path, dpi=200, facecolor="white")
+    print(f"{path.relative_to(REPO)}: {len(table)} brains")
     for kind, (name, sentence) in rules.items():
         print(f"  {kind}: {name}: {sentence}")
 

@@ -44,7 +44,8 @@ Written: per brain ``merge_sites_vs_candidates.csv`` (one row per capsule site),
 ``split_candidates_at_capsule_splits.csv`` (one row per candidate that pairs the sides of a
 split) and ``comparison.json``;
 for all brains ``candidate/results/summary.csv`` and ``summary.md``. A brain without capsule
-results keeps its candidate counts in both.
+results keeps its candidate counts in both; one whose capsule run on a joined graph has not been
+made (2026-12-16) keeps that graph's columns empty, which the notes of ``summary.md`` name.
 
 ``--metric`` (``capsule_version.py``) reads the capsule's runs of another version of the package for
 both kinds: its merge sites with their ``merge_reach.csv``, its split places, and its runs on the two
@@ -55,7 +56,7 @@ no file of the capsule's own version is written.
 Run on a compute node in panda, from the repository root:
 
     python candidate/compare_with_capsule.py
-    python candidate/compare_with_capsule.py --metric new --brains 754610 754612 754613 802449
+    python candidate/compare_with_capsule.py --metric new
 """
 import argparse
 import json
@@ -220,7 +221,12 @@ def split_overlap(places, candidates, evaluated):
 
 
 def split_effect(directory, base_results, base_sites, chosen):
-    """What the capsule counts after the joins of one folder, against the unedited graph."""
+    """What the capsule counts after the joins of one folder, against the unedited graph. Nothing when
+    the version's run on that graph has not been made: the graph's columns of the summary stay empty
+    for the brain, and the summary's notes say so."""
+    if not (directory / chosen["capsule"] / "run_info.json").exists():
+        print(f"{directory}: no capsule run of {chosen['capsule']}, the columns of this graph are left empty")
+        return {}
     record = json.loads((directory / "fragments.json").read_text())
     results, sites = load(capsule_version.capsule_of(directory, chosen))
     if sorted(results.index) != sorted(base_results.index):
@@ -377,6 +383,10 @@ def markdown(table):
               for row in judged.itertuples() if row.gt_neurons_only_in_capsule]
     notes += [f"* {row.brain}: no capsule results; candidate counts only." for row in table.itertuples()
               if row.brain not in set(judged["brain"])]
+    notes += [f"* {row.brain}: no capsule run on the graph `{name}`; its columns of that graph are empty and the rows "
+              "`all` leave the brain out there."
+              for name in ("joined", "joined_s50") if f"{name}_splits" in judged
+              for row in judged.itertuples() if pd.isna(getattr(row, f"{name}_splits"))]
     return "\n".join([
         "Candidates of the declared rules", "",
         "| Brain | GT neurons | Merge candidates | judgeable | labeled 1 | Split candidates | judgeable | labeled 1 |",
@@ -417,7 +427,7 @@ def main():
     done = []
     for brain in options.brains:
         results = options.results / brain
-        if (results / "joined_s50" / chosen["capsule"] / "original/original_results.csv").exists():
+        if (results / "unedited" / chosen["capsule"] / "original/original_results.csv").exists():
             done.append(flat(compare(brain, results, chosen)))
         elif (results / "candidates.json").exists():
             record = json.loads((results / "candidates.json").read_text())

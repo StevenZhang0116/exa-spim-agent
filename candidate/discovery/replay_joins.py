@@ -44,6 +44,7 @@ REPO = HERE.parents[1]
 for folder in (REPO, REPO / "evaluation", REPO / "candidate", HERE):
     sys.path.insert(0, str(folder))
 import rule_evaluator as evaluator  # noqa: E402
+import capsule_version  # noqa: E402
 from build_capsule_inputs import CAPSULE_ANISOTROPY, SUPPORT_UM, join  # noqa: E402
 from choose_and_test import WORK  # noqa: E402
 from compare_capsule_runs import load, site_positions  # noqa: E402
@@ -55,6 +56,7 @@ from position_audit import EDGES, STRETCHES, class_of, kept_nodes  # noqa: E402
 from proofreader_evolve.harness import candidate_pools  # noqa: E402
 
 OUT = evaluator.RESULTS / "replay"
+OWN = capsule_version.version(capsule_version.DEFAULT)      # the replays are judged by the capsule's own version of its metric package
 # graph: (the column that selects its joins; in labels.json, the kept candidates it joins and the capsule's splits with one; in words)
 GRAPHS = {"joined": ("named_on_pieces", "labeled_1", "places_labeled_1", "label 1"),
           "joined_s50": ("supported", "supported", "places_supported", f"label 1, {SUPPORT_UM:g} um on both pieces"),
@@ -280,7 +282,7 @@ def summarize():
                 directory = (source if line == "declared" and graph_name in STORED else OUT / line / brain) / graph_name
                 if not (directory / "capsule/original/original_results.csv").exists():
                     continue
-                effect = split_effect(directory, base_results, sites_before)
+                effect = split_effect(directory, base_results, sites_before, OWN)
                 rows.append({"line": line, "brain": brain, "graph": graph_name, **{key: labels.get(key) for key in COUNTED},
                              **{f"unedited_{key}": value for key, value in before.items()}, **effect})
     if not rows:

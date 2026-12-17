@@ -12,7 +12,9 @@ and split, from the capsule's runs of that version. The files of ``old`` keep th
 another version lie beside them and never replace one: the capsule's outputs in
 ``<brain>/<graph>/capsule_<commit>/``, the tables of a brain in ``<brain>/metric_<commit>/`` and the
 tables of all brains in ``summary_<commit>.csv`` and ``.md``. A capsule output is read only when its
-``run_info.json`` names the version's commit.
+``run_info.json`` names the version's commit. The folder's two figures take the name as well
+(``plot_precision_recall.py --metric`` and ``plot_capsule_errors.py --metric``, 2026-12-16) and
+write ``figures/<name>_<commit>.png``.
 
 ``candidate/discovery/`` records the version the same way (2026-12-15). A pack's ``truth/meta.json``
 (``build_packs.py --metric``) and a search's ``engine.json`` (``run_search.py``, from its packs) name

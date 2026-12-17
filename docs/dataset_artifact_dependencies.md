@@ -179,10 +179,12 @@ Follow-up of 2026-11-28, on the user's decisions:
   counts the splits a candidate reaches; a brain whose unedited run predates the option has that
   table left out until the run is made again. Since 2026-12-15 a brain can also hold the same
   by another version of the metric package (`run_brain.sh <brain> new`, then
-  `compare_with_capsule.py --metric new`; the four search brains, and for the unedited graph
-  alone the four brains that choose and 794495): its folders
-  (`<graph>/capsule_4d3b20a/`, `metric_4d3b20a/`, `summary_4d3b20a.*`) are made from the graphs
-  of the brain's own run and are made again after it, in that order.
+  `compare_with_capsule.py --metric new`; the eight brains since 2026-12-16, 841260 without its
+  graph `joined`, and for the unedited graph alone 794495): its folders
+  (`<graph>/capsule_4d3b20a/`, `raw_swcs/capsule_4d3b20a/`, `metric_4d3b20a/`,
+  `summary_4d3b20a.*`) are made from the graphs of the brain's own run and are made again after
+  it, in that order, and then the two figures `candidate/figures/*_4d3b20a.png` (`--metric new`
+  of the two plot scripts).
 
 Ground truth changed in the bucket (found 2026-12-15, when the capsule was run again on the
 graphs of 2026-11-28; the bucket's dates of all twelve brains were then set beside the caches):
@@ -421,7 +423,7 @@ older than the cache makes `plot_merge_blind_sites.py` stop with "the census pre
   `results/references/<kind>/`), and `candidate/plot_capsule_errors.py` (2026-12-02: the
   capsule's errors, the traced neurons and since 2026-12-08 its omitted edges per brain by role, on the cache graph and
   on every fragment (the capsule's runs `candidate/results/<brain>/raw_swcs`; 794495: `results/test_source/794495/raw_swcs` of the discovery), `candidate/figures/capsule_errors.png`,
-  drawn from the truth tables and in Git). The number of candidates the declared rule produces, by
+  drawn from the truth tables and in Git; with `--metric new` the figure of the other version's packs and runs, `capsule_errors_4d3b20a.png`, since 2026-12-16). The number of candidates the declared rule produces, by
   which every rule is measured (the cut of a list, for split until 2026-12-08; for merge the unit
   a list's length was priced in from 2026-12-03 to 2026-12-06; the unit a list's length is
   reported in), changes with the cache, and so does the number of nodes of the brain's graph, by
