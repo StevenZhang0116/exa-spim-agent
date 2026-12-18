@@ -179,7 +179,7 @@ class ImportanceReportDriverTests(unittest.TestCase):
             fill(sections[:2] + [driver.PLACEHOLDER])
             with self.assertRaisesRegex(SystemExit, "placeholder"):
                 check()
-            fill(sections[:2] + ["Permutation is in-sample; 下一步 refit without hypothesis 3."])
+            fill(sections[:2] + ["Permutation is in-sample; \u4e0b\u4e00\u6b65 refit without hypothesis 3."])
             with self.assertRaisesRegex(SystemExit, "English only"):
                 check()
             fill(sections[:2] + [" ".join(["word"] * (driver.MAX_WORDS + 5))])

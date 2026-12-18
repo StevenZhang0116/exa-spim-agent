@@ -120,7 +120,7 @@ def validate_report(report_path: Path, *, skeleton_sha: str, expected_block: str
     missing = [h for h in SECTION_HEADINGS if h not in summary]
     if missing:
         raise SystemExit(f"Required sections are missing: {missing}.")
-    if re.search(r"[一-鿿]", summary):
+    if re.search(r"[\u4e00-\u9fff]", summary):
         raise SystemExit("The summary must be English only.")
     words = len(re.findall(r"[A-Za-z0-9][\w.%+-]*", summary))
     if words > MAX_WORDS:
