@@ -146,7 +146,8 @@ to `merge_trial10`, on 2026-12-05 for `merge_trial11` and `merge_trial12`, on 20
 12-07 for `merge_trial13` to `merge_trial16`, on 2026-12-07 and 12-08 for `merge_trial17` to
 `merge_trial25`, on 2026-12-08 for the split trials `split_trial06` to `split_trial09`, on
 2026-12-09 for `split_trial10` to `split_trial13`, on 2026-12-10 for the merge trials
-`merge_trial26` to `merge_trial28` and on 2026-12-17 for `merge_trial29` to `merge_trial32`, once
+`merge_trial26` to `merge_trial28`, on 2026-12-17 for `merge_trial29` to `merge_trial32` and on
+2026-12-17 and 12-18 for `merge_trial33` to `merge_trial35`, once
 each (the merge trials before `merge_trial13` were deleted on 2026-12-08;
 their uses stay in that folder's log of hidden use);
 setting searches side by side on it describes them, and
@@ -167,7 +168,12 @@ On 2026-12-17, for the four merge rules searched by the newer version of the cap
 package, its merge sites by that version were counted site by site twice (after two of the
 runs and after all four), the fragment at each of those sites was measured against the
 tracings once, and the nodes at least two of the four rules return were counted on it once (a
-combination fixed beforehand on the search brains; the same section). The write-ups of the looks
+combination fixed beforehand on the search brains; the same section). On 2026-12-18, for the
+seven merge rules of that version, its merge sites were counted site by site once more, the
+nodes at least two of the seven return were counted on it once (m fixed beforehand on the
+search brains), and the eight sites that none of the seven reaches were drawn once with the
+image and the tracings and checked twice, against the tracings and their labels and beside the
+capsule's own rows (the same section). The write-ups of the looks
 of 2026-12-09 to 12-11 were deleted from that section on 2026-12-17 at the user's word, with
 their figures, tables and rule files; their lines stay in that folder's log of hidden use.
 That folder made its own candidates and capsule run from the brain's cache and changed none of its

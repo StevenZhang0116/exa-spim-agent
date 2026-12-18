@@ -102,7 +102,7 @@ def kinds(near=NEAR_UM, limit=RULES["old"]["limit"]):
             ("elsewhere", "leaves elsewhere on the fragment"))
 
 
-KINDS = kinds()                                  # by the capsule's own version, whose tables site_places.py reads
+KINDS = kinds()                                  # the kinds in order; their words by a version's thresholds: kinds(near, limit)
 GROUP_WORDS = {"search": "Search brains", "choice": "Brains that choose", "test": "Test brain"}
 # A colour a group: 18 or more apart in OKLab x 100 for a normal eye and 14 or more under simulated protan and deutan
 # vision (measured 2026-12-10); the search brains, which every earlier table is of, in grey.

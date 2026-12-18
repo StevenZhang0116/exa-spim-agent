@@ -48,7 +48,7 @@ search brains with N candidates kept; for a merge run since 2026-12-03 the recal
 solution returns less the price of their number: for every 1% of a brain's nodes, the score
 since 2026-12-06, in ``figures/merge_search_progress_nodes.png``, the eight such runs of 80
 programs in ``figures/merge_search_progress_nodes_80.png``, the three of 200 in
-``figures/merge_search_progress_nodes_200.png`` and the four searched by the newer metric version in
+``figures/merge_search_progress_nodes_200.png`` and the seven searched by the newer metric version in
 ``figures/merge_search_progress_nodes_4d3b20a.png``, by ``--out``; the merge runs searched
 before that day, with N kept, at four lengths of the list or at a price for every N, were
 deleted on 2026-12-08 with the figure of the last, ``merge_search_progress_priced.png``; for a
@@ -110,15 +110,15 @@ Run on a compute node in panda, from the repository root:
     python candidate/discovery/plot_trial.py --progress merge_trial13 merge_trial14 merge_trial15 merge_trial16 merge_trial17 merge_trial18 merge_trial19
     python candidate/discovery/plot_trial.py --progress merge_trial15 merge_trial16 merge_trial20 merge_trial21 merge_trial22 merge_trial23 merge_trial24 merge_trial25 --out candidate/discovery/figures/merge_search_progress_nodes_80.png
     python candidate/discovery/plot_trial.py --progress merge_trial26 merge_trial27 merge_trial28 --out candidate/discovery/figures/merge_search_progress_nodes_200.png
-    python candidate/discovery/plot_trial.py --progress merge_trial29 merge_trial30 merge_trial31 merge_trial32 --out candidate/discovery/figures/merge_search_progress_nodes_4d3b20a.png
-    python candidate/discovery/plot_trial.py --cost merge_trial29 merge_trial30 merge_trial31 merge_trial32
-    python candidate/discovery/plot_trial.py --shares merge_trial29 merge_trial30 merge_trial31 merge_trial32
+    python candidate/discovery/plot_trial.py --progress merge_trial29 merge_trial30 merge_trial31 merge_trial32 merge_trial33 merge_trial34 merge_trial35 --out candidate/discovery/figures/merge_search_progress_nodes_4d3b20a.png
+    python candidate/discovery/plot_trial.py --cost merge_trial29 merge_trial30 merge_trial31 merge_trial32 merge_trial33 merge_trial34 merge_trial35
+    python candidate/discovery/plot_trial.py --shares merge_trial29 merge_trial30 merge_trial31 merge_trial32 merge_trial33 merge_trial34 merge_trial35
 
-The runs named in these lines, but for ``merge_trial29`` to ``merge_trial32`` (2026-12-16 and 12-17, by
+The runs named in these lines, but for ``merge_trial29`` to ``merge_trial35`` (2026-12-16 to 12-18, by
 the newer metric version), were chosen and tested before 2026-12-15, when the truth of 841260 and
 794495 was made again: ``--run`` and ``--progress`` stop for them (``rule_evaluator.stored_list``,
 ``of_present_truth``), and their figures in ``figures/`` are the record. The two figures of
-``figures_summary/`` are those of the four runs by the newer version alone since 2026-12-17 (the user's
+``figures_summary/`` are those of the runs by the newer version alone since 2026-12-17 (the user's
 word): until then ``--cost`` without a run and ``--shares`` with the sixteen merge runs before them had
 drawn the two, and ``--shares`` with the eight split runs of the present score a third, deleted that day.
 
@@ -980,8 +980,11 @@ def cost_figure(names=(), out=None):
     if left_out:
         lines.append("Not drawn, no cost in their records: " + ", ".join(left_out) + ".")
     if names:
-        metric = metric_of(runs[0])
-        lines.append("Only " + ", ".join(names) + ("" if metric == OWN_METRIC else f", searched by the metric package at {metric[:7]}") + ".")
+        metric, ends = metric_of(runs[0]), [name[-2:] for name in names]
+        row = (len(names) > 2 and len({name[:-2] for name in names}) == 1 and all(end.isdigit() for end in ends)
+               and [int(end) for end in ends] == list(range(int(ends[0]), int(ends[0]) + len(names))))
+        lines.append("Only " + (f"{names[0]} to {names[-1]}" if row else ", ".join(names))      # a row of trials: its ends, to fit the line
+                     + ("" if metric == OWN_METRIC else f", searched by the metric package at {metric[:7]}") + ".")
     top, tall = 1.02 + 0.19 * len(lines), 2.3            # inches: from the figure's top to the panels, and their height
     height = top + tall + 0.90
     figure = summary_page(height, "Cost of the searches by their length", lines, "Rounds of a search (the programs it wrote)",
