@@ -22,7 +22,8 @@ site lists from a site the candidate rule does not reach. The Euclidean distance
 the segment's nearest candidates are kept as columns; they decide nothing.
 
 Split candidates, by the segments at a split's sides. The capsule's files give a split count per
-neuron and no positions; ``run_capsule_original.py --split-places`` keeps the places its count is
+neuron and, with its own version of the metric package, no positions;
+``run_capsule_original.py --split-places`` keeps the places its count is
 made of, each with the fragments at its sides. A split candidate is a pair of segments, so a
 split is reached when a candidate pairs two of the segments at its sides, and falls in the first
 class that applies: such a candidate labeled 1; labeled 0; one ground truth cannot judge; none. A

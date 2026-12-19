@@ -46,7 +46,8 @@ ground-truth node of either segment is given to the joined fragment; the capsule
 handler does this, as it does for the split-correction steps of a pipeline result.
 
 ``--split-places`` also writes where the capsule counts its splits. The capsule reports a split
-count per neuron and no positions, but it counts places: on the ground-truth graph labeled by
+count per neuron and no positions (the metric package at ``4d3b20a`` lists them in its omit-length
+file: ``candidate/README.md``, section 4), but it counts places: on the ground-truth graph labeled by
 fragment, every connected stretch of unlabeled nodes that holds no leaf of the neuron, and every
 edge between two different labels (``OmitLengthsMetric`` of segmentation_skeleton_metrics). With
 the option, that function runs as it is and the same two rules are then applied once more to the

@@ -362,7 +362,9 @@ before a search", "Merge by the newer metric version").
   such a fragment leaves the neuron for a stretch that gets more than 50 um away or where such a
   stretch comes back, at the last node on the neuron or a branch point within 40 um, and of the
   sites of a fragment within 20 um of each other that belong to different stretches one is kept
-  (read from `MergeCountMetric` of the package at `4d3b20a`). The frame of an exploration
+  (read from `MergeCountMetric` of the package at `4d3b20a`; drawn in
+  `../figures/merge_criterion_4d3b20a.png`, shown in section 6 of [candidate/](../README.md)).
+  The frame of an exploration
   differs in one count: the declared rule misses 189 sites, 157 of them on an unbranched path
   with no tip of another segment within 20 um (62 and 53).
 * **Checked before any search reads it**, on the search brains: a second run of the capsule gave

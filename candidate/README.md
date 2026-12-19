@@ -182,6 +182,8 @@ size, date, SHA-256 of the site list) into `reference_comparison.json`.
 | `figures/search_workflow.png` | the workflow of [discovery/](discovery/README.md) as a picture, shown at the head of that README (2026-12-03, last revised 2026-12-08, when the split score's line followed that score; the brains of each stage are named in it since 2026-12-07; drawn by hand, no script) | yes |
 | `figures/search_algorithms.png` | the three algorithms of [discovery/](discovery/README.md) much simplified, at the user's word of 2026-12-08: AutoDiscovery, which reads the data and gives findings, and the two search engines, AIDE (a tree of programs) and ShinkaEvolve (an archive of programs on two islands), each with what it sees of the data by its own design and in our runs: ShinkaEvolve sees only what an evaluator returns by design, AIDE's programs read the data by design and are kept here to the evaluator's score and report and a short optional analysis (drawn by hand, no script; shown in no section yet) | yes |
 | `figures/combine_runs.png` | how `discovery/combine_runs.py` makes one rule of the rules of several searches, in the style of `search_workflow.png` (2026-12-08, the test brain's count added 2026-12-09; drawn by hand, no script, no result in it); shown in "The pairs several split rules return" of [discovery/](discovery/README.md) | yes |
+| `figures/merge_criterion_4d3b20a.png` | when the metric package at `4d3b20a` counts a merge of a fragment with a traced neuron, as a picture in the style of `search_workflow.png` (2026-12-18, at the user's request; drawn by hand from `MergeCountMetric` of the installed package, no script, not to scale, no result in it): the distance of a fragment's nodes to the tracing, which nodes are along the neuron, which stretch off it is a merge, and where the site is put; shown in section 6 | yes |
+| `figures/split_criterion.png` | when the capsule counts a split of a traced neuron, the companion of `merge_criterion_4d3b20a.png` (2026-12-18, at the user's request; drawn by hand from `OmitLengthsMetric` of the installed metric package, whose rule is the same at `478aede` and at `4d3b20a`, and from the capsule's relabelling of ground truth by fragment; no script, not to scale, no result in it): how a node of the tracing gets a fragment's label, which unlabeled stretches are filled, which places are splits and which truncations, and what is counted; shown in section 4 | yes |
 | `results/<brain>/` | `merge_candidates.csv.gz`, `split_candidates.csv.gz`, `gt_merge_sites.csv`, `candidates.json`; `capsule_segments/`; `unedited/`, `joined/`, `joined_s50/` (each `fragments.zip`, `.json`, `capsule/`; the joined ones also `fragments_joins.csv`, `fragments_connections.txt`; `unedited/capsule/split_places.csv`, the places of the capsule's splits); `merge_reach.csv`, `merge_reach.json`; `merge_sites_vs_candidates.csv`, `merge_candidates_at_capsule_sites.csv`, `merge_labeled_1_vs_capsule.csv`, `split_places_vs_candidates.csv`, `split_candidates_at_capsule_splits.csv`, `comparison.json`; from step 6 `reference_merge_sites_vs_candidates.csv`, `reference_split_count.csv`, `reference_comparison.json`; `raw_swcs/` (2026-12-08, seven brains; 841260's of 2026-12-15, with its 100 neurons): the capsule on the brain's raw fragment SWCs, for the lighter bars of `figures/capsule_errors.png`; for another version of the metric package (section 6): `capsule_4d3b20a/` beside each of the three `capsule/` folders (the four search brains and the unedited graphs of the four others on 2026-12-15, the joined graphs of 789202, 794491 and 794493 and `joined_s50` of 841260 on 2026-12-16) and inside `raw_swcs/` (2026-12-16, for the lighter bars of `figures/capsule_errors_4d3b20a.png`), and `metric_4d3b20a/` with that version's `merge_reach` files, its tables of step 5 and `comparison.json` | no (`results/` is ignored) |
 | `results/summary.csv`, `results/summary.md` | one row per brain with every number (`compare_with_capsule.py --metric old`); the tables of sections 1 to 4 below | no |
 | `results/summary_4d3b20a.csv`, `results/summary_4d3b20a.md` | the same by another version of the metric package (`compare_with_capsule.py --metric new`; the four search brains on 2026-12-15, the eight brains since 2026-12-16); section 6 | no |
@@ -309,8 +311,9 @@ file of its own (section 6).
 * **A split by the capsule** (the folder's standard). A place where the neuron's ground truth,
   labeled by the fragments the capsule was given, passes from one fragment to another: an edge
   between two different labels, or a connected stretch of unlabeled nodes that holds no tip of the
-  neuron. The capsule's split count is the number of these places; its files do not list them,
-  step 4 keeps them. The fragments next to a place are its sides.
+  neuron. The capsule's split count is the number of these places; at `478aede` its files do not
+  list them, and step 4 keeps them for both versions (the package at `4d3b20a` lists them itself,
+  section 4). The fragments next to a place are its sides.
 * **A split with a candidate.** A split candidate is a pair of segments, so a capsule split is
   reached when a candidate pairs two of the segments at its sides, wherever along the two
   fragments the candidate's nearest occurrence lies. The split takes the first class that applies
@@ -646,6 +649,25 @@ they are at a capsule site.
 
 ### 4. Split candidates by the capsule
 
+**When the capsule counts a split.**
+
+![Every node of a traced neuron takes the fragment of the segment it lies in when that fragment is within 20 um, and no label otherwise; an unlabeled stretch with one fragment on every side of it takes that fragment's label, at a gap in one fragment and at the end of the neuron past one fragment; an edge between two fragment labels is a split of length 0, unlabeled nodes between two fragments are a split as long as the stretch, and a stretch that holds a tip of the neuron is a truncation and no split; the split count of a neuron is the number of these places, two fragments of one segment make a split too, and truncations are counted apart](figures/split_criterion.png)
+
+The picture (2026-12-18, at the user's request; the companion of the merge picture in section 6)
+is read from the installed sources: `OmitLengthsMetric` of the metric package, whose two rules are
+the same at `478aede` and at `4d3b20a`, on ground truth that the capsule relabels by fragment
+(`neuron_proofreading_evaluation` at `f15bd8d`, the same file in both environments). It is not to
+scale and holds no result. It draws the definition of a split by the capsule (Definitions) and
+the two rules that label the tracing before the count ("The capsule's errors per brain": a node
+keeps its segment's label only within 20 um of that segment's fragment, and an unlabeled stretch
+whose labeled neighbours all carry one label is given that label). One consequence is said
+nowhere else: the end of a neuron past one fragment is filled the same way, so an unlabeled
+stretch with a tip is left only where two fragments or none border it, and there it is a
+truncation and no split, though two fragments end at it. The newer version also lists the
+places: on 754613 its `original_omit_lengths.csv` holds 1,955 split rows and 260 truncation
+rows, and each split row has a row of `split_places.csv` at the same position with the same
+length (looked at on this brain alone); at `478aede` the file holds the two counts per neuron.
+
 By the folder's standard a split is a place the capsule counts on the unedited cache graph, and a
 candidate reaches it when it pairs two of the segments at its sides (Definitions). The capsule's
 splits by whether the rule made such a candidate and by its label, and the candidates that are at
@@ -963,6 +985,27 @@ both steps write what they wrote before the option existed (checked in a scratch
 step 5 of the four brains below to the byte, their four rows of `summary.csv` in all 97
 columns; without the option, the files of `new` the same way, the rows of
 `summary_4d3b20a.csv` equal in every cell).
+
+**When the newer version counts a merge.**
+
+![A fragment's nodes are measured against the nodes of a traced neuron that lie in the fragment's segment; a node within 5 um is along the neuron, a gap of under 5 um of path between such nodes too, and an along run of under 50 um of path is off; a stretch off the neuron that begins at an along run and gets more than 50 um away is a merge, one that stays within 50 um is none, and one that comes back to the neuron gives a site at each end; the site is the last node on the neuron or a branch point of the fragment within 40 um that lies within 16 um of the tracing, and of two sites within 20 um the one with the longer stretch is kept](figures/merge_criterion_4d3b20a.png)
+
+The picture (2026-12-18, at the user's request) is read from `MergeCountMetric` of the installed
+package at `4d3b20a`; it is not to scale and holds no result. The rule in words is in
+[discovery/](discovery/README.md) ("What a merge site is" under "A merge search by the newer
+version"). The picture adds what those words leave out: the distance d is taken to the tracing's
+nodes that carry the fragment's label alone, never to the rest of the tracing; a gap of under
+5 um of path between two nodes along the neuron counts as along; of two sites within 20 um
+that belong to different stretches, the one whose stretch has more cable stays; and a site moves
+to a branch point only when its own node is none (the search begins there) and the branch point
+lies within 16 um of the tracing, the one distance that is taken to the whole tracing.
+
+Checked against the source a second time the same day (the user's request): the environment
+holds the package at `4d3b20a` (5.11.0), which was still the head of the package's `main` branch
+(no branch of the public repository held anything newer), and the evaluation builds the metric
+with the class's own thresholds (5, 50, 50, 5 and 20 um). One drawing was wrong and was drawn
+again: the site that moves to a branch point had been drawn at a node that is a branch point
+itself, where the site would have stayed.
 
 Measured first on the four search brains of [discovery/](discovery/README.md); the four brains
 that choose follow in "All eight brains" below (2026-12-16). The capsule's runs
